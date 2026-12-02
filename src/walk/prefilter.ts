@@ -32,7 +32,8 @@
 // comma (prose). Needles and texts are matched in code form (codeForm: `a?.b`, `window["a"]` and a
 // call broken over lines read as `a.b`, `window.a` and the call on one line) and case-insensitively. A needle shorter than 4 characters, a
 // common JavaScript word, or a word of the language or platform (PLATFORM_WORDS: `true`, `JSON`,
-// `Date`, `fetch`, `data-`) is dropped: it would keep nearly every file and costs scan time and
+// `Date`, `fetch`, `data-`; and every global the engine or the host defines in the running realm,
+// realmWords) is dropped: it would keep nearly every file and costs scan time and
 // memory, not recall (files imported from an init site are read anyway). A needle that contains another needle
 // is redundant for matching and dropped. Matching is one pass of an Aho-Corasick automaton.
 
@@ -113,21 +114,23 @@ export function ordinaryWord(name: string): boolean {
 
 /**
  * Words of the language and the platform, never a vendor's: JavaScript's reserved words and
- * literals, every global of a fresh JavaScript realm (the standard library), the browser's and
- * Node's common globals, and HTML's generic attribute prefixes. A needle derived as one of these
- * (`JSON` and `Date` from a call written in a shape, `true` from prose, `data-` from a marker
- * written as `data-*`) would keep most files of any tree; every file read stays in memory for the
- * run, so such a needle costs memory as well as time, and it finds nothing a vendor's own names do
- * not.
+ * literals, every global of a fresh JavaScript realm (the standard library, including the editions
+ * engines ship or are shipping: `Iterator`, `Float16Array`, `DisposableStack`, `SuppressedError`,
+ * `Temporal`), the browser's and Node's common globals, and HTML's generic attribute prefixes. A
+ * needle derived as one of these (`JSON` and `Date` from a call written in a shape, `true` from
+ * prose, `data-` from a marker written as `data-*`) would keep most files of any tree; every file
+ * read stays in memory for the run, so such a needle costs memory as well as time, and it finds
+ * nothing a vendor's own names do not. The list is fixed; a global a newer engine adds is dropped
+ * through realmWords as well.
  */
 const PLATFORM_WORDS: ReadonlySet<string> = new Set(
   [
     // Reserved words and literals.
     "break case catch class const continue debugger default delete do else enum export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var void while with yield await async undefined arguments",
     // The global object of a fresh realm (ECMAScript's standard library).
-    "AggregateError Array ArrayBuffer Atomics BigInt BigInt64Array BigUint64Array Boolean DataView Date Error EvalError FinalizationRegistry Float16Array Float32Array Float64Array Function Infinity Int16Array Int32Array Int8Array Intl Iterator JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String Symbol SyntaxError TypeError URIError Uint16Array Uint32Array Uint8Array Uint8ClampedArray WeakMap WeakRef WeakSet WebAssembly console decodeURI decodeURIComponent encodeURI encodeURIComponent escape eval globalThis isFinite isNaN parseFloat parseInt unescape",
+    "AggregateError Array ArrayBuffer AsyncDisposableStack Atomics BigInt BigInt64Array BigUint64Array Boolean DataView Date DisposableStack Error EvalError FinalizationRegistry Float16Array Float32Array Float64Array Function Infinity Int16Array Int32Array Int8Array Intl Iterator JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String SuppressedError Symbol SyntaxError Temporal TypeError URIError Uint16Array Uint32Array Uint8Array Uint8ClampedArray WeakMap WeakRef WeakSet WebAssembly console decodeURI decodeURIComponent encodeURI encodeURIComponent escape eval globalThis isFinite isNaN parseFloat parseInt unescape",
     // Browser and Node globals.
-    "window self document navigator location history screen performance crypto localStorage sessionStorage indexedDB caches fetch Request Response Headers FormData Blob File FileReader URL URLSearchParams TextEncoder TextDecoder AbortController AbortSignal Event EventTarget CustomEvent MessageChannel BroadcastChannel WebSocket EventSource Worker XMLHttpRequest Image Audio Option HTMLElement Element Node MutationObserver IntersectionObserver ResizeObserver setTimeout setInterval clearTimeout clearInterval setImmediate requestAnimationFrame queueMicrotask structuredClone atob btoa alert confirm prompt matchMedia getComputedStyle process Buffer global require module exports __dirname __filename",
+    "window self document navigator location history screen performance crypto localStorage sessionStorage indexedDB caches fetch Request Response Headers FormData Blob File FileReader URL URLSearchParams TextEncoder TextDecoder AbortController AbortSignal Event EventTarget CustomEvent MessageChannel BroadcastChannel WebSocket EventSource Worker XMLHttpRequest Image Audio Option HTMLElement Element Node MutationObserver IntersectionObserver ResizeObserver setTimeout setInterval clearTimeout clearInterval setImmediate clearImmediate requestAnimationFrame queueMicrotask structuredClone atob btoa alert confirm prompt matchMedia getComputedStyle process Buffer global require module exports __dirname __filename",
     // HTML's generic attribute prefixes.
     "data- aria-",
   ]
@@ -135,6 +138,31 @@ const PLATFORM_WORDS: ReadonlySet<string> = new Set(
     .split(" ")
     .map((w) => w.toLowerCase()),
 );
+
+/**
+ * The globals the engine and the host define in a realm (by default the running one), lower-cased:
+ * the global object's own properties that are not enumerable. No standard global of ECMAScript is
+ * enumerable, and neither is an interface Node or a browser exposes the way the web platform does, so a global a newer engine or Node adds (`DisposableStack`, `SuppressedError`) is dropped
+ * even before PLATFORM_WORDS lists it. A name a program assigns (`globalThis.x = 1`, a preloaded
+ * module's own global) is enumerable and is not taken, so these words depend on the engine and the
+ * host, never on what else ran; Node's few enumerable globals (`fetch`, `navigator`, the timers)
+ * are in PLATFORM_WORDS. Reading a descriptor runs no getter.
+ */
+export function realmWords(global: object = globalThis): ReadonlySet<string> {
+  const words = new Set<string>();
+  for (const name of Object.getOwnPropertyNames(global)) {
+    if (Object.getOwnPropertyDescriptor(global, name)?.enumerable === false) words.add(name.toLowerCase());
+  }
+  return words;
+}
+
+let runningRealm: ReadonlySet<string> | undefined;
+
+/** realmWords of the running realm, read once. */
+function runningRealmWords(): ReadonlySet<string> {
+  runningRealm ??= realmWords();
+  return runningRealm;
+}
 
 const GLOBAL_ROOTS: ReadonlySet<string> = new Set(["window", "globalThis", "self"]);
 
@@ -503,23 +531,30 @@ function memberEnd(text: string, open: number): { name: string; end: number } | 
 
 const MEMBER = /^\[\s*(["'`])([A-Za-z_$][\w$]*)\1\s*\]/;
 
-/** Sorted, unique, lower-cased, in code form (codeForm); drops short and common words and needles that contain another needle. */
-export function normalizeNeedles(raw: readonly string[]): string[] {
+/**
+ * Sorted, unique, lower-cased, in code form (codeForm); drops short and common words, words of the
+ * language and platform (PLATFORM_WORDS and `realm`, by default the running realm's realmWords) and
+ * needles that contain another needle. With an empty `realm` only the fixed lists drop words (a test
+ * shows the shipped knowledge base's needles are the same either way).
+ */
+export function normalizeNeedles(raw: readonly string[], realm: ReadonlySet<string> = runningRealmWords()): string[] {
   const cleaned = raw.map(clean).filter((s): s is string => s !== null).map(codeForm);
-  const unique = [...new Set(cleaned)].filter((s) => s.length >= MIN_NEEDLE && !COMMON_WORDS.has(s) && !PLATFORM_WORDS.has(s) && !ORDINARY_WORDS.has(s));
+  const unique = [...new Set(cleaned)].filter(
+    (s) => s.length >= MIN_NEEDLE && !COMMON_WORDS.has(s) && !PLATFORM_WORDS.has(s) && !ORDINARY_WORDS.has(s) && !realm.has(s),
+  );
   unique.sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
   const kept: string[] = [];
   for (const s of unique) if (!kept.some((k) => s.includes(k))) kept.push(s);
   return kept.sort();
 }
 
-export function buildNeedles(kb: KnowledgeBase): PrefilterNeedles {
+export function buildNeedles(kb: KnowledgeBase, realm: ReadonlySet<string> = runningRealmWords()): PrefilterNeedles {
   // A watched name (watchedCallNames: gate lifts, integration adders and builders, names an option
   // can be called through) written where the init linking did not tie it keeps an absence-based
   // conclusion open, so a file that writes one is read, as a file that lifts an off switch is. Only
   // a distinctive name is looked for (`getIntegration` is; `add` and `start` are not).
   const watched = [...watchedCallNames(kb)].filter(distinctiveOptionName);
-  return { strings: normalizeNeedles([...kb.vendors.flatMap(vendorNeedles), ...watched]) };
+  return { strings: normalizeNeedles([...kb.vendors.flatMap(vendorNeedles), ...watched], realm) };
 }
 
 /**
@@ -527,8 +562,8 @@ export function buildNeedles(kb: KnowledgeBase): PrefilterNeedles {
  * but a framework's script component (`next/script`, jsx-script.ts): such a script's src or inline code
  * may be a vendor's setup written with names the file imports (`<Script src={LOADER_SRC}>`).
  */
-export function readerNeedles(kb: KnowledgeBase): PrefilterNeedles {
-  return { strings: normalizeNeedles([...buildNeedles(kb).strings, ...SCRIPT_COMPONENT_MODULES]) };
+export function readerNeedles(kb: KnowledgeBase, realm: ReadonlySet<string> = runningRealmWords()): PrefilterNeedles {
+  return { strings: normalizeNeedles([...buildNeedles(kb, realm).strings, ...SCRIPT_COMPONENT_MODULES], realm) };
 }
 
 // ---------------------------------------------------------------------------------------------

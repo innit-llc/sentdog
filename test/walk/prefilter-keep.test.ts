@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { createTargetFs } from "../../src/io/target-fs.ts";
-import { buildNeedles, codeForm, literalPrefix, literalPrefixes, looksLikeOutboundSend, normalizeNeedles, prefilter } from "../../src/walk/prefilter.ts";
+import { buildNeedles, codeForm, literalPrefix, literalPrefixes, looksLikeOutboundSend, normalizeNeedles, prefilter, readerNeedles, realmWords } from "../../src/walk/prefilter.ts";
 import { walkTarget } from "../../src/walk/walk.ts";
 import { nodeFs } from "../../src/io/target-fs.ts";
 import type { KbVendor, KnowledgeBase } from "../../src/types.ts";
@@ -220,6 +220,38 @@ describe("needles from the knowledge base", () => {
   it("no global of a fresh JavaScript realm is a needle", () => {
     const globals = vm.runInNewContext("Object.getOwnPropertyNames(globalThis)") as string[];
     expect(normalizeNeedles(globals)).toEqual([]);
+    // The fixed word list alone, without the running realm's globals, drops them too.
+    expect(normalizeNeedles(globals, new Set())).toEqual([]);
+  });
+
+  it("a realm of a newer engine, with the globals newer editions add, gives no needle either", () => {
+    // A newer engine defines its standard globals the way every engine does: not enumerable.
+    const define = (names: string[]): string =>
+      names.map((n) => `Object.defineProperty(globalThis, ${JSON.stringify(n)}, { value: function () {}, writable: true, enumerable: false, configurable: true });`).join("\n");
+    const newer = ["DisposableStack", "AsyncDisposableStack", "SuppressedError", "Float16Array", "Iterator", "Temporal"];
+    const realm = vm.runInNewContext(`${define(newer)}\nglobalThis`) as object;
+    const globals = Object.getOwnPropertyNames(realm);
+    for (const n of newer) expect(globals).toContain(n);
+    expect(normalizeNeedles(globals)).toEqual([]);
+    expect(normalizeNeedles(globals, realmWords(realm))).toEqual([]);
+    expect(normalizeNeedles(globals, new Set())).toEqual([]);
+
+    // A global no list knows yet is dropped through the realm; a name a program assigns is not a word of the realm.
+    const future = vm.runInNewContext(`${define(["NotYetStandardised"])}\nglobalThis.vendorWidget = {};\nglobalThis`) as object;
+    expect(realmWords(future).has("notyetstandardised")).toBe(true);
+    expect(realmWords(future).has("vendorwidget")).toBe(false);
+    expect(normalizeNeedles(["NotYetStandardised", "vendorWidget"], realmWords(future))).toEqual(["vendorwidget"]);
+    expect(normalizeNeedles(["NotYetStandardised", "vendorWidget"], new Set())).toEqual(["notyetstandardised", "vendorwidget"]);
+  });
+
+  it("the shipped knowledge base's needles are the same with and without the running realm's globals", () => {
+    const kb = loadKnowledgeBase();
+    const running = realmWords();
+    // The running realm's part is not empty (the standard library at least), so the comparison says something.
+    for (const w of ["object", "json", "promise", "weakref"]) expect(running.has(w)).toBe(true);
+    expect(buildNeedles(kb).strings).toEqual(buildNeedles(kb, new Set()).strings);
+    expect(readerNeedles(kb).strings).toEqual(readerNeedles(kb, new Set()).strings);
+    expect(buildNeedles(kb, running).strings).toEqual(buildNeedles(kb).strings);
   });
 
   it("a regular expression gives its literal prefix only", () => {
