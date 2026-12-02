@@ -8,6 +8,13 @@
 // a stream, such as an LLM's output token). A vendor SDK's own substring filter (`key`, `sid`,
 // `session`) is not used.
 //
+// Email-like names (ID-001 and ID-002 only): a name not on the email
+// list whose last word is "email" or "mail", or whose last two words are "email address"
+// (`newEmail`, `viewer_email`, `signupEmailAddress`), looks like an email address by its name: such a
+// hit is "unresolved" (shown to check, never failing CI), not "heuristic" (hidden by default). Not a
+// name whose first word asks a yes/no question (`hasEmail`, `isEmail`): that is a flag, not the
+// address. Every other looser hit stays "heuristic" (`emailVerified`, `emailDomain`).
+//
 // The leading "$" (a specification choice): a name written with a leading "$" (`$email` in a profile
 // `$set`, `$token` in a profile API) is compared after the "$" is removed, and a hit is at most
 // "heuristic". Decision of the rule core: the "$" marks a property the vendor reserves, and what
@@ -16,6 +23,7 @@
 // base's reserved profile fields (`$email` where the vendor documents it for the user's email
 // address) as exact; that list, not this module, decides those names.
 
+import { parseExpression } from "@babel/parser";
 import type { Node as BabelNode, File as BabelFile } from "@babel/types";
 import { walk } from "../facts/ast.ts";
 import type { ResolvedValue, SourceLocation } from "../types.ts";
@@ -63,6 +71,34 @@ export function matchName(name: string, list: readonly string[]): NameMatch | nu
   return list.some((l) => norm.includes(l)) ? "heuristic" : null;
 }
 
+/** First words that make a name a yes/no flag about the thing (`hasEmail`, `isEmailAddress`), not the thing. */
+const FLAG_WORDS: ReadonlySet<string> = new Set(["has", "have", "is", "are", "was", "were", "should", "can", "did", "does", "will", "needs", "need", "show", "no", "not", "with", "without"]);
+
+/**
+ * Whether a name ends as an email address is named (`newEmail`, `viewer_mail`, `signupEmailAddress`):
+ * its last word is "email" or "mail", or its last two words are "email address". Never a name written
+ * with a leading "$" (a vendor's reserved property), a flag (`hasEmail`) or a plural or count form.
+ */
+export function endsAsEmailName(name: string): boolean {
+  if (name.startsWith("$")) return false;
+  const words = nameWords(name);
+  const last = words[words.length - 1];
+  if (last === undefined || FLAG_WORDS.has(words[0] as string) || words.some((w) => COUNT_WORDS.has(w))) return false;
+  return last === "email" || last === "mail" || (last === "address" && words[words.length - 2] === "email");
+}
+
+/**
+ * ID-001 and ID-002: how a name matches the email list. "exact" (code) and "heuristic" as matchName
+ * gives them; "ends-as-email" for a name that is not exact but ends as an email address is named
+ * (endsAsEmailName), reported at "unresolved".
+ */
+export function matchEmailName(name: string): NameMatch | "ends-as-email" | null {
+  const m = matchName(name, EMAIL_NAMES);
+  if (m === "exact") return m;
+  if (endsAsEmailName(name)) return "ends-as-email";
+  return m;
+}
+
 /** ER-002: `req.body`, `request.headers`, `ctx.request.cookies` (exact); `incomingRequest.body` (heuristic). */
 export function matchRequestPath(path: readonly string[]): NameMatch | null {
   if (path.length < 2) return null;
@@ -75,16 +111,34 @@ export function matchRequestPath(path: readonly string[]): NameMatch | null {
 
 const IDENT = /^[A-Za-z_$][\w$]*$/;
 
+/** Longest text read through the parser for its TypeScript wrappers (a value's own text is short). */
+const WRAPPED_TEXT_MAX = 300;
+
 /**
  * The names of a plain expression written as text (`user.email`, `req?.body`, `a["b"]`, `this.x`),
  * root first; null for anything else (a call such as `sha256(user.email)`, an operator, a literal).
+ * TypeScript's `as`, `satisfies` and `!` and parentheses are looked through, as `nodePath` does:
+ * `(session.user as User).email` and `user!.email` name `email`.
  */
 export function expressionPath(text: string): string[] | null {
   const t = text.trim();
-  if (t === "" || /[()+*/%=<>!&|^~?:,`'"\s]/.test(t.replace(/\?\./g, ".").replace(/\[\s*(["'])([^"']*)\1\s*\]/g, ".$2"))) return null;
+  if (t === "") return null;
+  if (/[()+*/%=<>!&|^~?:,`'"\s]/.test(t.replace(/\?\./g, ".").replace(/\[\s*(["'])([^"']*)\1\s*\]/g, ".$2"))) return wrappedPath(t);
   const parts = t.replace(/\?\./g, ".").replace(/\[\s*(["'])([^"']*)\1\s*\]/g, ".$2").split(".");
   if (parts.some((p) => !IDENT.test(p))) return null;
   return parts;
+}
+
+/** The names of an expression text that holds a TypeScript wrapper or parentheses, through the parser; null otherwise. */
+function wrappedPath(t: string): string[] | null {
+  if (t.length > WRAPPED_TEXT_MAX || !/[()!]|\bas\b|\bsatisfies\b/.test(t)) return null;
+  let node: BabelNode;
+  try {
+    node = parseExpression(t, { plugins: ["typescript"], createParenthesizedExpressions: true }) as BabelNode;
+  } catch {
+    return null;
+  }
+  return nodePath(node);
 }
 
 /** The names of an expression node, root first, or null (calls, operators, computed keys that are not strings). */

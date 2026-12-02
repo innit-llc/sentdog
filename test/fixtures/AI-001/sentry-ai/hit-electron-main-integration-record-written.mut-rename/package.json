@@ -1,0 +1,9 @@
+{
+  "name": "desktop",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "@sentry/electron": "7.20.1",
+    "openai": "4.104.0"
+  }
+}

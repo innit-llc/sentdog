@@ -1,0 +1,18 @@
+import * as Sentry from "@sentry/nextjs";
+
+export default async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    Sentry.init({
+      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      tracesSampleRate: 0.25,
+      sendDefaultPii: true, // expect: ER-001 code
+    });
+  }
+
+  if (process.env.NEXT_RUNTIME === "edge") {
+    Sentry.init({
+      dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      sendDefaultPii: true, // expect: ER-001 unresolved
+    });
+  }
+}

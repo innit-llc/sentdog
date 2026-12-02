@@ -14,21 +14,23 @@ import { settleHelperDefaults } from "./facts/env-default.ts";
 import { collectDeployFacts } from "./facts/deploy.ts";
 import { assignedOptionFacts, assignedSecretTexts, optionSecretTexts, withAssignedFacts } from "./facts/assigned.ts";
 import { capPreload, findPreloadSites } from "./facts/preload.ts";
-import { findInitSites, laterCallNames } from "./facts/init.ts";
-import { createResolver, resolveImportPath } from "./resolve/resolve.ts";
+import { findInitSites, initCallbackInstance, laterCallNames } from "./facts/init.ts";
+import { StaticResolver, createResolver, resolveImportPath } from "./resolve/resolve.ts";
 import { buildLockfileIndex, dirname, readJsonObject } from "./version/lockfile.ts";
 import { isObject } from "./version/lock-text.ts";
 import { resolvePackageVersion, versionFromScriptUrl } from "./version/version.ts";
+import { satisfies } from "./version/semver.ts";
 import { kbLookupKey } from "./version/kb-key.ts";
 import { loadKnowledgeBase } from "./kb/load.ts";
 import { packageConstantLookup } from "./kb/lookup.ts";
 import { callbackGlobal } from "./facts/command.ts";
 import { createTerminalNotes, type TerminalNotes } from "./report/notes.ts";
-import { attachImportReader, bundlerEntryFiles, computeReachability, createEvidenceReach, createTieSides, findEntryPoints, importingFiles, localModuleResolver, sameFileRunsAfter, type ImportReader } from "./reach/reach.ts";
-import { enclosingConditions, runsWheneverInitRuns } from "./facts/conditions.ts";
+import { attachEntryFunctionReader, attachImportReader, withDeclaredEntries, bundlerEntryFiles, computeReachability, entryCallOf, entrySiteHeld, runtimeHeldReachability, createEvidenceReach, createTieSides, findEntryPoints, importingFiles, localModuleResolver, sameFileRunsAfter, type ImportReader } from "./reach/reach.ts";
+import { conditionFolder, enclosingConditions, runsWheneverInitRuns } from "./facts/conditions.ts";
 import { floorCertainty, mergeFloor, type FloorLoss } from "./floor/floor.ts";
 import { commandWatchName, computeActivators, computeDestination, computeEffective, computeEnablement, sortProvenance, watchedCallNames } from "./effective/effective.ts";
 import { buildFindings, notVisibleFromCode, summarizeVendors, withPresentVendors } from "./report/assemble.ts";
+import { NO_ENTRY_POINT_NOTICE } from "./report/labels.ts";
 import { couldNotTell } from "./report/untold.ts";
 import { findPresentVendors, loadJudgedSetupForms, presenceNeedles, type PresenceEntry } from "./presence/presence.ts";
 import { applySuppressions, keepSuppressedOptions } from "./report/suppress.ts";
@@ -41,7 +43,7 @@ import { createCallSites, createObjectPasses, tieableInits, tieToInit } from "./
 import { createUseReader } from "./facts/uses.ts";
 import { pathEntryRegExp } from "./effective/value.ts";
 import { markedViewFiles } from "./rules/SR-020.ts";
-import { TOOL_NAME, TOOL_VERSION } from "./name.ts";
+import { CONFIG_FILE_NAME, TOOL_NAME, TOOL_VERSION } from "./name.ts";
 import { weakest } from "./effective/certainty.ts";
 import type {
   CallSite,
@@ -418,6 +420,11 @@ interface Reading {
   /** Whether one entry loads both files unconditionally (an untied call there is named with its condition). */
   sharesEntry: (initFile: RelPath, file: RelPath) => boolean;
   reachability: (file: RelPath) => Reachability;
+  /**
+   * Why an init written in the body of the function an entry's framework calls may not run although its file is
+   * that entry (entrySiteHeld: Next.js `register` under an Edge test, in an app with no Edge entry), or null.
+   */
+  entryHeld?: (site: InitSite) => string | null;
   /** The per-file reading (the floor): calls recognised by name, unreadable calls never make a value unknown. */
   floor?: boolean;
   /** Where an init runs (KbOption.onlyInBrowser); the same for both readings. */
@@ -450,6 +457,18 @@ function withRenderedOnLoad(r: Reading, site: InitSite, files: readonly FileFact
   if (shape?.match?.kind !== "jsx") return site;
   const on = r.renderedOnLoad(site);
   return on === null || on === undefined ? site : { ...site, renderedOnLoad: on };
+}
+
+/**
+ * A site in a file reached only through a dynamic import in the body of the function an entry's
+ * framework calls (Next.js instrumentation's `register`; KbFrameworkFiles.entryFunction): it runs
+ * where that import runs, so the import's conditions (the function, a runtime test) come first in its
+ * own. The per-file reading computes no reach and leaves the site as it is.
+ */
+function withEntryCall(r: Reading, site: InitSite): InitSite {
+  if (r.floor === true) return site;
+  const call = entryCallOf(r.reachability(site.location.file));
+  return call === null ? site : { ...site, conditions: [...call.conditions, ...site.conditions] };
 }
 
 /**
@@ -633,7 +652,8 @@ function readSites(
     ...(r.dependsOn !== undefined ? { dependsOn: r.dependsOn } : {}),
   })
     .filter((site) => siteApplies(r, site))
-    .map((site) => withRenderedOnLoad(r, site, files));
+    .map((site) => withRenderedOnLoad(r, site, files))
+    .map((site) => withEntryCall(r, site));
   // Preload hooks named in package.json scripts and deployment files: sites of their own,
   // read by the cross-file reading only (no source file holds them, so the per-file reading has none).
   sites.push(...preloads);
@@ -651,6 +671,8 @@ function readSites(
     else if (site.scriptUrl !== null) version = versionFromScriptUrl(site.scriptUrl, site.location);
     const key = kbLookupKey(site, version, kb, fs, locks);
     const initFile = site.location.file;
+    const reached = r.reachability(initFile);
+    const held = reached.status === "reached" ? (r.entryHeld?.(site) ?? null) : null;
     // Only code that may run with this init lowers it.
     const mentioned = new Set<string>();
     for (const [name, where] of mentions) {
@@ -680,7 +702,7 @@ function readSites(
         site,
         version,
         key,
-        reachability: r.reachability(initFile),
+        reachability: held === null ? reached : runtimeHeldReachability(held),
         enablement,
         destination: computeDestination(site, kb, key),
         effective: computeEffective(site, key, kb, config, enablement, calledMethods, evidence, mode),
@@ -691,7 +713,41 @@ function readSites(
   });
   // A global setup governs the calls that may run with it: by a shared entry, or on its side of its app.
   const governs = (init: ResolvedInit, file: RelPath): boolean => r.mayRunWith(init.site.location.file, file) || r.coversBySide(init.site, file);
-  return { sites, inits: inits.map((i) => capLocalStub(capUnplaced(r, capGoverned(i, kb, inits, keyless, governs)))), shapeFiles, mentions, references };
+  const libraryVersion = (file: RelPath, name: string): string | null => resolvePackageVersion(fs, locks, file, name).version;
+  return { sites, inits: inits.map((i) => capUnpaired(r, kb, libraryVersion, capLocalStub(capUnplaced(r, capGoverned(i, kb, inits, keyless, governs))))), shapeFiles, mentions, references };
+}
+
+/**
+ * InitShapeMatch.pairs: a setup that records calls of libraries keeps its certainty only when a library
+ * its package lists (needsDependency) is, at the version read, one the knowledge base verifies the
+ * SDK patches at the init's own version. Otherwise what it exposes is at most "unresolved", naming
+ * each library and why (lowered and shown, never hidden).
+ */
+function capUnpaired(r: Reading, kb: KnowledgeBase, libraryVersion: (file: RelPath, name: string) => string | null, init: ResolvedInit): ResolvedInit {
+  const m = kb.vendors.find((v) => v.vendor === init.site.vendor)?.initShapes.find((s) => s.id === init.site.shapeId)?.match;
+  if (m === undefined || m === null || (m.kind !== "call" && m.kind !== "new") || m.pairs === undefined || m.needsDependency === undefined) return init;
+  const file = init.site.location.file;
+  const sdk = init.key.initVersion?.version ?? init.version?.version ?? null;
+  const sdkName = init.site.package ?? init.site.vendor;
+  const reasons: string[] = [];
+  for (const name of m.needsDependency) {
+    if (r.dependsOn !== undefined && !r.dependsOn(file, [name])) continue;
+    const v = libraryVersion(file, name);
+    if (sdk === null) {
+      reasons.push(`the version of ${sdkName} could not be read, so whether it records calls of ${name} is not known`);
+      continue;
+    }
+    if (v === null) {
+      reasons.push(`the version of ${name} could not be read, so whether ${sdkName} ${sdk} records its calls is not known`);
+      continue;
+    }
+    const rows = m.pairs.filter((p) => p.dependency === name && p.status !== "unverified");
+    if (rows.some((p) => satisfies(sdk, p.sdkVersions) === true && satisfies(v, p.versions) === true)) return init;
+    reasons.push(`${name} ${v} is not among the versions the knowledge base verifies ${sdkName} ${sdk} records`);
+  }
+  if (reasons.length === 0) return init;
+  const notes: ProvenanceEntry[] = reasons.map((reason) => ({ kind: "unresolved", location: init.site.location, text: "the AI libraries this setup records", reason }));
+  return { ...init, effective: init.effective.map((e) => (e.state === "protected" ? e : { ...e, certainty: weakest(e.certainty, "unresolved"), provenance: sortProvenance([...e.provenance, ...notes]) })) };
 }
 
 /** A site set up through a command stub bound to a local name (InitSite.localStub): at most "unresolved", saying so. */
@@ -839,7 +895,7 @@ function readFloor(r: Reading, facts: readonly FileFacts[], linkedFiles: Readonl
     // A file where the cross-file reading found no call, element or snippet of any shape holds none
     // the per-file reading could find: it resolves fewer callees (no import is followed), never others.
     if (!linkedFiles.has(f.file)) continue;
-    const resolver = createResolver(r.fs, { facts: (path) => (path === f.file ? f : null) }, { packageConstant: packageConstantLookup(r.kb), callbackGlobal: (callee, args, fn) => callbackGlobal(r.kb, callee, args, fn) });
+    const resolver = createResolver(r.fs, { facts: (path) => (path === f.file ? f : null) }, { packageConstant: packageConstantLookup(r.kb), callbackGlobal: (callee, args, fn) => callbackGlobal(r.kb, callee, args, fn), initCallbackInstance: (callee, argIndex, property, paramIndex, file) => initCallbackInstance(r.kb, callee, argIndex, property, paramIndex, file) });
     for (const init of readSites(local, [f], resolver).inits) {
       // A site recognised by name that the cross-file reading traced to its package is that
       // reading's (it knows the package and version the name alone cannot give).
@@ -897,15 +953,23 @@ export function runInventory(options: RunOptions): InventoryRun {
   // Bare specifiers that name a module of the target (an alias, a workspace package) are followed by
   // the cross-file reading only.
   const localModule = localModuleResolver(fs, walk.files);
-  const resolver = createResolver(fs, loader, { localModule, packageConstant: packageConstantLookup(kb), callbackGlobal: (callee, args, fn) => callbackGlobal(kb, callee, args, fn) });
+  const resolver = createResolver(fs, loader, { localModule, packageConstant: packageConstantLookup(kb), callbackGlobal: (callee, args, fn) => callbackGlobal(kb, callee, args, fn), initCallbackInstance: (callee, argIndex, property, paramIndex, file) => initCallbackInstance(kb, callee, argIndex, property, paramIndex, file) });
   const locks = buildLockfileIndex(fs, walk.files);
   notRead.push(...locks.problems);
   attachImportReader(fs, walk.files, importReader(loader));
+  // A test fixed in code around an import there is read as an init's own (the "appears switched off in code" gate);
+  // a name in a test there is read by the binding the resolver's scope finds where the test is written.
+  attachEntryFunctionReader(fs, walk.files, (file) => loader.facts(file), (file) => conditionFolder(resolver, file), (file) => (resolver instanceof StaticResolver ? resolver.index(file) : null));
   readImportersOfSdkModules(fs, walk.files, kb, loader, facts);
   // An environment helper imported from a module of the target: its body is read there (SH-001, U2-ZODDEFAULT).
   settleHelperDefaults(facts, (file) => loader.facts(file), (from, source) => (source.startsWith(".") ? resolveImportPath(fs, from, source) : localModule(from, source)));
   // Bundler entries written through values (path.resolve(__dirname, ...)) are read with the resolver.
-  const entries = findEntryPoints(fs, walk.files, kb, locks, (file) => bundlerEntryFiles(fs, file, loader.facts(file), resolver));
+  const entries = withDeclaredEntries(
+    findEntryPoints(fs, walk.files, kb, locks, (file) => bundlerEntryFiles(fs, file, loader.facts(file), resolver)),
+    (options.config.entries ?? []).map((e) => e.value),
+    options.config.file ?? CONFIG_FILE_NAME,
+    walk.files,
+  );
   // Positive evidence counts only from the init's own file or a file that one entry reaches together
   // with the init's file unconditionally, and never from a call under an environment or feature switch.
   const reach = createEvidenceReach(fs, walk.files, entries);
@@ -930,6 +994,7 @@ export function runInventory(options: RunOptions): InventoryRun {
     coversBySide: (site, file) => sides.select([{ id: site.id, at: site.location }], file, "call")?.covering.has(site.id) === true,
     sharesEntry: (initFile, file) => reach.countsFor(initFile, file),
     reachability,
+    entryHeld: (site) => entrySiteHeld(fs, walk.files, entries, site.location),
     // A script, snippet or loader delivery and an HTML page run in the browser; a package import where
     // the framework rows place its file (KbOption.onlyInBrowser).
     runsIn: (site) => (site.delivery !== "npm" || ["html", "template"].includes(kinds.get(site.location.file) ?? "") ? "browser" : sides.runsIn(site.location.file)),
@@ -1166,6 +1231,8 @@ export function runScanChecked(options: RunOptions, rules: readonly Rule[] = RUL
   const report: ScanReport = {
     tool: inv.tool,
     files: inv.files,
+    // Nothing can be shown to run: said first, in every output (the exit code is unchanged).
+    ...(entries.length === 0 && inv.inits.length > 0 ? { noEntryPoint: NO_ENTRY_POINT_NOTICE } : {}),
     vendors: inv.vendors,
     findings,
     filesNotRead: inv.filesNotRead,

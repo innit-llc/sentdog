@@ -414,6 +414,20 @@ export function matchCallShape(kb: KnowledgeBase, callee: CalleeRef, isNew: bool
 }
 
 /**
+ * The instance a function in an init's config is called with (InitShapeMatch `instanceCallbacks`),
+ * for the resolver (ResolverOptions.initCallbackInstance): the init call's callee without its method
+ * (`posthog.init` gives `posthog`), when the call matches a call shape of role init whose config is
+ * argument `argIndex` and which lists the property path and parameter; otherwise null.
+ */
+export function initCallbackInstance(kb: KnowledgeBase, callee: CalleeRef, argIndex: number, property: readonly string[], paramIndex: number, file: RelPath): CalleeRef | null {
+  if (callee.path.length < 2) return null;
+  const m = matchCallShape(kb, callee, false, file);
+  if (m === null || (m.match.role ?? "init") !== "init" || m.match.configArgIndex !== argIndex) return null;
+  const listed = (m.match.instanceCallbacks ?? []).some((c) => c.paramIndex === paramIndex && eqPath(c.property, property));
+  return listed ? { module: callee.module, path: callee.path.slice(0, -1) } : null;
+}
+
+/**
  * The shapes of other vendors matched beside the primary match at the same call
  * (InitShapeMatch.alongside: one call, two setups), one per vendor.
  */
@@ -1131,6 +1145,10 @@ export function findInitSites(facts: readonly FileFacts[], kb: KnowledgeBase, re
         if (exact && (!bound || bound.kind !== "param" || bound.node !== param)) return;
         const method = mp.path.join(".");
         if (!vp.laterMethods.has(method)) return;
+        // The resolver may read the parameter as the instance too (InitShapeMatch instanceCallbacks):
+        // that reading found the same call with no site; the call is this init's own chain, once.
+        const found = laters.findIndex((x) => x.node === n && x.site === null);
+        if (found >= 0) laters.splice(found, 1);
         laters.push({ vendor: c.ref.vendor, method, callee: { module: c.callee.module, path: [...c.callee.path.slice(0, -1), ...mp.path] }, file: c.file, ast: c.ast, node: n, site: c.key, enclosing: c.enclosing, chainFn: fn });
         return;
       });

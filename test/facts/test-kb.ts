@@ -51,9 +51,23 @@ const SENTRY_SHAPES: KbInitShape[] = [
   {
     id: "sentry-init",
     shape: "Sentry.init({ ... })",
-    importFrom: [...SENTRY_FRAMEWORKS, "@sentry/node"],
+    importFrom: [...SENTRY_FRAMEWORKS, "@sentry/node", "@sentry/nestjs", "@sentry/bun"],
     configArgIndex: 0,
     match: { kind: "call", exportPaths: [["init"]], globalPaths: [["Sentry", "init"]], configArgIndex: 0, keyArgIndex: null },
+  },
+  {
+    id: "sentry-electron-main-init",
+    shape: "Sentry.init({ ... }) imported from @sentry/electron/main",
+    importFrom: ["@sentry/electron/main"],
+    configArgIndex: 0,
+    match: { kind: "call", exportPaths: [["init"]], globalPaths: [], configArgIndex: 0, keyArgIndex: null },
+  },
+  {
+    id: "sentry-electron-renderer-init",
+    shape: "Sentry.init({ ... }) imported from @sentry/electron/renderer",
+    importFrom: ["@sentry/electron/renderer"],
+    configArgIndex: 0,
+    match: { kind: "call", exportPaths: [["init"]], globalPaths: [], configArgIndex: 0, keyArgIndex: null },
   },
   {
     id: "sentry-replay-integration",

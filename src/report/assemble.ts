@@ -52,6 +52,7 @@ import { redactEvidence } from "./redact.ts";
 import { classifyFile } from "../walk/walk.ts";
 import { compareLocations } from "../facts/ast.ts";
 import { spreadAlternatives } from "../resolve/resolve.ts";
+import { isRuntimeHeld } from "../reach/reach.ts";
 
 /**
  * Concerns whose defaults apply to nearly everyone: listed in the header, never reported as findings
@@ -594,8 +595,10 @@ export function buildFindings(input: BuildFindingsInput): Finding[] {
     // imported: reach does not apply to it, and it keeps its certainty.
     const deployKey = init === null && hit.concern === "key.embedded" && classifyFile(hit.location.file) === "deploy";
     // A call site tied to an init in another file reads its own file's reach (the tie already needs an
-    // entry that loads that file); the init's is shown beside it (AJ1 D2).
-    const callElsewhere = hit.callSite === true && init !== null && !deployKey && hit.location.file !== init.site.location.file;
+    // entry that loads that file); the init's is shown beside it (AJ1 D2). Not when the init itself is held
+    // because the function its entry's framework calls may never run it (isRuntimeHeld): then nothing the call
+    // records may be sent, and the init's reach, with its reason, decides.
+    const callElsewhere = hit.callSite === true && init !== null && !deployKey && hit.location.file !== init.site.location.file && !isRuntimeHeld(init.reachability);
     const callReach = callElsewhere ? (input.reach?.(hit.location.file) ?? null) : null;
     // A dotenv file a .gitignore lists may be a local copy that is never committed (WalkedFile.gitIgnored).
     const ignoredDeploy = deployKey && input.gitIgnored?.has(hit.location.file) === true;

@@ -19,8 +19,9 @@ import { project, projectAt } from "./helpers.ts";
 import { TEST_KB } from "./test-kb.ts";
 
 function describeSites(sites: readonly InitSite[]): string[] {
+  // A later call tied to no init (untiedCall) keeps its own site but is no init: only its later call.
   return sites.flatMap((s) => [
-    `init ${s.vendor} ${s.shapeId} ${s.location.file}:${s.location.startLine}`,
+    ...(s.untiedCall === true ? [] : [`init ${s.vendor} ${s.shapeId} ${s.location.file}:${s.location.startLine}`]),
     ...s.laterCalls.map((c) => `later ${c.method} ${c.location.file}:${c.location.startLine}`),
   ]);
 }

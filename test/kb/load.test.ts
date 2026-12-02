@@ -1,4 +1,4 @@
-// The bundled knowledge base: every imported vendor, sorted, with the oldest check date, loaded
+// The bundled knowledge base: every imported vendor, sorted, with the newest date a row was checked, loaded
 // from static imports (no file read, no fetch at run time).
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -18,8 +18,19 @@ describe("loadKnowledgeBase", () => {
     expect(ids).toEqual([...ids].sort());
   });
 
-  it("gives the oldest vendor check date", () => {
-    expect(kb.checked).toBe([...kb.vendors.map((v) => v.checked)].sort()[0]);
+  it("gives the newest date a row was checked: a vendor's check date, or a date a row's evidence was checked or retrieved", () => {
+    const dates: string[] = [];
+    const visit = (o: unknown, key: string | null): void => {
+      if (typeof o === "string" && (key === "checked" || key === "retrieved") && /^\d{4}-\d{2}-\d{2}$/.test(o)) dates.push(o);
+      else if (Array.isArray(o)) for (const x of o) visit(x, null);
+      else if (o !== null && typeof o === "object") for (const [k, v] of Object.entries(o)) visit(v, k);
+    };
+    for (const f of readdirSync(path.join(PACKAGE_ROOT, "kb")).filter((x) => x.endsWith(".json"))) visit(JSON.parse(readFileSync(path.join(PACKAGE_ROOT, "kb", f), "utf8")), null);
+    const newest = dates.sort().at(-1);
+    expect(newest).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(kb.checked).toBe(newest);
+    // Newer than every vendor's own check date when a later row was checked after it (the drafts' dates stay as written).
+    expect(kb.checked >= [...kb.vendors.map((v) => v.checked)].sort().at(-1)!).toBe(true);
   });
 
   it("returns the same object every time and the files as written", () => {

@@ -8,7 +8,7 @@
 //   spent fetching from the registry (target 1.5 s); median of 3, each with a new empty cache.
 // - scanTypical: `scan` of 5,000 synthetic files (20 MB, 2% initialise an SDK), median of 3 (target 3 s).
 // - scanWorst: the same with every file initialising an SDK, median of 3 (target 20 s).
-// - memory: the largest resident set size of the two scan runs; the worst case against MEMORY_LIMITS.maxRssMb
+// - memory: the largest resident set size of the two scan runs; the worst case against the running major's limit (rssLimitFor)
 //   (scripts/gen-synthetic.mjs; test/timing/memory.test.ts also checks the scan under MEMORY_LIMITS.heapCapMb).
 // The machine (Node version, platform, CPU count) is part of the record. Prints the record as JSON.
 
@@ -18,7 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { MEMORY_LIMITS, generateSynthetic } from "./gen-synthetic.mjs";
+import { generateSynthetic, rssLimitFor } from "./gen-synthetic.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { values } = parseArgs({ options: { work: { type: "string" }, out: { type: "string" }, runs: { type: "string" } }, strict: true });
@@ -100,13 +100,13 @@ const worst = path.join(work, "synthetic-all");
 record.trees = { typical: generateSynthetic(typical, { sdkShare: 0.02 }), worst: generateSynthetic(worst, { sdkShare: 1 }) };
 record.scanTypical = { targetMs: 3000, ...scanRuns(typical, "typical") };
 record.scanWorst = { targetMs: 20000, ...scanRuns(worst, "worst") };
-record.memory = { targetWorstMaxRssMb: MEMORY_LIMITS.maxRssMb, typicalMaxRssMb: record.scanTypical.maxRssMb, worstMaxRssMb: record.scanWorst.maxRssMb };
+record.memory = { targetWorstMaxRssMb: rssLimitFor().limitMb, typicalMaxRssMb: record.scanTypical.maxRssMb, worstMaxRssMb: record.scanWorst.maxRssMb };
 record.pass = {
   versionStart: record.versionStart.medianMs <= 150,
   npxStart: record.npxStart.medianMs <= 1500,
   scanTypical: record.scanTypical.medianMs <= 3000,
   scanWorst: record.scanWorst.medianMs <= 20000,
-  memory: record.memory.worstMaxRssMb <= MEMORY_LIMITS.maxRssMb,
+  memory: record.memory.worstMaxRssMb <= record.memory.targetWorstMaxRssMb,
 };
 
 rmSync(work, { recursive: true, force: true });

@@ -3,7 +3,8 @@
 //
 // Reports a call that sets profile fields on the user (a knowledge-base data call that carries user
 // traits) when a field is named as an email address, a person's name, a phone number or an IP
-// address. Names are matched as the name lists are (normalised exact = "code", looser = "heuristic"); a
+// address. Names are matched as the name lists are (normalised exact = "code", a key that ends as an
+// email address is named, such as `contactEmail`, = "unresolved", other looser = "heuristic"); a
 // looser hit must contain the listed word as a whole word of the name (`userName` yes, `zip` no), so
 // a short entry such as `ip` does not match inside unrelated words. One hit per call and certainty,
 // at the first matching key where it is written (a key in the call's own file first), with the call
@@ -35,7 +36,7 @@
 import { weakest } from "../effective/certainty.ts";
 import type { Certainty, KbFieldNames, KbReservedField, ResolvedValue, Rule, RuleHit, RuleInput, SourceLocation, TraitKind, VendorId } from "../types.ts";
 import { alternatives, callSiteHit, type DataCallSite, dataCallSites, firstKeyAt, holdsLoopChunk, shapeCertainty } from "./core.ts";
-import { EMAIL_NAMES, matchName, nameWords, normaliseName } from "./names.ts";
+import { EMAIL_NAMES, endsAsEmailName, matchName, nameWords, normaliseName } from "./names.ts";
 
 /** Profile field names that are direct identifiers (normalised: lower case, no "_" or "-"). */
 const TRAIT_NAMES: readonly string[] = [...EMAIL_NAMES, "name", "fullname", "firstname", "lastname", "displayname", "username", "phone", "phonenumber", "ip", "ipaddress"];
@@ -50,14 +51,21 @@ function vendorFieldKind(key: string, fields: KbFieldNames | undefined): TraitKi
   return null;
 }
 
+/** The certainty each kind of key match starts from. */
+const LEVEL: Readonly<Record<"exact" | "ends-as-email" | "heuristic", Certainty>> = { exact: "code", "ends-as-email": "unresolved", heuristic: "heuristic" };
+
 const KIND_WORDS: Readonly<Record<TraitKind, string>> = { email: "an email address", phone: "a phone number", name: "a person's name", ip: "an IP address" };
 
-function traitMatch(key: string, reserved: ReadonlyMap<string, KbReservedField>, fields?: KbFieldNames): "exact" | "heuristic" | null {
+/** How a key matches: exact (code), a name that ends as an email address is named (unresolved), or looser (heuristic). */
+type TraitMatch = "exact" | "ends-as-email" | "heuristic";
+
+function traitMatch(key: string, reserved: ReadonlyMap<string, KbReservedField>, fields?: KbFieldNames): TraitMatch | null {
   if (reserved.has(key)) return "exact";
   // A vendor's own short field name (`em`, `ph`) is a direct identifier only in that vendor's calls.
   if (vendorFieldKind(key, fields) !== null) return "exact";
   const m = matchName(key, TRAIT_NAMES);
   if (m === "exact") return m;
+  if (endsAsEmailName(key)) return "ends-as-email";
   if (m === "heuristic" && (nameWords(key).some((w) => TRAIT_WORDS.has(w)) || TRAIT_NAMES.includes(normaliseName(key)))) return m;
   return null;
 }
@@ -152,7 +160,7 @@ export const ID_002: Rule = {
       const reserved = reservedFields(input, d.site.vendor);
       // A (name, value) call that sets the field on what the SDK sends itself (KbCallFields.sets true).
       const collected = byName && d.call.fields?.sets !== true;
-      const found: { key: string; match: "exact" | "heuristic"; fixed: boolean; at: SourceLocation; tests: readonly KeyTest[]; call: SourceLocation }[] = [];
+      const found: { key: string; match: TraitMatch; fixed: boolean; at: SourceLocation; tests: readonly KeyTest[]; call: SourceLocation }[] = [];
       for (const u of unit) {
         for (const { key, value, at, tests } of byName ? namedKeys(u) : u.values.flatMap((v) => keysOf(v))) {
           const match = traitMatch(key, reserved, u.call.fields?.names);
@@ -165,12 +173,12 @@ export const ID_002: Rule = {
       // alone, it is a finding of its own at most "unresolved".
       const userFields = found.some((f) => !f.fixed);
       const fixedKeys = [...new Set(found.filter((f) => f.fixed).map((f) => f.key))].sort();
-      for (const [kind, fixed] of [["exact", false], ["heuristic", false], ["exact", true], ["heuristic", true]] as const) {
+      for (const [kind, fixed] of [["exact", false], ["ends-as-email", false], ["heuristic", false], ["exact", true], ["ends-as-email", true], ["heuristic", true]] as const) {
         if (fixed && userFields) continue;
         const of = found.filter((f) => f.match === kind && f.fixed === fixed);
         const keys = [...new Set(of.map((f) => f.key))].sort();
         if (keys.length === 0) continue;
-        let certainty: Certainty = shapeCertainty(d.call, kind === "exact" ? "code" : "heuristic");
+        let certainty: Certainty = shapeCertainty(d.call, LEVEL[kind]);
         const calls = [...new Set(of.map((f) => `${f.call.file}:${f.call.startLine}`))];
         const methods = [...new Set(unit.filter((u) => of.some((f) => f.call === u.site.location)).map((u) => u.site.method))];
         const verb = methods.length > 1 ? `${methods.join(" and ")} set` : `${methods[0] ?? d.site.method} sets`;
@@ -189,6 +197,7 @@ export const ID_002: Rule = {
         }
         const inferences: { text: string; certainty: Certainty }[] = [];
         if (kind === "heuristic") inferences.push({ text: `${keys.join(", ")} only looks like a direct identifier by its name`, certainty: "heuristic" });
+        if (kind === "ends-as-email") inferences.push({ text: `${keys.join(", ")} only looks like an email address by its name`, certainty: "unresolved" });
         if (fixed) {
           inferences.push({ text: `${keys.join(", ")} ${keys.length > 1 ? "are" : "is"} written as a fixed value in code, the same text for every user; whether the vendor replaces it with a user's data is not read`, certainty: "unresolved" });
           certainty = weakest(certainty, "unresolved");
@@ -212,7 +221,7 @@ export const ID_002: Rule = {
       }
       if (byName) continue;
       // Keys a member assignment may add before the call: reported where the key is written.
-      const possible = new Map<string, { key: string; at: SourceLocation; match: "exact" | "heuristic" }>();
+      const possible = new Map<string, { key: string; at: SourceLocation; match: TraitMatch }>();
       for (const v of d.values) {
         for (const { key, at } of possibleKeysOf(v)) {
           const match = traitMatch(key, reserved, d.call.fields?.names);
@@ -222,7 +231,7 @@ export const ID_002: Rule = {
       // One finding per call and kind of match, at the first assignment (keys assigned one by one are
       // one call's keys, not one finding each).
       const byAt = (a: { at: SourceLocation }, b: { at: SourceLocation }): number => (a.at.file < b.at.file ? -1 : a.at.file > b.at.file ? 1 : a.at.startLine - b.at.startLine || a.at.startColumn - b.at.startColumn);
-      for (const kind of ["exact", "heuristic"] as const) {
+      for (const kind of ["exact", "ends-as-email", "heuristic"] as const) {
         const group = [...possible.values()].filter((p) => p.match === kind).sort(byAt);
         const at = firstKeyAt(group.map((p) => p.at), d.site.location.file);
         if (at === undefined) continue;
@@ -232,8 +241,9 @@ export const ID_002: Rule = {
           { text: `${keys.join(", ")} ${keys.length > 1 ? "are" : "is"} assigned to the object before the call; whether that assignment runs first could not be proven`, certainty: "unresolved" },
         ];
         if (kind === "heuristic") inferences.push({ text: `${keys.join(", ")} only looks like a direct identifier by its name`, certainty: "heuristic" });
+        if (kind === "ends-as-email") inferences.push({ text: `${keys.join(", ")} only looks like an email address by its name`, certainty: "unresolved" });
         if (d.site.untracedImport !== undefined) inferences.push({ text: `SDK import not traced: the call is on an instance typed from ${d.site.untracedImport}`, certainty: "unresolved" });
-        const certainty = weakest(shapeCertainty(d.call, kind === "exact" ? "code" : "heuristic"), "unresolved");
+        const certainty = weakest(shapeCertainty(d.call, LEVEL[kind]), "unresolved");
         const hit = callSiteHit(this, d.site, certainty, { facts, inferences }, this.severity, input);
         out.push({ ...hit, certainty: weakest(hit.certainty, "unresolved"), location: at });
       }

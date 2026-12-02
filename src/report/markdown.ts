@@ -8,6 +8,8 @@
 //   the suppressed findings with each comment's reason and place, and the machine-applicable edits
 //   (one line per edit; findings that share one edit share the line). A suppressed finding's own
 //   edit is never offered: the comment accepts the setting it would change.
+// - A scan with no entry point (ScanReport.noEntryPoint) says so under the heading, as the terminal
+//   report's second line does.
 // - Text that comes from the scanned code or from a comment (paths, written values, reasons) is in
 //   code spans, so a comment can never turn into Markdown, HTML or a mention in the pull request.
 // - Deterministic: no time, no colour, no absolute path.
@@ -102,6 +104,7 @@ export function renderMarkdown(report: ScanReport, options: MarkdownOptions): st
   return [
     `### ${TOOL_NAME}: ${outcome} · exit ${options.exitCode}`,
     "",
+    ...(report.noEntryPoint === undefined ? [] : [`**${report.noEntryPoint}**`, ""]),
     `${fence}text`,
     `${body}${fence}`,
     "",

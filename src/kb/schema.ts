@@ -414,8 +414,9 @@ class Checker {
       const q = `${p}/${i}`;
       const o = this.obj(r, q);
       if (!o) return;
-      this.keys(o, q, ["versions", "anyOf", "status", "evidence", "notes", ...(withCopy ? ["copy", "parts"] : [])]);
+      this.keys(o, q, ["versions", "anyOf", "status", "evidence", "notes", "packages", ...(withCopy ? ["copy", "parts"] : [])]);
       this.range(o["versions"], `${q}/versions`);
+      if ("packages" in o) this.strArr(o["packages"], `${q}/packages`);
       const groups = this.arr(o["anyOf"], `${q}/anyOf`) ?? [];
       groups.forEach((g, j) => (this.arr(g, `${q}/anyOf/${j}`) ?? []).forEach((t, k) => this.configTest(t, `${q}/anyOf/${j}/${k}`)));
       if (withCopy && "copy" in o && o["copy"] !== "verbatim" && o["copy"] !== "filtered") this.add(`${q}/copy`, "must be verbatim or filtered");
@@ -469,7 +470,8 @@ function checkVendor(c: Checker, top: Obj): void {
     const p = `/packages/${i}`;
     const o = c.obj(v, p);
     if (!o) return;
-    c.keys(o, p, ["name", "role", "latest", "linesChecked", "weeklyDownloads", "notes"]);
+    c.keys(o, p, ["name", "role", "latest", "linesChecked", "weeklyDownloads", "notes", "versionLine"]);
+    if (o["versionLine"] !== undefined && o["versionLine"] !== "own") c.add(`${p}/versionLine`, 'must be "own" when present');
     c.str(o["name"], `${p}/name`, { nonEmpty: true });
     if (typeof o["role"] !== "string" || !ROLES.has(o["role"])) c.add(`${p}/role`, "must be entry, integration, internal or wrapper");
     c.str(o["latest"], `${p}/latest`, { nonEmpty: true });
@@ -853,7 +855,7 @@ function checkVendor(c: Checker, top: Obj): void {
       const p = `/${key}/${i}`;
       const o = c.obj(v, p);
       if (!o) return;
-      c.keys(o, p, ["framework", "files", "status", "evidence", "notes", "side", "directives", "loadedBy", "requires", "condition"]);
+      c.keys(o, p, ["framework", "files", "status", "evidence", "notes", "side", "directives", "loadedBy", "entryFunction", "runtimes", "requires", "condition"]);
       c.str(o["framework"], `${p}/framework`, { nonEmpty: true });
       c.strArr(o["files"], `${p}/files`);
       c.status(o, p);
@@ -868,6 +870,48 @@ function checkVendor(c: Checker, top: Obj): void {
         }
       }
       if ("loadedBy" in o && !["framework", "sdk", "user"].includes(o["loadedBy"] as string)) c.add(`${p}/loadedBy`, "must be framework, sdk or user");
+      if ("entryFunction" in o) {
+        c.str(o["entryFunction"], `${p}/entryFunction`, { nonEmpty: true });
+        if (typeof o["entryFunction"] === "string" && !/^[A-Za-z_$][\w$]*$/.test(o["entryFunction"])) c.add(`${p}/entryFunction`, "must be a function name");
+        if ((o["loadedBy"] ?? (key === "frameworkEntries" ? "framework" : "user")) !== "framework") c.add(`${p}/entryFunction`, "only on a row the framework loads (loadedBy framework)");
+      }
+      if ("runtimes" in o) {
+        if (!("entryFunction" in o)) c.add(`${p}/runtimes`, "only with entryFunction");
+        const r = c.obj(o["runtimes"], `${p}/runtimes`);
+        if (r !== null) {
+          c.keys(r, `${p}/runtimes`, ["env", "values", "needEntry"]);
+          if (c.str(r["env"], `${p}/runtimes/env`, { nonEmpty: true }) !== null && !/^[A-Za-z_][\w]*$/.test(r["env"] as string)) c.add(`${p}/runtimes/env`, "must be an environment variable name");
+          c.strArr(r["values"], `${p}/runtimes/values`);
+          const values = Array.isArray(r["values"]) ? (r["values"] as unknown[]) : [];
+          if (values.length < 2) c.add(`${p}/runtimes/values`, "must name at least two runtimes");
+          const need = c.arr(r["needEntry"], `${p}/runtimes/needEntry`) ?? [];
+          if (need.length === 0 || need.length >= values.length) c.add(`${p}/runtimes/needEntry`, "must name at least one runtime and leave at least one that always runs");
+          need.forEach((x, j) => {
+            const q = `${p}/runtimes/needEntry/${j}`;
+            const e = c.obj(x, q);
+            if (e === null) return;
+            c.keys(e, q, ["value", "files", "runtimeExports", "leaveWith"]);
+            if (c.str(e["value"], `${q}/value`, { nonEmpty: true }) !== null && !values.includes(e["value"])) c.add(`${q}/value`, "must be one of values");
+            c.strArr(e["files"], `${q}/files`);
+            const onIt = c.strArr(e["runtimeExports"], `${q}/runtimeExports`) ?? [];
+            if ("leaveWith" in e) {
+              const l = c.obj(e["leaveWith"], `${q}/leaveWith`);
+              if (l !== null) {
+                c.keys(l, `${q}/leaveWith`, ["runtimes", "honoured", "ignored"]);
+                const off = c.strArr(l["runtimes"], `${q}/leaveWith/runtimes`) ?? [];
+                if (off.length === 0) c.add(`${q}/leaveWith/runtimes`, "must not be empty");
+                if (off.some((v) => v === e["value"] || onIt.includes(v))) c.add(`${q}/leaveWith/runtimes`, "must not name the entry's runtime or a value of runtimeExports");
+                for (const k of ["honoured", "ignored"]) {
+                  if (k === "ignored" && !(k in l)) continue;
+                  const conds = c.arr(l[k], `${q}/leaveWith/${k}`) ?? [];
+                  if (conds.length === 0) c.add(`${q}/leaveWith/${k}`, "must not be empty");
+                  conds.forEach((x, m) => checkFileCondition(c, x, `${q}/leaveWith/${k}/${m}`));
+                }
+              }
+            }
+          });
+        }
+      }
       if ("requires" in o) (c.arr(o["requires"], `${p}/requires`) ?? []).forEach((x, j) => checkFileCondition(c, x, `${p}/requires/${j}`));
       c.optStr(o, "condition", p);
     });
@@ -1173,7 +1217,7 @@ function checkMatch(c: Checker, v: unknown, p: string): void {
   switch (o["kind"]) {
     case "call":
     case "new":
-      c.keys(o, p, ["kind", "exportPaths", "globalPaths", "configArgIndex", "keyArgIndex", "role", "files", "unlessFiles", "unlessConfigKeys", "whenConfigKeys", "concerns", "onlyConfigKeys", "governs", "integrationsAt", "recorderOnlyWithConfigKeys", "alongside", "eitherSide", "needsDependency", "addedByInit", "instanceId", "instancesArgIndex"]);
+      c.keys(o, p, ["kind", "exportPaths", "globalPaths", "configArgIndex", "keyArgIndex", "role", "files", "unlessFiles", "unlessConfigKeys", "whenConfigKeys", "concerns", "onlyConfigKeys", "governs", "integrationsAt", "recorderOnlyWithConfigKeys", "alongside", "eitherSide", "needsDependency", "pairs", "addedByInit", "instanceId", "instancesArgIndex", "instanceCallbacks"]);
       if ("instanceId" in o) {
         const x = c.obj(o["instanceId"], `${p}/instanceId`);
         if (x) {
@@ -1182,10 +1226,40 @@ function checkMatch(c: Checker, v: unknown, p: string): void {
           c.strArr(x["property"], `${p}/instanceId/property`);
         }
       }
+      if ("instanceCallbacks" in o) {
+        const list = c.arr(o["instanceCallbacks"], `${p}/instanceCallbacks`) ?? [];
+        if (o["kind"] !== "call" || (o["role"] ?? "init") !== "init" || list.length === 0) c.add(`${p}/instanceCallbacks`, "must list at least one callback, on a call shape of role init");
+        list.forEach((raw, i) => {
+          const q = `${p}/instanceCallbacks/${i}`;
+          const x = c.obj(raw, q);
+          if (x === null) return;
+          c.keys(x, q, ["property", "paramIndex", "evidence"]);
+          if ((c.strArr(x["property"], `${q}/property`) ?? []).length === 0) c.add(`${q}/property`, "must be a non-empty property path");
+          if (!Number.isInteger(x["paramIndex"]) || (x["paramIndex"] as number) < 0) c.add(`${q}/paramIndex`, "must be a non-negative integer");
+          const ev = c.arr(x["evidence"], `${q}/evidence`) ?? [];
+          if (ev.length === 0) c.add(`${q}/evidence`, "must hold the evidence that the SDK calls the function with its instance");
+          ev.forEach((e, j) => c.evidence(e, `${q}/evidence/${j}`));
+        });
+      }
       if ("instancesArgIndex" in o && (!Number.isInteger(o["instancesArgIndex"]) || (o["instancesArgIndex"] as number) < 0 || o["role"] !== "later")) c.add(`${p}/instancesArgIndex`, "must be a non-negative integer, on a role later shape");
       recorderKeys(c, o, p);
       if ("alongside" in o && o["alongside"] !== true) c.add(`${p}/alongside`, "must be true when present");
       for (const k of ["eitherSide", "needsDependency"]) if (k in o && ((c.strArr(o[k], `${p}/${k}`) ?? []).length === 0 || (o[k] as unknown[]).some((x) => x === ""))) c.add(`${p}/${k}`, "must list at least one non-empty package name");
+      if ("pairs" in o) {
+        const names = Array.isArray(o["needsDependency"]) ? (o["needsDependency"] as unknown[]) : [];
+        const list = c.arr(o["pairs"], `${p}/pairs`) ?? [];
+        if (list.length === 0) c.add(`${p}/pairs`, "must list at least one row, beside needsDependency");
+        list.forEach((raw, i) => {
+          const q = `${p}/pairs/${i}`;
+          const x = c.obj(raw, q);
+          if (x === null) return;
+          c.keys(x, q, ["dependency", "sdkVersions", "versions", "status", "evidence", "notes"]);
+          if (!names.includes(x["dependency"])) c.add(`${q}/dependency`, "must be a name of needsDependency");
+          c.range(x["sdkVersions"], `${q}/sdkVersions`);
+          c.range(x["versions"], `${q}/versions`);
+          c.status(x, q);
+        });
+      }
       if ("concerns" in o) {
         const cs = c.strArr(o["concerns"], `${p}/concerns`) ?? [];
         if (cs.length === 0) c.add(`${p}/concerns`, "must not be empty");

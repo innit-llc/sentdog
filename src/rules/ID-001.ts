@@ -3,7 +3,8 @@
 //
 // Reports a call that identifies the user (a knowledge-base data call that carries the user id)
 // when the id is an expression whose last name is on the email-name list: exact after normalising is
-// "code", a looser hit "heuristic". Never matched: a function call's result (`sha256(user.email)`),
+// "code"; a name that ends as an email address is named (`newEmail`, names.ts endsAsEmailName) is
+// "unresolved"; any other looser hit "heuristic". Never matched: a function call's result (`sha256(user.email)`),
 // a template, a literal, plural and count forms, and the variable of a `for await` loop.
 //
 // The calls and their argument positions are vendor facts: they come from the knowledge base field
@@ -14,14 +15,24 @@
 
 import type { Certainty, ResolvedValue, Rule, RuleHit, RuleInput } from "../types.ts";
 import { alternatives, callSiteHit, dataCallSites, firstKeyAt, isLoopChunk, shapeCertainty } from "./core.ts";
-import { EMAIL_NAMES, matchName, type NameMatch, valuePath } from "./names.ts";
+import { matchEmailName, matchName, type NameMatch, valuePath } from "./names.ts";
 
 /** A name's match against a list, with a for-await variable never matched. */
 export function matchValueName(input: Pick<RuleInput, "facts">, value: ResolvedValue, list: readonly string[]): { name: string; match: NameMatch } | null {
+  const m = matchValueWith(input, value, (name) => matchName(name, list));
+  return m === null ? null : { name: m.name, match: m.match as NameMatch };
+}
+
+/** As matchValueName, with the email names' own match (names.ts matchEmailName). */
+function matchValueEmail(input: Pick<RuleInput, "facts">, value: ResolvedValue): { name: string; match: NameMatch | "ends-as-email" } | null {
+  return matchValueWith(input, value, matchEmailName);
+}
+
+function matchValueWith<M extends string>(input: Pick<RuleInput, "facts">, value: ResolvedValue, matcher: (name: string) => M | null): { name: string; match: M } | null {
   const path = valuePath(value);
   if (path === null || path.length === 0) return null;
   const name = path[path.length - 1] as string;
-  const match = matchName(name, list);
+  const match = matcher(name);
   if (match === null) return null;
   if (isLoopChunk(input, path[0] as string, value)) return null;
   return { name: path.join("."), match };
@@ -44,16 +55,21 @@ export const ID_001: Rule = {
       const found = d.values
         .flatMap(alternatives)
         .map((v) => {
-          const m = matchValueName(input, v, EMAIL_NAMES);
+          const m = matchValueEmail(input, v);
           return m === null ? null : { ...m, at: v.origin.at };
         })
         .filter((m) => m !== null);
       if (found.length === 0) continue;
+      // The strongest kind of match decides: an exact name (code), a name that ends as an email
+      // address is named (unresolved: shown to check), else a looser one (heuristic).
       const exact = found.filter((m) => m.match === "exact");
-      const certainty: Certainty = shapeCertainty(d.call, exact.length > 0 ? "code" : "heuristic");
-      const names = [...new Set((exact.length > 0 ? exact : found).map((m) => m.name))].sort();
+      const ending = found.filter((m) => m.match === "ends-as-email");
+      const level = exact.length > 0 ? "exact" : ending.length > 0 ? "ends-as-email" : "heuristic";
+      const certainty: Certainty = shapeCertainty(d.call, level === "exact" ? "code" : level === "ends-as-email" ? "unresolved" : "heuristic");
+      const chosen = exact.length > 0 ? exact : ending.length > 0 ? ending : found;
+      const names = [...new Set(chosen.map((m) => m.name))].sort();
       const facts = [`${d.site.method} is called with ${names.join(", ")} as the user identifier at ${d.site.location.file}:${d.site.location.startLine}`];
-      const inferences = exact.length > 0 ? [] : [{ text: `${names.join(", ")} only looks like an email address by its name`, certainty: "heuristic" as Certainty }];
+      const inferences = level === "exact" ? [] : [{ text: `${names.join(", ")} only looks like an email address by its name`, certainty: (level === "ends-as-email" ? "unresolved" : "heuristic") as Certainty }];
       if (d.call.status === "unverified") inferences.push({ text: `The knowledge base has not verified that ${d.call.method} takes the user identifier here`, certainty: "unresolved" });
       // An identifier the SDK hashes before sending (KbDataCall.sentAs) reaches the vendor only as its
       // hash: a note, not a warning (an unsalted hash of an email address is still linkable).
@@ -61,7 +77,7 @@ export const ID_001: Rule = {
       if (hashed) facts.push(`The SDK sends the unsalted SHA-256 hash of the identifier, computed in the browser, not the value itself`);
       // The finding sits at the written value (findings sit at the written value's line; corpus
       // convention C1), the call's own file first, as ID-002 and ER-003 place theirs.
-      const at = firstKeyAt((exact.length > 0 ? exact : found).map((m) => m.at), d.site.location.file) ?? d.site.location;
+      const at = firstKeyAt(chosen.map((m) => m.at), d.site.location.file) ?? d.site.location;
       // The call that sends it, when the identifier is written elsewhere: a second location (SARIF relatedLocations).
       const call = d.site.location;
       const apart = at.file !== call.file || at.startLine !== call.startLine;

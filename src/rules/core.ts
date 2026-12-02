@@ -1027,6 +1027,8 @@ export function whenRows(option: KbOption | undefined, field: "exposedWhen" | "h
 
 /** The version an init's options are read against (the init package's own version first). */
 export function initVersion(init: ResolvedInit): string | null {
+  // A package on its own version line (KbLookupKey.ownLine): the rows read here name no package.
+  if (init.key.ownLine === true) return null;
   return init.key.initVersion?.version ?? init.version?.version ?? null;
 }
 
@@ -1036,9 +1038,13 @@ export function initVersion(init: ResolvedInit): string | null {
  * groups is how the knowledge base says a value does nothing in its versions.
  */
 export function rowFor(rows: readonly KbWhenRow[], init: ResolvedInit): { row: KbWhenRow | null; known: boolean } {
-  const v = initVersion(init);
+  // Rows that name packages apply at those packages' own version; the others never at a package on
+  // its own version line (KbLookupKey.ownLine).
+  const pkg = init.key.defaultsPackage;
+  const own = rows.filter((r) => r.packages !== undefined && pkg !== null && r.packages.includes(pkg));
+  const v = own.length > 0 ? (init.key.version?.version ?? null) : initVersion(init);
   if (v === null) return { row: null, known: false };
-  for (const r of rows) {
+  for (const r of own.length > 0 ? own : rows.filter((r) => r.packages === undefined)) {
     const s = satisfies(v, r.versions);
     if (s === null) return { row: null, known: false };
     // An unverified row never decides: the version is then not known to the knowledge base.

@@ -1,7 +1,15 @@
 // Words the reports use for states, certainties and vendors. English only, no legal-conclusion words;
 // the certainty labels are the words shown in brackets.
 
+import { CONFIG_FILE_NAME } from "../name.ts";
 import type { Certainty, Concern, Destination, PackageVersion, SettingState, Severity, VendorId, VendorSummary } from "../types.ts";
+
+/**
+ * Said at the top of every output of a scan that found an SDK set up in code but no entry point at all
+ * (ScanReport.noEntryPoint): no file can be shown to run, so no finding in code fails CI. The one place
+ * this sentence is written.
+ */
+export const NO_ENTRY_POINT_NOTICE = `No entry point found: findings in code are shown to check and do not fail CI. Name your app's entry files in ${CONFIG_FILE_NAME} "entries".`;
 
 /** The label shown in brackets after a finding or a setting. */
 export function certaintyLabel(c: Certainty, checked: string | null = null): string {

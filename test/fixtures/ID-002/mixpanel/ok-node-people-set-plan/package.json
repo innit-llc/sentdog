@@ -1,0 +1,8 @@
+{
+  "name": "service",
+  "private": true,
+  "main": "src/index.ts",
+  "dependencies": {
+    "mixpanel": "0.25.0"
+  }
+}

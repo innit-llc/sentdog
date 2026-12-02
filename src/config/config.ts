@@ -4,6 +4,9 @@
 // - loadConfig reads `--config <file>` when given (the one file outside the target the tool may
 //   read, because the user named it), else CONFIG_FILE_NAME in the target root when present.
 // - Unknown keys and wrong types throw ConfigError (exit 2). Each declared value keeps its line.
+// - `entries` names the app's entry files, relative to the target root (also when --config names a
+//   file elsewhere). Each must be a file inside the target: a path that leaves it (`..`, an absolute
+//   path, a link that resolves outside) or one that does not exist is a ConfigError (exit 2).
 // - validateDeclaredDashboard checks `declared.dashboard` against the knowledge base: a vendor it
 //   knows, and a setting the dashboard can set (an option id with dashboard.canSet).
 //
@@ -14,7 +17,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ConfigError } from "../errors.ts";
 import { CONFIG_FILE_NAME } from "../name.ts";
-import type { Declared, KnowledgeBase, Severity, TargetFs, ToolConfig } from "../types.ts";
+import type { Declared, KnowledgeBase, RelPath, Severity, TargetFs, ToolConfig } from "../types.ts";
 
 /** The configuration used when there is no file. */
 export function defaultConfig(): ToolConfig {
@@ -183,7 +186,7 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
   };
   const config = defaultConfig();
   const top = objectEntries(root, "the configuration", err);
-  only(top, ["include", "exclude", "declared", "rules", "experimental"], "the configuration", err);
+  only(top, ["include", "exclude", "entries", "declared", "rules", "experimental"], "the configuration", err);
   const declared: {
     distribution: Declared<"saas" | "self-hosted" | "both"> | null;
     consentRequired: Declared<boolean> | null;
@@ -195,8 +198,13 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
   let include: string[] = [];
   let exclude: string[] = [];
   let experimental = false;
+  let entries: Declared<RelPath>[] | null = null;
   for (const { key, value } of top) {
     if (key === "include") include = stringList(value, '"include"', err);
+    else if (key === "entries") {
+      stringList(value, '"entries"', err);
+      entries = (value as { items: { value: string; line: number }[] }).items.map((x) => ({ value: entryPath(x.value, x.line, err), line: x.line }));
+    }
     else if (key === "exclude") exclude = stringList(value, '"exclude"', err);
     else if (key === "experimental") {
       if (value.kind !== "boolean") err(value.line, '"experimental" must be true or false');
@@ -237,7 +245,28 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
       }
     }
   }
-  return { ...config, file: displayPath, include, exclude, declared, rules, experimental };
+  return { ...config, file: displayPath, include, exclude, declared, rules, experimental, ...(entries === null ? {} : { entries }) };
+}
+
+/** An entry as written, made target-relative and POSIX (`./` and `a/../` folded); one that leaves the target is an error. */
+function entryPath(written: string, line: number, err: (line: number, message: string) => never): RelPath {
+  const slashes = written.replace(/\\/g, "/");
+  if (slashes.trim() === "") return err(line, '"entries" must name files, not an empty text');
+  if (path.posix.isAbsolute(slashes) || path.win32.isAbsolute(written)) return err(line, '"entries" names an absolute path; name each entry relative to the target');
+  const norm = path.posix.normalize(slashes).replace(/\/+$/, "");
+  if (norm === ".." || norm.startsWith("../") || norm === ".") return err(line, `"entries": "${written}" is outside the target`);
+  return norm;
+}
+
+/** Every declared entry is a file inside the target (a link that resolves outside it is refused). */
+function checkEntries(fs: TargetFs, config: ToolConfig): void {
+  const file = config.file ?? CONFIG_FILE_NAME;
+  for (const e of config.entries ?? []) {
+    if (fs.readBytes(e.value) !== null) continue;
+    const why = fs.refusal(e.value);
+    if (why === "outside-target") throw new ConfigError(file, e.line, `"entries": "${e.value}" is outside the target`);
+    throw new ConfigError(file, e.line, fs.exists(e.value) ? `"entries": "${e.value}" is not a file that can be read` : `"entries": "${e.value}" does not exist in the target`);
+  }
 }
 
 function parseConfigText(text: string, displayPath: string): ToolConfig {
@@ -260,7 +289,7 @@ export function loadConfig(fs: TargetFs, explicitPath: string | null): ToolConfi
       if (refusal !== "outside-target" && refusal !== "not-utf8" && !fs.exists(CONFIG_FILE_NAME)) return defaultConfig();
       throw new ConfigError(CONFIG_FILE_NAME, null, `could not be read (${fs.refusal(CONFIG_FILE_NAME) ?? "unreadable"})`);
     }
-    return parseConfigText(text, CONFIG_FILE_NAME);
+    return checked(fs, parseConfigText(text, CONFIG_FILE_NAME));
   }
   const rel = path.relative(fs.root, explicitPath);
   const inside = rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
@@ -275,7 +304,12 @@ export function loadConfig(fs: TargetFs, explicitPath: string | null): ToolConfi
     }
   }
   if (text === null) throw new ConfigError(display, null, "could not be read");
-  return parseConfigText(text, display);
+  return checked(fs, parseConfigText(text, display));
+}
+
+function checked(fs: TargetFs, config: ToolConfig): ToolConfig {
+  checkEntries(fs, config);
+  return config;
 }
 
 /** Every declared dashboard setting names a knowledge-base vendor and a setting its dashboard can set. */

@@ -1,0 +1,8 @@
+{
+  "name": "api",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "@sentry/nestjs": "10.20.0"
+  }
+}

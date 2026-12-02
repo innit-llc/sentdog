@@ -1,7 +1,8 @@
 // Stage 10: is the file actually used.
 //
 // Contract:
-// - Entry points: package.json main / module / browser / exports / bin, <script src> in HTML,
+// - Entry points: the configuration file's `entries` (added by the pipeline, withDeclaredEntries),
+//   package.json main / module / browser / exports / bin, <script src> in HTML,
 //   webpack and Vite `entry` / `input`, Angular's angular.json build entry, and the knowledge
 //   base's frameworkEntries / frameworkInitFiles (matched by name and position, relative to the
 //   directory of a package.json that declares the framework's package, or whose workspace root
@@ -27,6 +28,34 @@
 //   `fixtures/` on a sports site) is "not reached" and its findings drop to "could not resolve":
 //   lowered and shown, never hidden.
 // - Every machine condition of a row has three answers; an undecided one never makes the row count.
+// - A dynamic import never reaches a file, with one exception the knowledge base declares: a
+//   framework row's `entryFunction` (Next.js `instrumentation.*` and its `register`), where a dynamic
+//   import of a literal path written in that exported function's own body (not in a function inside
+//   it) loads with the entry. The file it imports is reached, and the conditions around the import
+//   (the function itself and every test above it) are the conditions of what runs there
+//   (entryCallOf). A `require()` of a literal path there is read the same way (the framework's own
+//   example of `register` uses it); a computed path, or an import elsewhere in the file, stays a
+//   conditional edge. With the row's `runtimes` (Next.js: `process.env.NEXT_RUNTIME`, "nodejs" or
+//   "edge"), one bound decides what the reading of `register` may change, so that a form it does not read
+//   gives what a scan that reads nothing of `register` gives:
+//   - A file `register` imports is reached only when every test and exit on the import's path is read as
+//     letting it run on a runtime the app uses: a literal runtime test (Edge only with an Edge entry: a
+//     `middleware.*` whose `config` does not choose another runtime, or a source file with `export const runtime =
+//     "edge"`; a runtime is read only from `export const`), another environment variable (directly or through a name
+//     bound to it), a constant read as
+//     true. Any other test leaves the file "unknown", the reason naming the test, or saying that its settings
+//     appear switched off where a test is read as fixed off.
+//   - A setup, or a call tied to one, is lowered only by a test read as reading the runtime (directly,
+//     through a name bound from it, a switch on it, a call of a function of the file that reads it) or as
+//     fixed off: on the Edge branch, or under such a test not decided, in an app with no Edge entry. A test
+//     on a member, a call, a parameter or a name not traced to the runtime changes nothing. A name is read
+//     by the binding visible where the test is written (the resolver's scope).
+//   - A setup whose own path in its file is read as running only on Edge (Node.js and the browser ruled out
+//     by the runtime) is held, wherever it is written and however `register` is exported (entrySiteHeld): in
+//     `register`'s path, when the app of the instrumentation file shows no Edge entry; from the top of its file,
+//     only when no project of the target shows one (folders cannot tell which app loads a file).
+//   A switch on the runtime before the code is read per value, by the case it jumps to. A test fixed in code
+//   around a reached import is read into its conditions (the pipeline's fold), as an init's own are.
 
 import { isExampleLikePath, isTestLikePath, projectLayout, type ProjectLayout } from "../walk/test-like.ts";
 import { scriptRunsAtLoad } from "../extract/extract.ts";
@@ -35,16 +64,21 @@ import { buildLockfileIndex } from "../version/lockfile.ts";
 import { satisfies } from "../version/semver.ts";
 import { resolvePackageVersion } from "../version/version.ts";
 import { globToRegExp } from "../effective/value.ts";
-import type { Node as BabelNode } from "@babel/types";
-import { walk } from "../facts/ast.ts";
+import type { File as BabelFile, Node as BabelNode } from "@babel/types";
+import { envObject, envRead, isFunctionNode, locOf, pathTo, staticString, textOf, unwrap, walk } from "../facts/ast.ts";
+import type { Binding } from "../resolve/scope.ts";
+import { EXITS, enclosingConditions, statementList, type ConditionFold } from "../facts/conditions.ts";
 import type { Follow, UseReader } from "../facts/uses.ts";
 import type {
+  ConditionFact,
   EntryKind,
   EntryPoint,
   FileCondition,
   FileFacts,
   InitRuntime,
+  KbEntryRuntimes,
   KbFrameworkFiles,
+  KbRuntimeEntry,
   KnowledgeBase,
   LockfileIndex,
   Reachability,
@@ -137,6 +171,7 @@ const ENTRY_KIND_ORDER: readonly EntryKind[] = [
   "html-script",
   "html-page",
   "bundler-entry",
+  "config-entry",
   "framework-entry",
   "framework-init-file",
 ];
@@ -594,7 +629,7 @@ function allHold(ctx: ConditionContext, conds: readonly FileCondition[]): boolea
  * The side (the KB row's `side`) and the project directory of each entry a framework row made. Kept
  * beside the entry, not on it: an EntryPoint is written in the report as it is.
  */
-const FRAMEWORK_ENTRY = new WeakMap<EntryPoint, { side: "client" | "server" | "both" | "edge" | null; root: RelPath; directives?: Readonly<Record<string, "client" | "server">> }>();
+const FRAMEWORK_ENTRY = new WeakMap<EntryPoint, { side: "client" | "server" | "both" | "edge" | null; root: RelPath; directives?: Readonly<Record<string, "client" | "server">>; entryFunction?: string; runtimes?: KbEntryRuntimes }>();
 
 function frameworkEntries(fs: TargetFs, files: readonly WalkedFile[], kb: KnowledgeBase, locks: LockfileIndex | undefined): EntryPoint[] {
   const roots = projectRoots(fs, files);
@@ -616,13 +651,31 @@ function frameworkEntries(fs: TargetFs, files: readonly WalkedFile[], kb: Knowle
       const globs = row.files.map(globToRegExp);
       for (const root of roots) {
         if (!packages.some((p) => declaringPackageJson(root, p) !== null)) continue;
+        if (row.entryFunction !== undefined && row.runtimes !== undefined) {
+          // How a project of the framework, whatever its version, reads a condition (KbRuntimeEntry.leaveWith), asked only when a file sets its runtime.
+          const readers = PROJECT_CONDITIONS.get(files) ?? new Map<RelPath, (conds: readonly FileCondition[]) => boolean | null>();
+          const ctx: ConditionContext = { fs, files, root, locks: lockIndex };
+          if (!readers.has(root.dir)) readers.set(root.dir, (conds) => allHold(ctx, conds));
+          PROJECT_CONDITIONS.set(files, readers);
+        }
         if (row.requires !== undefined && allHold({ fs, files, root, locks: lockIndex }, row.requires) !== true) continue;
+        if (row.entryFunction !== undefined && row.runtimes !== undefined) {
+          const apps = RUNTIME_APPS.get(files) ?? [];
+          if (!apps.some((a) => a.root === root.dir)) apps.push({ root: root.dir, runtimes: row.runtimes });
+          RUNTIME_APPS.set(files, apps);
+        }
         for (const f of filesUnder(sources, root.dir)) {
           const rel = relativeTo(root.dir, f.path);
           // The whole path from the scan root, not only the part below the app's package.json.
           if (rel === null || testLikeOf(files)(f.path) || !globs.some((g) => g.test(rel))) continue;
           const entry: EntryPoint = { file: f.path, kind, declaredIn: row.framework };
-          FRAMEWORK_ENTRY.set(entry, { side: row.side ?? null, root: root.dir, ...(row.directives === undefined ? {} : { directives: row.directives }) });
+          FRAMEWORK_ENTRY.set(entry, {
+            side: row.side ?? null,
+            root: root.dir,
+            ...(row.directives === undefined ? {} : { directives: row.directives }),
+            ...(row.entryFunction === undefined ? {} : { entryFunction: row.entryFunction }),
+            ...(row.runtimes === undefined ? {} : { runtimes: row.runtimes }),
+          });
           out.push(entry);
         }
       }
@@ -794,6 +847,21 @@ export function findEntryPoints(fs: TargetFs, files: readonly WalkedFile[], kb: 
   });
 }
 
+/**
+ * The entries the configuration file declares (`entries`), added to those found in the target: each
+ * is an entry as a found one is (a test-like file is none), in the same order and without duplicates.
+ */
+export function withDeclaredEntries(found: readonly EntryPoint[], declared: readonly RelPath[], declaredIn: string, files: readonly WalkedFile[]): EntryPoint[] {
+  const seen = new Set<string>();
+  return [...found, ...declared.map((file): EntryPoint => ({ file, kind: "config-entry", declaredIn }))].sort(compareEntries).filter((e) => {
+    if (testLikeOf(files)(e.file)) return false;
+    const k = `${e.file}\0${e.kind}\0${e.declaredIn}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 // ---------------------------------------------------------------------------------------------
 // The backward walk
 
@@ -807,6 +875,8 @@ interface Alias {
 
 interface ReachIndex {
   fs: TargetFs;
+  /** The walk the index was built for (its framework projects: PROJECT_CONDITIONS). */
+  files: readonly WalkedFile[];
   walked: ReadonlySet<RelPath>;
   sources: readonly WalkedFile[];
   js: Map<RelPath, string | null>;
@@ -825,6 +895,1136 @@ interface ReachIndex {
   requireAt?: Map<RelPath, Map<RelPath, SourceLocation>>;
   /** Every import specifier of every source, by its last segment (built once; see importersOf). */
   bySegment?: Map<string, { order: number; file: RelPath; spec: string }[]>;
+  /** The facts of a file, for the dynamic imports of an entry function (attachEntryFunctionReader). */
+  factsOf?: (file: RelPath) => FileFacts | null;
+  /** Per entry file and function: each file its body imports dynamically, with the first such import. */
+  entryCalls?: Map<string, Map<RelPath, EntryCall>>;
+  /**
+   * Per entry file and function: each file its body imports only on runtimes the project shows no entry
+   * for (KbFrameworkFiles.runtimes), with why; never a file of entryCalls.
+   */
+  entryCallsHeld?: Map<string, Map<RelPath, { why: string; lowers: boolean }>>;
+  /** The walk's test-like predicate (set with the entry function reader). */
+  testLike?: (path: RelPath) => boolean;
+  /** Whether a project shows an entry on a runtime, per project directory and runtime (runtimeEntryRead). */
+  runtimeEntries?: Map<string, RuntimeEntryRead>;
+  /** Per entry file and function name: the functions the entry exports under that name (registerFunctions). */
+  registerFns?: Map<string, readonly RegisterFunction[]>;
+  /** Reads a test of a file as a value fixed in code (conditionFolder), for the conditions of an entry function's imports. */
+  foldOf?: (file: RelPath) => ConditionFold;
+  /** A file's names as the resolver scopes them, for the tests on a path in `register` (readRuntimes). */
+  scopeOf?: (file: RelPath) => NameScope | null;
+}
+
+/** A dynamic import in the body of an entry's framework-called function (KbFrameworkFiles.entryFunction). */
+export interface EntryCall {
+  /** The function the framework calls (`register`). */
+  function: string;
+  /** Where the import is written, in the entry file. */
+  at: SourceLocation;
+  /** The conditions around the import, outermost first: the function itself, then every test above it. */
+  conditions: readonly ConditionFact[];
+}
+
+/** The entry call a reached file was loaded through (computeReachability), by the result object. */
+const ENTRY_CALL = new WeakMap<Reachability, EntryCall>();
+
+/** Results that hold a file or an init because the function its entry's framework calls may never run it (runtimeHold). */
+const RUNTIME_HELD = new WeakSet<Reachability>();
+
+/** "unknown" for code that the function an entry's framework calls may never run (runtimeHold), with why. */
+export function runtimeHeldReachability(reason: string): Reachability {
+  const r: Reachability = { status: "unknown", entry: null, chain: [], reason };
+  RUNTIME_HELD.add(r);
+  return r;
+}
+
+/** Whether `r` holds its file or init by the runtime rule (runtimeHeldReachability). */
+export function isRuntimeHeld(r: Reachability): boolean {
+  return RUNTIME_HELD.has(r);
+}
+
+/** Lets reach read the dynamic imports of an entry function (KbFrameworkFiles.entryFunction) from the files' syntax trees. */
+export function attachEntryFunctionReader(fs: TargetFs, files: readonly WalkedFile[], factsOf: (file: RelPath) => FileFacts | null, foldOf?: (file: RelPath) => ConditionFold, scopeOf?: (file: RelPath) => NameScope | null): void {
+  const idx = indexFor(fs, files);
+  idx.factsOf = factsOf;
+  idx.entryCalls = new Map();
+  idx.entryCallsHeld = new Map();
+  idx.testLike = testLikeOf(files);
+  idx.runtimeEntries = new Map();
+  idx.registerFns = new Map();
+  if (foldOf !== undefined) idx.foldOf = foldOf;
+  if (scopeOf !== undefined) idx.scopeOf = scopeOf;
+}
+
+/** When `r` reaches its file through an entry function's dynamic import: that import and its conditions. */
+export function entryCallOf(r: Reachability): EntryCall | null {
+  return ENTRY_CALL.get(r) ?? null;
+}
+
+/**
+ * The top-level function `fn` a file exports (`export function fn`, `export const fn = () => {}`, or a local function
+ * or arrow exported under that name), with the syntax tree it is written in.
+ */
+function entryFunctionNodes(facts: FileFacts, fn: string): { ast: BabelFile; fn: BabelNode }[] {
+  const out: { ast: BabelFile; fn: BabelNode }[] = [];
+  for (const { block, ast } of facts.asts) {
+    if (block.origin !== "whole-file") continue;
+    const locals = new Map<string, BabelNode>();
+    const declared = (decl: BabelNode, into: (name: string, fnNode: BabelNode) => void): void => {
+      if (decl.type === "FunctionDeclaration" && decl.id != null) into(decl.id.name, decl);
+      else if (decl.type === "VariableDeclaration") {
+        for (const d of decl.declarations) {
+          if (d.id.type === "Identifier" && d.init != null && (d.init.type === "ArrowFunctionExpression" || d.init.type === "FunctionExpression")) into(d.id.name, d.init);
+        }
+      }
+    };
+    for (const s of ast.program.body) declared(s as BabelNode, (name, node) => locals.set(name, node));
+    for (const s of ast.program.body) {
+      if (s.type !== "ExportNamedDeclaration" || s.exportKind === "type") continue;
+      if (s.declaration != null) declared(s.declaration as BabelNode, (name, node) => (name === fn ? out.push({ ast, fn: node }) : undefined));
+      if (s.source != null) continue;
+      for (const sp of s.specifiers) {
+        if (sp.type !== "ExportSpecifier") continue;
+        const name = sp.exported.type === "Identifier" ? sp.exported.name : sp.exported.value;
+        const local = sp.local.type === "Identifier" ? locals.get(sp.local.name) : undefined;
+        if (name === fn && local !== undefined) out.push({ ast, fn: local });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The dynamic imports (`import()` or `require()`) of a literal path in the own body of the top-level function `fn` a
+ * file exports (entryFunctionNodes), each with the conditions around it; a function inside that body is not looked
+ * into. With `runtimes`, each import also gives how it runs on each runtime (readRuntimes).
+ */
+export function entryFunctionImports(facts: FileFacts, fn: string, runtimes?: Pick<KbEntryRuntimes, "env" | "values">, fold?: ConditionFold, names?: NameScope | null): { source: string; at: SourceLocation; conditions: ConditionFact[]; runtimes?: RuntimeRead }[] {
+  const out: { source: string; at: SourceLocation; conditions: ConditionFact[]; runtimes?: RuntimeRead }[] = [];
+  for (const { ast, fn: target } of entryFunctionNodes(facts, fn)) {
+    const body = (target as { body?: BabelNode }).body;
+    if (body === undefined) continue;
+    walk(body, (node) => {
+      if (isFunctionNode(node)) return false;
+      let source: string | null = null;
+      if (node.type === "ImportExpression") source = staticString(node.source as BabelNode);
+      else if (node.type === "CallExpression" && (node.callee as BabelNode).type === "Import" && node.arguments[0] !== undefined) source = staticString(node.arguments[0] as BabelNode);
+      else if (node.type === "CallExpression" && isRequireCallee(node.callee as BabelNode) && node.arguments[0] !== undefined) source = staticString(node.arguments[0] as BabelNode);
+      else return undefined;
+      if (source !== null) {
+        const at = locOf(facts.file, node);
+        const conditions = enclosingConditions(ast, { file: facts.file, node }, fold === undefined ? {} : { fold });
+        out.push(runtimes === undefined ? { source, at, conditions } : { source, at, conditions, runtimes: readRuntimes(ast, facts.file, target, node, runtimes.env, runtimes.values, names ?? null, fold ?? null) });
+      }
+      return undefined;
+    });
+  }
+  return out.sort((a, b) => a.at.startLine - b.at.startLine || a.at.startColumn - b.at.startColumn);
+}
+
+/**
+ * Why a setup at `at` may not run although its file is reached, or null. Two readings, each only lowering:
+ * - In the function an entry's framework calls (KbFrameworkFiles.entryFunction, on a row with `runtimes`), however the
+ *   entry exports it (registerFunctions): setupHold, read over the setup's whole path in that function (its own body
+ *   and every function inside it that holds the setup; a function defined there runs only where it is defined; a
+ *   function declaration is hoisted, so no exit before it is read).
+ * - In any file of a project of the target, unless it is in an app the row does not apply to (edgeHoldRuntimes),
+ *   whether or not that function is found: edgeOnlyHold, read over the setup's path from the top of its file, over
+ *   every project of the target (targetProjects): folders cannot tell which app loads a file, so one entry on a
+ *   `needEntry` runtime anywhere in the target holds nothing. Never once the first reading found the setup in a
+ *   `register` whose app shows an entry on a `needEntry` runtime.
+ * A setup in a function the entry function only calls (a helper) is read by its own path only.
+ */
+export function entrySiteHeld(fs: TargetFs, files: readonly WalkedFile[], entries: readonly EntryPoint[], at: SourceLocation): string | null {
+  const idx = indexFor(fs, files);
+  if (idx.factsOf === undefined) return null;
+  let edgeShown = false;
+  for (const e of entries) {
+    const info = FRAMEWORK_ENTRY.get(e);
+    if (info?.entryFunction === undefined || info.runtimes === undefined || idx.testLike?.(e.file) === true) continue;
+    for (const { file, ast, fn } of registerFunctions(idx, e, info.entryFunction)) {
+      if (file !== at.file) continue;
+      const node = nodeWithin(fn, at);
+      if (node === null) continue;
+      const read = readRuntimes(ast, file, fn, node, info.runtimes.env, info.runtimes.values, idx.scopeOf?.(file) ?? null, idx.foldOf?.(file) ?? null);
+      const held = setupHold(idx, info.root, info.entryFunction, info.runtimes, read, "runs this setup");
+      if (held !== null) return held;
+      if (info.runtimes.needEntry.some((n) => hasRuntimeEntry(idx, info.root, n) !== false)) edgeShown = true;
+    }
+  }
+  // A register that holds the setup was read in an app that shows an entry on a runtime it may need: never held.
+  if (edgeShown) return null;
+  const runtimes = edgeHoldRuntimes(idx, files, at.file);
+  if (runtimes === null) return null;
+  const walked = idx.sources.find((f) => f.path === at.file);
+  if (walked === undefined || jsOf(idx, walked)?.includes(runtimes.env) !== true) return null;
+  for (const { block, ast } of idx.factsOf(at.file)?.asts ?? []) {
+    if (block.origin !== "whole-file") continue;
+    const node = nodeWithin(ast.program as unknown as BabelNode, at);
+    if (node === null) continue;
+    const read = readRuntimes(ast, at.file, ast.program as unknown as BabelNode, node, runtimes.env, [...runtimes.values, ...BROWSER_VALUES], idx.scopeOf?.(at.file) ?? null, idx.foldOf?.(at.file) ?? null);
+    return edgeOnlyHold(idx, targetProjects(idx), runtimes, read);
+  }
+  return null;
+}
+
+/** Per walk: the projects a framework row with an entry function and `runtimes` applies to (frameworkEntries), with the row's runtimes. */
+const RUNTIME_APPS = new WeakMap<readonly WalkedFile[], { root: RelPath; runtimes: KbEntryRuntimes }[]>();
+/** Per walk: for each project that declares the framework of such a row, at any version (frameworkEntries), whether conditions hold there (allHold; null when undecided). */
+const PROJECT_CONDITIONS = new WeakMap<readonly WalkedFile[], Map<RelPath, (conds: readonly FileCondition[]) => boolean | null>>();
+const PACKAGE_DIRS = new WeakMap<ReachIndex, RelPath[]>();
+const APP_ROOTS = new WeakMap<ReachIndex, Map<RelPath, boolean>>();
+
+/** A Next.js app's own files at its top: its configuration, or its `app` or `pages` directory (also under `src/`). */
+const APP_FILE = /^(?:next\.config\.[cm]?[jt]s|(?:src\/)?(?:app|pages)\/.+)$/;
+
+/**
+ * Whether a project directory is an app, not a package an app imports: its own files (not those of a project nested
+ * in it) include the framework's configuration or its `app` or `pages` directory, or an entry the framework row
+ * found there.
+ */
+function isAppRoot(idx: ReachIndex, root: RelPath): boolean {
+  let cache = APP_ROOTS.get(idx);
+  if (cache === undefined) APP_ROOTS.set(idx, (cache = new Map()));
+  const known = cache.get(root);
+  if (known !== undefined) return known;
+  const nested = packageDirs(idx).filter((d) => d !== root && relativeTo(root, d) !== null);
+  let found = false;
+  for (const p of idx.walked) {
+    const rel = relativeTo(root, p);
+    if (rel === null || !APP_FILE.test(rel) || nested.some((d) => p.startsWith(`${d}/`))) continue;
+    found = true;
+    break;
+  }
+  cache.set(root, found);
+  return found;
+}
+
+function packageDirs(idx: ReachIndex): RelPath[] {
+  let dirs = PACKAGE_DIRS.get(idx);
+  if (dirs === undefined) PACKAGE_DIRS.set(idx, (dirs = [...idx.walked].filter((p) => baseOf(p) === "package.json").map(dirOf)));
+  return dirs;
+}
+
+/**
+ * The runtimes of the row the Edge hold reads a file by (edgeOnlyHold), or null where it does not apply: no row with
+ * `runtimes` applies to a project of the target, the file is in no project (the nearest directory above it holding a
+ * package.json), or its project is an app (isAppRoot) the row does not apply to. Which app loads the file is not
+ * read: the hold reads every project of the target (targetProjects).
+ */
+function edgeHoldRuntimes(idx: ReachIndex, files: readonly WalkedFile[], file: RelPath): KbEntryRuntimes | null {
+  const apps = RUNTIME_APPS.get(files);
+  if (apps === undefined || apps.length === 0) return null;
+  let own: RelPath | null = null;
+  for (const d of packageDirs(idx)) if ((d === "" || file.startsWith(`${d}/`)) && (own === null || d.length > own.length)) own = d;
+  if (own === null) return null;
+  const app = apps.find((a) => a.root === own);
+  if (isAppRoot(idx, own)) return app?.runtimes ?? null;
+  return (app ?? (apps[0] as { runtimes: KbEntryRuntimes })).runtimes;
+}
+
+/** Every project of the target (each directory holding a package.json), and its top, which holds the files in no project. */
+function targetProjects(idx: ReachIndex): RelPath[] {
+  return ["", ...packageDirs(idx).filter((d) => d !== "")].sort();
+}
+
+/** A function an entry exports under the name its framework calls, with the file and syntax tree it is written in. */
+interface RegisterFunction {
+  file: RelPath;
+  ast: BabelFile;
+  fn: BabelNode;
+}
+
+/**
+ * The functions an entry exports as `fn` (registerFunctions' cache key is the entry file and the name): written there
+ * (`export function fn`, `export const fn = () => {}`), an alias of a local function (`export const fn = impl`,
+ * `export { impl as fn }`), the function a wrapping call is given (`export const fn = wrap(async () => {})`, every
+ * function argument), or re-exported from another file of the target (`export { fn } from`, `export *`, an import
+ * exported again, a default export: `export { default as fn } from`, a default import; a member of a namespace
+ * import), followed up to a few files deep.
+ */
+function registerFunctions(idx: ReachIndex, entry: EntryPoint, fn: string): readonly RegisterFunction[] {
+  const key = `${entry.file}\0${fn}`;
+  const cached = idx.registerFns?.get(key);
+  if (cached !== undefined) return cached;
+  const out: RegisterFunction[] = [];
+  const seen = new Set<string>();
+  const exported = (file: RelPath, name: string, depth: number): void => {
+    const k = `${file}\0${name}`;
+    if (depth > 4 || seen.has(k)) return;
+    seen.add(k);
+    const facts = idx.factsOf?.(file) ?? null;
+    for (const { block, ast } of facts?.asts ?? []) {
+      if (block.origin !== "whole-file") continue;
+      const locals = new Map<string, BabelNode>();
+      const imported = new Map<string, { source: string; name: string }>();
+      const namespaces = new Map<string, string>();
+      for (const st of ast.program.body) {
+        const decl = ((st.type === "ExportNamedDeclaration" || st.type === "ExportDefaultDeclaration") && st.declaration != null ? st.declaration : st) as BabelNode;
+        if (decl.type === "FunctionDeclaration" && decl.id != null) locals.set(decl.id.name, decl);
+        else if (decl.type === "VariableDeclaration") for (const d of decl.declarations) if (d.id.type === "Identifier" && d.init != null) locals.set(d.id.name, d.init as BabelNode);
+        if (st.type === "ImportDeclaration" && st.importKind !== "type") {
+          for (const sp of st.specifiers) {
+            if (sp.type === "ImportSpecifier" && sp.importKind !== "type") imported.set(sp.local.name, { source: st.source.value, name: sp.imported.type === "Identifier" ? sp.imported.name : sp.imported.value });
+            else if (sp.type === "ImportDefaultSpecifier") imported.set(sp.local.name, { source: st.source.value, name: "default" });
+            else if (sp.type === "ImportNamespaceSpecifier") namespaces.set(sp.local.name, st.source.value);
+          }
+        }
+      }
+      const elsewhere = (source: string, name: string): void => {
+        const target = resolveSpecifier(idx, file, source);
+        if (target !== null) exported(target, name, depth + 1);
+      };
+      // A value read as the function: a function, a local name of one, or a call given one (a wrapping call).
+      const value = (v: BabelNode | null | undefined, hops: number): void => {
+        if (v == null || hops > 4) return;
+        const n = unwrap(v);
+        if (n.type === "FunctionDeclaration" || n.type === "FunctionExpression" || n.type === "ArrowFunctionExpression") out.push({ file, ast, fn: n });
+        else if (n.type === "Identifier") {
+          const via = imported.get(n.name);
+          if (via !== undefined) elsewhere(via.source, via.name);
+          else value(locals.get(n.name), hops + 1);
+        } else if (n.type === "CallExpression") for (const a of n.arguments) value(a as BabelNode, hops + 1);
+        else if (n.type === "MemberExpression" && !n.computed && n.object.type === "Identifier" && n.property.type === "Identifier") {
+          // A member of a namespace import: that file's export of the name.
+          const ns = namespaces.get(n.object.name);
+          if (ns !== undefined) elsewhere(ns, n.property.name);
+        }
+      };
+      for (const st of ast.program.body) {
+        if (st.type === "ExportAllDeclaration" && st.exportKind !== "type" && name !== "default") elsewhere(st.source.value, name);
+        if (st.type === "ExportDefaultDeclaration" && name === "default") value(st.declaration as BabelNode, 0);
+        if (st.type !== "ExportNamedDeclaration" || st.exportKind === "type") continue;
+        const decl = st.declaration as BabelNode | null | undefined;
+        if (decl?.type === "FunctionDeclaration" && decl.id?.name === name) value(decl, 0);
+        else if (decl?.type === "VariableDeclaration") for (const d of decl.declarations) if (d.id.type === "Identifier" && d.id.name === name) value(d.init as BabelNode | null, 0);
+        for (const sp of st.specifiers) {
+          if (sp.type !== "ExportSpecifier" || sp.exportKind === "type") continue;
+          const as = sp.exported.type === "Identifier" ? sp.exported.name : sp.exported.value;
+          if (as !== name) continue;
+          const local = sp.local.type === "Identifier" ? sp.local.name : (sp.local as { value: string }).value;
+          if (st.source != null) elsewhere(st.source.value, local);
+          else value(sp.local as BabelNode, 0);
+        }
+      }
+    }
+  };
+  exported(entry.file, fn, 0);
+  const unique = out.filter((r, i) => out.findIndex((o) => o.fn === r.fn) === i);
+  idx.registerFns?.set(key, unique);
+  return unique;
+}
+
+/** The outermost node inside a function (its own body or a function within it), or a program, that starts at `at`, or null. */
+function nodeWithin(fn: BabelNode, at: SourceLocation): BabelNode | null {
+  const body = fn.type === "Program" ? fn : (fn as { body?: BabelNode }).body;
+  if (body === undefined) return null;
+  let found: BabelNode | null = null;
+  walk(body, (n) => {
+    if (found !== null) return false;
+    if (n === fn) return undefined;
+    const l = n.loc;
+    if (l == null) return undefined;
+    if (l.start.line > at.startLine || l.end.line < at.startLine) return false;
+    if (l.start.line === at.startLine && l.start.column + 1 === at.startColumn && !isFunctionNode(n)) {
+      found = n;
+      return false;
+    }
+    return undefined;
+  });
+  return found;
+}
+
+/** `require` as a callee: the CommonJS loader, read in an entry function's body as its dynamic import is. */
+function isRequireCallee(callee: BabelNode): boolean {
+  return callee.type === "Identifier" && callee.name === "require";
+}
+
+/**
+ * The files an entry's framework-called function imports dynamically (resolved), each with its first import.
+ * With the row's `runtimes`, an import that loads only on runtimes of `needEntry`, or under a test the scan does
+ * not read as a runtime that always runs, counts only when the entry's project shows an entry on one of them
+ * (runtimeHold); otherwise its file is held (entryCallHeld), never reached through it. A file imported both ways
+ * is reached.
+ */
+function entryCallTargets(idx: ReachIndex, entry: EntryPoint): Map<RelPath, EntryCall> | null {
+  const info = FRAMEWORK_ENTRY.get(entry);
+  const fn = info?.entryFunction;
+  if (info === undefined || fn === undefined || idx.factsOf === undefined || idx.entryCalls === undefined) return null;
+  const key = `${entry.file}\0${fn}`;
+  let out = idx.entryCalls.get(key);
+  if (out === undefined) {
+    out = new Map();
+    const held = new Map<RelPath, { why: string; lowers: boolean }>();
+    const facts = idx.factsOf(entry.file);
+    for (const i of facts === null ? [] : entryFunctionImports(facts, fn, info.runtimes, idx.foldOf?.(entry.file), idx.scopeOf?.(entry.file))) {
+      const target = resolveSpecifier(idx, entry.file, i.source);
+      if (target === null || out.has(target)) continue;
+      const why = info.runtimes === undefined || i.runtimes === undefined ? null : importHold(idx, info.root, fn, info.runtimes, i.runtimes);
+      if (why === null) {
+        out.set(target, { function: fn, at: i.at, conditions: i.conditions });
+        held.delete(target);
+      } else if (!held.has(target)) held.set(target, why);
+    }
+    idx.entryCalls.set(key, out);
+    idx.entryCallsHeld?.set(key, held);
+  }
+  return out;
+}
+
+/** Why an entry's function is not read as loading `file` although it imports it (importHold), or null. */
+function entryCallHeld(idx: ReachIndex, entry: EntryPoint, file: RelPath): { why: string; lowers: boolean } | null {
+  const fn = FRAMEWORK_ENTRY.get(entry)?.entryFunction;
+  if (fn === undefined || entryCallTargets(idx, entry) === null) return null;
+  return idx.entryCallsHeld?.get(`${entry.file}\0${fn}`)?.get(file) ?? null;
+}
+
+/**
+ * Why a file the entry function `fn` imports (where `read` says: readRuntimes) is not reached through that import, or
+ * null when it is. It is reached only when the import's whole path is read as letting it run on a runtime the app
+ * uses: a runtime that always runs (not in `needEntry`) reaches it with every test and exit on the way read (a literal
+ * runtime test, another environment variable, a constant read as true), or a `needEntry` runtime does, in a project
+ * that shows an entry on it. Otherwise the file stays as a scan that reads nothing of `fn` leaves it (unknown), with
+ * why. `lowers` says whether a test read as fixed off or as touching the runtime holds it (setupHold): a call tied to
+ * a setup in the file is then held with it; a test the scan does not read holds nothing more than the file.
+ */
+function importHold(idx: ReachIndex, root: RelPath, fn: string, runtimes: KbEntryRuntimes, read: RuntimeRead): { why: string; lowers: boolean } | null {
+  const needs = new Map(runtimes.needEntry.map((n) => [n.value, n]));
+  const state = (v: string): RuntimeState => read.states.get(v) ?? "in";
+  if (runtimes.values.some((v) => state(v) === "in" && (!needs.has(v) || hasRuntimeEntry(idx, root, needs.get(v) as KbRuntimeEntry) === true))) return null;
+  const held = setupHold(idx, root, fn, runtimes, read, "imports it");
+  if (held !== null) return { why: held, lowers: true };
+  // Every runtime that always runs is ruled out, and a needEntry runtime reaches it whose entry is not read: neither.
+  const always = runtimes.values.filter((v) => !needs.has(v));
+  const open = runtimes.values.find((v) => needs.has(v) && state(v) === "in" && hasRuntimeEntry(idx, root, needs.get(v) as KbRuntimeEntry) === null);
+  if (open !== undefined && always.every((v) => state(v) === "out")) {
+    const by = read.outBy.get(always[0] as string);
+    const test = by === undefined ? "" : ` (${by.text}, ${by.at.file}:${by.at.startLine})`;
+    const why = runtimeEntryRead(idx, root, needs.get(open) as KbRuntimeEntry).unread;
+    return { why: `${fn} imports it only when process.env.${runtimes.env} is "${open}"${test}, and whether this app runs anything on that runtime is not read${why === null ? "" : ` (${why})`}`, lowers: false };
+  }
+  // Held only by a test not read as letting it run: the first such test on a runtime that always runs.
+  const v = runtimes.values.find((x) => !needs.has(x) && state(x) !== "out") ?? runtimes.values.find((x) => state(x) !== "out");
+  const u = v === undefined ? undefined : read.unread.get(v);
+  return { why: `${fn} imports it under a test the scan does not read${u === undefined ? "" : ` (${u.text}, ${u.at.file}:${u.at.startLine})`}`, lowers: false };
+}
+
+/**
+ * Why code that the entry function `fn` runs where `read` says (readRuntimes) may never run, or null when nothing
+ * read says so (`does`: "imports it" for a file it imports, "runs this setup" for a setup in its body). Only a test
+ * read as touching the runtime holds: a runtime that always runs (Node.js) ruled out by the runtime, or reaching the
+ * code only under a test that reads the runtime in a way the scan does not decide (it may be the Edge branch), while
+ * a `needEntry` runtime may reach it and the project at `root` shows no entry on one; or a path ruled out whatever
+ * the runtime (`read.off`: a test fixed off in code, an exit on every runtime). A path under a test not traced to the
+ * runtime (a member, a call, a parameter, an unbound name) holds nothing, nor does one that reaches Node.js under a
+ * further runtime test once every `needEntry` runtime is ruled out.
+ */
+function setupHold(idx: ReachIndex, root: RelPath, fn: string, runtimes: KbEntryRuntimes, read: RuntimeRead, does: string): string | null {
+  if (read.off !== null) return `${fn} ${does} only under a test fixed off in code (${read.off.text}, ${read.off.at.file}:${read.off.at.startLine}), so its settings appear switched off`;
+  const needs = new Map(runtimes.needEntry.map((n) => [n.value, n]));
+  const state = (v: string): RuntimeState => read.states.get(v) ?? "in";
+  const always = runtimes.values.filter((v) => !needs.has(v));
+  const needed = runtimes.values.filter((v) => needs.has(v));
+  if (always.some((v) => state(v) === "in" || state(v) === "unread")) return null;
+  if (always.some((v) => state(v) === "runtime") && needed.every((v) => state(v) === "out")) return null;
+  const possible = needed.filter((v) => state(v) !== "out");
+  if (possible.some((v) => hasRuntimeEntry(idx, root, needs.get(v) as KbRuntimeEntry) !== false)) return null;
+  const quoted = (vs: readonly string[]): string => vs.map((v) => `"${v}"`).join(" or ");
+  const undecided = always.filter((v) => state(v) === "runtime");
+  if (undecided.length > 0) {
+    const u = read.runtime.get(undecided[0] as string);
+    const where = u === undefined ? "" : ` (${u.text}, ${u.at.file}:${u.at.startLine})`;
+    return `${fn} ${does} under a test the scan does not read as process.env.${runtimes.env} being ${quoted(undecided)}${where}, and nothing in this project was found to run on ${quoted(possible)}`;
+  }
+  const by = read.outBy.get(always[0] as string);
+  const test = by === undefined ? "" : ` (${by.text}, ${by.at.file}:${by.at.startLine})`;
+  return possible.length === 0
+    ? `${fn} ${does} only under a test that no runtime passes${test}`
+    : `${fn} ${does} only when process.env.${runtimes.env} is ${quoted(possible)}${test}, and nothing in this project was found to run on that runtime`;
+}
+
+/** The values the browser gives the runtime variable (`process.env.<env>` empty or not set): never a server runtime. */
+const BROWSER_VALUES: readonly string[] = ["", "\u0000unset"];
+const UNSET = "\u0000unset";
+/** The value read as not known: a test that the runtime decides stays open, so what is out under it is out by code alone. */
+const OPEN = "\u0000open";
+
+/**
+ * Why a setup whose own path in its file (`read`, from the top of the file: readRuntimes) runs only on `needEntry`
+ * runtimes is held, or null: Node.js and the browser (the variable empty or not set) are ruled out by a test that reads
+ * the runtime, a `needEntry` runtime is not, and none of the projects at `roots` (every project of the target:
+ * targetProjects) shows an entry on one, or may show one where that is not read.
+ */
+function edgeOnlyHold(idx: ReachIndex, roots: readonly RelPath[], runtimes: KbEntryRuntimes, read: RuntimeRead): string | null {
+  if (read.off !== null) return null;
+  const needs = new Map(runtimes.needEntry.map((n) => [n.value, n]));
+  const state = (v: string): RuntimeState => read.states.get(v) ?? "in";
+  const ruledOut = [...runtimes.values.filter((v) => !needs.has(v)), ...BROWSER_VALUES];
+  if (!ruledOut.every((v) => state(v) === "out")) return null;
+  const possible = runtimes.values.filter((v) => needs.has(v) && state(v) !== "out");
+  if (possible.length === 0 || possible.some((v) => roots.some((root) => hasRuntimeEntry(idx, root, needs.get(v) as KbRuntimeEntry) !== false))) return null;
+  const by = read.outBy.get(ruledOut[0] as string);
+  const where = by === undefined ? "" : ` (${by.text}, ${by.at.file}:${by.at.startLine})`;
+  return `this setup runs only when process.env.${runtimes.env} is ${possible.map((v) => `"${v}"`).join(" or ")}${where}, and nothing in this project was found to run on that runtime`;
+}
+
+/**
+ * `process.env.<env>` or `process.env["<env>"]` (also through TypeScript wrappers and parentheses).
+ */
+function isEnvRead(node: BabelNode, env: string): boolean {
+  const key = (n: BabelNode): string | null => {
+    if (n.type !== "MemberExpression" && n.type !== "OptionalMemberExpression") return null;
+    if (n.computed) return staticString(n.property as BabelNode);
+    return n.property.type === "Identifier" ? n.property.name : null;
+  };
+  const n = unwrap(node);
+  if (key(n) !== env) return false;
+  const obj = unwrap((n as { object: BabelNode }).object);
+  if (key(obj) !== "env") return false;
+  const base = unwrap((obj as { object: BabelNode }).object);
+  return base.type === "Identifier" && base.name === "process";
+}
+
+/**
+ * How code on a path runs under one runtime value: never ("out"); whenever the path's tests let it, every test read
+ * ("in": decided, or reading only other environment variables); under a test that reads the runtime in a way not
+ * decided ("runtime"); or under a test not traced to the runtime at all ("unread").
+ */
+type RuntimeState = "out" | "in" | "runtime" | "unread";
+
+/** A test or exit on a path, for a reason: its text and where it is written. */
+interface PathPart {
+  text: string;
+  at: SourceLocation;
+}
+
+/**
+ * Per runtime value, how a node runs (readRuntimes): its state, the first part not read as letting it run (`unread`:
+ * a runtime or unread one), the first that reads the runtime without deciding it (`runtime`), and the part that rules
+ * it out (`outBy`); `off` is the part that rules it out whatever the runtime (a test fixed off in code), or null.
+ */
+interface RuntimeRead {
+  states: ReadonlyMap<string, RuntimeState>;
+  unread: ReadonlyMap<string, PathPart>;
+  runtime: ReadonlyMap<string, PathPart>;
+  outBy: ReadonlyMap<string, PathPart>;
+  off: PathPart | null;
+}
+
+/** The names of a file as the resolver scopes them (resolve/scope.ts): the binding visible at a node, and the names assigned again. */
+export interface NameScope {
+  lookup(name: string, from: BabelNode): Binding | null;
+  reassigned: ReadonlySet<string>;
+}
+
+/**
+ * A test read under one runtime value: true or false where it is decided (by the runtime compared with a literal, or by
+ * constants); "free" where it is open but reads only other environment variables and constants; "runtime" where it
+ * reads the runtime in a way not decided (through a name bound from it, a call of a function of the file that reads it,
+ * `typeof`, a comparison with something not read); "unread" where it reads something the scan does not trace (a
+ * member, a call, a parameter, an unbound name).
+ */
+type TestValue = boolean | "free" | "runtime" | "unread";
+
+/** What reading a test needs: the variable, the value it is read under (OPEN: not known), and the file's names and constants. */
+interface TestScope {
+  env: string;
+  value: string;
+  names: NameScope | null;
+  fold: ConditionFold | null;
+}
+
+/** A value read in a test: a literal (`rt`: computed from the runtime's value), or open as a TestValue's open kinds are. */
+type ReadValue = { k: "lit"; v: string | number | boolean | null | undefined; rt: boolean } | { k: "free" } | { k: "runtime" } | { k: "unread" };
+
+const FREE: ReadValue = { k: "free" };
+const RUNTIME: ReadValue = { k: "runtime" };
+const UNREAD: ReadValue = { k: "unread" };
+const lit = (v: string | number | boolean | null | undefined, rt = false): ReadValue => ({ k: "lit", v, rt });
+
+/** The open kind of a value computed from `parts` that is not known: "runtime" where one reads the runtime, else "unread" where one is not read, else "free". */
+function openOf(parts: readonly ReadValue[]): ReadValue {
+  if (parts.some((p) => p.k === "runtime" || (p.k === "lit" && p.rt))) return RUNTIME;
+  return parts.some((p) => p.k === "unread") ? UNREAD : FREE;
+}
+
+/** The open kind of a test from the parts that are not decided (TestValue). */
+function openTest(parts: readonly TestValue[]): TestValue {
+  if (parts.includes("runtime")) return "runtime";
+  return parts.includes("unread") ? "unread" : "free";
+}
+
+const asTest = (v: ReadValue): TestValue => (v.k === "lit" ? Boolean(v.v) : v.k);
+
+const NO_VALUE = Symbol("no value");
+
+/** A binary operator over two literals, as JavaScript computes it; NO_VALUE for one not computed here. */
+function binaryOf(op: string, a: unknown, b: unknown): string | number | boolean | null | undefined | typeof NO_VALUE {
+  const x = a as never;
+  const y = b as never;
+  switch (op) {
+    case "===":
+      return a === b;
+    case "!==":
+      return a !== b;
+    case "==":
+      // Loose equality, as the code read writes it.
+      return a == b;
+    case "!=":
+      // Loose equality, as the code read writes it.
+      return a != b;
+    case "<":
+      return x < y;
+    case "<=":
+      return x <= y;
+    case ">":
+      return x > y;
+    case ">=":
+      return x >= y;
+    case "+":
+      return typeof a === "string" || typeof b === "string" ? `${String(a)}${String(b)}` : (x as number) + (y as number);
+    case "-":
+      return (x as number) - (y as number);
+    case "*":
+      return (x as number) * (y as number);
+    default:
+      return NO_VALUE;
+  }
+}
+
+/**
+ * The constant the file's constants fold `node` to (conditionFolder), or null. Strict: a member of an object or an
+ * array folds only where its file shows every use of it (nothing writes it, passes it out or exports it).
+ */
+function folded(node: BabelNode, s: TestScope): ReadValue | null {
+  const f = s.fold?.(node, { strict: true }) ?? null;
+  return f === null ? null : lit(f.value);
+}
+
+/**
+ * A value read under the scope's runtime value: literals, the runtime variable (its value, or open under OPEN),
+ * another environment variable (free), a name by the binding visible where it is written (readName), a member or
+ * call the file's constants fold, and operators over those. Anything else is open: "runtime" where it reads the
+ * runtime (touchesRuntime), else "unread".
+ */
+function readValue(node: BabelNode, s: TestScope, depth = 0): ReadValue {
+  if (depth > 16) return UNREAD;
+  const n = unwrap(node);
+  const sub = (x: BabelNode): ReadValue => readValue(x, s, depth + 1);
+  switch (n.type) {
+    case "StringLiteral":
+    case "NumericLiteral":
+    case "BooleanLiteral":
+      return lit(n.value);
+    case "NullLiteral":
+      return lit(null);
+    case "TemplateLiteral": {
+      const parts = n.expressions.map((e) => sub(e as BabelNode));
+      if (!parts.every((p) => p.k === "lit")) return openOf(parts);
+      let text = n.quasis[0]?.value.cooked ?? "";
+      parts.forEach((p, i) => (text += `${String(p.k === "lit" ? p.v : "")}${n.quasis[i + 1]?.value.cooked ?? ""}`));
+      return lit(text, parts.some((p) => p.k === "lit" && p.rt));
+    }
+    case "Identifier":
+      return readName(n, s, depth);
+    case "MemberExpression":
+    case "OptionalMemberExpression": {
+      if (isEnvRead(n, s.env)) return s.value === OPEN ? RUNTIME : lit(s.value === UNSET ? undefined : s.value, true);
+      if (envRead(n) !== null) return FREE;
+      return folded(n, s) ?? (touchesRuntime(n, s) ? RUNTIME : UNREAD);
+    }
+    case "UnaryExpression": {
+      if (n.operator === "delete") return UNREAD;
+      const a = sub(n.argument as BabelNode);
+      if (a.k !== "lit") return a;
+      const v = a.v;
+      if (n.operator === "!") return lit(!v, a.rt);
+      if (n.operator === "typeof") return lit(v === null ? "object" : typeof v, a.rt);
+      if (n.operator === "void") return lit(undefined, a.rt);
+      if (n.operator === "-") return lit(-(v as number), a.rt);
+      if (n.operator === "+") return lit(Number(v), a.rt);
+      return openOf([a]);
+    }
+    case "BinaryExpression": {
+      const l = sub(n.left as BabelNode);
+      const r = sub(n.right as BabelNode);
+      if (l.k === "lit" && r.k === "lit") {
+        const v = binaryOf(n.operator, l.v, r.v);
+        if (v !== NO_VALUE) return lit(v, l.rt || r.rt);
+      }
+      return openOf([l, r]);
+    }
+    case "LogicalExpression": {
+      const l = sub(n.left as BabelNode);
+      if (l.k !== "lit") return openOf([l, sub(n.right as BabelNode)]);
+      const takeLeft = n.operator === "&&" ? !l.v : n.operator === "||" ? Boolean(l.v) : l.v !== null && l.v !== undefined;
+      if (takeLeft) return l;
+      // The right side's value, still computed from the runtime where the left side was.
+      const r = sub(n.right as BabelNode);
+      return r.k === "lit" ? lit(r.v, r.rt || l.rt) : l.rt ? openOf([l, r]) : r;
+    }
+    case "ConditionalExpression": {
+      const t = sub(n.test as BabelNode);
+      if (t.k !== "lit") return openOf([t, sub(n.consequent as BabelNode), sub(n.alternate as BabelNode)]);
+      const v = sub((t.v ? n.consequent : n.alternate) as BabelNode);
+      return v.k === "lit" ? lit(v.v, v.rt || t.rt) : t.rt ? openOf([t, v]) : v;
+    }
+    case "CallExpression": {
+      // `Boolean(x)`, the global: the truth of x.
+      const callee = n.callee as BabelNode;
+      if (callee.type === "Identifier" && callee.name === "Boolean" && n.arguments.length === 1 && s.names !== null && s.names.lookup("Boolean", callee) === null) {
+        const v = sub(n.arguments[0] as BabelNode);
+        return v.k === "lit" ? lit(Boolean(v.v), v.rt) : v;
+      }
+      return touchesRuntime(n, s) ? RUNTIME : UNREAD;
+    }
+    default:
+      return touchesRuntime(n, s) ? RUNTIME : UNREAD;
+  }
+}
+
+/**
+ * A name read by the binding visible where it is written (the resolver's scope): `undefined` unbound; a `const`, or a
+ * `let` the file never assigns again, as its initialiser reads (a value computed from the runtime is only "runtime":
+ * a name bound from it touches it, never decides it); a name destructured from `process.env` as that variable; an
+ * import as the file's constants fold it. Any other binding (a `var`, which may be read before it is set, a parameter,
+ * a function, a class) or an unbound name is "runtime" where it is bound from the runtime, else "unread".
+ */
+function readName(id: Extract<BabelNode, { type: "Identifier" }>, s: TestScope, depth: number): ReadValue {
+  const b = s.names?.lookup(id.name, id) ?? null;
+  if (b === null) return id.name === "undefined" ? lit(undefined) : UNREAD;
+  if (b.kind === "import") return folded(id, s) ?? UNREAD;
+  if (b.kind !== "var") return UNREAD;
+  const env = b.init === null ? null : envObject(b.init);
+  const step = b.steps[0];
+  if (env !== null && b.steps.length === 1 && step !== undefined && "key" in step) {
+    if (env === "process.env" && step.key === s.env) return RUNTIME;
+    return b.defaultValue === null ? FREE : openOf([FREE, readValue(b.defaultValue, s, depth + 1)]);
+  }
+  if (b.init === null || b.steps.length > 0 || b.declKind === "var" || (b.declKind !== "const" && s.names?.reassigned.has(b.name) === true)) {
+    return bindingTouches(b, s, new Set()) ? RUNTIME : UNREAD;
+  }
+  const v = readValue(b.init, s, depth + 1);
+  return v.k === "lit" && v.rt ? RUNTIME : v;
+}
+
+/** Whether a node reads the runtime variable (not in a function inside it): directly, or through a name bound from it (bindingTouches). */
+function touchesRuntime(node: BabelNode, s: TestScope, seen: Set<BabelNode> = new Set()): boolean {
+  let hit = false;
+  walk(node, (n, ancestors) => {
+    if (hit) return false;
+    if (n !== node && isFunctionNode(n)) return false;
+    if (isEnvRead(n, s.env)) hit = true;
+    else if (n.type === "Identifier" && s.names !== null) {
+      const parent = ancestors[ancestors.length - 1];
+      const key = parent !== undefined && (((parent.type === "MemberExpression" || parent.type === "OptionalMemberExpression") && parent.property === n && !parent.computed) || (parent.type === "ObjectProperty" && parent.key === n && !parent.computed));
+      const b = key ? null : s.names.lookup(n.name, n);
+      if (b !== null && bindingTouches(b, s, seen)) hit = true;
+    }
+    return hit ? false : undefined;
+  });
+  return hit;
+}
+
+/**
+ * Whether a binding is bound from the runtime variable: a variable whose initialiser reads it (or a function written
+ * there whose body does), a name destructured from `process.env` as it, a function declared in the file whose body
+ * reads it. An import, a parameter or anything else is not traced.
+ */
+function bindingTouches(b: Binding, s: TestScope, seen: Set<BabelNode>): boolean {
+  if (seen.has(b.node)) return false;
+  seen.add(b.node);
+  const body = (fn: BabelNode): boolean => touchesRuntime((fn as { body: BabelNode }).body, s, seen);
+  if (b.kind === "function") return body(b.node);
+  if (b.kind !== "var" || b.init === null) return false;
+  const step = b.steps[0];
+  if (envObject(b.init) === "process.env" && step !== undefined && "key" in step) return step.key === s.env;
+  const init = unwrap(b.init);
+  return isFunctionNode(init) ? body(init) : touchesRuntime(b.init, s, seen);
+}
+
+/**
+ * A test's truth under the scope's value (TestValue): `!`, `&&`, `||`, `??` and a ternary as far as their parts decide
+ * it (a part that decides the whole decides it whatever the others are), and any other expression as readValue reads it.
+ */
+function readTruth(node: BabelNode, s: TestScope, depth = 0): TestValue {
+  if (depth > 16) return "unread";
+  const n = unwrap(node);
+  if (n.type === "UnaryExpression" && n.operator === "!") {
+    const v = readTruth(n.argument as BabelNode, s, depth + 1);
+    return typeof v === "boolean" ? !v : v;
+  }
+  if (n.type === "LogicalExpression" && (n.operator === "&&" || n.operator === "||")) {
+    const decisive = n.operator === "||";
+    const a = readTruth(n.left as BabelNode, s, depth + 1);
+    if (a === decisive) return decisive;
+    const b = readTruth(n.right as BabelNode, s, depth + 1);
+    if (a === !decisive || b === decisive) return b === decisive ? decisive : b;
+    // The left part is open: the whole is the right part's truth where that does not decide it the left part's way.
+    return b === !decisive ? a : openTest([a, b]);
+  }
+  if (n.type === "ConditionalExpression") {
+    const t = readTruth(n.test as BabelNode, s, depth + 1);
+    if (typeof t === "boolean") return readTruth((t ? n.consequent : n.alternate) as BabelNode, s, depth + 1);
+    const c = readTruth(n.consequent as BabelNode, s, depth + 1);
+    const a = readTruth(n.alternate as BabelNode, s, depth + 1);
+    if (typeof c === "boolean" && c === a) return c;
+    return openTest([t, c, a].filter((x) => typeof x !== "boolean"));
+  }
+  return asTest(readValue(n, s, depth + 1));
+}
+
+const LOOP_TYPES: ReadonlySet<string> = new Set(["ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement"]);
+
+/**
+ * Whether a statement holds a way out of the statement list it is written in: a return or throw (not in a function
+ * inside it), a labelled break or continue, or an unlabelled one not inside a loop or switch of its own.
+ */
+function holdsExit(stmt: BabelNode): boolean {
+  let found = false;
+  walk(stmt, (n, ancestors) => {
+    if (found) return false;
+    if (n !== stmt && (isFunctionNode(n) || n.type === "ClassDeclaration" || n.type === "ClassExpression")) return false;
+    if (n.type === "ReturnStatement" || n.type === "ThrowStatement") found = true;
+    // The walk starts at `stmt`, so the ancestors are `stmt` and what lies inside it.
+    else if ((n.type === "BreakStatement" || n.type === "ContinueStatement") && (n.label != null || !ancestors.some((a) => LOOP_TYPES.has(a.type) || a.type === "SwitchStatement"))) found = true;
+    return found ? false : undefined;
+  });
+  return found;
+}
+
+/**
+ * Whether a statement written before a node leaves the list they are in (so the node does not run) under the scope's
+ * value: a return, throw, break or continue does; an if as its branches do under its test; a block as its statements
+ * do; a switch per case (switchExits); any other statement holding an exit (a loop, a try, a label) is not read:
+ * "runtime" where it reads the runtime, else "unread".
+ */
+function exitsUnder(stmt: BabelNode, s: TestScope): TestValue {
+  switch (stmt.type) {
+    case "ReturnStatement":
+    case "ThrowStatement":
+    case "BreakStatement":
+    case "ContinueStatement":
+      return true;
+    case "BlockStatement":
+      return exitsOfList(stmt.body as BabelNode[], s);
+    case "IfStatement": {
+      const t = readTruth(stmt.test as BabelNode, s);
+      const c = exitsUnder(stmt.consequent as BabelNode, s);
+      const a = stmt.alternate == null ? false : exitsUnder(stmt.alternate as BabelNode, s);
+      if (t === true) return c;
+      if (t === false) return a;
+      if (typeof c === "boolean" && c === a) return c;
+      return openTest([t, c, a].filter((x) => typeof x !== "boolean"));
+    }
+    case "SwitchStatement":
+      return switchExits(stmt as SwitchNode, s);
+    default:
+      if (!holdsExit(stmt)) return false;
+      return touchesRuntime(stmt, s) ? "runtime" : "unread";
+  }
+}
+
+/** Whether a list of statements leaves (exitsUnder): it does when one of them does, whatever the ones before it do. */
+function exitsOfList(list: readonly BabelNode[], s: TestScope): TestValue {
+  const open: TestValue[] = [];
+  for (const x of list) {
+    const e = exitsUnder(x, s);
+    if (e === true) return true;
+    if (e !== false) open.push(e);
+  }
+  return open.length === 0 ? false : openTest(open);
+}
+
+type SwitchNode = BabelNode & { discriminant: BabelNode; cases: (BabelNode & { test?: BabelNode | null; consequent: BabelNode[] })[] };
+
+/**
+ * Where a switch jumps under the scope's value: the indexes of the cases it may jump to (-1: past the switch, when no
+ * case matches and there is no default), and whether that choice is settled (`unsure` false: one target) or rests on
+ * cases not decided (their open kind). A case matches where the discriminant and its test read as equal literals
+ * (readValue); under `switch (true)` each case test is read as a test.
+ */
+function switchJump(sw: SwitchNode, s: TestScope): { targets: number[]; unsure: TestValue } {
+  const cases = sw.cases;
+  const disc = unwrap(sw.discriminant);
+  const onTrue = disc.type === "BooleanLiteral" && disc.value;
+  const d = onTrue ? lit(true) : readValue(disc, s);
+  const matches = (test: BabelNode): TestValue => {
+    if (onTrue) return readTruth(test, s);
+    const t = readValue(test, s);
+    return d.k === "lit" && t.k === "lit" ? d.v === t.v : asTest(openOf([d, t]));
+  };
+  const targets: number[] = [];
+  const open: TestValue[] = [];
+  let settled = false;
+  for (let j = 0; j < cases.length && !settled; j++) {
+    const test = (cases[j] as (typeof cases)[number]).test;
+    if (test == null) continue;
+    const m = matches(test);
+    if (m === false) continue;
+    targets.push(j);
+    if (m === true) settled = true;
+    else open.push(m);
+  }
+  if (!settled) targets.push(cases.findIndex((c) => c.test == null));
+  return { targets, unsure: open.length === 0 ? false : openTest(open) };
+}
+
+/**
+ * Whether the statements of `kase` run under the scope's value: when the switch jumps to it or to a case before it
+ * that falls through to it (switchJump).
+ */
+function caseRuns(sw: SwitchNode, kase: BabelNode, s: TestScope): TestValue {
+  const cases = sw.cases;
+  const here = cases.indexOf(kase as (typeof cases)[number]);
+  const leads = new Set<number>();
+  for (let j = here; j >= 0; j--) {
+    const last = (cases[j] as (typeof cases)[number]).consequent.at(-1);
+    if (j < here && last !== undefined && EXITS.has(last.type)) break;
+    leads.add(j);
+  }
+  const { targets, unsure } = switchJump(sw, s);
+  const hits = targets.filter((t) => leads.has(t)).length;
+  if (hits === 0) return false;
+  if (hits === targets.length) return true;
+  return unsure === false ? "free" : unsure;
+}
+
+/** Whether `stmt` holds an unlabelled `break` that leaves the switch it is written in (not one of a loop or switch inside it). */
+function holdsSwitchBreak(stmt: BabelNode): boolean {
+  let found = false;
+  walk(stmt, (n, ancestors) => {
+    if (found) return false;
+    if (n !== stmt && (isFunctionNode(n) || n.type === "ClassDeclaration" || n.type === "ClassExpression")) return false;
+    if (n.type === "BreakStatement" && n.label == null && !ancestors.some((a) => LOOP_TYPES.has(a.type) || a.type === "SwitchStatement")) found = true;
+    return found ? false : undefined;
+  });
+  return found;
+}
+
+/**
+ * Whether a switch written before a node leaves the list they are in, under the scope's value: read per case it may
+ * jump to (switchJump), from that case through the ones it falls into: an unlabelled `break` there ends the switch (no
+ * exit); a statement that leaves (exitsUnder) leaves. A `break` under a further test inside a case is not read
+ * ("runtime" in a switch that reads the runtime, else "unread"). Cases that differ while the jump is not settled give
+ * the jump's open kind.
+ */
+function switchExits(sw: SwitchNode, s: TestScope): TestValue {
+  const fromCase = (t: number): TestValue => {
+    if (t < 0) return false;
+    const open: TestValue[] = [];
+    for (let j = t; j < sw.cases.length; j++) {
+      for (const stmt of (sw.cases[j] as SwitchNode["cases"][number]).consequent) {
+        if (stmt.type === "BreakStatement" && stmt.label == null) return open.length === 0 ? false : openTest(open);
+        if (holdsSwitchBreak(stmt)) return touchesRuntime(sw.discriminant, s) || touchesRuntime(stmt, s) ? "runtime" : "unread";
+        const e = exitsUnder(stmt, s);
+        if (e === true) return true;
+        if (e !== false) open.push(e);
+      }
+    }
+    return open.length === 0 ? false : openTest(open);
+  };
+  const { targets, unsure } = switchJump(sw, s);
+  const each = targets.map(fromCase);
+  const first = each[0] ?? false;
+  if (typeof first === "boolean" && each.every((e) => e === first)) return first;
+  return openTest([...(unsure === false ? [] : [unsure]), ...each.filter((e) => typeof e !== "boolean")]);
+}
+
+/**
+ * Per value of `process.env.<env>` (of `values`), how `node`, written in `fn` (an entry function, or the whole file's
+ * program) in `ast`, runs (RuntimeRead), read over every function from `fn` down to it. A value is "out" where an
+ * enclosing if or else branch, ternary branch, `&&`/`||`/`??` right side, loop body or switch case, or a statement
+ * before it that leaves, rules it out; else "runtime" or "unread" where one of them (or a catch clause, a loop over a
+ * list, a logical assignment) is open in that way; else "in". The same path read under OPEN gives `off`.
+ */
+function readRuntimes(ast: BabelFile, file: RelPath, fn: BabelNode, node: BabelNode, env: string, values: readonly string[], names: NameScope | null, fold: ConditionFold | null): RuntimeRead {
+  const ancestors = pathTo(ast as unknown as BabelNode, node);
+  const chain = ancestors === null ? [node] : [...ancestors, node];
+  const from = Math.max(0, chain.indexOf(fn));
+  const states = new Map<string, RuntimeState>();
+  const unread = new Map<string, PathPart>();
+  const runtime = new Map<string, PathPart>();
+  const outBy = new Map<string, PathPart>();
+  const partOf = (n: BabelNode): PathPart => ({ text: textOf(ast, n), at: locOf(file, n) });
+  let off: PathPart | null = null;
+  for (const value of [...values, OPEN]) {
+    const s: TestScope = { env, value, names, fold };
+    let out: BabelNode | null = null;
+    let firstOpen: BabelNode | null = null;
+    let firstRuntime: BabelNode | null = null;
+    // Records a part's value: it rules the value out when it is `outWhen`; the first open part of each kind is kept.
+    const part = (v: TestValue, at: BabelNode, outWhen: boolean): void => {
+      if (v === outWhen) out = at;
+      else if (v === "runtime" || v === "unread") {
+        firstOpen ??= at;
+        if (v === "runtime") firstRuntime ??= at;
+      }
+    };
+    for (let i = from; i < chain.length - 1 && out === null; i++) {
+      const a = chain[i] as BabelNode;
+      const child = chain[i + 1] as BabelNode;
+      const stmts = statementList(a);
+      // A function declaration is hoisted: it may be called before any statement above it.
+      if (stmts !== null && child.type !== "FunctionDeclaration") {
+        const at = stmts.indexOf(child);
+        for (let k = 0; k < at && out === null; k++) {
+          const stmt = stmts[k] as BabelNode;
+          part(exitsUnder(stmt, s), stmt.type === "IfStatement" ? (stmt.test as BabelNode) : stmt, true);
+        }
+      }
+      if (out !== null) break;
+      if (a.type === "IfStatement" || a.type === "ConditionalExpression") {
+        if (child === a.consequent) part(readTruth(a.test as BabelNode, s), a.test as BabelNode, false);
+        else if (child === a.alternate) part(readTruth(a.test as BabelNode, s), a.test as BabelNode, true);
+      } else if (a.type === "LogicalExpression" && child === a.right) {
+        const left = a.left as BabelNode;
+        if (a.operator === "&&") part(readTruth(left, s), left, false);
+        else if (a.operator === "||") part(readTruth(left, s), left, true);
+        else {
+          // `??`: the right side runs only where the left is null or undefined.
+          const v = readValue(left, s);
+          part(v.k === "lit" ? v.v === null || v.v === undefined : v.k, left, false);
+        }
+      } else if (a.type === "AssignmentExpression" && child === a.right && (a.operator === "&&=" || a.operator === "||=" || a.operator === "??=")) {
+        part("unread", a.left as BabelNode, true);
+      } else if ((a.type === "WhileStatement" || a.type === "ForStatement") && child === a.body && a.test != null) {
+        part(readTruth(a.test as BabelNode, s), a.test as BabelNode, false);
+      } else if ((a.type === "ForOfStatement" || a.type === "ForInStatement") && child === a.body) {
+        part(touchesRuntime(a.right as BabelNode, s) ? "runtime" : "unread", a.right as BabelNode, true);
+      } else if (a.type === "CatchClause" && child === a.body) {
+        part("unread", a, true);
+      } else if (a.type === "SwitchCase" && (a.consequent as BabelNode[]).includes(child)) {
+        const sw = chain[i - 1] as BabelNode | undefined;
+        if (sw?.type === "SwitchStatement") part(caseRuns(sw as SwitchNode, a, s), (a.test as BabelNode | null) ?? (sw.discriminant as BabelNode), false);
+      }
+    }
+    if (value === OPEN) {
+      off = out === null ? null : partOf(out);
+      continue;
+    }
+    states.set(value, out !== null ? "out" : firstRuntime !== null ? "runtime" : firstOpen !== null ? "unread" : "in");
+    if (out !== null) outBy.set(value, partOf(out));
+    else {
+      if (firstOpen !== null) unread.set(value, partOf(firstOpen));
+      if (firstRuntime !== null) runtime.set(value, partOf(firstRuntime));
+    }
+  }
+  return { states, unread, runtime, outBy, off };
+}
+
+/** runtimeEntryRead's answer: shown (true), not shown (false) or not read (null), and why it is not read. */
+interface RuntimeEntryRead {
+  shown: boolean | null;
+  /** For a result not read: the first file the scan could not read for it, and how. */
+  unread: string | null;
+}
+
+/** Whether the project at `root` shows an entry on the runtime `need` names: true, false, or null when that is not read (runtimeEntryRead). */
+function hasRuntimeEntry(idx: ReachIndex, root: RelPath, need: KbRuntimeEntry): boolean | null {
+  return runtimeEntryRead(idx, root, need).shown;
+}
+
+/**
+ * Whether the project at `root` shows an entry on the runtime `need` names. A file of `need.files` is on it by its own
+ * runtime as the framework reads it, its exported `runtime`, else the `runtime` of its exported `config`: absent or one
+ * of `need.runtimeExports`, on it; one of `need.leaveWith.runtimes`, off it where the project meets
+ * `leaveWith.honoured`, on it where it meets `leaveWith.ignored`, not read otherwise; any other value, a value not
+ * written as a literal there, or a file that did not parse, not read. Any other project source file shows it by
+ * exporting `runtime`, or a `config` object with `runtime`, set to one of `need.runtimeExports`. A value written
+ * elsewhere, a test-like file, or a file of a project nested below `root` shows nothing. One file on it decides (true);
+ * else one not read leaves the answer not read (null); else false.
+ */
+function runtimeEntryRead(idx: ReachIndex, root: RelPath, need: KbRuntimeEntry): RuntimeEntryRead {
+  const key = `${root}\0${need.value}`;
+  const cached = idx.runtimeEntries?.get(key);
+  if (cached !== undefined) return cached;
+  const nested = packageDirs(idx).filter((d) => d !== root && relativeTo(root, d) !== null);
+  const globs = need.files.map(globToRegExp);
+  const wanted = new Set(need.runtimeExports);
+  const leave = need.leaveWith;
+  const meets = (conds: readonly FileCondition[] | undefined): boolean | null => (conds === undefined || conds.length === 0 ? false : (PROJECT_CONDITIONS.get(idx.files)?.get(root)?.(conds) ?? null));
+  let found = false;
+  let unread: string | null = null;
+  for (const f of filesUnder(idx.sources, root)) {
+    const rel = relativeTo(root, f.path);
+    if (rel === null || idx.testLike?.(f.path) === true || nested.some((d) => f.path.startsWith(`${d}/`))) continue;
+    const entryFile = globs.some((g) => g.test(rel));
+    if (!entryFile) {
+      const text = jsOf(idx, f);
+      if (text === null || !/\bruntime\b/.test(text) || !need.runtimeExports.some((v) => text.includes(v))) continue;
+    }
+    const facts = idx.factsOf?.(f.path) ?? null;
+    const exported = facts === null ? null : exportedRuntime(facts);
+    if (!entryFile) {
+      if (exported !== null && [exported.runtime, exported.config].some((v) => typeof v === "string" && wanted.has(v))) {
+        found = true;
+        break;
+      }
+      continue;
+    }
+    // The framework reads an exported runtime first, then the config's.
+    const runtime = exported === null ? "unknown" : exported.runtime !== "absent" ? exported.runtime : exported.config;
+    if (runtime === "absent" || wanted.has(runtime)) {
+      found = true;
+      break;
+    }
+    if (leave !== undefined && runtime !== "unknown" && leave.runtimes.includes(runtime)) {
+      if (meets(leave.honoured) === true) continue;
+      if (meets(leave.ignored) === true) {
+        found = true;
+        break;
+      }
+      unread ??= `${f.path} sets its runtime to "${runtime}", and whether the app's version honours that is not read`;
+    } else unread ??= `${f.path} sets its runtime in a way the scan does not read`;
+  }
+  const out: RuntimeEntryRead = found ? { shown: true, unread: null } : { shown: unread === null ? false : null, unread };
+  idx.runtimeEntries?.set(key, out);
+  return out;
+}
+
+/**
+ * The `runtime` a module exports, from its own syntax: `export const runtime = "<literal>"` (runtime), and
+ * the `runtime` property of `export const config = { ... }` (config: "absent" when the module exports no
+ * `config`, or an object literal without `runtime`). "unknown" for a value that is not a literal written
+ * there (a re-export, a variable, a spread); null when the module could not be parsed. Only `export const` is read,
+ * as the framework reads it: an exported `let` or `var` declaration sets nothing, so the default applies.
+ */
+function exportedRuntime(facts: FileFacts): { runtime: string | "absent" | "unknown"; config: string | "absent" | "unknown" } | null {
+  const whole = facts.asts.filter((a) => a.block.origin === "whole-file");
+  if (whole.length === 0) return null;
+  let runtime: string = "absent";
+  let config: string = "absent";
+  const literal = (v: BabelNode | null | undefined): string => (v == null ? "unknown" : (staticString(unwrap(v)) ?? "unknown"));
+  for (const { ast } of whole) {
+    for (const st of ast.program.body) {
+      if (st.type !== "ExportNamedDeclaration" || st.exportKind === "type") continue;
+      for (const sp of st.specifiers) {
+        const name = sp.exported.type === "Identifier" ? sp.exported.name : sp.exported.value;
+        if (name === "runtime") runtime = "unknown";
+        if (name === "config") config = "unknown";
+      }
+      if (st.declaration?.type !== "VariableDeclaration" || st.declaration.kind !== "const") continue;
+      for (const d of st.declaration.declarations) {
+        if (d.id.type !== "Identifier") continue;
+        if (d.id.name === "runtime") runtime = literal(d.init as BabelNode | null);
+        if (d.id.name !== "config") continue;
+        const init = d.init == null ? null : unwrap(d.init as BabelNode);
+        if (init?.type !== "ObjectExpression") {
+          config = "unknown";
+          continue;
+        }
+        config = "absent";
+        for (const p of init.properties) {
+          if (p.type === "SpreadElement") config = "unknown";
+          else if (p.type === "ObjectProperty" && !p.computed && ((p.key.type === "Identifier" && p.key.name === "runtime") || (p.key.type === "StringLiteral" && p.key.value === "runtime"))) config = literal(p.value as BabelNode);
+          else if (p.type === "ObjectMethod" && p.key.type === "Identifier" && p.key.name === "runtime") config = "unknown";
+        }
+      }
+    }
+  }
+  return { runtime, config };
 }
 
 const INDEXES = new WeakMap<readonly WalkedFile[], ReachIndex>();
@@ -905,6 +2105,7 @@ function indexFor(fs: TargetFs, files: readonly WalkedFile[]): ReachIndex {
   if (idx === undefined || idx.fs !== fs) {
     idx = {
       fs,
+      files,
       walked: new Set(files.map((f) => f.path)),
       sources: files.filter((f) => SOURCE_KINDS.has(f.kind)),
       js: new Map(),
@@ -2168,6 +3369,32 @@ export function computeReachability(
   if (!idx.walked.has(file)) return { status: "unknown", entry: null, chain: [], reason: "the file is not part of the scanned tree" };
   const strict = nearestEntry(idx, byFile, file, false, testLikeOf(files));
   if (strict !== null) return { status: "reached", entry: strict.entry, chain: strict.chain, reason: null };
+  // The one dynamic import that reaches: in the body of the function an entry's framework calls
+  // (KbFrameworkFiles.entryFunction). The hop out of that entry is the import; its conditions go with
+  // the result (entryCallOf).
+  if (idx.entryCalls !== undefined) {
+    const calls = (importer: RelPath, current: RelPath): EntryCall | null => {
+      const e = byFile.get(importer);
+      return e === undefined ? null : (entryCallTargets(idx, e)?.get(current) ?? null);
+    };
+    const viaCall = nearestEntry(idx, byFile, file, false, testLikeOf(files), (importer, current) => calls(importer, current) !== null);
+    const call = viaCall === null ? null : calls(viaCall.chain[0] as RelPath, viaCall.chain[1] as RelPath);
+    if (viaCall !== null && call !== null) {
+      const r: Reachability = { status: "reached", entry: viaCall.entry, chain: viaCall.chain, reason: null };
+      ENTRY_CALL.set(r, call);
+      return r;
+    }
+    // Imported by an entry's function only on a runtime the project shows no entry for: why, in place of the general reason.
+    const held = (importer: RelPath, current: RelPath): { why: string; lowers: boolean } | null => {
+      const e = byFile.get(importer);
+      return e === undefined ? null : entryCallHeld(idx, e, current);
+    };
+    const viaHeld = nearestEntry(idx, byFile, file, false, testLikeOf(files), (importer, current) => held(importer, current) !== null);
+    const why = viaHeld === null ? null : held(viaHeld.chain[0] as RelPath, viaHeld.chain[1] as RelPath);
+    // Held by a test read as fixed off or as touching the runtime: a call tied to a setup there is held with it.
+    // Held only by a test not read: unknown as a scan that reads nothing of the function leaves it.
+    if (why !== null) return why.lowers ? runtimeHeldReachability(why.why) : { status: "unknown", entry: null, chain: [], reason: why.why };
+  }
   // Conditional reach never raises certainty: reached only through an edge
   // that loads when some code runs is "unknown", never "reached".
   if (nearestEntry(idx, byFile, file, true, testLikeOf(files)) !== null) return { status: "unknown", entry: null, chain: [], reason: LAZY_REASON };
@@ -2175,7 +3402,14 @@ export function computeReachability(
 }
 
 /** Breadth first from the file towards its importers; the first entry found is the nearest one. */
-function nearestEntry(idx: ReachIndex, byFile: ReadonlyMap<RelPath, EntryPoint>, file: RelPath, lazyToo: boolean, testLike: (path: RelPath) => boolean): { entry: EntryPoint; chain: RelPath[] } | null {
+function nearestEntry(
+  idx: ReachIndex,
+  byFile: ReadonlyMap<RelPath, EntryPoint>,
+  file: RelPath,
+  lazyToo: boolean,
+  testLike: (path: RelPath) => boolean,
+  entryCall?: (importer: RelPath, current: RelPath) => boolean,
+): { entry: EntryPoint; chain: RelPath[] } | null {
   const parent = new Map<RelPath, RelPath>();
   const seen = new Set<RelPath>([file]);
   let frontier: RelPath[] = [file];
@@ -2184,7 +3418,7 @@ function nearestEntry(idx: ReachIndex, byFile: ReadonlyMap<RelPath, EntryPoint>,
     for (const current of frontier) {
       for (const { file: importer, kind } of importersOf(idx, current)) {
         // A test-like importer is never a link in the chain (it is never reached itself).
-        if ((kind === "lazy" && !lazyToo) || seen.has(importer) || testLike(importer)) continue;
+        if ((kind === "lazy" && !lazyToo && entryCall?.(importer, current) !== true) || seen.has(importer) || testLike(importer)) continue;
         seen.add(importer);
         parent.set(importer, current);
         const entry = byFile.get(importer);

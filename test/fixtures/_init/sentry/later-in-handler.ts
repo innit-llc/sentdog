@@ -4,5 +4,5 @@ Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSample
 
 // Runs only when the button is clicked, so it never raises certainty: a site of its own.
 document.querySelector("#record")?.addEventListener("click", () => {
-  Sentry.getReplay()?.start(); // expect-init: sentry sentry-init expect-later: getReplay.start
+  Sentry.getReplay()?.start(); // expect-later: getReplay.start
 });

@@ -4,7 +4,8 @@
 // - The vendor JSON files in kb/ are imported statically (`import x from "../../kb/<vendor>.json"
 //   with { type: "json" }`), so esbuild inlines them into the one bundle file. Nothing is read from
 //   disk and nothing is fetched at run time.
-// - Returns vendors sorted by id; `checked` is the oldest vendor `checked` date.
+// - Returns vendors sorted by id; `checked` is the newest date a row was checked (newestCheck), shown in the
+//   output header.
 //
 // kb/<vendor>.json is written by scripts/kb-import.mjs (never by hand); kb/overlay/ holds the
 // corrections and hand-written machine fields the import applies and is not imported here.
@@ -194,10 +195,34 @@ const FILES = [
 
 let cached: KnowledgeBase | null = null;
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The newest date a row of the knowledge base was checked: a vendor's `checked`, or a `checked` or `retrieved` date
+ * written in its rows (a delivered script's check, a document's or a CDN script's retrieval). A vendor's own date
+ * stays as its draft wrote it, so rows added later (with later evidence) move this date, not the vendor's.
+ */
+function newestCheck(vendors: readonly KbVendor[]): string {
+  let newest = "";
+  const visit = (o: unknown): void => {
+    if (Array.isArray(o)) {
+      for (const x of o) visit(x);
+      return;
+    }
+    if (o === null || typeof o !== "object") return;
+    for (const k in o) {
+      const v = (o as Record<string, unknown>)[k];
+      if (typeof v !== "string") visit(v);
+      else if ((k === "checked" || k === "retrieved") && v > newest && DATE.test(v)) newest = v;
+    }
+  };
+  visit(vendors);
+  return newest;
+}
+
 export function loadKnowledgeBase(): KnowledgeBase {
   if (cached) return cached;
   const vendors = [...FILES].sort((a, b) => (a.vendor < b.vendor ? -1 : a.vendor > b.vendor ? 1 : 0));
-  const checked = vendors.reduce((min, v) => (v.checked < min ? v.checked : min), vendors[0]?.checked ?? "");
-  cached = Object.freeze({ checked, vendors: Object.freeze(vendors) });
+  cached = Object.freeze({ checked: newestCheck(vendors), vendors: Object.freeze(vendors) });
   return cached;
 }

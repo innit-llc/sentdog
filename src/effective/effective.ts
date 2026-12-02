@@ -249,7 +249,7 @@ function presence(at: SourceLocation): ResolvedValue {
  * itself stays either way: an unverified "removed in 8.0.0" never decides anything.
  */
 function shapeDocumentedHere(ctx: Ctx, shape: KbVendor["initShapes"][number]): boolean {
-  if ((ctx.key.version?.version ?? null) === null) return true;
+  if ((ctx.key.version?.version ?? null) === null || ctx.key.ownLine === true) return true;
   const own = (ctx.vendor?.options ?? []).filter((o) => {
     const locs = locatorsOf(o);
     return locs.length > 0 && locs.every((l) => l.in === "init-config" && l.shapeId === shape.id);
@@ -358,6 +358,8 @@ function namesSiteKey(arg: ResolvedValue | null, key: ResolvedValue | null): boo
  * package's version, null when it is not known or the delivery has none (a snippet, a CDN's latest).
  */
 export function locatorVersion(key: KbLookupKey): string | null {
+  // A package on its own version line: a locator's versioned keys are written in the vendor's other numbers.
+  if (key.ownLine === true) return null;
   const unversioned = key.delivery === "snippet" || key.delivery === "cdn-latest" || key.delivery === "loader-script" || key.version?.source.kind === "latest";
   return unversioned ? null : (key.version?.version ?? null);
 }
@@ -871,13 +873,15 @@ function absentCall(ctx: Ctx, option: KbOption): Part | null {
  * is such a delivery, as a snippet is (parent's correction of its R3 ruling, part 2, 2026-12-01).
  */
 function outsideVerifiedRange(ctx: Ctx, option: KbOption): string | null {
-  const pkg = optionKey(ctx, option)?.defaultsPackage ?? null;
-  const rows = option.defaults.filter((r) => r.appliesTo?.kind === "semver" && rowOfPackage(r, pkg));
+  const key = optionKey(ctx, option);
+  const pkg = key?.defaultsPackage ?? null;
+  const ownLine = key?.ownLine === true;
+  const rows = option.defaults.filter((r) => r.appliesTo?.kind === "semver" && rowOfPackage(r, pkg, ownLine));
   if (rows.length === 0) return null;
   const version = classVersion(ctx, option);
   const parsed = version === null ? null : parseVersion(version);
   if (version === null || parsed === null) return null;
-  const absent = absentRowReason(option, version, pkg);
+  const absent = absentRowReason(option, version, pkg, ownLine);
   if (absent !== null) return absent;
   // A row that says the option does not exist there is no evidence of where it acts.
   const verified = rows.filter((r) => r.status !== "unverified" && r.absent !== true);
@@ -915,12 +919,15 @@ function outsideVerifiedRange(ctx: Ctx, option: KbOption): string | null {
 /** The init's package version as the version-range class reads it (null: unknown or unversioned delivery). */
 function classVersion(ctx: Ctx, option: KbOption): string | null {
   const key = optionKey(ctx, option);
-  return key === null ? null : locatorVersion(key);
+  if (key === null) return null;
+  // On its own version line the version is read only against the rows that name the package
+  // (rowOfPackage); locatorVersion keeps it from every other row.
+  return key.ownLine === true ? (key.version?.version ?? null) : locatorVersion(key);
 }
 
 /** Why the option has no effect at this version: a verified row marks it absent or ignored there (KbDefault.absent). */
-function absentRowReason(option: KbOption, version: string, pkg: string | null): string | null {
-  const row = option.defaults.find((r) => r.absent === true && r.status !== "unverified" && r.appliesTo?.kind === "semver" && rowOfPackage(r, pkg) && satisfies(version, r.appliesTo.range) === true);
+function absentRowReason(option: KbOption, version: string, pkg: string | null, ownLine = false): string | null {
+  const row = option.defaults.find((r) => r.absent === true && r.status !== "unverified" && r.appliesTo?.kind === "semver" && rowOfPackage(r, pkg, ownLine) && satisfies(version, r.appliesTo.range) === true);
   return row === undefined ? null : `the knowledge base records that ${option.id} does not exist or is ignored in ${row.versions}; this init uses ${version}`;
 }
 
@@ -930,7 +937,7 @@ function capOutsideRange(ctx: Ctx, option: KbOption, part: Part | null, read: Pa
   // A call whose presence is the option (a start call) is no written value: only a row that says
   // the call does nothing in this version caps it (the class itself reads values).
   const version = presenceOnly(option) ? classVersion(ctx, option) : null;
-  const why = presenceOnly(option) ? (version === null ? null : absentRowReason(option, version, optionKey(ctx, option)?.defaultsPackage ?? null)) : outsideVerifiedRange(ctx, option);
+  const why = presenceOnly(option) ? (version === null ? null : absentRowReason(option, version, optionKey(ctx, option)?.defaultsPackage ?? null, optionKey(ctx, option)?.ownLine === true)) : outsideVerifiedRange(ctx, option);
   if (why === null) return part;
   const at = read.leaves[0]?.origin.at ?? ctx.site.location;
   return {
@@ -1399,7 +1406,8 @@ function unsettledRelated(ctx: Ctx, act: Activation): ProvenanceEntry[] {
  * `maskAttributes` while `maskAllText` is false, 7.73.0-10.50.0). An unknown version never applies a row.
  */
 function inertUnder(ctx: Ctx, option: KbOption, e: OptionEval | null): OptionEval | null {
-  const version = classVersion(ctx, option);
+  // inertWhen rows name no package: a package on its own version line is not read against them.
+  const version = optionKey(ctx, option)?.ownLine === true ? null : classVersion(ctx, option);
   if (version === null) return e;
   for (const w of option.inertWhen ?? []) {
     if (w.status === "unverified" || satisfies(version, w.versions) !== true) continue;
@@ -1745,6 +1753,7 @@ function nearestRow(ctx: Ctx, gate: KbSdkGate, version: string): KbSdkGate {
 
 /** The version the gate's range is written in: the init package's own for package-restricted gates. */
 function gateVersion(ctx: Ctx, gate: KbSdkGate): string | null {
+  if (ctx.key.ownLine === true) return null;
   if (gate.onlyPackages !== undefined && ctx.key.initVersion !== undefined) return ctx.key.initVersion?.version ?? null;
   return ctx.key.version?.version ?? null;
 }

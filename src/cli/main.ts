@@ -107,7 +107,7 @@ function readBaseline(io: CliIo, given: string): ReadonlyMap<string, number> {
 }
 
 function renderInventory(report: InventoryReport, format: "pretty" | "json", color: boolean, elapsedMs: number | null, verbose: boolean): string {
-  return format === "json" ? renderJson(report) : renderPrettyInventory(report, { color, elapsedMs }, { verbose });
+  return format === "json" ? renderJson(report) : renderPrettyInventory(report, { color, elapsedMs }, { verbose, kb: loadKnowledgeBase() });
 }
 
 /**

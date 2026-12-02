@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import metrics from "posthog-js";
+      metrics.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com" });
+      export function registered(member) {
+        metrics.alias(member.email); // expect: ID-001 code
+      }
+    </script>
+  </body>
+</html>

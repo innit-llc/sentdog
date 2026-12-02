@@ -20,7 +20,7 @@ Needs Node.js 22.18+ on the 22 line, or 24.11+. Exit code 1 means a finding fail
 
 ```text
 $ npx sentdog scan
-sentdog 0.1.0 · knowledge base checked 2026-11-25 · 5 files, 1 read as code · offline
+sentdog 0.1.1 · knowledge base checked 2026-12-02 · 5 files, 1 read as code · offline
 1 finding fails CI (1 high) · exit 1
 
 Sentry  @sentry/react 10.20.0 (package.json, no lockfile) · set up at src/monitoring.ts:3
@@ -61,6 +61,7 @@ PromptLayer, Portkey, Langfuse, LangSmith, Helicone, Vercel AI SDK, Sentry AI mo
 Laminar, Opik, AgentOps, New Relic, Azure Application Insights, Grafana Faro, Bugsnag, Rollbar, Elastic APM RUM, Splunk RUM,
 Customer.io, Jitsu, Hightouch, Treasure Data, RudderStack, Snowplow, Countly, Matomo, OpenPanel, Gleap, Pendo, Braze,
 Mux Data, Firebase Analytics, Sentry React Native, Datadog React Native, AppsFlyer, Instabug, PostHog React Native, ClickStack (HyperDX), Algolia Insights, Adobe Experience Platform Web SDK, Dub, HubSpot, LinkedIn Insight Tag, Intercom, Brevo, Yandex Metrica, Branch, Umami.
+Mixpanel includes its Node.js client; Sentry includes `@sentry/nestjs`, `@sentry/bun` and `@sentry/electron`.
 Other products the scan recognises are listed as present, without findings.
 `npx sentdog explain <ID>` explains any rule; `npx sentdog kb show <vendor>` shows the defaults and their sources.
 
@@ -69,7 +70,7 @@ Other products the scan recognises are listed as present, without findings.
 ```yaml
 - uses: actions/setup-node@v7
   with: { node-version: 24 }
-- run: npx sentdog@0.1.0 scan --format sarif --out sentdog.sarif
+- run: npx sentdog@0.1.1 scan --format sarif --out sentdog.sarif
 ```
 
 `--fail-on high|medium|low|never` sets the lowest severity that fails (default `high`). Exit codes: `0` nothing fails
@@ -96,6 +97,9 @@ maskAllText: false,
 
 Put what code cannot show in `sentdog.config.json` at the scanned folder's root, such as
 `{ "declared": { "consentRequired": true } }`; the `rules` setting turns a rule off or changes its severity.
+A finding in a file no entry point is shown to reach (an HTML page, a framework's entry file) is to check; when the
+scan finds no entry point at all, it says so first. Name your app's entry files in the same file:
+`{ "entries": ["src/server.ts"] }`.
 
 ## What it does not do
 

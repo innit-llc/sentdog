@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { parse } from "@babel/parser";
-import { EMAIL_NAMES, SECRET_NAMES, expressionPath, isForAwaitVariable, matchName, matchRequestPath, nodePath, normaliseName, valuePath } from "../../src/rules/names.ts";
+import { EMAIL_NAMES, SECRET_NAMES, endsAsEmailName, expressionPath, isForAwaitVariable, matchEmailName, matchName, matchRequestPath, nodePath, normaliseName, valuePath } from "../../src/rules/names.ts";
 import type { ResolvedValue } from "../../src/types.ts";
 
 const at = { at: { file: "a.ts", startLine: 1, startColumn: 1, endLine: 1, endColumn: 2 }, via: [] };
@@ -57,6 +57,14 @@ describe("name matching", () => {
     expect(expressionPath('user["email"]')).toEqual(["user", "email"]);
     expect(expressionPath("sha256(user.email)")).toBeNull();
     expect(expressionPath("a + b")).toBeNull();
+    // TypeScript wrappers and parentheses are looked through; what they wrap still decides.
+    expect(expressionPath("(session.user as SessionUser).email")).toEqual(["session", "user", "email"]);
+    expect(expressionPath("(member satisfies Member).email")).toEqual(["member", "email"]);
+    expect(expressionPath("session.user!.email")).toEqual(["session", "user", "email"]);
+    expect(expressionPath("((user).email)!")).toEqual(["user", "email"]);
+    expect(expressionPath("(sha256(user.email) as string)")).toBeNull();
+    expect(expressionPath("!user.email")).toBeNull();
+    expect(expressionPath("(a as")).toBeNull();
     const call: ResolvedValue = { kind: "call", callee: { module: null, path: ["sha256"] }, isNew: false, args: [], origin: at };
     expect(valuePath(call)).toBeNull();
     expect(valuePath({ kind: "unknown", reason: "unresolved-identifier", text: "session.user.email", origin: at })).toEqual(["session", "user", "email"]);
@@ -71,5 +79,22 @@ describe("name matching", () => {
     expect(isForAwaitVariable(ast, "token", { file: "a.ts", startLine: 3, startColumn: 11, endLine: 3, endColumn: 16 })).toBe(true);
     expect(isForAwaitVariable(ast, "token", { file: "a.ts", startLine: 5, startColumn: 9, endLine: 5, endColumn: 14 })).toBe(false);
     expect(isForAwaitVariable(ast, "chunk", { file: "a.ts", startLine: 3, startColumn: 11, endLine: 3, endColumn: 16 })).toBe(false);
+  });
+});
+
+describe("email-like names (ID-001, ID-002)", () => {
+  it("a name whose last word is email or mail, or whose last two are email address, ends as an email address is named", () => {
+    for (const n of ["newEmail", "viewerEmail", "viewer_email", "signupEmailAddress", "billing-mail", "contactMail"]) expect([n, endsAsEmailName(n)]).toEqual([n, true]);
+  });
+  it("a flag, another last word, a plural, a count or a $ name does not", () => {
+    for (const n of ["emailVerified", "emailCount", "hasEmail", "isEmailEnabled", "emailDomain", "isEmail", "emails", "newEmails", "$userEmail", "emailAddressCount"]) expect([n, endsAsEmailName(n)]).toEqual([n, false]);
+  });
+  it("an exact name keeps its level; an ending name is its own level; other looser hits stay heuristic", () => {
+    expect(matchEmailName("userEmail")).toBe("exact");
+    expect(matchEmailName("email")).toBe("exact");
+    expect(matchEmailName("newEmail")).toBe("ends-as-email");
+    expect(matchEmailName("emailVerified")).toBe("heuristic");
+    expect(matchEmailName("hasEmail")).toBe("heuristic");
+    expect(matchEmailName("plan")).toBe(null);
   });
 });

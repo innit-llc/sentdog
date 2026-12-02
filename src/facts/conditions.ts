@@ -24,7 +24,8 @@ export interface FoldedTest {
   value: string | number | boolean | null | undefined;
   written: readonly { name: string; location: SourceLocation }[];
 }
-export type ConditionFold = (test: BabelNode) => FoldedTest | null;
+/** `strict`: fold only what nothing may change (a member of an object only where its file shows every use of it). */
+export type ConditionFold = (test: BabelNode, options?: { strict?: boolean }) => FoldedTest | null;
 
 const SAME = (a: SourceLocation, b: SourceLocation): boolean => a.file === b.file && a.startLine === b.startLine && a.startColumn === b.startColumn;
 
@@ -34,8 +35,8 @@ const SAME = (a: SourceLocation, b: SourceLocation): boolean => a.file === b.fil
  * an environment value, a name assigned again or anything unknown never folds.
  */
 export function conditionFolder(resolver: Resolver, file: RelPath): ConditionFold {
-  return (test) => {
-    const v = resolver.resolve({ file, node: test });
+  return (test, options) => {
+    const v = resolver.resolve({ file, node: test }, options?.strict === true ? { strict: true } : undefined);
     if (v.kind !== "literal" && v.kind !== "undefined") return null;
     const written: { name: string; location: SourceLocation }[] = [];
     const at = locOf(file, test);
@@ -44,7 +45,7 @@ export function conditionFolder(resolver: Resolver, file: RelPath): ConditionFol
       const parent = ancestors[ancestors.length - 1];
       if (parent && (parent.type === "MemberExpression" || parent.type === "OptionalMemberExpression") && parent.property === n && !parent.computed) return;
       if (parent && parent.type === "ObjectProperty" && parent.key === n && !parent.computed) return;
-      const r = resolver.resolve({ file, node: n });
+      const r = resolver.resolve({ file, node: n }, options?.strict === true ? { strict: true } : undefined);
       if ((r.kind === "literal" || r.kind === "undefined") && !SAME(r.origin.at, at) && !written.some((w) => w.name === n.name && SAME(w.location, r.origin.at))) {
         written.push({ name: n.name, location: r.origin.at });
       }
@@ -57,16 +58,16 @@ const FALSY = (v: FoldedTest["value"]): boolean => !v;
 const TRUTHY = (v: FoldedTest["value"]): boolean => Boolean(v);
 const NOT_NULLISH = (v: FoldedTest["value"]): boolean => v !== null && v !== undefined;
 
-const EXITS: ReadonlySet<string> = new Set(["ReturnStatement", "ThrowStatement", "BreakStatement", "ContinueStatement"]);
+export const EXITS: ReadonlySet<string> = new Set(["ReturnStatement", "ThrowStatement", "BreakStatement", "ContinueStatement"]);
 
-function statementList(node: BabelNode): readonly BabelNode[] | null {
+export function statementList(node: BabelNode): readonly BabelNode[] | null {
   if (node.type === "Program" || node.type === "BlockStatement" || node.type === "StaticBlock") return node.body as BabelNode[];
   if (node.type === "SwitchCase") return node.consequent as BabelNode[];
   return null;
 }
 
 /** The test of an early exit statement, or null. */
-function earlyExitTest(stmt: BabelNode): BabelNode | null {
+export function earlyExitTest(stmt: BabelNode): BabelNode | null {
   if (stmt.type !== "IfStatement" || stmt.alternate) return null;
   const c = stmt.consequent as BabelNode;
   if (EXITS.has(c.type)) return stmt.test as BabelNode;

@@ -82,10 +82,12 @@ const UNREADABLE = Symbol("unreadable");
 
 /**
  * Whether a semver row is one of the package that holds the defaults (KbAppliesTo `packages`); a row for other packages, or any package-restricted row when the package is not known, is not.
+ * A package on its own version line (`ownLine`, KbLookupKey.ownLine) takes only the rows that name it.
  */
-export function rowOfPackage(row: KbDefault, defaultsPackage: string | null): boolean {
+export function rowOfPackage(row: KbDefault, defaultsPackage: string | null, ownLine = false): boolean {
   const pkgs = row.appliesTo?.kind === "semver" ? row.appliesTo.packages : undefined;
-  return pkgs === undefined || (defaultsPackage !== null && pkgs.includes(defaultsPackage));
+  if (pkgs === undefined) return !ownLine;
+  return defaultsPackage !== null && pkgs.includes(defaultsPackage);
 }
 
 /** The value a row decides with, or UNREADABLE for prose without a machine field. */
@@ -108,7 +110,7 @@ export function lookupDefault(kb: KnowledgeBase, key: KbLookupKey, optionId: str
   let cache = DEFAULT_CACHE.get(kb);
   if (cache === undefined) DEFAULT_CACHE.set(kb, (cache = new Map()));
   // Every field lookupUncached reads from the key.
-  const k = JSON.stringify([key.vendor, key.defaultsPackage, key.version?.version ?? null, key.version?.source.kind ?? null, key.delivery, key.defaultsDate, key.defaultsDateUnresolved != null, optionId]);
+  const k = JSON.stringify([key.vendor, key.defaultsPackage, key.version?.version ?? null, key.version?.source.kind ?? null, key.delivery, key.defaultsDate, key.defaultsDateUnresolved != null, key.ownLine === true, optionId]);
   const hit = cache.get(k);
   if (hit !== undefined) return hit;
   const out = lookupUncached(kb, key, optionId);
@@ -158,7 +160,7 @@ function lookupUncached(kb: KnowledgeBase, key: KbLookupKey, optionId: string): 
   const dashboard = opt.defaults.filter((r) => r.appliesTo?.kind === "dashboard");
   if (dashboard.length > 0) return answer(dashboard, "exact", "dashboard default", () => "dashboard");
 
-  const rows = opt.defaults.filter((r) => r.appliesTo?.kind === "semver" && rowOfPackage(r, key.defaultsPackage));
+  const rows = opt.defaults.filter((r) => r.appliesTo?.kind === "semver" && rowOfPackage(r, key.defaultsPackage, key.ownLine === true));
   const rangeOf = (r: KbDefault) => (r.appliesTo && r.appliesTo.kind === "semver" ? r.appliesTo.range : "");
   let lastVerified: string | null = null;
   for (const r of rows) {

@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import tracker from "posthog-js";
+      const member = JSON.parse(document.body.dataset.member);
+      tracker.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", {
+        api_host: "https://eu.i.posthog.com",
+        loaded: function (instance) {
+          instance.identify(member.email); // expect: ID-001 code
+        },
+      });
+    </script>
+  </body>
+</html>

@@ -48,6 +48,17 @@
       ],
       "weeklyDownloads": 35822899,
       "notes": "Holds the AI integrations from 11.0.0."
+    },
+    {
+      "name": "@sentry/nestjs",
+      "role": "entry",
+      "latest": "11.18.0",
+      "linesChecked": [
+        "9.46.0",
+        "10.78.0"
+      ],
+      "weeklyDownloads": null,
+      "notes": "Server package on @sentry/node's version line: re-exports @sentry/node (9.46.0 and 10.78.0 build/esm/index.js:1 \"export * from '@sentry/node';\") and its init passes the options to @sentry/node's init (base sentry KB, the same package row)."
     }
   ],
   "initShapes": [
@@ -65,7 +76,8 @@
         "@sentry/cloudflare",
         "@sentry/vercel-edge",
         "@sentry/aws-serverless",
-        "@sentry/google-cloud-serverless"
+        "@sentry/google-cloud-serverless",
+        "@sentry/nestjs"
       ],
       "configArgIndex": 0,
       "notes": "Only @sentry/node 9.47.2/10.78.0/11.20.0 and @sentry/server-utils 11.20.0 were read; the other entry packages are listed as the usual server entries and not checked here. AI integrations are added automatically when tracing is enabled.",
@@ -102,6 +114,366 @@
         ],
         "concerns": [
           "llm.content"
+        ],
+        "pairs": [
+          {
+            "dependency": "ai",
+            "sdkVersions": ">=9.47.2 <11.0.0",
+            "versions": ">=3.0.0 <5.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "9.47.2",
+                "file": "build/esm/integrations/tracing/vercelai/instrumentation.js",
+                "line": 69,
+                "excerpt": "const module = new InstrumentationNodeModuleDefinition('ai', ['>=3.0.0 <5'], this._patch.bind(this));"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/vercelai/instrumentation.js",
+                "line": 5,
+                "excerpt": "const SUPPORTED_VERSIONS = [\">=3.0.0 <7\"];"
+              }
+            ],
+            "notes": "The patched versions at both ends read (9.47.2: ai >=3.0.0 <5; 10.78.0: >=3.0.0 <7): the range both patch."
+          },
+          {
+            "dependency": "ai",
+            "sdkVersions": "=10.78.0",
+            "versions": ">=3.0.0 <7.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/vercelai/instrumentation.js",
+                "line": 5,
+                "excerpt": "const SUPPORTED_VERSIONS = [\">=3.0.0 <7\"];"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/vercelai/instrumentation.js",
+                "line": 95,
+                "excerpt": "const module = new InstrumentationNodeModuleDefinition(\"ai\", SUPPORTED_VERSIONS, this._patch.bind(this));"
+              }
+            ]
+          },
+          {
+            "dependency": "ai",
+            "sdkVersions": ">=11.0.0 <=11.20.0",
+            "versions": ">=4.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/vercel-ai.js",
+                "line": 6,
+                "excerpt": "(filePath) => registrationOnly({ name: \"ai\", versionRange: \">=7.0.0\", filePath })"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/vercel-ai.js",
+                "line": 17,
+                "excerpt": "...vercelAiEntries(\">=4.0.0 <7.0.0\", \"generateText\", \"generateText\", \"Async\"),"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/vercel-ai.js",
+                "line": 7,
+                "excerpt": "versionRange: \">=7.0.0\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/vercel-ai.js",
+                "line": 10,
+                "excerpt": "...vercelAiEntries(\">=4.0.0 <7.0.0\", \"generateText\", \"generateText\", \"Async\"),"
+              }
+            ],
+            "notes": "ai >= 7 through its own ai:telemetry channel, ai 4 to 6 through channels the SDK injects (whether the injection is active in a given bundler setup is listed as not visible from code)."
+          },
+          {
+            "dependency": "openai",
+            "sdkVersions": ">=9.47.2 <11.0.0",
+            "versions": ">=4.0.0 <6.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "9.47.2",
+                "file": "build/esm/integrations/tracing/openai/instrumentation.js",
+                "line": 4,
+                "excerpt": "const supportedVersions = ['>=4.0.0 <6'];"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/openai/instrumentation.js",
+                "line": 4,
+                "excerpt": "const supportedVersions = [\">=4.0.0 <8\"];"
+              }
+            ],
+            "notes": "The patched versions at both ends read (9.47.2: >=4.0.0 <6; 10.78.0: >=4.0.0 <8): the range both patch."
+          },
+          {
+            "dependency": "openai",
+            "sdkVersions": "=10.78.0",
+            "versions": ">=4.0.0 <8.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/openai/instrumentation.js",
+                "line": 4,
+                "excerpt": "const supportedVersions = [\">=4.0.0 <8\"];"
+              }
+            ]
+          },
+          {
+            "dependency": "openai",
+            "sdkVersions": ">=11.0.0 <=11.20.0",
+            "versions": ">=4.0.0 <8.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/openai.js",
+                "line": 9,
+                "excerpt": "module: { name: \"openai\", versionRange: \">=4.0.0 <8\", filePath },"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/openai.js",
+                "line": 8,
+                "excerpt": "versionRange: \">=4.0.0 <8\","
+              }
+            ]
+          },
+          {
+            "dependency": "@anthropic-ai/sdk",
+            "sdkVersions": "=10.78.0",
+            "versions": ">=0.19.2 <1.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/anthropic-ai/instrumentation.js",
+                "line": 4,
+                "excerpt": "const supportedVersions = [\">=0.19.2 <1.0.0\"];"
+              }
+            ]
+          },
+          {
+            "dependency": "@anthropic-ai/sdk",
+            "sdkVersions": ">=11.0.0 <=11.20.0",
+            "versions": ">=0.19.2 <1.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/anthropic-ai.js",
+                "line": 7,
+                "excerpt": "module: { name: \"@anthropic-ai/sdk\", versionRange: \">=0.19.2 <1\", filePath },"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/anthropic-ai.js",
+                "line": 8,
+                "excerpt": "versionRange: \">=0.19.2 <2\","
+              }
+            ],
+            "notes": "Messages.create at both ends read (11.0.0: >=0.19.2 <1; 11.20.0: >=0.19.2 <2): the range both patch."
+          },
+          {
+            "dependency": "@anthropic-ai/sdk",
+            "sdkVersions": "=11.20.0",
+            "versions": ">=0.19.2 <2.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/anthropic-ai.js",
+                "line": 8,
+                "excerpt": "versionRange: \">=0.19.2 <2\","
+              }
+            ]
+          },
+          {
+            "dependency": "@google/genai",
+            "sdkVersions": "=10.78.0",
+            "versions": ">=0.10.0 <2.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/google-genai/instrumentation.js",
+                "line": 5,
+                "excerpt": "const supportedVersions = [\">=0.10.0 <2\"];"
+              }
+            ]
+          },
+          {
+            "dependency": "@google/genai",
+            "sdkVersions": ">=11.0.0 <=11.20.0",
+            "versions": ">=0.10.0 <3.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/google-genai.js",
+                "line": 10,
+                "excerpt": "module: { name: \"@google/genai\", versionRange: \">=0.10.0 <3\", filePath },"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/google-genai.js",
+                "line": 13,
+                "excerpt": "versionRange: \">=0.10.0 <4\","
+              }
+            ],
+            "notes": "At both ends read (11.0.0: >=0.10.0 <3; 11.20.0: >=0.10.0 <4): the range both patch."
+          },
+          {
+            "dependency": "@google/genai",
+            "sdkVersions": "=11.20.0",
+            "versions": ">=0.10.0 <4.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/google-genai.js",
+                "line": 13,
+                "excerpt": "versionRange: \">=0.10.0 <4\","
+              }
+            ]
+          },
+          {
+            "dependency": "langchain",
+            "sdkVersions": "=10.78.0",
+            "versions": ">=0.1.0 <2.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/langchain/instrumentation.js",
+                "line": 5,
+                "excerpt": "const supportedVersions = [\">=0.1.0 <2.0.0\"];"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/langchain/instrumentation.js",
+                "line": 61,
+                "excerpt": "\"langchain\","
+              }
+            ],
+            "notes": "10.78.0 patches the langchain package and the @langchain provider packages, not @langchain/core (langchain/instrumentation.js:28-29)."
+          },
+          {
+            "dependency": "@langchain/core",
+            "sdkVersions": ">=11.0.0 <=11.20.0",
+            "versions": ">=0.1.0 <2.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/langchain.js",
+                "line": 5,
+                "excerpt": "const module = { name: \"@langchain/core\", versionRange: \">=0.1.0 <2.0.0\", filePath };"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/langchain.js",
+                "line": 6,
+                "excerpt": "versionRange: \">=0.1.0 <2.0.0\","
+              }
+            ]
+          },
+          {
+            "dependency": "@langchain/langgraph",
+            "sdkVersions": "=10.78.0",
+            "versions": ">=0.0.0 <2.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/langgraph/instrumentation.js",
+                "line": 5,
+                "excerpt": "const supportedVersions = [\">=0.0.0 <2.0.0\"];"
+              }
+            ]
+          },
+          {
+            "dependency": "@langchain/langgraph",
+            "sdkVersions": ">=11.0.0 <=11.20.0",
+            "versions": ">=0.0.0 <2.0.0",
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.0.0",
+                "file": "build/esm/orchestrion/config/langgraph.js",
+                "line": 5,
+                "excerpt": "versionRange: \">=0.0.0 <2.0.0\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/orchestrion/config/langgraph.js",
+                "line": 5,
+                "excerpt": "versionRange: \">=0.0.0 <2.0.0\","
+              }
+            ]
+          }
         ]
       }
     },
@@ -119,7 +491,9 @@
         "@sentry/cloudflare",
         "@sentry/vercel-edge",
         "@sentry/aws-serverless",
-        "@sentry/google-cloud-serverless"
+        "@sentry/google-cloud-serverless",
+        "@sentry/nestjs",
+        "@sentry/electron/main"
       ],
       "configArgIndex": 0,
       "notes": "vercelAIIntegration also takes force (10.78.0 vercelai/index.js:21). mistral/together/pi-ai/mastra exist in 11.20.0 only (checked).",
@@ -256,7 +630,8 @@
         "@sentry/cloudflare",
         "@sentry/vercel-edge",
         "@sentry/aws-serverless",
-        "@sentry/google-cloud-serverless"
+        "@sentry/google-cloud-serverless",
+        "@sentry/nestjs"
       ],
       "configArgIndex": 0,
       "notes": "Patches every ai call to record (<=10.x: experimental_telemetry.isEnabled defaults to true; 11.x: subscribes to the ai:telemetry channel); a call with isEnabled: false records nothing.",

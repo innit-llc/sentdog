@@ -98,8 +98,9 @@ module meanwhile, and the integrator applies it. Group (e) owns `src/pipeline.ts
 - **Integration (I1).** The contract changes the groups requested are applied once in `src/types.ts`;
   where two groups chose different machine forms, one was kept: SDK-off switches are the top-level
   `sdkGates` (`KbSdkGate`, scope `sdk` or `replay`, `liftedBy` later calls, integration prefixes or
-  options), not `options[].gate`; framework rows carry `side`, `loadedBy` (`framework` | `sdk` | `user`)
-  and machine `requires` (`FileCondition`) beside the prose `condition`; script-src `urlPatterns` are
+  options), not `options[].gate`; framework rows carry `side`, `loadedBy` (`framework` | `sdk` | `user`),
+  `entryFunction` (the exported function the framework calls, on a row it loads) and machine `requires`
+  (`FileCondition`) beside the prose `condition`; script-src `urlPatterns` are
   URL globs (`*` = any run, scheme optional, query and fragment ignored), not regular expressions; a
   script-src shape with `attributes` takes a script from any host that carries them (one whose `src` is
   an expression by the attributes alone, `ElementFact.srcExpression`), never one that carries a setting
@@ -201,7 +202,41 @@ module meanwhile, and the integrator applies it. Group (e) owns `src/pipeline.ts
   syntax trees (`attachImportReader`; a type-only import or a string is no edge, a file that did not
   parse gives only conditional edges); a dynamic import or a `require()` inside a function or
   condition is a conditional edge, which makes a file "unknown", never "reached", and never counts
-  for positive evidence; a later call under an environment or feature switch (`isRunTimeSwitch` in
+  for positive evidence. The one exception is declared in the knowledge base: on a framework row with
+  `entryFunction` (Next.js `instrumentation.*` and its `register`), a dynamic import or a `require()` of a
+  literal path written in that exported function's own body (not in a function inside it) reaches the file it
+  imports, and the conditions around the import (the function, a `NEXT_RUNTIME` test) become the first
+  conditions of every init site there (`entryCallOf`, `withEntryCall` in `src/pipeline.ts`). With the row's
+  `runtimes`, one bound decides what reading `register` may change, so that a form it does not read gives what a
+  scan that reads nothing of it gives. (a) An import reaches its file only when every test and exit on its path is
+  read as letting it run on a runtime the app uses (`importHold`): a literal runtime test (the Edge branch only with
+  an Edge entry: a `middleware` with a default page extension, an `export const runtime = "edge"`; `hasRuntimeEntry`
+  is three-valued, and a middleware whose runtime, as Next.js reads it (only from `export const`: `exportedRuntime`
+  reads an exported `let` or `var` as not set), is `'nodejs'` is no Edge entry only where the
+  KB row's `leaveWith.honoured` holds for its app (Next.js 15.5 and later), an Edge entry where `leaveWith.ignored`
+  does (before 15.2), and not read otherwise, as is a runtime not written as a literal: not read neither reaches the
+  import nor holds anything (the file stays "unknown", the reason naming the middleware)), another
+  environment variable (directly or through a name bound to it), a constant read as true (strictly folded: a name
+  nothing in its file writes again, a member only of an object its file shows every use of); otherwise the file stays "unknown", the reason naming the
+  test. (b) An init the function holds, or a call tied to one, is lowered only by a test read as reading the runtime
+  (directly, through a name bound from it, a switch on it, a call of a function of the file that reads it) or as
+  fixed off (`setupHold`, through `entrySiteHeld`, read over the init's whole path in the function however the entry
+  exports it: a re-export, a default export, `export *`, an alias, a wrapping call); a test on a member, a call, a
+  parameter or a name not traced to the runtime changes nothing. Names are read by the binding the resolver's scope
+  finds where the test is written (`NameScope`), constants also through the condition fold. (c) An init whose own
+  path in its file is read as running only on Edge (Node.js and the browser ruled out by the runtime) is held
+  wherever it is written only when no project of the target shows an Edge entry (`edgeOnlyHold` over
+  `targetProjects`): folders cannot tell which app loads a file, so one Edge entry anywhere, or one not read, holds
+  nothing; nor is it held in a file in no project or in an app the row does not apply to (`edgeHoldRuntimes`). (b)
+  keeps the app of the instrumentation file, the app Next.js calls `register` for, and (c) never holds a setup (b)
+  found in a `register` whose app shows an Edge entry. The tests
+  are read per runtime value and once with the value open (`readRuntimes`): what is ruled out with the value open is fixed off in code. A switch on the
+  runtime is read per value, by the case it jumps to; an exit in a loop, a `try` or a label is not read. Held
+  findings, and those of calls in other files tied to them, are at most "unresolved" (`isRuntimeHeld`); a file
+  held only by a test not read is "unknown" as a lazily loaded file is, and calls tied to it keep their own reach.
+  A test fixed in code around a reached import is folded into its conditions, so the
+  "appears switched off in code" gate reads it as it reads an init's own. The edge
+  stays conditional for positive evidence and for ties; a later call under an environment or feature switch (`isRunTimeSwitch` in
   `src/facts/conditions.ts`) never counts. An untied call or mention lowers an init only when its
   file may run with the init (`EvidenceReach.mayRunWith`: same file, one entry reaching both by any
   edge, or either reached by no entry); a test-like file, or a file whose entries never load the
@@ -365,7 +400,12 @@ that order and sorts the findings afterwards). An author owns only their rule fi
   (`...(c ? [x()] : [])`) is one `one-of` element; the calls in each alternative carry the test in `call.conditions`,
   which `buildFindings` appends to `Finding.conditions` for a finding written inside that call (shown, never evaluated).
 - **Fixed conditions (A2).** `enclosingConditions(..., { fold })` marks an init's condition `never` when the resolver
-  fixes its test to a literal that skips the init (`conditionFolder`); `decideSdk` treats it as the SDK-off gate, with the
+  fixes its test to a literal that skips the init (`conditionFolder`). A `let` is read as its initialiser only when
+  nothing in its file writes it again (`FileIndex.reassigned`: assignment, update, destructuring and `for...in`/`of`
+  targets), an array only when no element is written (`mutated`). The `register` bound folds strictly
+  (`resolve(ref, { strict: true })`): a value that may be an object or an array is read only when its file shows
+  every use of it (`FileIndex.escapes`: not exported, every reference the object of a member whose value is only
+  consumed); `decideSdk` treats it as the SDK-off gate, with the
   test's line and each constant's line as the evidence (findings kept, capped; `key.embedded` and SH-003 not lowered).
 - **Workspace packages (A4).** `packageEntryFile` reads `exports` subpath keys and one-star patterns (conditions
   `source`, `import`, `module`, `default`, `require`; never `types`); a target missing from the tree under the package's
@@ -374,6 +414,11 @@ that order and sorts the findings afterwards). An author owns only their rule fi
   before it cancels), with the write's own conditions; the object keeps `opaque`. Only key-name rules read them.
 - **Typed parameters (A12).** `CallSite.untracedImport`: a call on a parameter whose written type is imported from a
   vendor package; `initId` is always null (at most "unresolved").
+- **Init callbacks.** A parameter of a function written in an init's config that the shape's
+  `instanceCallbacks` names (PostHog's `loaded`, parameter 0) is the instance the init's callee is
+  called on (`posthog.init` gives `posthog`), so a data call on it is found, tied and judged as the
+  same call on that instance is; the function may be a property, a method, nested, or in a `const`
+  object passed as the config in the same file. Its later calls stay the init's own call chain.
 - **Bundler entries (A13).** `findEntryPoints(..., readBundlerEntries)`: `entry`/`input` values read with the resolver,
   `path.resolve`/`path.join` (from `path`/`node:path`) of `__dirname` or `dirname(fileURLToPath(import.meta.url))` and
   string segments; only a path literal in full is an entry.
@@ -430,13 +475,14 @@ main thread as before. Every other command runs on the main thread.
   never enters them; a parameter's type name stays for A12). Reach asks the loader for a file's imports only and
   keeps the edges, not the tree; its specifier index keeps detached specifiers, not the files' text; and whether a
   file counts for an init is kept per set of entry files, not per pair of files. `test/timing/memory.test.ts` scans the
-  5,000-file worst case under a capped heap and a resident-set limit (`MEMORY_LIMITS` in `scripts/gen-synthetic.mjs`).
+  5,000-file worst case under a capped heap and a resident-set limit per Node.js major, each with the measurement it
+  comes from (`MEMORY_LIMITS`, `rssLimitFor` in `scripts/gen-synthetic.mjs`; the test prints what it measured).
 - **Name constant**: the name appears only in `src/name.ts` (and must agree with `package.json`).
 - **Fixtures** (`test/harness/fixtures.ts`): `test/fixtures/<rule id | _init>/<vendor | _names | ...>/<fixture>`,
   where a fixture is `<hit|ok|later>-<slug>[.mut-<rename|reflow|restructure>][.<ext>]`, a file or a directory. Every
   `hit-*` under a rule id has all three variants. A single-file fixture is scanned with the nearest `_project/`
   (package.json, lockfile) beside it. Markers in a comment on the reported line: `expect: <RULE-ID> <certainty>`,
-  `expect-init: <vendor> <shapeId>`, `expect-later: <method>`. Output and markers must match exactly; an `ok-*`
+  `expect-init: <vendor> <shapeId>`, `expect-later: <method>`. A later call tied to no init (`InitSite.untiedCall`) keeps its own site but is no init: its line carries only `expect-later`. Output and markers must match exactly; an `ok-*`
   produces nothing at all. Fixture trees must avoid paths the repository ignores (`node_modules/`, `dist/`, `.env`).
   No file holds a realistic secret key (a value the tool's own secret-key shapes report as a key): a fixture writes a
   synthetic key marker instead, and the copy that is scanned gets a made-up value of the knowledge base's shape on

@@ -33,7 +33,10 @@
 //   `import("pkg")` with members read off the awaited module, every return giving the same callee
 //   (async or not; the function found as for call results). So a module a helper loads lazily
 //   (`async function load() { const m = await import("pkg"); return m.default }`) is read where the
-//   helper's result is used.
+//   helper's result is used. A returned value that is `P.then((m) => v)` gives what the callback
+//   returns, awaited, and a name declared without a value or assigned again (a module variable that
+//   keeps the promise: `loading ??= import("pkg").then((m) => m.default)`) gives what every write
+//   gives, awaited; same file only.
 // - A spread of alternatives that are all arrays (`...(c ? [x()] : [])`) is one "one-of" element; the
 //   calls in each alternative carry the test as a condition, shown and never evaluated.
 // - A spread of alternatives that are objects or nothing (`...(c ? { a } : { b })`, `...(c && { a })`)
@@ -49,6 +52,7 @@ import type {
   RelPath,
   ResolvedProperty,
   ResolvedValue,
+  ResolveOptions,
   Resolver,
   SourceLoader,
   SourceLocation,
@@ -104,9 +108,21 @@ interface Ctx {
   hops: number;
   depth: number;
   active: ReadonlySet<BabelNode>;
+  /**
+   * Fold only what nothing may change (ResolveOptions.strict): a variable whose value may be an object or an array
+   * is read only when its file shows every use of it (FileIndex.escapes).
+   */
+  strict?: true;
 }
 
 const ROOT_CTX: Ctx = { via: [], hops: 0, depth: 0, active: new Set() };
+
+/** Whether a resolved value may be (or hold) an object or an array: anything but literals, `undefined` and env reads. */
+function mayHoldObject(v: ResolvedValue): boolean {
+  if (v.kind === "literal" || v.kind === "undefined" || v.kind === "env") return false;
+  if (v.kind === "one-of") return v.options.some(mayHoldObject);
+  return true;
+}
 const GLOBAL_OBJECTS: ReadonlySet<string> = new Set(["window", "globalThis", "self"]);
 
 type UnknownReason = Extract<ResolvedValue, { kind: "unknown" }>["reason"];
@@ -227,6 +243,13 @@ export interface ResolverOptions {
    * the call's callee as resolved, `args` its written arguments, `fn` the function.
    */
   callbackGlobal?: (callee: CalleeRef | null, args: readonly unknown[], fn: object) => string | null;
+  /**
+   * The instance a function written in an init's config is called with (InitShapeMatch
+   * `instanceCallbacks`: PostHog's `loaded: (ph) => ...` gets the instance as parameter 0), or null:
+   * `callee` is the init call's callee as resolved, `argIndex` the argument that holds the config,
+   * `property` the function's property path in it, `paramIndex` the parameter's index.
+   */
+  initCallbackInstance?: (callee: CalleeRef, argIndex: number, property: readonly string[], paramIndex: number, file: RelPath) => CalleeRef | null;
 }
 
 /** Assignments whose value, once they have run, is what their left side holds (a receiver read through them). */
@@ -330,8 +353,8 @@ export class StaticResolver implements Resolver {
     return idx;
   }
 
-  resolve(ref: NodeRef): ResolvedValue {
-    return this.value(ref.file, ref.node, ROOT_CTX);
+  resolve(ref: NodeRef, options?: ResolveOptions): ResolvedValue {
+    return this.value(ref.file, ref.node, options?.strict === true ? { ...ROOT_CTX, strict: true } : ROOT_CTX);
   }
 
   resolveCallee(ref: NodeRef): CalleeRef | null {
@@ -715,6 +738,10 @@ export class StaticResolver implements Resolver {
             v = { ...rest, properties, opaque: [...v.opaque, changed], ...(merged.length > 0 ? { possibleKeys: merged } : {}) };
           }
         }
+        // An element written, updated or deleted anywhere in the file: no element keeps its declared value.
+        if (v.kind === "array" && idx?.mutated.has(b.name)) return this.unknown(file, use, outer, "expression");
+        // Strict: a value that may be an object or an array, used where the file does not show what happens to it.
+        if (next.strict === true && mayHoldObject(v) && idx?.escapes(b) !== false) return this.unknown(file, use, outer, "expression");
         return v;
       }
       case "function":
@@ -1016,7 +1043,7 @@ export class StaticResolver implements Resolver {
       if (stub !== null) return { module: null, path: [stub, ...path] };
       return this.returnsRef(file, b.node, path, ctx);
     }
-    if (b.kind === "param") return this.lazyLoadedRef(file, b, path, ctx) ?? this.callbackParamRef(file, b, path, ctx) ?? this.thenParamRef(file, b, path, ctx);
+    if (b.kind === "param") return this.lazyLoadedRef(file, b, path, ctx) ?? this.callbackParamRef(file, b, path, ctx) ?? this.initCallbackParamRef(file, b, path, ctx) ?? this.thenParamRef(file, b, path, ctx);
     return null;
   }
 
@@ -1200,6 +1227,87 @@ export class StaticResolver implements Resolver {
   }
 
   /**
+   * A parameter of a function written in an init's config that the SDK calls with its instance
+   * (ResolverOptions.initCallbackInstance: `posthog.init(key, { loaded: (ph) => ph.identify(...) })`):
+   * the instance the init's callee is called on, so a call on the parameter is read as a call on it.
+   * The function is the value of a property (or a method) of an object literal, nested properties
+   * giving the path, and that object is the init call's argument, or the `const` it is bound to in the
+   * same file when every call that passes that name gives the same instance.
+   */
+  private initCallbackParamRef(file: RelPath, b: Extract<Binding, { kind: "param" }>, path: readonly string[], ctx: Ctx): CalleeRef | null {
+    const lookup = this.options.initCallbackInstance;
+    const idx = this.index(file);
+    if (lookup === undefined || idx === null) return null;
+    const up = (n: BabelNode): BabelNode | null => {
+      let p = idx.parentOf(n);
+      while (p !== null && (p.type === "ParenthesizedExpression" || p.type === "TSAsExpression" || p.type === "TSSatisfiesExpression")) p = idx.parentOf(p);
+      return p;
+    };
+    const fn = idx.parentOf(b.node);
+    if (fn === null || !isFunctionNode(fn)) return null;
+    const paramIndex = (fn as unknown as { params: BabelNode[] }).params.indexOf(b.node);
+    if (paramIndex < 0) return null;
+    const keys: string[] = [];
+    let obj: BabelNode | null;
+    if (fn.type === "ObjectMethod") {
+      if (fn.kind !== "method") return null;
+      const key = keyName(fn.key as BabelNode, fn.computed);
+      if (key === null) return null;
+      keys.push(key);
+      obj = idx.parentOf(fn);
+    } else {
+      const prop = up(fn);
+      if (prop === null || prop.type !== "ObjectProperty" || unwrap(prop.value as BabelNode) !== fn) return null;
+      const key = keyName(prop.key as BabelNode, prop.computed);
+      if (key === null) return null;
+      keys.push(key);
+      obj = idx.parentOf(prop);
+    }
+    if (obj === null || obj.type !== "ObjectExpression") return null;
+    for (;;) {
+      const p = up(obj);
+      if (p === null || p.type !== "ObjectProperty" || unwrap(p.value as BabelNode) !== obj) break;
+      const key = keyName(p.key as BabelNode, p.computed);
+      const outer = idx.parentOf(p);
+      if (key === null || outer === null || outer.type !== "ObjectExpression") return null;
+      keys.unshift(key);
+      obj = outer;
+    }
+    const config = obj;
+    const holder = up(config);
+    if (holder === null) return null;
+    const calls: { call: Extract<BabelNode, { type: "CallExpression" | "OptionalCallExpression" }>; argIndex: number }[] = [];
+    if (holder.type === "CallExpression" || holder.type === "OptionalCallExpression") {
+      const argIndex = (holder.arguments as BabelNode[]).findIndex((a) => unwrap(a) === config);
+      if (argIndex < 0) return null;
+      calls.push({ call: holder, argIndex });
+    } else if (holder.type === "VariableDeclarator") {
+      // `const options = { loaded: ... }; posthog.init(key, options)`: every call passing the name.
+      const id = holder.id as BabelNode;
+      if (id.type !== "Identifier") return null;
+      const named = idx.lookup(id.name, id);
+      if (named === null || named.kind !== "var" || named.declKind !== "const" || named.steps.length > 0) return null;
+      for (const { ast } of idx.facts.asts) {
+        walk(ast.program, (node) => {
+          if (node.type !== "CallExpression" && node.type !== "OptionalCallExpression") return;
+          (node.arguments as BabelNode[]).forEach((a, i) => {
+            const arg = unwrap(a);
+            if (arg.type === "Identifier" && arg.name === id.name && idx.lookup(arg.name, arg)?.node === named.node) calls.push({ call: node, argIndex: i });
+          });
+        });
+      }
+    } else return null;
+    const refs: CalleeRef[] = [];
+    for (const { call, argIndex } of calls) {
+      const callee = this.callee(file, call, ctx);
+      const inst = callee === null ? null : lookup(callee, argIndex, keys, paramIndex, file);
+      if (inst === null) continue;
+      refs.push({ module: inst.module, path: [...inst.path, ...path] });
+    }
+    return oneRef(refs);
+  }
+
+  /**
    * The first parameter of a `.then` callback on a call of a function (`load().then((x) => x.init())`):
    * what that call gives once awaited (awaitedCallRef).
    */
@@ -1268,8 +1376,70 @@ export class StaticResolver implements Resolver {
     }
     const source = importedSource(n);
     if (source !== null) return keys.length === 0 ? { module: source, path: [...path] } : null;
+    if (n.type === "CallExpression" || n.type === "OptionalCallExpression") return keys.length === 0 ? this.awaitedThenRef(file, n, path, ctx) : null;
     if (n.type !== "Identifier") return null;
-    return this.rootRef(file, n, [...keys, ...path], ctx);
+    return this.awaitedHolderRef(file, n, [...keys, ...path], ctx) ?? this.rootRef(file, n, [...keys, ...path], ctx);
+  }
+
+  /**
+   * `P.then((m) => v)`, awaited: what the callback returns, awaited (`m.default`, `(client = m.default)`),
+   * every return giving the same callee; `m` is read as the parameter of any `.then` callback is
+   * (`import("pkg").then((m) => ...)` binds it to the package).
+   */
+  private awaitedThenRef(file: RelPath, call: Extract<BabelNode, { type: "CallExpression" | "OptionalCallExpression" }>, path: readonly string[], outer: Ctx): CalleeRef | null {
+    const ctx = this.enter(call, outer);
+    if (ctx === null) return null;
+    const then = unwrap(call.callee as BabelNode);
+    if ((then.type !== "MemberExpression" && then.type !== "OptionalMemberExpression") || keyName(then.property as BabelNode, then.computed) !== "then") return null;
+    const cb = call.arguments[0] === undefined ? null : unwrap(call.arguments[0] as BabelNode);
+    if (cb === null || !isFunctionNode(cb)) return null;
+    const f = cb as unknown as { generator?: boolean; body: BabelNode };
+    if (f.generator === true) return null;
+    const returned: BabelNode[] = [];
+    if (f.body.type !== "BlockStatement") returned.push(f.body);
+    else
+      walk(f.body, (node) => {
+        if (node !== f.body && (isFunctionNode(node) || node.type === "ClassBody")) return false;
+        if (node.type === "ReturnStatement" && node.argument != null) returned.push(node.argument as BabelNode);
+      });
+    const refs: CalleeRef[] = [];
+    for (const r of returned) {
+      for (const arm of valueArms(r)) {
+        if (isNullish(arm)) continue;
+        const got = this.awaitedArmRef(file, arm, path, ctx);
+        if (got === null) return null;
+        refs.push(got);
+      }
+    }
+    return oneRef(refs);
+  }
+
+  /**
+   * A holder (a name declared without a value or assigned again, as holderRef reads it), awaited: the
+   * one callee its value and every write give once awaited, so a promise kept in a module variable
+   * (`loading ??= import("pkg").then((m) => m.default)`) gives what it resolves to. Null when a value
+   * gives none (the caller then reads the name as it is).
+   */
+  private awaitedHolderRef(file: RelPath, id: Extract<BabelNode, { type: "Identifier" }>, path: readonly string[], outer: Ctx): CalleeRef | null {
+    const idx = this.index(file);
+    const b = idx?.lookup(id.name, id) ?? null;
+    if (idx === null || b === null || b.kind !== "var" || b.steps.length > 0) return null;
+    if (!(b.init === null || (b.declKind !== "const" && idx.reassigned.has(b.name)))) return null;
+    const ctx = this.enter(b.node, outer);
+    if (ctx === null) return null;
+    const writes = this.holderWrites(file, b);
+    if (writes === null) return null;
+    const refs: CalleeRef[] = [];
+    for (const w of b.init === null ? writes : [b.init, ...writes]) {
+      for (const arm of valueArms(w)) {
+        if (isNullish(arm)) continue;
+        if (arm.type === "Identifier" && idx.lookup(arm.name, arm)?.node === b.node) continue;
+        const got = this.awaitedArmRef(file, arm, path, ctx);
+        if (got === null) return null;
+        refs.push(got);
+      }
+    }
+    return oneRef(refs);
   }
 
   /** The function a call calls (a local function, an imported one, `ns.f` on a namespace import of a local module), with its file. */

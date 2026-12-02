@@ -21,6 +21,9 @@
 //   top-level config property that `defaultsDates.option` names. A value that cannot be read (an
 //   expression, two possible dates, a spread that may set it) is not "absent": readDefaultsDate
 //   says "unresolved", and the key carries null until the contract can say so.
+// - A package on its own version line (KbPackage.versionLine "own") holds its own defaults whatever
+//   its role, at its own version, and the key says so (`ownLine`): the vendor's other rows are
+//   written in other numbers.
 // - CDN, snippet and loader deliveries: no defaults package. An unversioned snippet or a latest
 //   CDN gives a "latest" version source; the loader script's SDK version is chosen in the
 //   vendor's settings, so its version is unknown.
@@ -115,7 +118,8 @@ function entryBehind(
   fs: TargetFs,
   index: LockfileIndex,
 ): PackageVersion | null {
-  const entries = new Set(vendor.packages.filter((p) => p.role === "entry").map((p) => p.name));
+  // A package on its own version line is never the entry behind another package (its numbers are its own).
+  const entries = new Set(vendor.packages.filter((p) => p.role === "entry" && p.versionLine !== "own").map((p) => p.name));
   const own = new Set(vendor.packages.map((p) => p.name));
   const detail = lockfileDetail(index);
   const src = initVersion.source;
@@ -206,7 +210,10 @@ function siteKey(
   }
   const npmSite = site as InitSite & { package: string };
   const initVersion = version ?? resolvePackageVersion(fs, index, site.location.file, npmSite.package);
-  const role = vendor?.packages.find((p) => p.name === npmSite.package)?.role;
+  const own = vendor?.packages.find((p) => p.name === npmSite.package);
+  // A package on its own version line holds the rows that name it, read at its own version.
+  if (own?.versionLine === "own") return { ...base, defaultsPackage: npmSite.package, version: initVersion, initVersion, ownLine: true };
+  const role = own?.role;
   if (role === "entry" || role === "internal") return { ...base, defaultsPackage: npmSite.package, version: initVersion, initVersion };
   const entry = vendor === undefined ? null : entryBehind(npmSite, initVersion, vendor, fs, index);
   return { ...base, defaultsPackage: entry?.package ?? null, version: entry, initVersion };

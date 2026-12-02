@@ -1,0 +1,8 @@
+{
+  "name": "desktop-window",
+  "private": true,
+  "main": "src/window.ts",
+  "dependencies": {
+    "@sentry/electron": "7.20.1"
+  }
+}

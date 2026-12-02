@@ -1,0 +1,8 @@
+{
+  "name": "worker",
+  "private": true,
+  "main": "src/index.ts",
+  "dependencies": {
+    "@sentry/bun": "10.43.0"
+  }
+}

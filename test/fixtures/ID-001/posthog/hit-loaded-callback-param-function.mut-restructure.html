@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const currentUser = JSON.parse(document.body.dataset.user);
+      const options = {
+        api_host: "https://eu.i.posthog.com",
+        loaded: function (posthog) {
+          posthog.identify(currentUser.email); // expect: ID-001 code
+        },
+      };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", options);
+    </script>
+  </body>
+</html>

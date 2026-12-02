@@ -20,6 +20,8 @@
 // - A finding with a machine-applicable edit carries it as `fixes` (one replacement).
 // - No snippet of code: the message is built from the finding's statements and passes through the
 //   redaction of secret-shaped strings, so a key never reaches an upload.
+// - A scan with no entry point (ScanReport.noEntryPoint) says so in the run's one invocation, as a
+//   warning tool notification.
 // - Deterministic: fixed key order, no time, no absolute path.
 
 import { NEVER_COUNTED } from "../cli/exit.ts";
@@ -176,6 +178,10 @@ export function renderSarif(report: ScanReport, options: SarifOptions): string {
             properties: { knowledgeBaseChecked: report.tool.kbChecked },
           },
         },
+        // No entry point found: a warning notification of the run (ScanReport.noEntryPoint).
+        ...(report.noEntryPoint === undefined
+          ? {}
+          : { invocations: [{ executionSuccessful: true, toolExecutionNotifications: [{ descriptor: { id: "no-entry-point" }, level: "warning", message: { text: report.noEntryPoint } }] }] }),
         columnKind: "utf16CodeUnits",
         results,
         properties: {

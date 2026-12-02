@@ -61,12 +61,27 @@ posthog.init("phc_${"0123456789abcdefABCDEF".repeat(2)}", {
 
 /**
  * Memory on the worst case (`sdkShare: 1`, every tree kept for the whole run): the scan finishes with its
- * JavaScript heap capped at `heapCapMb`, and its largest resident set stays within `maxRssMb`. Measured
- * 2026-11-26 (Node 22.19, linux x64): live heap at most 1,194 MB after collection, resident set
+ * JavaScript heap capped at `heapCapMb` (every Node.js major), and its largest resident set stays within
+ * `maxRssMb`. Measured 2026-11-26 (Node 22.19, linux x64): live heap at most 1,194 MB after collection, resident set
  * 1,386-1,412 MB, no finish with a 1,024 MB heap; the limits leave about 30 % and 20 % above that.
- * test/timing/memory.test.ts checks both, scripts/measure.mjs records the resident set against the second.
+ * The resident set beside the same heap differs by Node.js major, so a major may have a limit of its own
+ * (`maxRssMbByMajor`), each from a measurement written in RSS_LIMIT_SOURCES; a major without one uses `maxRssMb`.
+ * test/timing/memory.test.ts checks both and prints the resident set it measured, the limit and its source;
+ * scripts/measure.mjs records the resident set against the running major's limit.
  */
-export const MEMORY_LIMITS = { heapCapMb: 1536, maxRssMb: 1700 };
+export const MEMORY_LIMITS = { heapCapMb: 1536, maxRssMb: 1700, maxRssMbByMajor: { 24: 2120 } };
+
+/** Where each resident-set limit comes from. */
+export const RSS_LIMIT_SOURCES = {
+  default: "Node 22.19, linux x64, 2026-11-26: 1,386-1,412 MB measured here, plus about 20 %",
+  24: "Node 24.22.3, linux x64: 1,764 MB measured once by the public repository's CI (2026-12-02), plus about 20 %; to be set again from three CI runs",
+};
+
+/** The resident-set limit (MB) for a Node.js major (default: the running one), with where it comes from. */
+export function rssLimitFor(major = Number(process.versions.node.split(".")[0])) {
+  const own = MEMORY_LIMITS.maxRssMbByMajor[major];
+  return own === undefined ? { limitMb: MEMORY_LIMITS.maxRssMb, source: RSS_LIMIT_SOURCES.default } : { limitMb: own, source: RSS_LIMIT_SOURCES[major] };
+}
 
 /** Writes the tree; returns the number of files and bytes written (source files only). */
 export function generateSynthetic(root, { files = 5000, bytes = 20_000_000, sdkShare = 0.02 } = {}) {

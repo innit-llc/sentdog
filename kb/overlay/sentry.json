@@ -3662,6 +3662,35 @@
     },
     {
       "op": "add",
+      "path": "/initShapes/@sentry-init/importFrom/-",
+      "value": "@sentry/nestjs",
+      "why": "The package row alone left Sentry.init from @sentry/nestjs to the name fallback (no setup call without an exposed value, version unknown). Its init passes the options to @sentry/node's init: @sentry/nestjs 10.20.0 build/esm/sdk.js:2 \"import { getDefaultIntegrations as getDefaultIntegrations$1, init as init$1 } from '@sentry/node';\", :8 \"function init(options = {}) {\", :16 \"const client = init$1(opts);\"; the same lines in 9.46.0 build/esm/sdk.js:2,8,16. Same version line as @sentry/node (package.json dependencies \"@sentry/node\": \"10.20.0\")."
+    },
+    {
+      "op": "add",
+      "path": "/packages/-",
+      "value": {
+        "name": "@sentry/bun",
+        "role": "entry",
+        "latest": "11.22.0",
+        "linesChecked": [
+          "7.70.0",
+          "10.43.0",
+          "11.22.0"
+        ],
+        "weeklyDownloads": null,
+        "notes": "Server package for Bun: init passes its options to @sentry/node's init and re-exports @sentry/node (setUser and the rest come from it), same version line (package.json dependencies \"@sentry/node\" at its own version). First version 7.70.0."
+      },
+      "why": "@sentry/bun judged as @sentry/node."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/@sentry-init/importFrom/-",
+      "value": "@sentry/bun",
+      "why": "Sentry.init from @sentry/bun is @sentry/node's init with Bun's defaults for transport and runtime: @sentry/bun 11.22.0 build/esm/sdk.js:5 \"import { ..., init as init$1, ... } from \"@sentry/node\";\", :93 \"function init(userOptions = {}) {\", :119 \"return init$1(options);\"; 10.43.0 build/esm/sdk.js:3, :80, :96; 7.70.0 esm/sdk.js:2 \"import { Integrations as Integrations$1, init as init$1 } from '@sentry/node';\", :84, :92 \"init$1(options);\"."
+    },
+    {
+      "op": "add",
       "path": "/frameworkEntries/-",
       "value": {
         "framework": "nestjs",
@@ -3733,6 +3762,52 @@
         ],
         "side": "server",
         "loadedBy": "framework",
+        "entryFunction": "register",
+        "runtimes": {
+          "env": "NEXT_RUNTIME",
+          "values": [
+            "nodejs",
+            "edge"
+          ],
+          "needEntry": [
+            {
+              "value": "edge",
+              "files": [
+                "middleware.tsx",
+                "middleware.ts",
+                "middleware.jsx",
+                "middleware.js",
+                "src/middleware.tsx",
+                "src/middleware.ts",
+                "src/middleware.jsx",
+                "src/middleware.js"
+              ],
+              "runtimeExports": [
+                "edge",
+                "experimental-edge"
+              ],
+              "leaveWith": {
+                "runtimes": [
+                  "nodejs"
+                ],
+                "honoured": [
+                  {
+                    "kind": "package",
+                    "name": "next",
+                    "range": ">=15.5.0"
+                  }
+                ],
+                "ignored": [
+                  {
+                    "kind": "package",
+                    "name": "next",
+                    "range": "<15.2.0"
+                  }
+                ]
+              }
+            }
+          ]
+        },
         "requires": [
           {
             "kind": "package",
@@ -3740,7 +3815,7 @@
             "range": ">=15.0.0"
           }
         ],
-        "condition": "Next.js calls its register function once when a server instance starts; stable from Next.js 15.0.0 (experimental before).",
+        "condition": "Next.js calls its register function once when a server instance starts; stable from Next.js 15.0.0 (experimental before). It calls it on Edge only when the app runs something there: a middleware runs on Edge unless its runtime (an export const runtime, else the runtime of an export const config; an exported let or var sets nothing) is nodejs in Next.js 15.5.0 or later; before 15.2.0 it runs on Edge whatever it sets, and from 15.2.0 to 15.4 a nodejs runtime needs experimental.nodeMiddleware in next.config (default false).",
         "status": "verified-doc",
         "evidence": [
           {
@@ -3760,6 +3835,300 @@
             "url": "https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation",
             "quote": "`onRequestError` introduced, `instrumentation` stable",
             "retrieved": "2026-11-26"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/guides/instrumentation",
+            "quote": "We recommend importing files using JavaScript `import` syntax within your `register` function.",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/guides/instrumentation",
+            "quote": "Next.js calls `register` in all environments, so it's important to conditionally import any code that doesn't support specific runtimes",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation",
+            "quote": "The `instrumentation.js` file works in both the Node.js and Edge runtime, however, you can use `process.env.NEXT_RUNTIME` to target a specific runtime.",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation",
+            "quote": "return require('./register.node')",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/15/app/api-reference/file-conventions/middleware",
+            "quote": "Middleware defaults to using the Edge runtime. As of v15.5, we have support for using the Node.js runtime. To enable, in your middleware file, set the runtime to `nodejs` in the `config` object:",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/15/app/api-reference/file-conventions/middleware",
+            "quote": "Create a `middleware.ts` (or `.js`) file in the project root, or inside `src` if applicable, so that it is located at the same level as `pages` or `app`.",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/guides/upgrading/version-16",
+            "quote": "The `edge` runtime is **NOT** supported in `proxy`. The `proxy` runtime is `nodejs`, and it cannot be configured. If you want to continue using the `edge` runtime, keep using `middleware`.",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
+            "quote": "Proxy defaults to using the Node.js runtime. The [`runtime`](/docs/app/api-reference/file-conventions/route-segment-config/runtime) config option is not available in Proxy files.",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "doc",
+            "url": "https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/runtime",
+            "quote": "The `runtime` option allows you to select the JavaScript runtime used for rendering your route.",
+            "retrieved": "2026-12-02"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.0.8",
+            "file": "dist/server/config-shared.js",
+            "line": 51,
+            "excerpt": "pageExtensions: [ 'tsx', 'ts', 'jsx', 'js'"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.0.8",
+            "file": "dist/build/index.js",
+            "line": 530,
+            "excerpt": "const middlewareDetectionRegExp = new RegExp(`^${_constants.MIDDLEWARE_FILENAME}\\\\.(?:${config.pageExtensions.join('|')})$`);"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.0.8",
+            "file": "dist/build/index.js",
+            "line": 532,
+            "excerpt": "const rootDir = _path.default.join(pagesDir || appDir, '..');"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.0.8",
+            "file": "dist/build/utils.js",
+            "line": 1532,
+            "excerpt": "return file === `/${_constants.MIDDLEWARE_FILENAME}` || file === `/src/${_constants.MIDDLEWARE_FILENAME}`;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.0.8",
+            "file": "dist/build/entries.js",
+            "line": 350,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(params.page)) { params.onEdgeServer();"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/server/config-shared.js",
+            "line": 109,
+            "excerpt": "pageExtensions: [ 'tsx', 'ts', 'jsx', 'js'"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/index.js",
+            "line": 715,
+            "excerpt": "const middlewareDetectionRegExp = new RegExp(`^${_constants.MIDDLEWARE_FILENAME}\\\\.(?:${config.pageExtensions.join('|')})$`);"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/index.js",
+            "line": 725,
+            "excerpt": "const rootDir = _path.default.join(pagesDir || appDir, '..');"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/utils.js",
+            "line": 1309,
+            "excerpt": "return file === `/${_constants.MIDDLEWARE_FILENAME}` || file === `/src/${_constants.MIDDLEWARE_FILENAME}` || file === `/${_constants.PROXY_FILENAME}` || file === `/src/${_constants.PROXY_FILENAME}`;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/entries.js",
+            "line": 282,
+            "excerpt": "if ((0, _utils.isProxyFile)(params.page)) { params.onServer();"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/entries.js",
+            "line": 287,
+            "excerpt": "if (params.pageRuntime === 'nodejs') { params.onServer(); return; } else { params.onEdgeServer();"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "14.2.35",
+            "file": "dist/build/entries.js",
+            "line": 342,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(params.page)) { params.onEdgeServer(); return;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.1.12",
+            "file": "dist/build/entries.js",
+            "line": 350,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(params.page)) { params.onEdgeServer(); return;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.2.0",
+            "file": "dist/build/entries.js",
+            "line": 407,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(params.page)) { if (params.pageRuntime === 'nodejs') { params.onServer(); return; } else { params.onEdgeServer();"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.2.0",
+            "file": "dist/build/entries.js",
+            "line": 502,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(page) && !config.experimental.nodeMiddleware && pageRuntime === 'nodejs') { _log.warn('nodejs runtime support for middleware requires experimental.nodeMiddleware be enabled in your next.config');"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.2.0",
+            "file": "dist/server/config-shared.js",
+            "line": 91,
+            "excerpt": "nodeMiddleware: false,"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.4.11",
+            "file": "dist/build/entries.js",
+            "line": 505,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(page) && !config.experimental.nodeMiddleware && pageRuntime === 'nodejs') { _log.warn('nodejs runtime support for middleware requires experimental.nodeMiddleware be enabled in your next.config');"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.4.11",
+            "file": "dist/server/config-shared.js",
+            "line": 96,
+            "excerpt": "nodeMiddleware: false,"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/entries.js",
+            "line": 548,
+            "excerpt": "if ((0, _utils.isMiddlewareFile)(params.page)) { if (params.pageRuntime === 'nodejs') { params.onServer(); return; } else { params.onEdgeServer();"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/entries.js",
+            "line": 641,
+            "excerpt": "const isInstrumentation = (0, _utils.isInstrumentationHookFile)(page) && pagesType === _pagetypes.PAGE_TYPES.ROOT; runDependingOnPageType({ page, pageRuntime: staticInfo.runtime,"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/analysis/get-page-static-info.js",
+            "line": 451,
+            "excerpt": "const resolvedRuntime = config.runtime ?? ((_config_config = config.config) == null ? void 0 : _config_config.runtime);"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/analysis/get-page-static-info.js",
+            "line": 425,
+            "excerpt": "const { getServerSideProps, getStaticProps, exports: exports1 } = checkExports(ast, _pagessegmentconfig.PagesSegmentConfigSchemaKeys, page);"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/segment-config/pages/pages-segment-config.js",
+            "line": 66,
+            "excerpt": "const PagesSegmentConfigSchemaKeys = PagesSegmentConfigSchema.keyof().options;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/segment-config/pages/pages-segment-config.js",
+            "line": 30,
+            "excerpt": "runtime: _zod.z.enum([ 'edge', 'experimental-edge', 'nodejs'"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/analysis/get-page-static-info.js",
+            "line": 624,
+            "excerpt": "let resolvedRuntime = config.runtime ?? ((_config_config = config.config) == null ? void 0 : _config_config.runtime);"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/analysis/extract-const-value.js",
+            "line": 191,
+            "excerpt": "if (declaration.kind !== 'const') { continue;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/analysis/get-page-static-info.js",
+            "line": 431,
+            "excerpt": "exportedConfig[property] = (0, _extractconstvalue.extractExportedConstValue)(ast, property); } catch (e) { if (e instanceof _extractconstvalue.UnsupportedValueError) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "15.5.0",
+            "file": "dist/build/analysis/get-page-static-info.js",
+            "line": 363,
+            "excerpt": "exportedConfig[property] = (0, _extractconstvalue.extractExportedConstValue)(ast, property);"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/analysis/extract-const-value.js",
+            "line": 215,
+            "excerpt": "if (declaration.kind !== 'const') { continue;"
+          },
+          {
+            "kind": "tarball",
+            "package": "next",
+            "version": "16.5.0",
+            "file": "dist/build/analysis/get-page-static-info.js",
+            "line": 606,
+            "excerpt": "const result = (0, _extractconstvalue.extractExportedConstValue)(ast, property); if (result !== null && 'unsupported' in result) {"
           }
         ]
       }
@@ -4272,6 +4641,275 @@
       "op": "append-note",
       "path": "/options/@replay.flushStart/defaults/0/notes",
       "value": "The range starts at the first checked version: @sentry-internal/replay 8.0.0's flush() returns when no replay is running and starts none (esm/index.js:9207-9213)."
+    },
+    {
+      "op": "add",
+      "path": "/packages/-",
+      "value": {
+        "name": "@sentry/electron",
+        "role": "wrapper",
+        "latest": "8.5.0",
+        "linesChecked": [
+          "7.0.0",
+          "7.20.1",
+          "8.0.0",
+          "8.5.0"
+        ],
+        "weeklyDownloads": null,
+        "notes": "Desktop SDK on its own version line: 8.5.0 depends on @sentry/node, @sentry/browser and @sentry/core 11.16.0, 8.0.0 on 11.1.0, 7.20.1 on 10.75.0, 7.0.0 on 10.8.0 (package.json dependencies), so its numbers are never read as the other Sentry packages' numbers. @sentry/electron/main builds a NodeClient in the main process (8.5.0 esm/main/sdk.js:68 \"function init(userOptions) {\", :100 \"const client = new NodeClient(options);\"); @sentry/electron/renderer wraps @sentry/browser's init and sends through the main process (8.5.0 esm/renderer/sdk.js:1 \"import { init as init$1, getDefaultIntegrations as getDefaultIntegrations$1 } from '@sentry/browser';\", :62 \"options.transport = makeRendererTransport;\").",
+        "versionLine": "own"
+      },
+      "why": "@sentry/electron is judged with its own version line and its own main-process default."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "sentry-electron-main-init",
+        "shape": "Sentry.init({ ... }) imported from @sentry/electron/main",
+        "importFrom": [
+          "@sentry/electron/main"
+        ],
+        "configArgIndex": 0,
+        "notes": "Main process: the options build a NodeClient (8.5.0 esm/main/sdk.js:68-100; 7.0.0 esm/main/sdk.js). Its own default for IP inference is option electron.main.dataCollection.userInfo; the other Sentry options are not read here (their rows are in the other packages' numbers)."
+      },
+      "why": "The main process's init, a shape of its own."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "sentry-electron-renderer-init",
+        "shape": "Sentry.init({ ... }) imported from @sentry/electron/renderer",
+        "importFrom": [
+          "@sentry/electron/renderer"
+        ],
+        "configArgIndex": 0,
+        "notes": "Renderer process: wraps @sentry/browser's init, turns client reports off and sends through the main process (8.5.0 esm/renderer/sdk.js:33-67; 7.0.0 esm/renderer/sdk.js:22). No default of its own is recorded."
+      },
+      "why": "The renderer's init, a shape of its own (its defaults differ from the main process's)."
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "electron.main.dataCollection.userInfo",
+        "concern": "pii.defaults",
+        "where": "Sentry.init({ dataCollection: { userInfo } }) imported from @sentry/electron/main",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=8.0.0 <=8.5.0",
+            "value": true,
+            "checkedVersions": [
+              "8.0.0",
+              "8.5.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/electron",
+                "version": "8.5.0",
+                "file": "esm/main/sdk.js",
+                "line": 73,
+                "excerpt": "const inferIpAddress = userOptions.dataCollection?.userInfo ?? true;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/electron",
+                "version": "8.5.0",
+                "file": "esm/main/sdk.js",
+                "line": 101,
+                "excerpt": "if (inferIpAddress) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/electron",
+                "version": "8.5.0",
+                "file": "esm/main/context.js",
+                "line": 16,
+                "excerpt": "settings: { infer_ip: inferIp ? 'auto' : 'never' },"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/electron",
+                "version": "8.0.0",
+                "file": "esm/main/sdk.js",
+                "line": 72,
+                "excerpt": "const inferIpAddress = userOptions.dataCollection?.userInfo ?? true;"
+              }
+            ],
+            "notes": "With nothing written the main process asks for the user's IP address to be inferred on its events (infer_ip 'auto') and adds it to sessions (addAutoIpAddressToSession). 7.x is not covered: 7.20.1 reads dataCollection.userInfo, else true when a dataCollection object is set, else sendDefaultPii (esm/main/sdk.js:65-67); 7.0.0 reads sendDefaultPii only (esm/main/sdk.js:72).",
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=8.0.0 <=8.5.0",
+              "packages": [
+                "@sentry/electron"
+              ]
+            }
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "true: the main process's events and sessions carry the user's IP address, inferred by Sentry from the connection.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "Project setting 'Prevent storing of IP addresses' acts after ingestion",
+          "evidence": []
+        },
+        "exposedWhen": [
+          {
+            "versions": ">=8.0.0 <=8.5.0",
+            "packages": [
+              "@sentry/electron"
+            ],
+            "anyOf": [
+              [
+                {
+                  "path": [
+                    "dataCollection",
+                    "userInfo"
+                  ],
+                  "equals": true
+                }
+              ]
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/electron",
+                "version": "8.5.0",
+                "file": "esm/main/sdk.js",
+                "line": 73,
+                "excerpt": "const inferIpAddress = userOptions.dataCollection?.userInfo ?? true;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/electron",
+                "version": "8.0.0",
+                "file": "esm/main/sdk.js",
+                "line": 72,
+                "excerpt": "const inferIpAddress = userOptions.dataCollection?.userInfo ?? true;"
+              }
+            ],
+            "notes": "A written true turns IP inference on; with nothing written it is on as well (the default row), which the inventory header lists and no finding reports, as for the other Sentry packages."
+          }
+        ],
+        "notes": "Main process only (shape sentry-electron-main-init)."
+      },
+      "why": "The main process's own default, in @sentry/electron's numbers."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/@sentry-replay-integration/importFrom/-",
+      "value": "@sentry/electron/renderer",
+      "why": "FX16 (the class of IN10 question 1): fix 5 gave the Electron renderer init its own shape, so a replay integration written there, taken by name before, was no longer read. The renderer re-exports @sentry/browser's replayIntegration: @sentry/electron 7.20.1 and 8.5.0 esm/renderer/index.js:5 \"export { BrowserClient, ... replayCanvasIntegration, replayIntegration, ... } from '@sentry/browser';\"."
+    },
+    {
+      "op": "add",
+      "path": "/options/@init.sendDefaultPii/exposedWhen/-",
+      "value": {
+        "versions": ">=7.19.0 <=7.20.2",
+        "packages": [
+          "@sentry/electron"
+        ],
+        "anyOf": [
+          [
+            {
+              "path": [
+                "sendDefaultPii"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "dataCollection"
+              ],
+              "present": false
+            }
+          ]
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.1",
+            "file": "esm/main/sdk.js",
+            "line": 65,
+            "excerpt": "const base = options.dataCollection != null ? true : !!options.sendDefaultPii;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.1",
+            "file": "esm/main/sdk.js",
+            "line": 67,
+            "excerpt": "return dc.userInfo ?? base;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.1",
+            "file": "esm/main/sdk.js",
+            "line": 105,
+            "excerpt": "if (inferIpAddress) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.1",
+            "file": "esm/main/sdk.js",
+            "line": 88,
+            "excerpt": "...userOptions,"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.1",
+            "file": "esm/main/sdk.js",
+            "line": 104,
+            "excerpt": "const client = new NodeClient(options);"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.1",
+            "file": "esm/renderer/sdk.js",
+            "line": 66,
+            "excerpt": "originalInit(options);"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.19.0",
+            "file": "esm/main/sdk.js",
+            "line": 65,
+            "excerpt": "const base = options.dataCollection != null ? true : !!options.sendDefaultPii;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.0",
+            "file": "esm/main/sdk.js",
+            "line": 65,
+            "excerpt": "const base = options.dataCollection != null ? true : !!options.sendDefaultPii;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@sentry/electron",
+            "version": "7.20.2",
+            "file": "esm/main/sdk.js",
+            "line": 66,
+            "excerpt": "const base = options.dataCollection != null ? true : !!options.sendDefaultPii;"
+          }
+        ],
+        "notes": "Every published version in the range read (7.19.0, 7.20.0, 7.20.1, 7.20.2). Main process: without a dataCollection object the main init's own IP inference follows sendDefaultPii (resolveUserInfo), and the written options are spread into the Node client of @sentry/node 10.74.0 (7.19.0) or 10.75.0 (7.20.x), where sendDefaultPii acts only without a dataCollection object (this option's >=10.56.0 <11.0.0 row). Renderer: the options go unchanged in sendDefaultPii to @sentry/browser's init of the same numbers. So a written true without dataCollection switches collection on, and a written false leaves it off; with a dataCollection object, sendDefaultPii decides nothing there. 7.0.0-7.18.x and 8.x are not covered by this row (read as not known)."
+      },
+      "why": "FX16b (ruling a, after FX16 item 1): the forward of sentry-init's locators to the Electron shapes reads a written sendDefaultPii there, but @sentry/electron is on its own version line, so no row of this option applied and an explicit false in the main process came out as a finding to check. This row reads it at @sentry/electron's own version."
     }
   ],
   "machine": {
@@ -4390,6 +5028,32 @@
       "sentry-astro-auto-init": {
         "match": null,
         "why": "the draft does not record the export form of the integration call; written once a source is opened"
+      },
+      "sentry-electron-main-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "sentry-electron-renderer-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
       }
     },
     "options": {
@@ -4954,6 +5618,24 @@
               "range": ">=7.60.0 <=11.17.0"
             }
           }
+        }
+      },
+      "electron.main.dataCollection.userInfo": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-electron-main-init",
+            "property": [
+              "dataCollection",
+              "userInfo"
+            ]
+          }
+        ],
+        "shapes": [
+          "sentry-electron-main-init"
+        ],
+        "rule": {
+          "kind": "code-only"
         }
       }
     },

@@ -1,0 +1,8 @@
+{
+  "name": "desktop",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "@sentry/electron": "8.5.0"
+  }
+}

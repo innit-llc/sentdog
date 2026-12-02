@@ -793,8 +793,13 @@ export interface SourceLoader {
 }
 
 /** Created once per run and shared by the stages after it. */
+/** How a value is resolved: `strict` folds only what nothing may change (src/resolve/resolve.ts). */
+export interface ResolveOptions {
+  strict?: boolean;
+}
+
 export interface Resolver {
-  resolve(ref: NodeRef): ResolvedValue;
+  resolve(ref: NodeRef, options?: ResolveOptions): ResolvedValue;
   resolveCallee(ref: NodeRef): CalleeRef | null;
 }
 
@@ -892,6 +897,11 @@ export interface KbLookupKey {
    */
   integrations?: Readonly<Record<string, KbLookupKey>>;
   initVersion?: PackageVersion | null;
+  /**
+   * The init package has its own version line (KbPackage.versionLine "own"): `version` is that
+   * package's, and only rows that name the package are read at it. Absent otherwise.
+   */
+  ownLine?: true;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -912,6 +922,14 @@ export interface KbPackage {
   linesChecked: string[];
   weeklyDownloads: number | null;
   notes?: string;
+  /**
+   * Machine field (kb/overlay): "own" when the package numbers its releases apart from the vendor's
+   * other packages and is not read in their numbers (a desktop SDK at 8.x built on the vendor's 11.x
+   * packages). Its init sites take it as the package that holds their defaults, at its own version,
+   * and only knowledge-base rows that name it (KbAppliesTo `packages`) apply there; every other
+   * versioned row (defaults, `exposedWhen`, gates, data-call versions) reads its version as unknown.
+   */
+  versionLine?: "own";
 }
 
 /** Machine form of an init shape (added at import). Consumed by the init finder. */
@@ -980,6 +998,14 @@ export type InitShapeMatch =
        */
       needsDependency?: string[];
       /**
+       * Machine field (with needsDependency): the versions of each library the setup is verified to
+       * record, per range of the SDK's own version (KbDependencyPair). A site keeps its certainty only
+       * when a library of needsDependency its package lists falls inside a row for the SDK version in
+       * use; otherwise what it exposes is at most "unresolved" (lowered and shown, never hidden). A
+       * version that cannot be read is inside no row. Absent: the name alone decides, as before.
+       */
+      pairs?: KbDependencyPair[];
+      /**
        * Machine field: the only concerns a site of this shape has (a server SDK records no
        * session and captures no clicks). Every other concern of the vendor has no option for the
        * site, so no default of another shape's SDK reaches it. Absent: every concern of the vendor.
@@ -1020,6 +1046,14 @@ export type InitShapeMatch =
        * is listed; a list or a name the scan cannot settle leaves the call untied (at most unresolved).
        */
       instancesArgIndex?: number;
+      /**
+       * Machine field, on a call shape: functions in the config that the SDK calls with the instance
+       * the init sets up (PostHog's `loaded`, called with the instance as parameter 0). `property` is
+       * the function's path in the config, `paramIndex` the parameter that is the instance. Inside such
+       * a function a call on that parameter is read as a call on the instance the init's callee is
+       * called on (`posthog.init(...)`: `posthog`), so it is found, tied and judged as that call is.
+       */
+      instanceCallbacks?: { property: string[]; paramIndex: number; evidence: KbEvidence[] }[];
     }
   | {
       kind: "jsx";
@@ -1474,6 +1508,12 @@ export interface KbConfigTest {
 export interface KbWhenRow {
   versions: string;
   anyOf: KbConfigTest[][];
+  /**
+   * Machine field (kb/overlay): the row applies only at an init whose defaults package is one of these,
+   * read at that package's own version (a package on its own version line, KbPackage.versionLine).
+   * Absent: every package of the vendor except one on its own version line.
+   */
+  packages?: string[];
   /** headersWhen only: how the SDK copies what it attaches in these versions. */
   copy?: "verbatim" | "filtered";
   /**
@@ -1481,6 +1521,23 @@ export interface KbWhenRow {
    * same index, makes the SDK attach when it holds; a message names only the parts whose group holds.
    */
   parts?: KbAttachedPart[][];
+  status: KbStatus;
+  evidence: KbEvidence[];
+  notes?: string;
+}
+
+/**
+ * A library a setup records calls of (InitShapeMatch.pairs): the library's versions the SDK is verified
+ * to patch, for a range of the SDK's own version. Both sides decide: outside either range, nothing is
+ * known to be recorded.
+ */
+export interface KbDependencyPair {
+  /** A name of the shape's needsDependency. */
+  dependency: string;
+  /** The SDK's own versions (the init package's) this row covers. */
+  sdkVersions: string;
+  /** The library's versions the SDK patches there. */
+  versions: string;
   status: KbStatus;
   evidence: KbEvidence[];
   notes?: string;
@@ -1857,9 +1914,59 @@ export interface KbFrameworkFiles {
   directives?: Record<string, "client" | "server">;
   /** Who loads the file: the framework, the SDK's build plugin, or the user (a convention). */
   loadedBy?: "framework" | "sdk" | "user";
+  /**
+   * The function the file exports that the framework calls (Next.js `instrumentation.*`: `register`).
+   * A dynamic import or `require()` of a literal path written in that function's own body loads with the entry: the
+   * file it imports is reached, under the conditions around the import (src/reach/reach.ts). Only on a
+   * row the framework loads.
+   */
+  entryFunction?: string;
+  /**
+   * Only with entryFunction: the runtimes the framework calls that function on, told apart by an
+   * environment variable. An import in the function written under tests that leave only runtimes of
+   * `needEntry` loads only when the project shows an entry on one of them (src/reach/reach.ts).
+   */
+  runtimes?: KbEntryRuntimes;
   requires?: FileCondition[];
   /** The condition in words, as the evidence states it (for people; `requires` is the machine form). */
   condition?: string;
+}
+
+/** KbFrameworkFiles.runtimes (Next.js `register` and `process.env.NEXT_RUNTIME`). */
+export interface KbEntryRuntimes {
+  /** The environment variable the framework sets to the runtime's name, read as `process.env.<env>`. */
+  env: string;
+  /** Every value the framework calls the function with. */
+  values: string[];
+  /** The runtimes an app may not use at all, each with what shows that it does. */
+  needEntry: KbRuntimeEntry[];
+}
+
+export interface KbRuntimeEntry {
+  /** One of `values`. */
+  value: string;
+  /**
+   * Project files (globs, relative to the project) that run on this runtime. Such a file's own runtime, as the
+   * framework reads it (an exported `runtime`, else the `runtime` of its exported `config`), keeps it there when it is
+   * absent or one of `runtimeExports`; moves it off only as `leaveWith` says; any other value, or one not written as a
+   * literal in the file, is not read either way (src/reach/reach.ts).
+   */
+  files: string[];
+  /** `runtime` values that put a project source file on this runtime (`export const runtime = ...`, or `runtime` in an exported `config` object). */
+  runtimeExports: string[];
+  /** When a file of `files` whose runtime is another value leaves this runtime. Without it, no value moves it off. */
+  leaveWith?: KbRuntimeLeave;
+}
+
+/**
+ * KbRuntimeEntry.leaveWith: a file of `files` whose runtime is one of `runtimes` leaves the entry's runtime in a
+ * project where every condition of `honoured` holds, stays on it where every condition of `ignored` holds, and is not
+ * read either way otherwise (a version not read, a version between the two, a setting the scan does not read).
+ */
+export interface KbRuntimeLeave {
+  runtimes: string[];
+  honoured: FileCondition[];
+  ignored?: FileCondition[];
 }
 
 /** Machine conditions on a framework row, evaluated per project directory (a package.json). */
@@ -2074,7 +2181,7 @@ export interface KbCommand {
 }
 
 export interface KnowledgeBase {
-  /** The oldest `checked` date among the vendors (shown in the output header). */
+  /** The newest date a row was checked (a vendor's `checked`, a row's `checked` or `retrieved`; shown in the output header). */
   checked: string;
   /** Sorted by vendor id. */
   vendors: readonly KbVendor[];
@@ -2118,6 +2225,8 @@ export type EntryKind =
   /** An HTML page: one entry for all its scripts, inline and `src`, in document order. */
   | "html-page"
   | "bundler-entry"
+  /** A file the configuration file names in `entries`. */
+  | "config-entry"
   | "framework-entry"
   | "framework-init-file";
 
@@ -2270,6 +2379,12 @@ export interface ToolConfig {
   };
   rules: Readonly<Record<string, Declared<"off" | Severity>>>;
   experimental: boolean;
+  /**
+   * The app's entry files the user names (`entries`), target-relative, normalised; each one exists in
+   * the target. Each is an entry point as one found in the target is (EntryKind "config-entry").
+   * Present only when the file has the key.
+   */
+  entries?: readonly Declared<RelPath>[];
 }
 
 export interface Declared<T> {
@@ -2429,6 +2544,12 @@ export interface FindingGate {
 export interface ScanReport {
   tool: ToolInfo;
   files: { listed: number; read: number };
+  /**
+   * NO_ENTRY_POINT_NOTICE (src/report/labels.ts), when the scan found an SDK set up in code and no
+   * entry point at all, found or declared (`entries`): no file is reached, so every finding in code is
+   * at most "unresolved" (a key in a deployment file keeps its certainty). Present only then.
+   */
+  noEntryPoint?: string;
   /** Sorted by vendor id; `judged` tells the two kinds apart. */
   vendors: readonly ReportVendor[];
   findings: readonly Finding[];

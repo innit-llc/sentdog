@@ -617,6 +617,317 @@
       "op": "append-note",
       "path": "/options/@autocapture/notes",
       "value": "activatesOnly (verified-code): a written autocapture turns on the standard element description only, never extra attributes or text. mixpanel-browser 2.86.0 src/autocapture/utils.js describes each clicked element by $classes, $tag_name, $id, $nth_child, $nth_of_type and the fixed list TRACKED_ATTRS ('aria-label', 'aria-labelledby', 'aria-describedby', 'href', 'name', 'role', 'title', 'type'; read as TRACKED_ATTRS.concat(extraAttrs)); other attributes come only from capture_extra_attrs (default [], src/autocapture/index.js:46) and text only from capture_text_content (default false, :47); 2.59.0 has the same TRACKED_ATTRS and no capture_extra_attrs. So the switch exposes nothing in autocapture.attributes by itself; it activates capture_extra_attrs and capture_text_content."
+    },
+    {
+      "op": "add",
+      "path": "/packages/-",
+      "value": {
+        "name": "mixpanel",
+        "role": "entry",
+        "latest": "0.25.0",
+        "linesChecked": [
+          "0.13.0",
+          "0.25.0"
+        ],
+        "weeklyDownloads": null,
+        "notes": "Server package (Node) on its own version line (0.x; the browser SDK is 2.x): init(token, config) is create_client (0.25.0 lib/mixpanel-node.js:41 \"const create_client = function (token, config) {\", :571 \"init: create_client,\"; 0.13.0 lib/mixpanel-node.js:29, :466). Its default geolocate: false (0.25.0 lib/mixpanel-node.js:37) is not recorded as an option.",
+        "versionLine": "own"
+      },
+      "why": "The Node client is set up and its profile calls are read; none of the browser SDK's rows apply at its versions."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "mixpanel-node-init",
+        "shape": "Mixpanel.init(token, config?) imported from mixpanel",
+        "importFrom": [
+          "mixpanel"
+        ],
+        "configArgIndex": 1,
+        "notes": "Node client. Evidence mixpanel@0.25.0 lib/mixpanel-node.js:41,571; @0.13.0 lib/mixpanel-node.js:29,466."
+      },
+      "why": "The Node client's init."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "people.set",
+        "carries": "user-id",
+        "argIndex": 0,
+        "property": [],
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/people.js",
+            "line": 41,
+            "excerpt": "set(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/people.js",
+            "line": 41,
+            "excerpt": "set(distinct_id, prop, to, modifiers, callback) {"
+          }
+        ],
+        "notes": "Node client (mixpanel): the first argument is the profile's distinct id."
+      },
+      "why": "The Node client's data calls, positions from its source."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "people.set",
+        "carries": "user-traits",
+        "argIndex": 1,
+        "property": [],
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/people.js",
+            "line": 41,
+            "excerpt": "set(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/people.js",
+            "line": 41,
+            "excerpt": "set(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/profile_helpers.js",
+            "line": 46,
+            "excerpt": "if (typeof prop === \"object\") {"
+          }
+        ],
+        "notes": "Node client: an object of profile properties as the second argument."
+      },
+      "why": "The Node client's data calls, positions from its source."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "people.set",
+        "carries": "user-traits",
+        "argIndex": 2,
+        "property": [],
+        "nameArgIndex": 1,
+        "fields": {
+          "sets": true
+        },
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/people.js",
+            "line": 41,
+            "excerpt": "set(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/people.js",
+            "line": 41,
+            "excerpt": "set(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/profile_helpers.js",
+            "line": 55,
+            "excerpt": "$set[prop] = to;"
+          }
+        ],
+        "notes": "Node client: (distinct_id, name, value) sets one profile property."
+      },
+      "why": "The Node client's data calls, positions from its source."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "people.set_once",
+        "carries": "user-id",
+        "argIndex": 0,
+        "property": [],
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/people.js",
+            "line": 22,
+            "excerpt": "set_once(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/people.js",
+            "line": 22,
+            "excerpt": "set_once(distinct_id, prop, to, modifiers, callback) {"
+          }
+        ],
+        "notes": "Node client (mixpanel): the first argument is the profile's distinct id."
+      },
+      "why": "The Node client's data calls, positions from its source."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "people.set_once",
+        "carries": "user-traits",
+        "argIndex": 1,
+        "property": [],
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/people.js",
+            "line": 22,
+            "excerpt": "set_once(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/people.js",
+            "line": 22,
+            "excerpt": "set_once(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/profile_helpers.js",
+            "line": 46,
+            "excerpt": "if (typeof prop === \"object\") {"
+          }
+        ],
+        "notes": "Node client: an object of profile properties as the second argument."
+      },
+      "why": "The Node client's data calls, positions from its source."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "people.set_once",
+        "carries": "user-traits",
+        "argIndex": 2,
+        "property": [],
+        "nameArgIndex": 1,
+        "fields": {
+          "sets": true
+        },
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/people.js",
+            "line": 22,
+            "excerpt": "set_once(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/people.js",
+            "line": 22,
+            "excerpt": "set_once(distinct_id, prop, to, modifiers, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/profile_helpers.js",
+            "line": 55,
+            "excerpt": "$set[prop] = to;"
+          }
+        ],
+        "notes": "Node client: (distinct_id, name, value) sets one profile property."
+      },
+      "why": "The Node client's data calls, positions from its source."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "track",
+        "carries": "user-id",
+        "argIndex": 1,
+        "property": [
+          "distinct_id"
+        ],
+        "packages": [
+          "mixpanel"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.25.0",
+            "file": "lib/mixpanel-node.js",
+            "line": 358,
+            "excerpt": "metrics.track = function (event, properties, callback) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel",
+            "version": "0.13.0",
+            "file": "lib/mixpanel-node.js",
+            "line": 280,
+            "excerpt": "metrics.track = function(event, properties, callback) {"
+          }
+        ],
+        "notes": "Node client: the event's distinct_id property is the user identifier (the browser SDK's track row reads the same properties argument as event data)."
+      },
+      "why": "The Node client's data calls, positions from its source."
     }
   ],
   "machine": {
@@ -992,6 +1303,29 @@
       "mixpanel-start-recording": {
         "match": null,
         "why": "a later call, not an init; located by the start_session_recording option of replay.enabled"
+      },
+      "mixpanel-node-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ],
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": 0,
+          "concerns": [
+            "key.embedded",
+            "identity.userId",
+            "identity.traits",
+            "event.payload"
+          ]
+        }
       }
     }
   }

@@ -99,7 +99,33 @@
           ]
         ],
         "configArgIndex": 1,
-        "keyArgIndex": 0
+        "keyArgIndex": 0,
+        "instanceCallbacks": [
+          {
+            "property": [
+              "loaded"
+            ],
+            "paramIndex": 0,
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.454.4",
+                "file": "lib/src/posthog-core.js",
+                "line": 1185,
+                "excerpt": "this.config.loaded(this);"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.100.0",
+                "file": "lib/src/posthog-core.js",
+                "line": 506,
+                "excerpt": "this.config.loaded(this);"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -5911,6 +5937,230 @@
           "excerpt": "captureImmediate({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): Promise<void>"
         }
       ]
+    },
+    {
+      "method": "alias",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.454.4",
+          "file": "lib/src/posthog-core.js",
+          "line": 3812,
+          "excerpt": "PostHog.prototype.alias = function (alias, original) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.454.4",
+          "file": "lib/src/posthog-core.js",
+          "line": 3828,
+          "excerpt": "return this.capture('$create_alias', { alias: alias, distinct_id: original });"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.100.0",
+          "file": "lib/src/posthog-core.js",
+          "line": 1397,
+          "excerpt": "PostHog.prototype.alias = function (alias, original) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.100.0",
+          "file": "lib/src/posthog-core.js",
+          "line": 1410,
+          "excerpt": "return this.capture('$create_alias', { alias: alias, distinct_id: original });"
+        }
+      ],
+      "notes": "posthog-js: alias(alias, original) links two distinct ids (the new alias and the current or given original); both are sent as user identifiers."
+    },
+    {
+      "method": "alias",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.454.4",
+          "file": "lib/src/posthog-core.js",
+          "line": 3812,
+          "excerpt": "PostHog.prototype.alias = function (alias, original) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.454.4",
+          "file": "lib/src/posthog-core.js",
+          "line": 3828,
+          "excerpt": "return this.capture('$create_alias', { alias: alias, distinct_id: original });"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.100.0",
+          "file": "lib/src/posthog-core.js",
+          "line": 1397,
+          "excerpt": "PostHog.prototype.alias = function (alias, original) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-js",
+          "version": "1.100.0",
+          "file": "lib/src/posthog-core.js",
+          "line": 1410,
+          "excerpt": "return this.capture('$create_alias', { alias: alias, distinct_id: original });"
+        }
+      ],
+      "notes": "posthog-js: alias(alias, original) links two distinct ids (the new alias and the current or given original); both are sent as user identifiers."
+    },
+    {
+      "method": "alias",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "distinctId"
+      ],
+      "packages": [
+        "posthog-node"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "6.2.0",
+          "file": "src/client.ts",
+          "line": 1964,
+          "excerpt": "alias(data: { distinctId: string; alias: string; disableGeoip?: boolean; options?: EventOptions }): void {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "5.28.11",
+          "file": "src/client.ts",
+          "line": 624,
+          "excerpt": "alias(data: { distinctId: string; alias: string; disableGeoip?: boolean }): void {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "4.1.0",
+          "file": "src/posthog-node.ts",
+          "line": 189,
+          "excerpt": "alias(data: { distinctId: string; alias: string; disableGeoip?: boolean }): void {"
+        }
+      ],
+      "notes": "posthog-node: the call takes one object; it sends distinctId as the event's distinct id and alias in the $create_alias event's properties (6.2.0 src/client.ts:1965-1970; 5.28.11 and 4.1.0 pass both to aliasStateless)."
+    },
+    {
+      "method": "alias",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "alias"
+      ],
+      "packages": [
+        "posthog-node"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "6.2.0",
+          "file": "src/client.ts",
+          "line": 1964,
+          "excerpt": "alias(data: { distinctId: string; alias: string; disableGeoip?: boolean; options?: EventOptions }): void {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "5.28.11",
+          "file": "src/client.ts",
+          "line": 624,
+          "excerpt": "alias(data: { distinctId: string; alias: string; disableGeoip?: boolean }): void {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "4.1.0",
+          "file": "src/posthog-node.ts",
+          "line": 189,
+          "excerpt": "alias(data: { distinctId: string; alias: string; disableGeoip?: boolean }): void {"
+        }
+      ],
+      "notes": "posthog-node: the call takes one object; it sends distinctId as the event's distinct id and alias in the $create_alias event's properties (6.2.0 src/client.ts:1965-1970; 5.28.11 and 4.1.0 pass both to aliasStateless)."
+    },
+    {
+      "method": "aliasImmediate",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "distinctId"
+      ],
+      "packages": [
+        "posthog-node"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "6.2.0",
+          "file": "src/client.ts",
+          "line": 1996,
+          "excerpt": "async aliasImmediate(data: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "5.28.11",
+          "file": "src/client.ts",
+          "line": 645,
+          "excerpt": "async aliasImmediate(data: { distinctId: string; alias: string; disableGeoip?: boolean }): Promise<void> {"
+        }
+      ],
+      "notes": "posthog-node: the call takes one object; it sends distinctId as the event's distinct id and alias in the $create_alias event's properties (6.2.0 src/client.ts:1965-1970; 5.28.11 and 4.1.0 pass both to aliasStateless)."
+    },
+    {
+      "method": "aliasImmediate",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "alias"
+      ],
+      "packages": [
+        "posthog-node"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "6.2.0",
+          "file": "src/client.ts",
+          "line": 1996,
+          "excerpt": "async aliasImmediate(data: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "posthog-node",
+          "version": "5.28.11",
+          "file": "src/client.ts",
+          "line": 645,
+          "excerpt": "async aliasImmediate(data: { distinctId: string; alias: string; disableGeoip?: boolean }): Promise<void> {"
+        }
+      ],
+      "notes": "posthog-node: the call takes one object; it sends distinctId as the event's distinct id and alias in the $create_alias event's properties (6.2.0 src/client.ts:1965-1970; 5.28.11 and 4.1.0 pass both to aliasStateless)."
     }
   ]
 }

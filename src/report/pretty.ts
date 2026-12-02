@@ -76,7 +76,7 @@ import { locatorVersion, readLocator } from "../effective/effective.ts";
 import { locationOf } from "../effective/value.ts";
 import { vendorOf } from "../kb/lookup.ts";
 import type { TerminalNotes } from "./notes.ts";
-import type { Concern, KbVendor, ResolvedValue } from "../types.ts";
+import type { Concern, KbVendor, KnowledgeBase, ResolvedValue } from "../types.ts";
 
 export interface PrettyOptions {
   /** For "fails CI"; default "error", as `scan` itself. */
@@ -91,6 +91,8 @@ export interface PrettyOptions {
   inits?: readonly ResolvedInit[];
   /** Source lines to quote and who imports a file (display only). */
   notes?: TerminalNotes;
+  /** The knowledge base, where no notes give it (the inventory): a "latest" version's date is its vendor's own. */
+  kb?: KnowledgeBase;
 }
 
 function pad(s: string, width: number): string {
@@ -367,10 +369,14 @@ function defaultFor(text: string, view: VendorView): string | null {
   return `${text} (for the setup${holds.length === 1 ? "" : "s"} at ${listed(holds.map((i) => place(i.site.location)))}${others})`;
 }
 
-/** The version and where it came from. */
-function packagesText(v: VendorSummary, kbChecked: string): string {
+/**
+ * The version and where it came from. A "latest" version is the latest as of the vendor's own check date, the one its
+ * lookup reads defaults at (lookupDefault); the header's date (the newest row of any vendor) without the knowledge base.
+ */
+function packagesText(v: VendorSummary, kbChecked: string, kb: KnowledgeBase | undefined): string {
   if (v.packages.length === 0) return "version unknown";
-  return [...new Set(v.packages.map((p) => versionLabel(p, kbChecked)))].join(", ");
+  const asOf = (kb === undefined ? undefined : vendorOf(kb, v.vendor)?.checked) ?? kbChecked;
+  return [...new Set(v.packages.map((p) => versionLabel(p, asOf)))].join(", ");
 }
 
 const PRESENCE_WORDS: Readonly<Record<PresenceEvidence["kind"], string>> = { dependency: "dependency", import: "imported", script: "script", call: "called" };
@@ -398,7 +404,7 @@ function presentLines(report: ScanReport | InventoryReport, verbose: boolean, st
   return out;
 }
 
-function vendorLines(report: ScanReport | InventoryReport, inits: readonly ResolvedInit[] | undefined, verbose: boolean, st: Style, notes?: TerminalNotes): string[] {
+function vendorLines(report: ScanReport | InventoryReport, inits: readonly ResolvedInit[] | undefined, verbose: boolean, st: Style, notes?: TerminalNotes, kb: KnowledgeBase | undefined = notes?.kb): string[] {
   const judged = judgedVendors(report.vendors);
   if (judged.length === 0) return [st.dim("No SDK initialisation was found."), ...presentLines(report, verbose, st)];
   const out: string[] = [];
@@ -415,7 +421,7 @@ function vendorLines(report: ScanReport | InventoryReport, inits: readonly Resol
     const tests = view.inTests === 0 ? "" : ` (+${view.inTests} in test files)`;
     const where = view.places.length === 0 ? (view.inTests === 0 ? "no setup call found" : `set up only in test files (${view.inTests})`) : `set up at ${listed(view.places)}${tests}`;
     const several = view.perInit.length > 0;
-    out.push(`${name}  ${[packagesText(v, report.tool.kbChecked), several ? `set up in ${view.perInit.length} places${tests}` : where].join(st.dim(" · "))}`);
+    out.push(`${name}  ${[packagesText(v, report.tool.kbChecked, kb), several ? `set up in ${view.perInit.length} places${tests}` : where].join(st.dim(" · "))}`);
     if (view.places.length > 0 && !several) {
       const replay = view.replayText ?? `replay: ${replayLabel(view.replay)}${view.rates === null ? "" : ` (${view.rates})`}`;
       const coloured = view.replay === "possible" ? st.yellow(replay) : view.replay === "dashboard-dependent" ? st.cyan(replay) : replay;
@@ -1099,7 +1105,8 @@ export function renderPrettyScan(report: ScanReport, ctx: RenderContext, options
     ...(suppressed.length > 0 ? [`${groupDigits(suppressed.length)} suppressed`] : []),
     `exit ${exit}`,
   ].join(st.dim(" · "));
-  const lines: string[] = [header(report, ctx, st), verdict, "", ...vendorLines(report, options.inits, verbose, st, options.notes)];
+  // No entry point: said on the second line, before the verdict it explains.
+  const lines: string[] = [header(report, ctx, st), ...(report.noEntryPoint === undefined ? [] : [st.yellow(report.noEntryPoint)]), verdict, "", ...vendorLines(report, options.inits, verbose, st, options.notes)];
 
   const threshold = failOn === "never" ? "--fail-on never" : `at --fail-on ${SEVERITY_WORDS[failOn]}`;
   const headings: Record<Group, string> = {
@@ -1322,10 +1329,10 @@ function notVisibleSection(list: readonly { vendor: VendorId; items: readonly st
   return out;
 }
 
-export function renderPrettyInventory(report: InventoryReport, ctx: RenderContext, options: Pick<PrettyOptions, "verbose"> = {}): string {
+export function renderPrettyInventory(report: InventoryReport, ctx: RenderContext, options: Pick<PrettyOptions, "verbose" | "kb"> = {}): string {
   const st = createStyle(ctx.color);
   const verbose = options.verbose === true;
-  const lines: string[] = [header(report, ctx, st), "", ...vendorLines(report, report.inits, verbose, st)];
+  const lines: string[] = [header(report, ctx, st), "", ...vendorLines(report, report.inits, verbose, st, undefined, options.kb)];
   if (report.inits.length > 0) {
     lines.push("", st.bold("What each SDK sends"));
     for (const init of report.inits) lines.push(...initSection(init, st).map((l) => `  ${l}`));

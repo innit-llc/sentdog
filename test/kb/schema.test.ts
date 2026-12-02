@@ -198,6 +198,59 @@ describe("the schema check finds what it should", () => {
     expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual(["/options/0/dashboard/rule/ifExposed"]);
   });
 
+  it("checks a framework row's entryFunction: a function name, only on a row the framework loads", () => {
+    const kb: any = minimal();
+    const row = { framework: "nextjs", files: ["instrumentation.ts"], side: "server", status: "verified-doc", evidence: [{ kind: "doc", url: "https://example.com/docs", quote: "register", retrieved: "2026-12-02" }] };
+    kb.frameworkInitFiles = [{ ...row, loadedBy: "framework", entryFunction: "register" }];
+    kb.frameworkEntries = [{ ...row, entryFunction: "register" }];
+    expect(validateKbVendor(kb)).toEqual([]);
+    kb.frameworkInitFiles = [{ ...row, loadedBy: "user", entryFunction: "register" }, { ...row, loadedBy: "framework", entryFunction: "register()" }, { ...row, entryFunction: "register" }];
+    kb.frameworkEntries = [{ ...row, loadedBy: "sdk", entryFunction: "register" }];
+    expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual(["/frameworkEntries/0/entryFunction", "/frameworkInitFiles/0/entryFunction", "/frameworkInitFiles/1/entryFunction", "/frameworkInitFiles/2/entryFunction"]);
+  });
+
+  it("checks a framework row's runtimes: only with entryFunction, an environment variable, a runtime that always runs, entries naming one of the values", () => {
+    const kb: any = minimal();
+    const row = { framework: "nextjs", files: ["instrumentation.ts"], side: "server", loadedBy: "framework", entryFunction: "register", status: "verified-doc", evidence: [{ kind: "doc", url: "https://example.com/docs", quote: "register", retrieved: "2026-12-02" }] };
+    const runtimes = { env: "NEXT_RUNTIME", values: ["nodejs", "edge"], needEntry: [{ value: "edge", files: ["middleware.ts"], runtimeExports: ["edge"] }] };
+    kb.frameworkInitFiles = [{ ...row, runtimes }];
+    expect(validateKbVendor(kb)).toEqual([]);
+    const { entryFunction: _f, ...noFunction } = row;
+    kb.frameworkInitFiles = [
+      { ...noFunction, runtimes },
+      { ...row, runtimes: { ...runtimes, env: "process.env.NEXT_RUNTIME" } },
+      { ...row, runtimes: { ...runtimes, needEntry: [{ value: "browser", files: [], runtimeExports: [] }] } },
+      { ...row, runtimes: { ...runtimes, needEntry: [runtimes.needEntry[0], { value: "nodejs", files: [], runtimeExports: [] }] } },
+      { ...row, runtimes: { ...runtimes, extra: true } },
+    ];
+    expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual([
+      "/frameworkInitFiles/0/runtimes",
+      "/frameworkInitFiles/1/runtimes/env",
+      "/frameworkInitFiles/2/runtimes/needEntry/0/value",
+      "/frameworkInitFiles/3/runtimes/needEntry",
+      "/frameworkInitFiles/4/runtimes/extra",
+    ]);
+  });
+
+  it("checks an entry's leaveWith: other runtimes, conditions where the value is honoured and (optionally) where it is ignored", () => {
+    const kb: any = minimal();
+    const row = { framework: "nextjs", files: ["instrumentation.ts"], side: "server", loadedBy: "framework", entryFunction: "register", status: "verified-doc", evidence: [{ kind: "doc", url: "https://example.com/docs", quote: "register", retrieved: "2026-12-02" }] };
+    const entry = (leaveWith: unknown): unknown => ({ ...row, runtimes: { env: "NEXT_RUNTIME", values: ["nodejs", "edge"], needEntry: [{ value: "edge", files: ["middleware.ts"], runtimeExports: ["edge"], leaveWith }] } });
+    const honoured = [{ kind: "package", name: "next", range: ">=15.5.0" }];
+    kb.frameworkInitFiles = [entry({ runtimes: ["nodejs"], honoured }), entry({ runtimes: ["nodejs"], honoured, ignored: [{ kind: "package", name: "next", range: "<15.2.0" }] })];
+    expect(validateKbVendor(kb)).toEqual([]);
+    kb.frameworkInitFiles = [
+      entry({ runtimes: [], honoured }),
+      entry({ runtimes: ["edge"], honoured }),
+      entry({ runtimes: ["nodejs"], honoured: [] }),
+      entry({ runtimes: ["nodejs"], honoured, ignored: [] }),
+      entry({ runtimes: ["nodejs"], honoured: [{ kind: "package", name: "next", range: "soon" }] }),
+      entry({ runtimes: ["nodejs"], honoured, when: honoured }),
+    ];
+    const at = (i: number): string => `/frameworkInitFiles/${i}/runtimes/needEntry/0/leaveWith`;
+    expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual([`${at(0)}/runtimes`, `${at(1)}/runtimes`, `${at(2)}/honoured`, `${at(3)}/ignored`, `${at(4)}/honoured/0/range`, `${at(5)}/when`]);
+  });
+
   it("checks a shape's concerns list and a data call's packages (machine fields)", () => {
     const kb: any = minimal();
     kb.initShapes[0].match = { kind: "call", exportPaths: [["record"]], globalPaths: [], configArgIndex: 0, keyArgIndex: null, concerns: ["replay.text"] };
@@ -208,6 +261,18 @@ describe("the schema check finds what it should", () => {
     expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual(["/dataCalls/0/packages", "/initShapes/0/match/concerns/0"]);
     kb.initShapes[0].match.concerns = [];
     expect(validateKbVendor(kb).map((i) => i.pointer)).toContain("/initShapes/0/match/concerns");
+  });
+
+  it("checks a call shape's instance callbacks: a property path, a parameter index and evidence, on an init shape", () => {
+    const kb: any = minimal();
+    const evidence = [{ kind: "tarball", package: "example-recorder", version: "1.0.0", file: "dist/index.js", line: 7, excerpt: "this.config.ready(this);" }];
+    kb.initShapes[0].match = { kind: "call", exportPaths: [["default", "record"]], globalPaths: [], configArgIndex: 0, keyArgIndex: null, instanceCallbacks: [{ property: ["ready"], paramIndex: 0, evidence }] };
+    expect(validateKbVendor(kb)).toEqual([]);
+    kb.initShapes[0].match.instanceCallbacks = [{ property: [], paramIndex: -1, evidence: [] }];
+    expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual(["/initShapes/0/match/instanceCallbacks/0/evidence", "/initShapes/0/match/instanceCallbacks/0/paramIndex", "/initShapes/0/match/instanceCallbacks/0/property"]);
+    kb.initShapes[0].match.instanceCallbacks = [{ property: ["ready"], paramIndex: 0, evidence }];
+    kb.initShapes[0].match.role = "later";
+    expect(validateKbVendor(kb).map((i) => i.pointer)).toEqual(["/initShapes/0/match/instanceCallbacks"]);
   });
 
   it("checks a script shape's unless settings: named without data-, only on a shape known by its attributes", () => {

@@ -76,7 +76,18 @@ const CONFIG_FORWARDS = {
     primaryShape: null,
   },
   sentry: {
-    shapes: { "sentry-init": ["sentry-cdn-bundle", "sentry-loader-script"] },
+    // The Electron inits have their own shapes (own version line) and pass their options on:
+    // @sentry/electron 7.20.1 esm/main/sdk.js:88 and 8.5.0 :84 spread them into the Node client's
+    // options ("...userOptions,"); esm/renderer/sdk.js:66 (both) hands them to @sentry/browser's
+    // init ("originalInit(options);"). `skip`: options of the other side, not forwarded there
+    // (replay runs in the renderer, local variables in the Node main process).
+    shapes: { "sentry-init": ["sentry-cdn-bundle", "sentry-loader-script", "sentry-electron-main-init", "sentry-electron-renderer-init"] },
+    // init.dataCollection is not forwarded: the main process reads it through its own row
+    // (electron.main.dataCollection.userInfo), and before the own shapes it was not read either.
+    skip: {
+      "sentry-electron-main-init": ["init.replaysSessionSampleRate", "init.replaysOnErrorSampleRate", "init.dataCollection"],
+      "sentry-electron-renderer-init": ["node.includeLocalVariables", "init.dataCollection"],
+    },
     laterCall: null,
     primaryShape: null,
   },
@@ -316,7 +327,7 @@ export function deriveLocate(option, shapes, vendor) {
   }
   if (fwd) {
     for (const l of [...located]) {
-      for (const to of fwd.shapes[l.shapeId] ?? []) located.push({ in: "init-config", shapeId: to, property: l.property });
+      for (const to of fwd.shapes[l.shapeId] ?? []) if (!skipped(fwd, to, option.id)) located.push({ in: "init-config", shapeId: to, property: l.property });
       if (fwd.shapes[l.shapeId] && fwd.laterCall) located.push({ in: "later-call", method: fwd.laterCall.method, argIndex: fwd.laterCall.argIndex, property: l.property });
     }
   }
@@ -324,7 +335,12 @@ export function deriveLocate(option, shapes, vendor) {
 }
 
 /** A written locator list with the forwarding shapes' copies added after each init-config locator of the call shape (none twice). */
-export function forwardWritten(locate, fwd) {
+/** Whether the forwarding leaves option `id` out of shape `to` (CONFIG_FORWARDS[vendor].skip). */
+function skipped(fwd, to, id) {
+  return (fwd.skip?.[to] ?? []).includes(id);
+}
+
+export function forwardWritten(locate, fwd, optionId = null) {
   if (!fwd || !Array.isArray(locate)) return locate;
   const out = [];
   const key = (l) => JSON.stringify(l);
@@ -333,6 +349,7 @@ export function forwardWritten(locate, fwd) {
     out.push(l);
     if (l.in !== "init-config") continue;
     for (const to of fwd.shapes[l.shapeId] ?? []) {
+      if (optionId !== null && skipped(fwd, to, optionId)) continue;
       const copy = { in: "init-config", shapeId: to, property: l.property };
       if (!seen.has(key(copy))) {
         seen.add(key(copy));
@@ -451,7 +468,7 @@ export function importVendor(file, bytes, overlay) {
     if ("locate" in w) {
       if (w.locate === null) log.decidedNone.push({ vendor, pointer: `${p}/locate`, why: w.why ?? "" });
       else {
-        o.locate = forwardWritten(w.locate, CONFIG_FORWARDS[vendor]);
+        o.locate = forwardWritten(w.locate, CONFIG_FORWARDS[vendor], o.id);
         count("locate", "written");
       }
     } else {

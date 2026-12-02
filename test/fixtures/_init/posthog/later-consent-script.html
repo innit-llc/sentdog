@@ -6,7 +6,7 @@
       posthog.init("key", { disable_session_recording: true }); // expect-init: posthog posthog-html-snippet
     </script>
     <script type="text/plain" data-consent-category="analytics">
-      window.posthog.startSessionRecording(); // expect-init: posthog posthog-init expect-later: startSessionRecording
+      window.posthog.startSessionRecording(); // expect-later: startSessionRecording
     </script>
   </head>
 </html>

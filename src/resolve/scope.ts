@@ -66,9 +66,16 @@ export interface FileIndex {
   starSources: readonly string[];
   /** `module.exports = <expr>`, if any (the last one). */
   cjsWhole: { ast: BabelFile; node: BabelNode } | null;
-  /** Names assigned again after their declaration (x = ..., x++), file-wide. */
+  /**
+   * Names written again after their declaration, file-wide, in every form the language has: plain and compound
+   * assignment, update, a destructuring assignment (array and object patterns, defaults, rest), a `for...in` or
+   * `for...of` target.
+   */
   reassigned: ReadonlySet<string>;
-  /** Names whose members are assigned or deleted, or passed first to Object.assign, file-wide. */
+  /**
+   * Names whose members are assigned (also as a destructuring or loop target), updated or deleted, or passed first to
+   * Object.assign, file-wide.
+   */
   mutated: ReadonlySet<string>;
   /**
    * The mutated names whose changed keys cannot be named: passed first to Object.assign or
@@ -89,6 +96,12 @@ export interface FileIndex {
    * these, so it need not walk the tree again).
    */
   callsAndElements(ast: BabelFile): readonly BabelNode[] | null;
+  /**
+   * Whether the value a variable binding holds may be changed where this file does not show it: the binding is
+   * exported, or a reference to it is used other than as the object of a member that is only read (a call
+   * argument, a method call, a copy to another name, a return, a property value, a loop over it, a write).
+   */
+  escapes(b: Binding): boolean;
 }
 
 const SCOPE_TYPES: ReadonlySet<string> = new Set([
@@ -310,6 +323,77 @@ function rootName(node: BabelNode): string | null {
   return n.type === "Identifier" ? n.name : null;
 }
 
+/** Calls `visit` for every target a destructuring or loop pattern writes: a name or a member. */
+function patternTargets(pattern: BabelNode, visit: (target: BabelNode) => void): void {
+  const n = unwrap(pattern);
+  switch (n.type) {
+    case "Identifier":
+    case "MemberExpression":
+    case "OptionalMemberExpression":
+      visit(n);
+      return;
+    case "AssignmentPattern":
+      patternTargets(n.left as BabelNode, visit);
+      return;
+    case "RestElement":
+      patternTargets(n.argument as BabelNode, visit);
+      return;
+    case "ObjectPattern":
+      for (const prop of n.properties) patternTargets((prop.type === "RestElement" ? prop.argument : prop.value) as BabelNode, visit);
+      return;
+    case "ArrayPattern":
+      for (const el of n.elements) if (el !== null) patternTargets(el as BabelNode, visit);
+      return;
+    default:
+      return;
+  }
+}
+
+/** Expression wrappers a value passes through unchanged (parentheses and TypeScript's). */
+const WRAPPERS: ReadonlySet<string> = new Set(["ParenthesizedExpression", "TSAsExpression", "TSSatisfiesExpression", "TSNonNullExpression", "TSTypeAssertion"]);
+/** Type-only syntax: a name written there is no reference at run time. */
+const TYPE_ONLY: ReadonlySet<string> = new Set(["TSTypeAnnotation", "TSTypeQuery", "TSTypeReference", "TSTypeAliasDeclaration", "TSInterfaceDeclaration", "TSTypeParameterInstantiation", "TSQualifiedName"]);
+
+/**
+ * Whether the value of `node` (read at its position under `parentOf`) is only consumed there: a test, an operand
+ * of a unary (not `delete`) or binary operator, a part of a template, a discarded statement, or an operand of a
+ * logical, conditional or sequence expression whose own value is only consumed.
+ */
+function onlyConsumed(node: BabelNode, parentOf: (n: BabelNode) => BabelNode | null): boolean {
+  let n = node;
+  let p = parentOf(n);
+  while (p !== null && WRAPPERS.has(p.type)) {
+    n = p;
+    p = parentOf(n);
+  }
+  if (p === null) return false;
+  switch (p.type) {
+    case "IfStatement":
+    case "WhileStatement":
+    case "DoWhileStatement":
+    case "ForStatement":
+      return (p as { test?: BabelNode | null }).test === n;
+    case "SwitchStatement":
+      return p.discriminant === n;
+    case "SwitchCase":
+      return p.test === n;
+    case "UnaryExpression":
+      return p.operator !== "delete";
+    case "BinaryExpression":
+    case "TemplateLiteral":
+    case "ExpressionStatement":
+      return true;
+    case "ConditionalExpression":
+      return p.test === n || onlyConsumed(p, parentOf);
+    case "LogicalExpression":
+      return onlyConsumed(p, parentOf);
+    case "SequenceExpression":
+      return p.expressions[p.expressions.length - 1] !== n || onlyConsumed(p, parentOf);
+    default:
+      return false;
+  }
+}
+
 export function buildFileIndex(facts: FileFacts): FileIndex {
   // Every node of the file is a key here, and the file's syntax trees keep every node alive for as
   // long as the index lives, so plain maps hold nothing a weak map would let go; they cost the
@@ -338,6 +422,19 @@ export function buildFileIndex(facts: FileFacts): FileIndex {
     list.push({ kind, key: m.key, object: m.object, property: m.property, node });
     memberWrites.set(m.name, list);
   };
+  // A destructuring or loop target: a name is written again, a member is set.
+  const patternWrite = (pattern: BabelNode, node: BabelNode): void =>
+    patternTargets(pattern, (t) => {
+      if (t.type === "Identifier") {
+        reassigned.add(t.name);
+        return;
+      }
+      const r = rootName(t);
+      if (r === null) return;
+      mutated.add(r);
+      if (directMember(t) === null) wholeMutated.add(r);
+      addWrite("set", t, node);
+    });
 
   for (const { ast } of facts.asts) {
     const listed: BabelNode[] = [];
@@ -352,6 +449,7 @@ export function buildFileIndex(facts: FileFacts): FileIndex {
       if (node.type === "AssignmentExpression") {
         const left = unwrap(node.left as BabelNode);
         if (left.type === "Identifier") reassigned.add(left.name);
+        else if (left.type === "ArrayPattern" || left.type === "ObjectPattern") patternWrite(left, node);
         else {
           const r = rootName(left);
           if (r !== null) mutated.add(r);
@@ -361,6 +459,8 @@ export function buildFileIndex(facts: FileFacts): FileIndex {
           const cjsName = cjsExportName(left);
           if (cjsName !== null) exports.set(cjsName, { kind: "expr", ast, node: node.right as BabelNode });
         }
+      } else if ((node.type === "ForInStatement" || node.type === "ForOfStatement") && node.left.type !== "VariableDeclaration") {
+        patternWrite(node.left as BabelNode, node);
       } else if (node.type === "UpdateExpression") {
         const arg = unwrap(node.argument as BabelNode);
         if (arg.type === "Identifier") reassigned.add(arg.name);
@@ -441,28 +541,75 @@ export function buildFileIndex(facts: FileFacts): FileIndex {
     return m;
   };
 
-  return {
-    facts,
-    parentOf: (node) => parents.get(node) ?? null,
-    astOf,
-    lookup(name: string, from: BabelNode): Binding | null {
-      let n: BabelNode | undefined = from;
-      const own = astOf(from);
-      while (n) {
-        if (SCOPE_TYPES.has(n.type)) {
-          const b = declsOf(n).get(name);
-          if (b) return b;
-        }
-        n = parents.get(n);
-      }
-      // Other script blocks of the same file share program-level names (HTML scripts, Vue).
-      for (const { ast } of facts.asts) {
-        if (ast === own) continue;
-        const b = declsOf(ast.program).get(name);
+  const parentOf = (node: BabelNode): BabelNode | null => parents.get(node) ?? null;
+  let references: Map<string, BabelNode[]> | null = null;
+  const escaping = new Map<BabelNode, boolean>();
+  const lookup = (name: string, from: BabelNode): Binding | null => {
+    let n: BabelNode | undefined = from;
+    const own = astOf(from);
+    while (n) {
+      if (SCOPE_TYPES.has(n.type)) {
+        const b = declsOf(n).get(name);
         if (b) return b;
       }
-      return null;
-    },
+      n = parents.get(n);
+    }
+    // Other script blocks of the same file share program-level names (HTML scripts, Vue).
+    for (const { ast } of facts.asts) {
+      if (ast === own) continue;
+      const b = declsOf(ast.program).get(name);
+      if (b) return b;
+    }
+    return null;
+  };
+  const escapes = (b: Binding): boolean => {
+    const known = escaping.get(b.node);
+    if (known !== undefined) return known;
+    let out = false;
+    // Exported where it is declared (`export const x = ...`): another module may write its members.
+    for (let p = parentOf(b.node); p !== null && !out; p = parentOf(p)) if (p.type === "ExportNamedDeclaration" || p.type === "ExportDefaultDeclaration") out = true;
+    if (!out) {
+      if (references === null) {
+        const found = new Map<string, BabelNode[]>();
+        for (const { ast } of facts.asts) {
+          walk(ast, (node, ancestors) => {
+            if (node.type !== "Identifier") return;
+            if (ancestors.some((a) => TYPE_ONLY.has(a.type))) return;
+            const parent = ancestors[ancestors.length - 1];
+            if (parent !== undefined) {
+              const t = parent.type;
+              if ((t === "MemberExpression" || t === "OptionalMemberExpression") && parent.property === node && !parent.computed) return;
+              if ((t === "ObjectProperty" || t === "ObjectMethod" || t === "ClassProperty" || t === "ClassMethod" || t === "ClassPrivateProperty") && (parent as { key?: BabelNode }).key === node && !(parent as { computed?: boolean }).computed) return;
+              if (t === "LabeledStatement" || t === "BreakStatement" || t === "ContinueStatement") return;
+              if (t === "ExportSpecifier" && parent.exported === node && parent.local !== node) return;
+            }
+            const list = found.get(node.name) ?? [];
+            list.push(node);
+            found.set(node.name, list);
+          });
+        }
+        references = found;
+      }
+      for (const id of references.get(b.name) ?? []) {
+        if (id === b.node || lookup(b.name, id) !== b) continue;
+        // The member chain the reference starts: `x.a.b` is read only where its outermost member is only consumed.
+        let top = id;
+        for (let p = parentOf(top); p !== null && (p.type === "MemberExpression" || p.type === "OptionalMemberExpression") && p.object === top; p = parentOf(top)) top = p;
+        if (top === id ? !onlyConsumed(id, parentOf) : !onlyConsumed(top, parentOf)) {
+          out = true;
+          break;
+        }
+      }
+    }
+    escaping.set(b.node, out);
+    return out;
+  };
+
+  return {
+    facts,
+    parentOf,
+    astOf,
+    lookup,
     exports,
     starSources,
     get cjsWhole() {
@@ -473,6 +620,7 @@ export function buildFileIndex(facts: FileFacts): FileIndex {
     wholeMutated,
     memberWrites,
     callsAndElements: (ast) => calls.get(ast) ?? null,
+    escapes,
   };
 }
 

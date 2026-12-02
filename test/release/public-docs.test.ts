@@ -136,6 +136,10 @@ describe("README.md", () => {
   it("pins the package's own version in its CI example", () => {
     expect([...README.matchAll(new RegExp(`npx ${TOOL_NAME}@([0-9.]+)`, "g"))].map((m) => m[1])).toEqual([PACKAGE.version]);
   });
+
+  it("shows the knowledge base date the scan prints in its sample header", () => {
+    expect([...README.matchAll(/knowledge base checked (\d{4}-\d{2}-\d{2})/g)].map((m) => m[1])).toEqual([loadKnowledgeBase().checked]);
+  });
 });
 
 /** The display names of the knowledge base's judged files. */

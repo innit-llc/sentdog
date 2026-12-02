@@ -111,8 +111,10 @@ describe("fixtures", () => {
 
       if (f.group === "_init") {
         const run = orSkipStub(ctx, () => runInventory({ target, config, experimental: false }));
+        // A later call tied to no init (InitSite.untiedCall) keeps a site of its own, but it is no
+        // init: only its later call is listed (expect-later on its line, never expect-init).
         const got = run.report.inits.flatMap((i) => [
-          `init ${i.site.vendor} ${i.site.shapeId} ${i.site.location.file}:${i.site.location.startLine}`,
+          ...(i.site.untiedCall === true ? [] : [`init ${i.site.vendor} ${i.site.shapeId} ${i.site.location.file}:${i.site.location.startLine}`]),
           ...i.site.laterCalls.map((c) => `later ${c.method} ${c.location.file}:${c.location.startLine}`),
         ]);
         const want = expectations.map((e) =>

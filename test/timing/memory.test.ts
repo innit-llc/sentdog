@@ -4,17 +4,20 @@
 // scripts/gen-synthetic.mjs (where the measurement behind them is written): the scan finishes with
 // its JavaScript heap capped at MEMORY_LIMITS.heapCapMb (--max-old-space-size, which V8 applies to the scan
 // worker too: a heap that grows past it ends the scan with exit 2 and the out-of-memory message), and the
-// process's largest resident set (both threads) stays within MEMORY_LIMITS.maxRssMb.
+// process's largest resident set (both threads) stays within the running Node.js major's limit (rssLimitFor:
+// MEMORY_LIMITS.maxRssMb, or the major's own limit). The measured resident set is printed on every run, with
+// the limit and the measurement it comes from.
 
 import { describe, expect, it } from "vitest";
 import { BUNDLE_PATH } from "../harness/paths.ts";
 // @ts-expect-error a plain .mjs dev script without types
-import { MEMORY_LIMITS, generateSynthetic } from "../../scripts/gen-synthetic.mjs";
+import { MEMORY_LIMITS, generateSynthetic, rssLimitFor } from "../../scripts/gen-synthetic.mjs";
 
-const { heapCapMb: HEAP_CAP_MB, maxRssMb: MAX_RSS_MB } = MEMORY_LIMITS as { heapCapMb: number; maxRssMb: number };
+const { heapCapMb: HEAP_CAP_MB } = MEMORY_LIMITS as { heapCapMb: number };
+const { limitMb: MAX_RSS_MB, source: MAX_RSS_SOURCE } = (rssLimitFor as () => { limitMb: number; source: string })();
 
 describe("memory on the 5,000-file worst case", () => {
-  it(`finishes within a ${HEAP_CAP_MB} MB heap and a ${MAX_RSS_MB} MB resident set`, async () => {
+  it(`finishes within a ${HEAP_CAP_MB} MB heap and a ${MAX_RSS_MB} MB resident set (Node ${process.versions.node})`, async () => {
     const { mkdtempSync, readFileSync, rmSync, writeFileSync } = await import("node:fs");
     const os = await import("node:os");
     const nodePath = await import("node:path");
@@ -35,6 +38,8 @@ describe("memory on the 5,000-file worst case", () => {
       expect([0, 1], `exit ${r.status} ${r.signal ?? ""} ${r.stderr.slice(-400)}`).toContain(r.status);
       expect(JSON.parse(r.stdout).files.listed).toBe(5002);
       const rssMb = Number(readFileSync(rssOut, "utf8")) / 1024;
+      // Written to the process's stdout: the runner keeps a passing test's console.log to itself.
+      process.stdout.write(`worst-case resident set ${Math.round(rssMb)} MB on Node ${process.versions.node}; limit ${MAX_RSS_MB} MB (${MAX_RSS_SOURCE})\n`);
       expect(rssMb).toBeLessThanOrEqual(MAX_RSS_MB);
     } finally {
       rmSync(dir, { recursive: true, force: true });

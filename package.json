@@ -1,6 +1,6 @@
 {
   "name": "sentdog",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Static checker for the configuration of session-replay, analytics and error-monitoring SDKs in JavaScript and TypeScript code.",
   "keywords": [
     "privacy",
