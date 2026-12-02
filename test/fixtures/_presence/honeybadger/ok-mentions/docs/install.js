@@ -1,0 +1,1 @@
+import "@honeybadger-io/js";

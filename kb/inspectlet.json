@@ -1,0 +1,239 @@
+{
+  "vendor": "inspectlet",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "inspectlet-es",
+      "role": "wrapper",
+      "latest": "1.0.6",
+      "linesChecked": [
+        "1.0.6"
+      ],
+      "weeklyDownloads": 856
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "insp-snippet",
+      "shape": "window.__insp = window.__insp || []; __insp.push(['wid', <wid>]); script src https://cdn.inspectlet.com/inspectlet.js?wid=<wid>&r=<hour>",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "inspectlet-es exports install(wid) and insp([...]) (lib/index.js line 1). Machine match: the snippet's push of the website id onto window.__insp (docs.inspectlet.com/docs/installing-inspectlet, read 2026-12-01: \"__insp.push(['wid', 12345678]);\"), read as the command wid; the id is argument 0. The loader URL is built in code from the protocol (\"insp.src = ('https:' == document.location.protocol ? 'https' : 'http') + '://cdn.inspectlet.com/inspectlet.js';\"). inspectlet-es's insp([...]) takes the command array as its argument, which the command reader does not read.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "__insp",
+            "wid"
+          ]
+        ],
+        "configArgIndex": null,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "insp-identify",
+      "shape": "__insp.push(['identify', value])",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Shape from the inspectlet-es README line 33 (third-party wrapper); vendor API page not read. The wrapper inspectlet-es's insp(['identify', value]) takes the command array as its one argument, which the command reader does not read; it is left out of the shape so that the word insp (inside inspect, inspector) does not make the scan read every such file for a form no reader takes."
+    }
+  ],
+  "options": [
+    {
+      "id": "insp.censorAllInputs",
+      "concern": "replay.inputs",
+      "where": "site-wide setting (dashboard)",
+      "type": "dashboard",
+      "defaults": [
+        {
+          "versions": "vendor script (doc 2026-11-30)",
+          "value": "password fields ignored; other inputs recorded unless excluded or the site-wide censor setting is on",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.inspectlet.com/docs/excluding-sensitive-data",
+              "quote": "Please note that nothing is needed for password fields, Inspectlet ignores those automatically.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Default of the site-wide censor setting not stated.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [
+    {
+      "name": "inspectlet-sensitive",
+      "kind": "class",
+      "effect": "Matching inputs and containers (with children) have text/content excluded.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.inspectlet.com/docs/excluding-sensitive-data",
+          "quote": "By default, .inspectletIgnore and .inspectlet-sensitive are included",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "inspectletIgnore",
+      "kind": "class",
+      "effect": "Same as inspectlet-sensitive (default excluded selector).",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.inspectlet.com/docs/excluding-sensitive-data",
+          "quote": "Matching input fields and HTML containers will have their text/content excluded from data collection",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "cdn.inspectlet.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "inspectlet-es",
+          "version": "1.0.6",
+          "file": "lib/index.js",
+          "line": 1,
+          "excerpt": "\"://cdn.inspectlet.com/inspectlet.js?wid=\""
+        }
+      ],
+      "hosts": [
+        "cdn.inspectlet.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "wid",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: in the page snippet. the website id is an integer written in the snippet; no documented shape to match (public by design: it is in the page)."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Extra excluded selectors and the site-wide censor setting (dashboard)"
+  ],
+  "commands": [
+    {
+      "global": [
+        "__insp"
+      ],
+      "args": [
+        "wid"
+      ],
+      "queue": {
+        "path": [
+          "__insp"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    },
+    {
+      "global": [
+        "__insp"
+      ],
+      "args": [
+        "identify"
+      ],
+      "queue": {
+        "path": [
+          "__insp"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    },
+    {
+      "global": [
+        "__insp"
+      ],
+      "args": [
+        "tagSession"
+      ],
+      "queue": {
+        "path": [
+          "__insp"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "__insp"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.inspectlet.com/docs/identifying-users",
+          "quote": "__insp.push(['identify', \"john@example.com\"]);",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://docs.inspectlet.com/docs/identifying-users",
+          "quote": "The above code will associate the current session with _john@example.com_ in the dashboard.",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "__insp.push(['identify', value]): the value is the identity the session is shown under."
+    },
+    {
+      "method": "tagSession",
+      "global": [
+        "__insp"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.inspectlet.com/docs/session-tags",
+          "quote": "__insp.push(['tagSession', {email: \"john@example.com\"}]);",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://docs.inspectlet.com/docs/session-tags",
+          "quote": "Tags let you attach any custom metadata you have about a user or what's happening on your site to the session recording.",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "__insp.push(['tagSession', {...}]): each key/value pair becomes a tag of the session (the page's example \"Tagging the full user identity\"); a string argument is a tag with no key."
+    }
+  ]
+}

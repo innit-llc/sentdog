@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      import { z } from "zod";
+      const settings = z.object({ ANALYTICS_HOST: z.string().default("https://eu.i.posthog.com") }).parse(import.meta.env);
+      posthog.init(import.meta.env.VITE_POSTHOG_KEY, { api_host: settings.ANALYTICS_HOST });
+    </script>
+  </body>
+</html>

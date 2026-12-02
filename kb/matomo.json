@@ -1,0 +1,825 @@
+{
+  "vendor": "matomo",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "matomo.js (js/piwik.js of the Matomo server's source, served by the Matomo server; not on npm)",
+      "role": "entry",
+      "latest": "6.0.0",
+      "linesChecked": [
+        "5.14.3",
+        "6.0.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "HeatmapSessionRecording plugin tracker (plugins/HeatmapSessionRecording/tracker.min.js; premium plugin, source not public)",
+      "role": "integration",
+      "latest": "5.7.6",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "ngx-matomo-client",
+      "role": "wrapper",
+      "latest": "10.0.0",
+      "linesChecked": [
+        "10.0.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "vue-matomo",
+      "role": "wrapper",
+      "latest": "4.2.0",
+      "linesChecked": [
+        "4.2.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@jonkoops/matomo-tracker-react",
+      "role": "wrapper",
+      "latest": "0.7.0",
+      "linesChecked": [
+        "0.7.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@datapunt/matomo-tracker-js",
+      "role": "wrapper",
+      "latest": "0.5.1",
+      "linesChecked": [
+        "0.5.1"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "matomo-paq-snippet",
+      "shape": "var _paq = window._paq = window._paq || []; _paq.push(['trackPageView']); _paq.push(['enableLinkTracking']); _paq.push(['setTrackerUrl', u+'matomo.php']); _paq.push(['setSiteId', 'N']); g.src = u+'matomo.js'",
+      "importFrom": [
+        "<matomo host>/matomo.js",
+        "<matomo host>/piwik.js"
+      ],
+      "configArgIndex": null,
+      "notes": "Every option is a _paq.push(['method', args]) call or a tracker method (Matomo.getTracker / Piwik.getAsyncTracker). Method names below are from piwik.js 6.0.0; 5.14.3 is byte-identical (diff -q). Machine match: the queued trackPageView (_paq.push(['trackPageView'])) is the tag's init: it is the first request the tag sends (piwik.js 6.0.0 :6844 'this.trackPageView = function (customTitle, customData, callback) {'). The queue is read as the tracker reads it: when matomo.js loads it applies the applyFirst commands (requireConsent among them, :7635) before the rest of the queue (:7642), then replaces _paq with a proxy whose push applies each command at once (:7652, :7587). A requireConsent queued before trackPageView therefore holds for it either way; one written after it holds only when both were queued before the script loaded, which the code does not show, so it is an untied mention (it can only lower certainty).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "_paq",
+            "trackPageView"
+          ]
+        ],
+        "configArgIndex": null,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ngx-matomo-provide",
+      "shape": "provideMatomo({ trackerUrl, siteId, scriptUrl?, requireConsent?, acceptDoNotTrack?, disabled?, ... }, withRouter()) | MatomoModule.forRoot({...})",
+      "importFrom": [
+        "ngx-matomo-client",
+        "ngx-matomo-client/core"
+      ],
+      "configArgIndex": 0,
+      "notes": "ngx-matomo-client@10.0.0 fesm2022/ngx-matomo-client-core.mjs:1667 'function provideMatomo(config, ...features)', :1932 'static forRoot(config, scriptFactory)'.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "provideMatomo"
+          ],
+          [
+            "MatomoModule",
+            "forRoot"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "vue-matomo-use",
+      "shape": "app.use(VueMatomo, { host, siteId, trackerFileName?, requireConsent?, disableCookies?, userId?, enableLinkTracking? })",
+      "importFrom": [
+        "vue-matomo"
+      ],
+      "configArgIndex": 1,
+      "notes": "vue-matomo@4.2.0 src/index.js:142 'const trackerScript = trackerScriptUrl || `${host}/${trackerFileName}.js`'."
+    },
+    {
+      "id": "matomo-react-createInstance",
+      "shape": "createInstance({ urlBase, siteId, userId?, trackerUrl?, srcUrl?, disabled?, heartBeat?, configurations? }); <MatomoProvider value={instance}>",
+      "importFrom": [
+        "@jonkoops/matomo-tracker-react",
+        "@datapunt/matomo-tracker-react",
+        "@datapunt/matomo-tracker-js"
+      ],
+      "configArgIndex": 0,
+      "notes": "@datapunt/matomo-tracker-js@0.5.1 lib/MatomoTracker.js:44 destructures urlBase, siteId, userId, trackerUrl, srcUrl, disabled; :61 configurations entries are pushed as _paq instructions. Machine match: the named export createInstance of the React packages. new MatomoTracker(...) of the tracker-js packages is not matched in this release.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "createInstance"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "matomo.setUserId",
+      "concern": "identity.userId",
+      "where": "_paq.push(['setUserId', id]) | tracker.setUserId(id) | vue-matomo { userId } | createInstance({ userId })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "5.14.3, 6.0.0",
+          "value": "no user id unless called",
+          "checkedVersions": [
+            "5.14.3",
+            "6.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+              "version": "6.0.0",
+              "file": "js/piwik.js",
+              "line": 5562,
+              "excerpt": "this.setUserId = function (userId) { if (isNumberOrHasLength(userId)) { configUserId = userId; } };"
+            },
+            {
+              "kind": "tarball",
+              "package": "vue-matomo",
+              "version": "4.2.0",
+              "file": "src/index.js",
+              "line": 155,
+              "excerpt": "window._paq.push(['setUserId', options.userId])"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datapunt/matomo-tracker-js",
+              "version": "0.5.1",
+              "file": "lib/MatomoTracker.js",
+              "line": 59,
+              "excerpt": "this.pushInstruction('setUserId', userId);"
+            },
+            {
+              "kind": "tarball",
+              "package": "ngx-matomo-client",
+              "version": "10.0.0",
+              "file": "fesm2022/ngx-matomo-client-core.mjs",
+              "line": 903,
+              "excerpt": "this.delegate.push(['setUserId', userId]);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.14.3 || =6.0.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "an email-named expression"
+      ],
+      "effect": "The value is sent as uid with every request.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ID-001 call shapes: the four in 'where'.",
+      "risky": []
+    },
+    {
+      "id": "matomo.requireConsent",
+      "concern": "consent.startup",
+      "where": "_paq.push(['requireConsent']) | ['requireCookieConsent'] | ngx { requireConsent: 'tracking'|'cookie'|'none' } | vue-matomo { requireConsent }",
+      "type": "call / enum",
+      "defaults": [
+        {
+          "versions": "5.14.3, 6.0.0",
+          "value": "consent not required (tracking starts at the first trackPageView)",
+          "checkedVersions": [
+            "5.14.3",
+            "6.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+              "version": "6.0.0",
+              "file": "js/piwik.js",
+              "line": 2487,
+              "excerpt": "configConsentRequired = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "ngx-matomo-client",
+              "version": "10.0.0",
+              "file": "fesm2022/ngx-matomo-client-core.mjs",
+              "line": 99,
+              "excerpt": "requireConsent: requireConsent ? coerceConsentRequirement(requireConsent) : 'none',"
+            },
+            {
+              "kind": "tarball",
+              "package": "vue-matomo",
+              "version": "4.2.0",
+              "file": "src/index.js",
+              "line": 10,
+              "excerpt": "requireConsent: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.14.3 || =6.0.0"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        "'none'",
+        false
+      ],
+      "effect": "Requests and cookies start before any consent call.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "requireCookieConsent (piwik.js:6517) tracks without cookies until consent. Matomo Cloud/On-Premise can be configured to run without cookies; that is server/dashboard-side and not read here. The tag's queued requireConsent (_paq.push(['requireConsent'])) is read as a later call of the queued trackPageView that holds only when it runs before it (before): piwik.js 6.0.0 :7400-7401 'this.requireConsent = function () { configConsentRequired = true;', and a request made without consent is queued (:3292-3293). requireCookieConsent is not read here: it only keeps cookies off until consent (notes above), and tracking still runs.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ngx-matomo-provide",
+          "property": [
+            "requireConsent"
+          ]
+        },
+        {
+          "in": "later-call",
+          "method": "requireConsent",
+          "argIndex": null,
+          "property": [],
+          "before": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+                "version": "6.0.0",
+                "file": "js/piwik.js",
+                "line": 7635,
+                "excerpt": "var applyFirst = ['addTracker', ..., 'setSiteId', ..., 'requireConsent', 'setConsentGiven', ...];"
+              },
+              {
+                "kind": "tarball",
+                "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+                "version": "6.0.0",
+                "file": "js/piwik.js",
+                "line": 7642,
+                "excerpt": "_paq = applyMethodsInOrder(_paq, applyFirst);"
+              },
+              {
+                "kind": "tarball",
+                "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+                "version": "6.0.0",
+                "file": "js/piwik.js",
+                "line": 7652,
+                "excerpt": "_paq = new TrackerProxy();"
+              },
+              {
+                "kind": "tarball",
+                "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+                "version": "6.0.0",
+                "file": "js/piwik.js",
+                "line": 7587,
+                "excerpt": "push: apply"
+              },
+              {
+                "kind": "tarball",
+                "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+                "version": "6.0.0",
+                "file": "js/piwik.js",
+                "line": 3292,
+                "excerpt": "if (!configHasConsent) { consentRequestsQueue.push([request, callback]);"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "id": "matomo.disableCookies",
+      "concern": "storage.persistence",
+      "where": "_paq.push(['disableCookies']) | vue-matomo { disableCookies }",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "5.14.3, 6.0.0",
+          "value": "cookies enabled",
+          "checkedVersions": [
+            "5.14.3",
+            "6.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+              "version": "6.0.0",
+              "file": "js/piwik.js",
+              "line": 2369,
+              "excerpt": "configCookiesDisabled = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "vue-matomo",
+              "version": "4.2.0",
+              "file": "src/index.js",
+              "line": 5,
+              "excerpt": "disableCookies: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.14.3 || =6.0.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "First-party _pk_id/_pk_ses cookies are set.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (a server-wide cookieless setting may exist; not checked)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level default.",
+      "risky": []
+    },
+    {
+      "id": "matomo.setDoNotTrack",
+      "concern": "consent.signals",
+      "where": "_paq.push(['setDoNotTrack', true]) | ngx { acceptDoNotTrack }",
+      "type": "call / boolean",
+      "defaults": [
+        {
+          "versions": "5.14.3, 6.0.0",
+          "value": "undefined (DNT not honoured by the tracker)",
+          "checkedVersions": [
+            "5.14.3",
+            "6.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+              "version": "6.0.0",
+              "file": "js/piwik.js",
+              "line": 2372,
+              "excerpt": "configDoNotTrack,"
+            },
+            {
+              "kind": "tarball",
+              "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+              "version": "6.0.0",
+              "file": "js/piwik.js",
+              "line": 6590,
+              "excerpt": "configDoNotTrack = enable && (dnt === 'yes' || dnt === '1');"
+            },
+            {
+              "kind": "tarball",
+              "package": "ngx-matomo-client",
+              "version": "10.0.0",
+              "file": "fesm2022/ngx-matomo-client-core.mjs",
+              "line": 103,
+              "excerpt": "acceptDoNotTrack: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.14.3 || =6.0.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "The JS tracker sends even when the browser sends DNT; the server may still honour DNT (privacy setting, not checked).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified: a server-side DNT setting exists in Matomo privacy settings (not read)",
+        "evidence": []
+      },
+      "notes": "Header-level default.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ngx-matomo-provide",
+          "property": [
+            "acceptDoNotTrack"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "matomo.hsr.captureKeystrokes",
+      "concern": "replay.inputs",
+      "where": "Matomo UI > Session Recordings > Manage (per recording); code override _paq.push(['HeatmapSessionRecording::disableCaptureKeystrokes'])",
+      "type": "dashboard toggle + call",
+      "defaults": [
+        {
+          "versions": ">=3.2.0 (plugin)",
+          "value": "keystrokes not captured; when enabled in the UI, values are masked unless the field has data-matomo-unmask",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developer.matomo.org/guides/heatmap-session-recording/faq",
+              "quote": "Heatmap & Session Recording has disabled the capturing of keystrokes by default since version 3.2.0",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developer.matomo.org/guides/heatmap-session-recording/faq",
+              "quote": "By default, all fields will be masked.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://plugins.matomo.org/HeatmapSessionRecording/changelog",
+              "quote": "3.2.0: For better GDPR compliance disable capture keystroke in sessions by default.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developer.matomo.org/guides/heatmap-session-recording/setup",
+              "quote": "If disabled, no text entered into any form field will be sent to Matomo, not even masked form fields.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "data-matomo-unmask on a form or field with keystroke capture enabled in the UI"
+      ],
+      "effect": "Typed values of unmasked fields are recorded in plain text.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "the code call disableCaptureKeystrokes wins over the UI (doc: 'To force that no keystrokes will be recorded even when enabled in the UI, call ...')",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://developer.matomo.org/guides/heatmap-session-recording/setup",
+            "quote": "To force that no keystrokes will be recorded even when enabled in the UI, call",
+            "retrieved": "2026-11-30"
+          }
+        ]
+      },
+      "notes": "verified-doc only: the plugin is premium and its tracker source is not public (its source repository is not public: the GitHub API answers 404). Always masked even with unmask: type password, tel, email; 7-24 digit sequences; input containing '@' (FAQ). The keystroke default is off (verified-doc, plugin 3.2.0 and later), so no default exposes replay.inputs; the data-matomo-unmask case needs SR-002 to read markers that open a concern for their element (as AC-002 does), which this release does not do.",
+      "risky": []
+    },
+    {
+      "id": "matomo.hsr.pageText",
+      "concern": "replay.text",
+      "where": "data-matomo-mask markers (no code option found)",
+      "type": "automatic",
+      "defaults": [
+        {
+          "versions": "unknown",
+          "value": "unclear: the docs disagree",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developer.matomo.org/guides/heatmap-session-recording/setup",
+              "quote": "Matomo may record user sensitive data which is displayed on your website.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://matomo.org/faq/heatmap-session-recording/data-masking-in-heatmaps-and-session-recordings",
+              "quote": "Exclude text nodes and element attributes unless explicitly whitelisted.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "If text is recorded by default, page text appears in recordings unless masked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "unverified",
+        "evidence": []
+      },
+      "notes": "The developer guide implies text is recorded unless data-matomo-mask is set; the matomo.org FAQ says text nodes are excluded unless whitelisted. No changelog entry (checked to 5.7.6) records a change. Not usable for SR-001 until resolved. Not used for SR-001 while the two official pages disagree: no risky value.",
+      "risky": []
+    },
+    {
+      "id": "matomo.hsr.disable",
+      "concern": "replay.enabled",
+      "where": "Matomo UI (a recording must be configured); code _paq.push(['HeatmapSessionRecording::disable']) | tracker.HeatmapSessionRecording.disable()",
+      "type": "dashboard + call",
+      "defaults": [
+        {
+          "versions": "plugin 5.7.6 docs",
+          "value": "records only when a session recording is configured in the UI for the site",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developer.matomo.org/guides/heatmap-session-recording/faq",
+              "quote": "The static method HeatmapSessionRecording::disable disables the tracking for all of your created tracker instances.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developer.matomo.org/guides/heatmap-session-recording/setup",
+              "quote": "The tracking code is directly added in your Matomo JavaScript tracker file /matomo.js",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Presence of matomo.js does not show whether HSR is active: the plugin is merged into matomo.js server-side.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard decides; code disable() wins",
+        "evidence": []
+      },
+      "notes": "Inference: code shows HSR only through HeatmapSessionRecording::* calls, data-matomo-* markers or an explicit tracker.min.js script tag.",
+      "risky": []
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-matomo-mask",
+      "kind": "attribute",
+      "effect": "Each character of the element's content replaced by '*' before sending; also masks child elements of an unmasked parent; since plugin 3.1.9",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developer.matomo.org/guides/heatmap-session-recording/setup",
+          "quote": "When the content is masked, each character will be replaced by an asterisk (*) before sending the data to Matomo.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "data-matomo-unmask",
+      "kind": "attribute",
+      "effect": "Whitelists a form field (or a form) so typed values are recorded in plain text when keystroke capture is on; some field types stay masked",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developer.matomo.org/guides/heatmap-session-recording/faq",
+          "quote": "there are some fields that will be always masked even if you add a data-matomo-unmask attribute",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "data-piwik-mask",
+      "kind": "attribute",
+      "effect": "older name; 3.1.9 changelog: data-matomo-mask 'works similar to data-piwik-mask'",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://plugins.matomo.org/HeatmapSessionRecording/changelog",
+          "quote": "Support new attribute data-matomo-mask which works similar to data-piwik-mask",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "(customer's Matomo host) | *.matomo.cloud",
+      "region": "self-hosted: customer's choice; Matomo Cloud region not checked",
+      "status": "unverified",
+      "evidence": [],
+      "hosts": [
+        "*.matomo.cloud"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "siteId",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "name": "token_auth",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "setExcludedQueryParams",
+      "effect": "removes listed query parameters from tracked URLs",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+          "version": "6.0.0",
+          "file": "js/piwik.js",
+          "line": 6279,
+          "excerpt": "this.setExcludedQueryParams = function (excludedQueryParams) {"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Whether Heatmap & Session Recording is installed and which recordings are configured (UI).",
+    "Keystroke capture per recording (UI).",
+    "IP anonymisation, server-side DNT and cookieless settings (Matomo privacy settings)."
+  ],
+  "dataCalls": [
+    {
+      "method": "createInstance",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "userId"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@jonkoops/matomo-tracker",
+          "version": "0.7.0",
+          "file": "lib/MatomoTracker.js",
+          "line": 48,
+          "excerpt": "var urlBase = _a.urlBase, siteId = _a.siteId, userId = _a.userId, trackerUrl = _a.trackerUrl, ..."
+        },
+        {
+          "kind": "tarball",
+          "package": "@jonkoops/matomo-tracker",
+          "version": "0.7.0",
+          "file": "lib/MatomoTracker.js",
+          "line": 63,
+          "excerpt": "this.pushInstruction('setUserId', userId);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@jonkoops/matomo-tracker-react",
+          "version": "0.7.0",
+          "file": "lib/index.js",
+          "line": 12,
+          "excerpt": "Object.defineProperty(exports, \"createInstance\", { enumerable: true, get: function () { return __importDefault(instance_1).default; } });"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datapunt/matomo-tracker-js",
+          "version": "0.5.1",
+          "file": "lib/MatomoTracker.js",
+          "line": 59,
+          "excerpt": "this.pushInstruction('setUserId', userId);"
+        }
+      ],
+      "notes": "createInstance({ urlBase, siteId, userId, ... }): a written userId is sent as uid with every request (setUserId)."
+    },
+    {
+      "method": "setUserId",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "ngx-matomo-client"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "ngx-matomo-client",
+          "version": "10.0.0",
+          "file": "fesm2022/ngx-matomo-client-core.mjs",
+          "line": 903,
+          "excerpt": "this.delegate.push(['setUserId', userId]);"
+        }
+      ],
+      "notes": "The injected MatomoTracker service's setUserId(userId); read on a value typed from the package (at most unresolved)."
+    },
+    {
+      "method": "setUserId",
+      "global": [
+        "_paq"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "vue-matomo",
+          "version": "4.2.0",
+          "file": "src/index.js",
+          "line": 155,
+          "excerpt": "window._paq.push(['setUserId', options.userId])"
+        },
+        {
+          "kind": "tarball",
+          "package": "matomo.js js/piwik.js (Matomo server source, GitHub raw at tag)",
+          "version": "6.0.0",
+          "file": "js/piwik.js",
+          "line": 5562,
+          "excerpt": "this.setUserId = function (userId) { if (isNumberOrHasLength(userId)) { configUserId = userId; } };"
+        }
+      ],
+      "notes": "The tag's queued command _paq.push(['setUserId', id]), read as the tracker method setUserId(id) (KbVendor.commands, asMethod)."
+    }
+  ],
+  "commands": [
+    {
+      "global": [
+        "_paq"
+      ],
+      "args": [
+        "setUserId"
+      ],
+      "queue": {
+        "path": [
+          "_paq"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    },
+    {
+      "global": [
+        "_paq"
+      ],
+      "args": [
+        "trackPageView"
+      ],
+      "queue": {
+        "path": [
+          "_paq"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    },
+    {
+      "global": [
+        "_paq"
+      ],
+      "args": [
+        "requireConsent"
+      ],
+      "queue": {
+        "path": [
+          "_paq"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as firebaseApp from "firebase/app";
+      import * as fa from "firebase/analytics";
+      const settings = { apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" };
+      export const analytics = fa.initializeAnalytics(firebaseApp.initializeApp(settings), { config: { send_page_view: true } }); // expect: CN-001 vendor-default
+    </script>
+  </body>
+</html>

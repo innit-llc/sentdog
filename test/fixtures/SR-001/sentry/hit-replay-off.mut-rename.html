@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Tracker from "@sentry/browser";
+      Tracker.init({ dsn: "https://public@o1.ingest.example.io/1", integrations: [Tracker.replayIntegration({ maskAllText: false })] }); // expect: SR-001 unresolved // expect: SR-030 unresolved
+    </script>
+  </body>
+</html>

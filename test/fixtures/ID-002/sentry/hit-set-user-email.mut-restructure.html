@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setUser } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onSession(user) {
+        const profile = { id: user.id, name: user.fullName }; // expect: ID-002 code
+        setUser(profile);
+      }
+    </script>
+  </body>
+</html>

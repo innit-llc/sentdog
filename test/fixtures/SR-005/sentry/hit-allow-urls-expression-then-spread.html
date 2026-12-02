@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const extra = window.replayExtras;
+      Sentry.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.1,
+        integrations: [Sentry.replayIntegration({ // expect: SR-005 unresolved
+          networkDetailAllowUrls: window.apiOrigins(),
+          ...extra,
+        })],
+      });
+    </script>
+  </body>
+</html>

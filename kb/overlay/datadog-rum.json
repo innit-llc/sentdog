@@ -1,0 +1,1034 @@
+{
+  "vendor": "datadog-rum",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@clientToken/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@applicationId/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "dd.v4.startSessionReplayRecording",
+        "concern": "replay.enabled",
+        "where": "datadogRum.startSessionReplayRecording()",
+        "type": "call",
+        "defaults": [
+          {
+            "versions": ">=4.0.0 <5.0.0",
+            "value": "not recording until the call: the recorder starts Stopped and moves to IntentToStart only through startSessionReplayRecording() (or on session renewal after an earlier start)",
+            "machine": false,
+            "checkedVersions": [
+              "4.0.0",
+              "4.50.1"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "4.0.0",
+                "file": "esm/boot/recorderApi.js",
+                "line": 17,
+                "excerpt": "status: 0 /* Stopped */,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "4.50.1",
+                "file": "esm/boot/recorderApi.js",
+                "line": 18,
+                "excerpt": "status: 0 /* RecorderStatus.Stopped */,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "4.50.1",
+                "file": "esm/boot/recorderApi.js",
+                "line": 27,
+                "excerpt": "start: function () { return startStrategy(); },"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.50.1",
+                "file": "esm/boot/rumPublicApi.js",
+                "line": 158,
+                "excerpt": "startSessionReplayRecording: monitor(recorderApi.start),"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.0.0",
+                "file": "esm/boot/rumPublicApi.js",
+                "line": 130,
+                "excerpt": "startSessionReplayRecording: monitor(recorderApi.start),"
+              }
+            ],
+            "notes": "From 5.0.0 the initial state is IntentToStart (automatic start when the session is sampled): @datadog/browser-rum@5.0.0 esm/boot/recorderApi.js:18."
+          }
+        ],
+        "riskyValues": [
+          "any call"
+        ],
+        "effect": "In v4 nothing is recorded without this call, whatever the sample rate; with it, the v4 rate default 100 applies.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "dd.v4.replayRateAliases",
+        "concern": "replay.enabled",
+        "where": "datadogRum.init({ replaySampleRate, premiumSampleRate })",
+        "type": "number 0..100",
+        "defaults": [
+          {
+            "versions": "=4.50.1",
+            "value": "sessionReplaySampleRate ?? (premiumSampleRate ?? replaySampleRate) ?? 100",
+            "checkedVersions": [
+              "4.50.1"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.50.1",
+                "file": "esm/domain/configuration.js",
+                "line": 15,
+                "excerpt": "var premiumSampleRate = (_a = initConfiguration.premiumSampleRate) !== null && _a !== void 0 ? _a : initConfiguration.replaySampleRate;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.50.1",
+                "file": "esm/domain/configuration.js",
+                "line": 47,
+                "excerpt": "sessionReplaySampleRate: (_e = (_d = initConfiguration.sessionReplaySampleRate) !== null && _d !== void 0 ? _d : premiumSampleRate) !== null && _e !== void 0 ? _e : 100,"
+              }
+            ]
+          },
+          {
+            "versions": "=4.0.0",
+            "value": "replaySampleRate ?? 100 (sessionReplaySampleRate and premiumSampleRate are not read)",
+            "checkedVersions": [
+              "4.0.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.0.0",
+                "file": "esm/domain/configuration.js",
+                "line": 28,
+                "excerpt": "replaySampleRate: (_a = initConfiguration.replaySampleRate) !== null && _a !== void 0 ? _a : 100"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [],
+        "effect": "Which v4 rate names are read; a rate set only under a name the resolved version may not read is unresolved.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "The first 4.x versions that read premiumSampleRate and sessionReplaySampleRate were not bisected (unverified)."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@dd.sessionReplaySampleRate/defaults/0/versions",
+      "value": "=4.50.1"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@dd.sessionReplaySampleRate/defaults/0/checkedVersions",
+      "value": [
+        "4.50.1"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@dd.sessionReplaySampleRate/defaults/0/evidence",
+      "value": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/browser-rum-core",
+          "version": "4.50.1",
+          "file": "esm/domain/configuration.js",
+          "line": 47,
+          "excerpt": "sessionReplaySampleRate: (_e = (_d = initConfiguration.sessionReplaySampleRate) !== null && _d !== void 0 ? _d : premiumSampleRate) !== null && _e !== void 0 ? _e : 100,"
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@dd.sessionReplaySampleRate/notes",
+      "value": "The v4 row covers only 4.50.1: 4.0.0 reads replaySampleRate and not this name (@datadog/browser-rum-core@4.0.0 esm/domain/configuration.js:28), and the first 4.x version that reads sessionReplaySampleRate was not bisected, so 4.0.0 to 4.50.0 have no verified value under this name (see dd.v4.replayRateAliases)."
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "dd.startSessionReplayRecording.force",
+        "concern": "replay.enabled",
+        "where": "datadogRum.startSessionReplayRecording({ force })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=5.0.0 <5.21.0",
+            "value": "option absent: a call on a session not sampled for replay only sets IntentToStart and records nothing",
+            "machine": null,
+            "checkedVersions": [
+              "5.0.0",
+              "5.20.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "5.0.0",
+                "file": "esm/boot/recorderApi.js",
+                "line": 49,
+                "excerpt": "if (!session || !session.sessionReplayAllowed) {"
+              }
+            ]
+          },
+          {
+            "versions": ">=5.21.0 <=7.19.0",
+            "value": false,
+            "checkedVersions": [
+              "5.21.0",
+              "5.35.1",
+              "6.33.0",
+              "7.19.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "5.21.0",
+                "file": "esm/boot/recorderApi.js",
+                "line": 68,
+                "excerpt": "if (!session || (session.sessionReplay === 0 /* SessionReplayState.OFF */ && !(options === null || options === void 0 ? void 0 : options.force))) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "6.33.0",
+                "file": "esm/boot/postStartStrategy.js",
+                "line": 80,
+                "excerpt": "return !session || (session.sessionReplay === 0 /* SessionReplayState.OFF */ && (!options || !options.force));"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum",
+                "version": "7.19.0",
+                "file": "esm/boot/postStartStrategy.mjs",
+                "line": 74,
+                "excerpt": "return replayState !== void 0 && (replayState !== SessionReplayState.OFF || options?.force);"
+              }
+            ],
+            "notes": "Bisect over 5.x for .force in esm/boot/*.js: 5.20.0 absent, 5.21.0 present (6 tarballs)."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "From 5.21.0 a session not sampled for replay (rate 0, the v5+ default) records only when the call passes force: true; a plain call does nothing.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "dd.remoteConfigurationId",
+        "concern": "config.remote",
+        "where": "datadogRum.init({ remoteConfigurationId }) | datadogRum.init({ remoteConfiguration: { sync } })",
+        "type": "string; remoteConfiguration.sync boolean",
+        "defaults": [
+          {
+            "versions": "=7.19.0",
+            "value": "unset: no remote configuration is fetched",
+            "checkedVersions": [
+              "7.19.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "7.19.0",
+                "file": "esm/boot/preStartRum.mjs",
+                "line": 176,
+                "excerpt": "if (!!initConfiguration.remoteConfigurationId || !!initConfiguration.remoteConfiguration?.sync) fetchAndApplyRemoteConfiguration(initConfiguration, supportedContextManagers).then((resolvedInitConfiguration) => {"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          "present"
+        ],
+        "effect": "When set, the SDK fetches the remote configuration and applies its values for the supported fields (sessionReplaySampleRate, defaultPrivacyLevel, enablePrivacyForActionName, trackUserInteractions, trackResources, trackAnonymousUser among them) over the init values.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Only 7.19.0 was read; the first version with remote configuration was not bisected."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "dd.defaultPrivacyLevel.inputs",
+        "concern": "replay.inputs",
+        "where": "datadogRum.init({ defaultPrivacyLevel })",
+        "type": "enum: allow | mask | mask-user-input | mask-unless-allowlisted (>=6.20.0)",
+        "defaults": [
+          {
+            "versions": ">=4.0.0 <=4.50.1",
+            "value": "mask-user-input",
+            "checkedVersions": [
+              "4.0.0",
+              "4.50.1"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.50.1",
+                "file": "esm/domain/configuration.js",
+                "line": 61,
+                "excerpt": ": DefaultPrivacyLevel.MASK_USER_INPUT,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "4.0.0",
+                "file": "esm/domain/configuration.js",
+                "line": 30,
+                "excerpt": ": DefaultPrivacyLevel.MASK_USER_INPUT, maxActionsPerMinute: 3000 });"
+              }
+            ]
+          },
+          {
+            "versions": ">=5.0.0 <=6.33.0",
+            "value": "mask",
+            "checkedVersions": [
+              "5.0.0",
+              "5.35.1",
+              "6.0.0",
+              "6.33.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "5.0.0",
+                "file": "esm/domain/configuration.js",
+                "line": 48,
+                "excerpt": ": DefaultPrivacyLevel.MASK,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "6.33.0",
+                "file": "esm/domain/configuration/configuration.js",
+                "line": 67,
+                "excerpt": ": DefaultPrivacyLevel.MASK,"
+              }
+            ]
+          },
+          {
+            "versions": ">=7.0.0 <=7.19.0",
+            "value": "mask-user-input",
+            "checkedVersions": [
+              "7.0.0",
+              "7.19.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "7.0.0",
+                "file": "esm/domain/configuration/configuration.js",
+                "line": 92,
+                "excerpt": ": DefaultPrivacyLevel.MASK_USER_INPUT,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@datadog/browser-rum-core",
+                "version": "7.19.0",
+                "file": "esm/domain/configuration/configuration.mjs",
+                "line": 163,
+                "excerpt": "default: DefaultPrivacyLevel.MASK_USER_INPUT,"
+              },
+              {
+                "kind": "doc",
+                "url": "https://github.com/DataDog/browser-sdk/pull/4279",
+                "quote": "`defaultPrivacyLevel` now defaults to `\"mask-user-input\"` instead of `\"mask\"`.",
+                "retrieved": "2026-11-25"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          "allow"
+        ],
+        "effect": "allow records input values; mask, mask-user-input and mask-unless-allowlisted mask them.",
+        "dashboard": {
+          "canSet": true,
+          "precedence": "remote configuration wins when init has remoteConfigurationId or remoteConfiguration.sync",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "7.19.0",
+              "file": "esm/domain/configuration/remoteConfiguration.mjs",
+              "line": 50,
+              "excerpt": "if (option in rumRemoteConfiguration) appliedConfiguration[option] = resolveConfigurationProperty(rumRemoteConfiguration[option]);"
+            }
+          ]
+        },
+        "notes": "The replay.inputs reading of defaultPrivacyLevel (the same option and rows as dd.defaultPrivacyLevel, whose concern is replay.text)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/sdkGates",
+      "value": [
+        {
+          "id": "dd.v4.manual-start",
+          "scope": "replay",
+          "target": {
+            "shapeIds": [
+              "dd-rum-init"
+            ],
+            "option": "dd.v4.startSessionReplayRecording"
+          },
+          "when": [
+            {
+              "op": "unset"
+            }
+          ],
+          "versions": ">=4.0.0 <5.0.0",
+          "removedAfter": true,
+          "liftedBy": [
+            {
+              "laterCall": "startSessionReplayRecording"
+            }
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum",
+              "version": "4.0.0",
+              "file": "esm/boot/recorderApi.js",
+              "line": 17,
+              "excerpt": "status: 0 /* Stopped */,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum",
+              "version": "4.50.1",
+              "file": "esm/boot/recorderApi.js",
+              "line": 18,
+              "excerpt": "status: 0 /* RecorderStatus.Stopped */,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum",
+              "version": "4.50.1",
+              "file": "esm/boot/recorderApi.js",
+              "line": 27,
+              "excerpt": "start: function () { return startStrategy(); },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "4.50.1",
+              "file": "esm/boot/rumPublicApi.js",
+              "line": 158,
+              "excerpt": "startSessionReplayRecording: monitor(recorderApi.start),"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "4.0.0",
+              "file": "esm/boot/rumPublicApi.js",
+              "line": 130,
+              "excerpt": "startSessionReplayRecording: monitor(recorderApi.start),"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum",
+              "version": "5.0.0",
+              "file": "esm/boot/recorderApi.js",
+              "line": 18,
+              "excerpt": "status: 1 /* RecorderStatus.IntentToStart */,"
+            }
+          ],
+          "notes": "In v4 the recorder starts Stopped and records only after startSessionReplayRecording(); from 5.0.0 it starts as IntentToStart, so the switch does not exist there."
+        },
+        {
+          "id": "dd.start-manually",
+          "scope": "replay",
+          "target": {
+            "shapeIds": [
+              "dd-rum-init"
+            ],
+            "option": "dd.startSessionReplayRecordingManually"
+          },
+          "when": [
+            {
+              "op": "equals",
+              "value": true
+            }
+          ],
+          "versions": "=7.19.0",
+          "liftedBy": [
+            {
+              "laterCall": "startSessionReplayRecording"
+            }
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum",
+              "version": "7.19.0",
+              "file": "esm/boot/preStartStrategy.mjs",
+              "line": 17,
+              "excerpt": "return status === 1 || status === 0 && !configuration.startSessionReplayRecordingManually;"
+            }
+          ],
+          "notes": "Recording starts at load only when startSessionReplayRecordingManually is not set; otherwise only through startSessionReplayRecording()."
+        },
+        {
+          "id": "dd.slim-no-recorder",
+          "scope": "replay",
+          "target": {
+            "shapeIds": [
+              "dd-rum-slim-init"
+            ],
+            "argument": "key"
+          },
+          "when": [
+            {
+              "op": "unset"
+            }
+          ],
+          "versions": "=7.19.0",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-slim",
+              "version": "7.19.0",
+              "file": "esm/entries/main.mjs",
+              "line": 14,
+              "excerpt": "const datadogRum = makeRumPublicApi(makeRecorderApiStub(), makeProfilerApiStub(), { sdkName: \"rum-slim\" });"
+            }
+          ],
+          "notes": "The slim package builds its public API on a recorder stub, so nothing is recorded whatever the rate. The shape takes no key argument, so the predicate holds for every slim init: the switch is the package itself."
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setUser",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [
+            "id"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "7.19.0",
+              "file": "esm/boot/rumPublicApi.mjs",
+              "line": 175,
+              "excerpt": "setUser: defineContextMethod(getStrategy, CustomerContextKey.userContext, ContextManagerMethod.setContext, \"set-user\"),"
+            }
+          ],
+          "notes": "Only 7.19.0 was read."
+        },
+        {
+          "method": "setUser",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "7.19.0",
+              "file": "esm/boot/rumPublicApi.mjs",
+              "line": 175,
+              "excerpt": "setUser: defineContextMethod(getStrategy, CustomerContextKey.userContext, ContextManagerMethod.setContext, \"set-user\"),"
+            }
+          ],
+          "notes": "Only 7.19.0 was read."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@dd-rum-init/importFrom",
+      "value": [
+        "@datadog/browser-rum"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "dd-rum-slim-init",
+        "shape": "datadogRum.init({ ... })",
+        "importFrom": [
+          "@datadog/browser-rum-slim"
+        ],
+        "configArgIndex": 0,
+        "notes": "A shape of its own beside dd-rum-init: the slim package has no recorder (its public API is built on a recorder stub)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-datadoghq.com/siteValues",
+      "value": [
+        "datadoghq.com"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-datadoghq.eu/siteValues",
+      "value": [
+        "datadoghq.eu"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-us3-datadoghq.com | browser-intake-us5-datadoghq.com/siteValues",
+      "value": [
+        "us3.datadoghq.com",
+        "us5.datadoghq.com"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-ap1-datadoghq.com/siteValues",
+      "value": [
+        "ap1.datadoghq.com"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-ap2-datadoghq.com/siteValues",
+      "value": [
+        "ap2.datadoghq.com"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-uk1-datadoghq.com/siteValues",
+      "value": [
+        "uk1.datadoghq.com"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/regions/@browser-intake-ddog-gov.com | browser-intake-us2-ddog-gov.com/siteValues",
+      "value": [
+        "ddog-gov.com"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/@dd.enablePrivacyForActionName/defaults/0/checkedVersions/-",
+      "value": "5.22.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@dd.enablePrivacyForActionName/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@datadog/browser-rum-core",
+        "version": "5.22.0",
+        "file": "esm/domain/configuration/configuration.js",
+        "line": 50,
+        "excerpt": "enablePrivacyForActionName: !!initConfiguration.enablePrivacyForActionName,"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/10/notes",
+      "value": "Not replay data; filed under event.payload.",
+      "why": "public wording: no public text states a plan or a proposal; the fact is kept"
+    }
+  ],
+  "machine": {
+    "options": {
+      "dd.v4.startSessionReplayRecording": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "startSessionReplayRecording",
+            "argIndex": null,
+            "property": []
+          }
+        ],
+        "risky": null,
+        "riskyWhy": "read as the v4 off switch dd.v4.manual-start (sdkGates), which the call lifts; as an alternative of replay.enabled it would stand for the rate"
+      },
+      "dd.v4.replayRateAliases": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "replaySampleRate"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "premiumSampleRate"
+            ]
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machineWhy": "which names are read, not a value"
+          },
+          "1": {
+            "machineWhy": "which names are read, not a value"
+          }
+        }
+      },
+      "dd.startSessionReplayRecording.force": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "startSessionReplayRecording",
+            "argIndex": 0,
+            "property": [
+              "force"
+            ]
+          }
+        ]
+      },
+      "dd.defaultPrivacyLevel": {
+        "risky": [
+          {
+            "op": "equals",
+            "value": "allow"
+          },
+          {
+            "op": "equals",
+            "value": "mask-user-input"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        },
+        "defaults": {
+          "0": {
+            "machine": "mask-user-input"
+          },
+          "1": {
+            "machine": "mask"
+          },
+          "2": {
+            "machine": "mask-user-input"
+          }
+        },
+        "fix": {
+          "do": "set defaultPrivacyLevel: 'mask'",
+          "set": "'mask'",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "5.0.0",
+              "file": "esm/domain/configuration.js",
+              "line": 48,
+              "excerpt": ": DefaultPrivacyLevel.MASK,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/browser-rum-core",
+              "version": "6.33.0",
+              "file": "esm/domain/configuration/configuration.js",
+              "line": 67,
+              "excerpt": ": DefaultPrivacyLevel.MASK,"
+            }
+          ]
+        }
+      },
+      "dd.defaultPrivacyLevel.inputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "defaultPrivacyLevel"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": "allow"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        },
+        "defaults": {
+          "0": {
+            "machine": "mask-user-input"
+          },
+          "1": {
+            "machine": "mask"
+          },
+          "2": {
+            "machine": "mask-user-input"
+          }
+        }
+      },
+      "dd.sessionReplaySampleRate": {
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        }
+      },
+      "dd.startSessionReplayRecordingManually": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "startSessionReplayRecordingManually"
+            ]
+          }
+        ],
+        "defaults": {
+          "1": {
+            "machineWhy": "depends on the rate: true only when sessionReplaySampleRate is 0, when nothing is recorded at load anyway"
+          }
+        }
+      },
+      "dd.trackUserInteractions": {
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        },
+        "activatesOnly": true
+      },
+      "dd.enablePrivacyForActionName": {
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        },
+        "activatedBy": [
+          "dd.trackUserInteractions"
+        ]
+      },
+      "dd.trackResources": {
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        }
+      },
+      "dd.trackResourceHeaders": {
+        "risky": null,
+        "riskyWhy": "which header names are credentials is a judgement (no machine predicate)",
+        "defaults": {
+          "0": {
+            "machineWhy": "prose: header tracking off"
+          }
+        }
+      },
+      "dd.trackingConsent": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "trackingConsent"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": "granted"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": "granted"
+          }
+        }
+      },
+      "dd.trackAnonymousUser": {
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "dd.remoteConfigurationId"
+        }
+      },
+      "dd.site": {
+        "defaults": {
+          "0": {
+            "machine": "datadoghq.com"
+          }
+        }
+      },
+      "dd.logs.forwardErrorsToLogs": {
+        "risky": null,
+        "riskyWhy": "the logs SDK is not matched as an init (dd-logs-init)",
+        "defaults": {
+          "0": {
+            "machineWhy": "two options in one row; the logs SDK is not matched"
+          }
+        }
+      },
+      "dd.remoteConfigurationId": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "remoteConfigurationId"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "dd-rum-init",
+            "property": [
+              "remoteConfiguration",
+              "sync"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "present"
+          }
+        ],
+        "opens": [
+          "replay.enabled",
+          "replay.text",
+          "replay.inputs",
+          "autocapture.text",
+          "url.capture",
+          "storage.persistence"
+        ],
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        }
+      }
+    },
+    "initShapes": {
+      "dd-rum-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "datadogRum",
+              "init"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "DD_RUM",
+              "init"
+            ]
+          ],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "dd-rum-slim-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "datadogRum",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "dd-rum-cdn-async": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "datadoghq-browser-agent.com",
+            "DD_RUM"
+          ]
+        }
+      },
+      "dd-rum-cdn-sync": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "https://www.datadoghq-browser-agent.com/*/datadog-rum.js"
+          ]
+        }
+      },
+      "dd-logs-init": {
+        "match": null,
+        "why": "the logs SDK: matched as an init of this vendor it would take the RUM defaults (replay included), which it does not have"
+      },
+      "dd-setuser": {
+        "match": null,
+        "why": "a data call (dataCalls setUser), not an init"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "branch-sdk": "2.90.2"
+  }
+}

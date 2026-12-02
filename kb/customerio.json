@@ -1,0 +1,486 @@
+{
+  "vendor": "customerio",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@customerio/cdp-analytics-browser",
+      "role": "entry",
+      "latest": "0.9.1",
+      "linesChecked": [
+        "0.9.1"
+      ],
+      "weeklyDownloads": 421983
+    },
+    {
+      "name": "customerio-node",
+      "role": "entry",
+      "latest": "5.5.2",
+      "linesChecked": [
+        "5.5.2"
+      ],
+      "weeklyDownloads": null,
+      "notes": "The server client; no init shape of it is matched in this release."
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "cio-load",
+      "shape": "AnalyticsBrowser.load({ writeKey, cdnURL? }, options?)",
+      "importFrom": [
+        "@customerio/cdp-analytics-browser"
+      ],
+      "configArgIndex": 1,
+      "notes": "README.md:12-14: const cioanalytics = AnalyticsBrowser.load({ writeKey: '<YOUR_WRITE_KEY>' }). Fork of Segment analytics-next; InitOptions add inbox and webPush (src/core/analytics/index.ts:60-61); in-app plugin settings siteId, anonymousInApp (src/plugins/in-app-plugin/index.ts:30,36). Machine match: the npm call AnalyticsBrowser.load(settings, options), as Segment's (static load at src/browser/index.ts:459 in 0.9.1, :397 in 0.1.0). The snippet's global (README.md:397, 404: window.cioanalytics) is not matched: the snippet text and its load call are not in the package.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "AnalyticsBrowser",
+            "load"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "cio-snippet",
+      "shape": "window.cioanalytics snippet loading https://cdp.customer.io/v1/analytics-js/snippet/<WRITE_KEY>/analytics.min.js (exact path unverified)",
+      "importFrom": [
+        "https://cdp.customer.io",
+        "https://cdp-eu.customer.io"
+      ],
+      "configArgIndex": 1,
+      "notes": "Code fallback: src/lib/parse-cdn.ts:92 `https://cdp.customer.io/analytics.js/v1/${writeKey}/analytics.classic.js`. README.md:397 'The public snippet uses `cioanalytics`'."
+    },
+    {
+      "id": "cio-node",
+      "shape": "new CustomerIO({ apiKey, region? }).identify(customerId, { email, ... })",
+      "importFrom": [
+        "customerio-node"
+      ],
+      "configArgIndex": 0,
+      "notes": "Server client. customerio-node@5.5.2 dist/lib/customerio.d.ts:9 'Your Customer.io secret key (`sk_…`), or a legacy App API key.'; :43 example identify('user_123', { email: 'a@example.com' })."
+    }
+  ],
+  "options": [
+    {
+      "id": "cio.context.page",
+      "concern": "url.capture",
+      "where": "automatic (page-enrichment plugin)",
+      "type": "automatic",
+      "defaults": [
+        {
+          "versions": "0.9.1",
+          "value": "url = canonical + search or location.href without hash; search kept",
+          "checkedVersions": [
+            "0.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/plugins/page-enrichment/index.ts",
+              "line": 53,
+              "excerpt": "export function canonicalUrl(search = ''): string {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/plugins/page-enrichment/index.ts",
+              "line": 58,
+              "excerpt": "const url = window.location.href"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.9.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Same as Segment.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "cio.useQueryString",
+      "concern": "identity.userId",
+      "where": "load(settings, { useQueryString })",
+      "type": "boolean | { aid, uid }",
+      "defaults": [
+        {
+          "versions": "0.9.1",
+          "value": "enabled (undefined)",
+          "checkedVersions": [
+            "0.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 457,
+              "excerpt": "if (this.options.useQueryString === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/query-string/index.ts",
+              "line": 43,
+              "excerpt": "if (ajs_uid) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.9.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        true
+      ],
+      "effect": "Same as Segment.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "cio-load",
+          "property": [
+            "useQueryString"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "cio.cdnURL",
+      "concern": "transport.region",
+      "where": "load({ writeKey, cdnURL: 'https://cdp-eu.customer.io' })",
+      "type": "url",
+      "defaults": [
+        {
+          "versions": "0.9.1",
+          "value": "https://cdp.customer.io (US); API host cdp.customer.io/v1",
+          "checkedVersions": [
+            "0.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/lib/parse-cdn.ts",
+              "line": 56,
+              "excerpt": "return `https://cdp.customer.io`"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/plugins/customerio/index.ts",
+              "line": 85,
+              "excerpt": "const apiHost = settings?.apiHost ?? 'cdp.customer.io/v1'"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.9.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "EU workspaces use cdp-eu.customer.io.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "cdp.customer.io",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/plugins/customerio/index.ts",
+          "line": 85,
+          "excerpt": "settings?.apiHost ?? 'cdp.customer.io/v1'"
+        }
+      ],
+      "hosts": [
+        "cdp.customer.io"
+      ]
+    },
+    {
+      "hostPattern": "cdp-eu.customer.io",
+      "region": "EU",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/plugins/web-push-plugin/index.ts",
+          "line": 642,
+          "excerpt": "(getCDN().includes('cdp-eu.customer.io')"
+        }
+      ],
+      "hosts": [
+        "cdp-eu.customer.io"
+      ]
+    },
+    {
+      "hostPattern": "track.customer.io (server Track API)",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "customerio-node",
+          "version": "5.5.2",
+          "file": "dist/lib/regions.js",
+          "line": 34,
+          "excerpt": "exports.RegionUS = new Region('https://track.customer.io/api/v1', 'https://api.customer.io/v1', 'https://cdp.customer.io/v1');"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "CDP write key (browser)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "name": "secret key sk_ (server)",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "customerio-node",
+          "version": "5.5.2",
+          "file": "dist/lib/customerio.d.ts",
+          "line": 9,
+          "excerpt": "/** Your Customer.io secret key (`sk_…`), or a legacy App API key. */"
+        }
+      ],
+      "notes": "Pattern left null: the prefix sk_ alone is not the key's full shape (other vendors' secret keys start with sk_ too), so a match would name the wrong product; a value is a key only with its full verified shape."
+    },
+    {
+      "name": "public key pk_ (server client)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "customerio-node",
+          "version": "5.5.2",
+          "file": "dist/lib/customerio.d.ts",
+          "line": 32,
+          "excerpt": "(a public `pk_` key can't send transactional messages)"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "plugins / middleware (Segment fork)",
+      "effect": "Can modify or drop events.",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "Destinations and in-app / web push enablement from the workspace (siteId supplied by the workspace, in-app-plugin/index.ts:392)."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 223,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 115,
+          "excerpt": "id = args.find(isString) ?? args.find(isNumber)?.toString() ?? user.id()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.1.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 214,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number argument is the user id; the first plain object is the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-131 in 0.9.1; the same function at :110 in 0.1.0)."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 223,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 115,
+          "excerpt": "id = args.find(isString) ?? args.find(isNumber)?.toString() ?? user.id()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.1.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 214,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number argument is the user id; the first plain object is the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-131 in 0.9.1; the same function at :110 in 0.1.0)."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 223,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 115,
+          "excerpt": "id = args.find(isString) ?? args.find(isNumber)?.toString() ?? user.id()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.1.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 214,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number argument is the user id; the first plain object is the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-131 in 0.9.1; the same function at :110 in 0.1.0)."
+    },
+    {
+      "method": "track",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "properties",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 189,
+          "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.9.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 23,
+          "excerpt": "export function resolveArguments("
+        },
+        {
+          "kind": "tarball",
+          "package": "@customerio/cdp-analytics-browser",
+          "version": "0.1.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 180,
+          "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "track(event, properties?, options?, callback?)."
+    }
+  ]
+}

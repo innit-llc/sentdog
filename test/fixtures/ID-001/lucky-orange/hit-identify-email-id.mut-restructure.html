@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script async defer src="https://tools.luckyorange.com/core/lo.js?site-id=7f3a9c21"></script>
+    <script>
+      var queue = (window.LOQ = window.LOQ || []);
+      var member = window.memberRecord || {};
+      var visitorKey = member.email; // expect: ID-001 code
+      queue.push(["ready", async (LO) => {
+        await LO.$internal.ready("visitor");
+        LO.visitor.identify(visitorKey);
+      }]);
+    </script>
+  </head>
+  <body></body>
+</html>

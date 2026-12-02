@@ -1,0 +1,307 @@
+{
+  "vendor": "pinterest-tag",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "pintrk"
+          ],
+          "args": [
+            "load"
+          ]
+        },
+        {
+          "global": [
+            "pintrk"
+          ],
+          "args": [
+            "set"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "load",
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [],
+          "fields": {
+            "names": {
+              "names": {
+                "em": "email",
+                "ph": "phone",
+                "fn": "name",
+                "ln": "name"
+              },
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "cdn",
+                  "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "n.EMAIL_MATCH_PARAM=\"em\""
+                },
+                {
+                  "kind": "cdn",
+                  "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "l=n.IDENTIFIER_PARAMS=[\"fn\",\"ln\",\"ph\",\"ge\",\"db\",\"ct\",\"st\",\"zp\",\"country\",\"external_id\"]"
+                },
+                {
+                  "kind": "cdn",
+                  "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "function at(t){if(t&&\"object\"===N(t)){b.hashEmailProperties(t),b.hashIdentifiersProperties(t);"
+                }
+              ]
+            }
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "var i=k(t,2),o=i[0],f=i[1];"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "window.pintrk.tagId=o),at(f)"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "b.mergePartnerData(t)}}"
+            }
+          ],
+          "notes": "pintrk('load', '<tag id>', { em, ph, ... }): the third argument is merged into the data sent with every event. The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+        },
+        {
+          "method": "set",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "fields": {
+            "names": {
+              "names": {
+                "em": "email",
+                "ph": "phone",
+                "fn": "name",
+                "ln": "name"
+              },
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "cdn",
+                  "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "n.EMAIL_MATCH_PARAM=\"em\""
+                },
+                {
+                  "kind": "cdn",
+                  "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "l=n.IDENTIFIER_PARAMS=[\"fn\",\"ln\",\"ph\",\"ge\",\"db\",\"ct\",\"st\",\"zp\",\"country\",\"external_id\"]"
+                },
+                {
+                  "kind": "cdn",
+                  "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "function at(t){if(t&&\"object\"===N(t)){b.hashEmailProperties(t),b.hashIdentifiersProperties(t);"
+                }
+              ]
+            }
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "L.set=function(t){at(k(t,1)[0])}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "b.mergePartnerData(t)}}"
+            }
+          ],
+          "notes": "pintrk('set', { em, ph, ... }): the second argument is merged into the data sent with every event. The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+        },
+        {
+          "method": "load",
+          "carries": "user-id",
+          "argIndex": 2,
+          "property": [
+            "external_id"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "var i=k(t,2),o=i[0],f=i[1];"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "window.pintrk.tagId=o),at(f)"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "b.mergePartnerData(t)}}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "d=n.EXTERNAL_ID=\"external_id\""
+            }
+          ],
+          "notes": "external_id is the advertiser's own id for the user (draft option pintrk.set.external_id). The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+        },
+        {
+          "method": "set",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "external_id"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "L.set=function(t){at(k(t,1)[0])}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "b.mergePartnerData(t)}}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "d=n.EXTERNAL_ID=\"external_id\""
+            }
+          ],
+          "notes": "external_id is the advertiser's own id for the user (draft option pintrk.set.external_id). The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@pin-snippet/notes",
+      "value": "Machine match: the command call pintrk('load', id, params) (KbVendor.commands); the tag id is argument 1, the parameters argument 2. The loader snippet itself is not matched."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "pin-snippet": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "pintrk",
+              "load"
+            ]
+          ],
+          "configArgIndex": 2,
+          "keyArgIndex": 1
+        }
+      },
+      "pin-set": {
+        "match": null,
+        "why": "commands after load: their identifiers are read by ID-001 and ID-002 through dataCalls (set), not as an init"
+      }
+    },
+    "options": {
+      "dashboard.automaticEnhancedMatch": {
+        "locate": null,
+        "why": "a setting of the tag in Ads Manager: code cannot set it (K5); its verified default is reported at the tag's load call",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins"
+        },
+        "reportDefault": true,
+        "sends": {
+          "clause": "the tag reads what people type into form fields and hashes each value in the browser before sending"
+        },
+        "fix": {
+          "do": "in Ads Manager, open Conversions > Tag manager and turn off Automatic enhanced match (automaticEnhancedMatch) for the tag",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.pinterest.com/en/business/article/automatic-enhanced-match",
+              "quote": "Click the toggle next to Automatic enhanced match is enabled to disable it.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "dashboard"
+            }
+          }
+        }
+      },
+      "pintrk.load.em": {
+        "locate": null,
+        "why": "read by ID-002 through dataCalls (load, set) with the tag's field names"
+      },
+      "pintrk.set.external_id": {
+        "locate": null,
+        "why": "read by ID-001 through dataCalls (load, set)"
+      },
+      "pintrk.setconsent": {
+        "locate": null,
+        "why": "its effect is not traced (the draft: 'effect not traced'); an unverified effect never decides",
+        "risky": null,
+        "riskyWhy": "no locator: a value written in code for this option is not read, so a default would decide what code may have changed"
+      }
+    }
+  }
+}

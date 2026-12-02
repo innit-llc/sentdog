@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { H } from "highlight.run";
+      const recordingOptions = {
+        privacySetting: "strict",
+      };
+      export function startRecording() {
+        H.init("fixture-project", recordingOptions); // expect: SR-007 sdk-default
+      }
+      startRecording();
+    </script>
+  </body>
+</html>

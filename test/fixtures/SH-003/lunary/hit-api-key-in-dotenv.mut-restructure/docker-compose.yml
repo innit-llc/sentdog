@@ -1,0 +1,5 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      LUNARY_PRIVATE_KEY: ${LUNARY_PRIVATE_KEY:-tail7ds0mcex8jx1qglvkf0kuz76718s} # expect: SH-003 unresolved

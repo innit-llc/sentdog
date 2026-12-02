@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import usage from "posthog-js";
+      usage.init("phc_otherKey9876543210zyxwvutsrqponmlkjihgfed", { api_host: "https://us.i.posthog.com", disable_session_recording: true, session_recording: { maskAllElementAttributes: false } }); // expect: SR-030 unresolved
+    </script>
+  </body>
+</html>

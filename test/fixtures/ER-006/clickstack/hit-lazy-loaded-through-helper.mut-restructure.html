@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <!-- An arrow helper returns the awaited module's export; the init runs on the awaited result. -->
+    <script type="module">
+      const loadMonitor = async () => (await import("@hyperdx/browser")).default;
+      const settings = { apiKey: "fixture-key", service: "shop-web", advancedNetworkCapture: true, disableReplay: true, disableIntercom: true }; // expect: ER-006 sdk-default
+      const Monitor = await loadMonitor();
+      Monitor.init(settings);
+    </script>
+  </body>
+</html>

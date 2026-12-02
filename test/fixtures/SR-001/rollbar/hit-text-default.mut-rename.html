@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import ErrorTracker from "rollbar/replay";
+      const tracker = new ErrorTracker({ accessToken: "post_client_item_token", replay: { enabled: true, maskAllInputs: true, blockSelector: "img, video" } }); // expect: SR-001 sdk-default
+      export default tracker;
+    </script>
+  </body>
+</html>

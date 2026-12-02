@@ -1,0 +1,316 @@
+{
+  "vendor": "smartlook",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "sl.recording",
+        "concern": "replay.enabled",
+        "where": "Smartlook.init(key, params)",
+        "type": "call",
+        "defaults": [
+          {
+            "versions": "served recorder (2026-11-30)",
+            "value": "recording starts once init has run: init queues smartlook('init', key, params) and loads the recorder; no start call exists",
+            "checkedVersions": [
+              "10.0.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "smartlook-client",
+                "version": "10.0.0",
+                "file": "dist/esm/index.mjs",
+                "line": 26,
+                "excerpt": "w.smartlook('init', key, initParams);"
+              },
+              {
+                "kind": "tarball",
+                "package": "smartlook-client",
+                "version": "10.0.0",
+                "file": "dist/esm/index.mjs",
+                "line": 32,
+                "excerpt": "script.src = src;"
+              },
+              {
+                "kind": "tarball",
+                "package": "smartlook-client",
+                "version": "10.0.0",
+                "file": "README.md",
+                "line": 92,
+                "excerpt": "* _(default)_ `false` - makes Smartlook try to establish a connection with the parent window and join the session. The session will be reused only when the parent window loads Smartlook and records it as the same project. See more in the if"
+              }
+            ],
+            "notes": "The recorder is served by the vendor (recorder.js), so what it records is the delivered script's; the package README states that recording starts (as a standalone after 10 seconds without a parent window)."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "Once init has run, the served recorder records the session; the project settings can turn recording off.",
+        "dashboard": {
+          "canSet": true,
+          "precedence": "both must allow: the project settings can turn recording off",
+          "evidence": []
+        },
+        "notes": "The option that replay.enabled reads: without one every Smartlook replay concern would stay unresolved. disable(), pause() and anonymize() are not read."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.d.ts",
+              "line": 52,
+              "excerpt": "identify: (userId: string | number, props: {"
+            },
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.mjs",
+              "line": 46,
+              "excerpt": "w.smartlook('identify', userId, props);"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.d.ts",
+              "line": 52,
+              "excerpt": "identify: (userId: string | number, props: {"
+            },
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.mjs",
+              "line": 46,
+              "excerpt": "w.smartlook('identify', userId, props);"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "smartlook-client-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      },
+      "smartlook-snippet": {
+        "match": null,
+        "why": "the snippet text is unverified, and its options sit in calls of a global function named by a string (smartlook('init', ...)), which the scan does not read"
+      },
+      "smartlook-record": {
+        "match": null,
+        "why": "a later call on the init (record), read by the record.* options"
+      },
+      "smartlook-identify": {
+        "match": null,
+        "why": "a data call on the init (dataCalls identify), not an init"
+      }
+    },
+    "options": {
+      "sl.recording": {
+        "locate": null,
+        "why": "recording starts with init; nothing in code turns it on",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": true
+          }
+        },
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "record.forms": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "record",
+            "argIndex": 0,
+            "property": [
+              "forms"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-25"
+            },
+            "machine": false
+          }
+        }
+      },
+      "record.emails": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "record",
+            "argIndex": 0,
+            "property": [
+              "emails"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "exposesOnly": true,
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-25"
+            },
+            "machine": false
+          }
+        }
+      },
+      "record.numbers": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "record",
+            "argIndex": 0,
+            "property": [
+              "numbers"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "exposesOnly": true,
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-25"
+            },
+            "machine": false
+          }
+        }
+      },
+      "record.ips": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "record",
+            "argIndex": 0,
+            "property": [
+              "ips"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-25"
+            },
+            "machine": false
+          }
+        }
+      },
+      "record.api": {
+        "locate": null,
+        "why": "neither its effect nor its concern is verified (the draft's mapping is a guess)"
+      },
+      "init.advancedNetwork": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "smartlook-client-init",
+            "property": [
+              "advancedNetwork",
+              "allowedUrls"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "non-empty"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-25"
+            },
+            "machine": null
+          }
+        }
+      },
+      "call.identify": {
+        "locate": null,
+        "why": "a data call (dataCalls identify), read by the identity rules"
+      }
+    }
+  }
+}

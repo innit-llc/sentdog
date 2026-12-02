@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Probe from "@sentry/browser";
+      Probe.init({ dsn: "https://public@o6.ingest.example.io/2", enabled: false, replaysSessionSampleRate: 0.3,
+        integrations: [Probe.replayIntegration({ blockAllMedia: false })] }); // expect: SR-003 unresolved
+    </script>
+  </body>
+</html>

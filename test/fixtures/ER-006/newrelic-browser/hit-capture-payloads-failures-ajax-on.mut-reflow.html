@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { BrowserAgent } from "@newrelic/browser-agent/loaders/browser-agent";
+      new BrowserAgent({
+        init: {
+          session_replay: { block_selector: "img, video" },
+          ajax: { enabled: true, capture_payloads: "failures" }, // expect: ER-006 code
+        },
+        info: { applicationID: "100200300", beacon: "bam.eu01.nr-data.net" },
+      });
+    </script>
+  </body>
+</html>

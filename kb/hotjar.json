@@ -1,0 +1,689 @@
+{
+  "vendor": "hotjar",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "@hotjar/browser",
+      "role": "entry",
+      "latest": "1.0.9",
+      "linesChecked": [
+        "1.0.9"
+      ],
+      "weeklyDownloads": 246451
+    },
+    {
+      "name": "react-hotjar",
+      "role": "wrapper",
+      "latest": "6.3.1",
+      "linesChecked": [
+        "6.3.1"
+      ],
+      "weeklyDownloads": 127913
+    },
+    {
+      "name": "@contentsquare/tag-sdk",
+      "role": "entry",
+      "latest": "1.1.0",
+      "linesChecked": [
+        "1.1.0"
+      ],
+      "weeklyDownloads": 16690
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "hotjar-browser-init",
+      "shape": "Hotjar.init(siteId, hotjarVersion, { debug, nonce })",
+      "importFrom": [
+        "@hotjar/browser"
+      ],
+      "configArgIndex": 2,
+      "notes": "Options are debug and nonce only; no privacy option exists in code.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "react-hotjar-init",
+      "shape": "hotjar.initialize(id, sv, debug?)",
+      "importFrom": [
+        "react-hotjar"
+      ],
+      "configArgIndex": null,
+      "notes": "Third-party wrapper; writes the same snippet. react-hotjar 6.3.1 takes one object: initialize({id, sv, debug, nonce}) (index.d.ts:9); none of its keys is a privacy option.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "hotjar",
+            "initialize"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "hotjar-snippet",
+      "shape": "(function(h,o,t,j,a,r){ h.hj=...; h._hjSettings={hjid:<id>,hjsv:6}; ... })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=')",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "HTML snippet; carries only the site id. The snippet assigns h._hjSettings = { hjid, hjsv } where h is the window passed to the function it calls on the spot (@hotjar/browser 1.0.9 dist/index.esm.js:1: \"(function(h,o,t,j,a,r){h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};h._hjSettings={hjid:${r},hjsv:${e},hjdebug:...};...})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');\"); the assignment to _hjSettings is the site. The same snippet written inside a string (an HTML string, a template for a script element) is the shape hotjar-snippet-string.",
+      "match": {
+        "kind": "assign",
+        "globalPaths": [
+          [
+            "_hjSettings"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "contentsquare-tag-sdk",
+      "shape": "injectContentsquareScript({ clientId } | { siteId }, async?, defer?, integrity?)",
+      "importFrom": [
+        "@contentsquare/tag-sdk"
+      ],
+      "configArgIndex": 0,
+      "notes": "clientId -> t.contentsquare.net/uxa/<id>.js; siteId (Hotjar id) -> static.hj.contentsquare.net/c/csq-<id>.js.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "injectContentsquareScript"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "hotjar-identify",
+      "shape": "hj('identify', userId | null, { ...attributes }) / Hotjar.identify(userId, attrs)",
+      "importFrom": [
+        "@hotjar/browser"
+      ],
+      "configArgIndex": 2,
+      "notes": "User Attributes API."
+    },
+    {
+      "id": "hotjar-snippet-string",
+      "shape": "the hotjar-snippet text inside a string or template literal (an HTML string, the inner HTML of a script element)",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "Listed as a setup in a string; it carries only the site id.",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "static.hotjar.com/c/hotjar-",
+          "_hjSettings"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "dashboard.suppressOnPageText",
+      "concern": "replay.text",
+      "where": "dashboard: Site Settings > Data suppression > On-page text",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.hotjar.com/hc/en-us/articles/36819956605329-How-to-Suppress-Text-Images-Videos-and-User-Input-from-Collected-Data",
+              "quote": "Hotjar disables most content suppression by default.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Off: on-page text is recorded (numbers and email patterns are suppressed by their own defaults).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only; data-hj-suppress adds element suppression",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "Code cannot see this setting.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "dashboard.suppressNumericText",
+      "concern": "replay.text",
+      "where": "dashboard: On-page numeric text",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": true,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.hotjar.com/hc/en-us/articles/36819956605329-How-to-Suppress-Text-Images-Videos-and-User-Input-from-Collected-Data",
+              "quote": "On-page numeric text: All numeric characters are suppressed. Hotjar enables this by default.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "Separately: 'Hotjar will always suppress numbers 9 digits or longer regardless of settings'.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "dashboard.suppressEmails",
+      "concern": "replay.text",
+      "where": "dashboard: On-page email addresses",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": true,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.hotjar.com/hc/en-us/articles/36819956605329-How-to-Suppress-Text-Images-Videos-and-User-Input-from-Collected-Data",
+              "quote": "On-page email addresses:  Anything that matches an email address pattern is suppressed. Hotjar enables this by default.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "dashboard.suppressInputs",
+      "concern": "replay.inputs",
+      "where": "default + data-hj-allow + Site Settings 'Suppress keystroke data on allowed input fields'",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": true,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.hotjar.com/hc/en-us/articles/36820034730641-How-to-Show-Elements-and-Keystrokes-in-Data-Collection",
+              "quote": "Hotjar suppresses all keystroke data by default",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "An input is recorded only if it carries data-hj-allow AND the site setting is unchecked, and it is not on the always-suppressed list.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "both code marker and dashboard toggle required to record",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://help.hotjar.com/hc/en-us/articles/36820034730641-How-to-Show-Elements-and-Keystrokes-in-Data-Collection",
+            "quote": "Uncheck the Suppress keystroke data on allowed input fields box to allow the data to be recorded.",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      },
+      "notes": "Always suppressed: types password/email; name/id in a fixed list (username, name, email, phone, address, zip, ssn, ...); 9+ digit sequences; email-like values.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "call.identify.userId",
+      "concern": "identity.userId",
+      "where": "hj('identify', userId, attrs)",
+      "type": "string|null",
+      "defaults": [
+        {
+          "versions": "all",
+          "value": null,
+          "checkedVersions": [
+            "1.0.9"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.hotjar.com/hc/en-us/articles/36820006120721",
+              "quote": "The User ID should be unique per user but it should not itself contain personal information.",
+              "retrieved": "2026-11-25"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hotjar/browser",
+              "version": "1.0.9",
+              "file": "dist/index.d.ts",
+              "line": 6,
+              "excerpt": "identify: (userId: string | null, userInfo: UserInfo) => boolean;"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email-like value"
+      ],
+      "effect": "user_id is sent as given; email as user_id is allowed 'only as a last resort'.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Attribute key 'email' is the only place for emails; other string attributes containing an email are rejected (doc)."
+    },
+    {
+      "id": "call.identify.attributes",
+      "concern": "identity.traits",
+      "where": "hj('identify', userId, { email, ... })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "all",
+          "value": null,
+          "checkedVersions": [
+            "1.0.9"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.hotjar.com/hc/en-us/articles/36820006120721",
+              "quote": "If a user id is not known (by passing a null value), then any other User Attributes passed to Hotjar must not contain any personally-identifying information (PII).",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "PII attributes with null userId"
+      ],
+      "effect": "",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hotjar-identify",
+          "property": [
+            "email"
+          ]
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-hj-suppress",
+      "kind": "attribute",
+      "effect": "Suppresses all text and image/video content of the element and its children. Also works as a class. Inline SVG cannot be suppressed.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://help.hotjar.com/hc/en-us/articles/36819956605329-How-to-Suppress-Text-Images-Videos-and-User-Input-from-Collected-Data",
+          "quote": "This suppresses all text and image/video content inside the element, including child elements.",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "data-hj-allow",
+      "kind": "attribute",
+      "effect": "Allows keystroke recording on that input/textarea only (not recursive); needs the site setting unchecked as well. Also works as a class.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://help.hotjar.com/hc/en-us/articles/36820034730641-How-to-Show-Elements-and-Keystrokes-in-Data-Collection",
+          "quote": "Data-hj-allow will not work recursively.",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-hj-allow-iframe",
+      "kind": "attribute",
+      "effect": "Records the content of that iframe.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://help.hotjar.com/hc/en-us/articles/36820034687633",
+          "quote": "You can do this by adding an HTML attribute, data-hj-allow-iframe, to the iframe you wish to display.",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-hj-masked",
+      "kind": "attribute",
+      "effect": "Not documented by Hotjar; masked by default by the Contentsquare tag.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.contentsquare.com/en/web/personal-data-handling/",
+          "quote": "paraphrase (verbatim not captured): the page lists [data-hj-suppress], .data-hj-suppress and [data-hj-masked] as default masked selectors, \"This keeps the masking set up for other tools in place.\"",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-cs-mask",
+      "kind": "attribute",
+      "effect": "Contentsquare tag: content of the element not collected.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.contentsquare.com/en/web/personal-data-handling/",
+          "quote": "To exclude content from being collected, use the data-cs-mask attribute on selected elements.",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "protects": [
+        "replay.text"
+      ]
+    },
+    {
+      "name": "data-cs-capture",
+      "kind": "attribute",
+      "effect": "Contentsquare tag: shows an element on a masked page (replay.unmaskScope).",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.contentsquare.com/en/web/personal-data-handling/",
+          "quote": "To display an HTML element in a masked page, add the data-cs-capture attribute to the HTML elements.",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "static.hotjar.com/c/hotjar-<id>.js",
+      "region": "single (no region option found)",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hotjar/browser",
+          "version": "1.0.9",
+          "file": "dist/index.esm.js",
+          "line": 1,
+          "excerpt": "'https://static.hotjar.com/c/hotjar-','.js?sv='"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "static.hj.contentsquare.net/c/csq-<id>.js | t.contentsquare.net/uxa/<id>.js",
+      "region": "Contentsquare tag (region not verified)",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@contentsquare/tag-sdk",
+          "version": "1.1.0",
+          "file": "dist/esm/injectContentsquareScript.js",
+          "line": 23,
+          "excerpt": "\"https://t.contentsquare.net/uxa/\" + scriptOptions.clientId + \".js\""
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "hjid (site id)",
+      "pattern": "^[0-9]+$",
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hotjar/browser",
+          "version": "1.0.9",
+          "file": "dist/index.d.ts",
+          "line": 4,
+          "excerpt": "init: (hotjarId: number, hotjarVersion: number, opts?: InitOpts | undefined) => boolean;"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "All suppression toggles (location, on-page content, on-page text, numeric text, emails, keystrokes on allowed fields) in Site Settings > Data suppression",
+    "Page-specific suppression rules",
+    "Whether the account has been moved to Contentsquare (same tag keeps sending data) and the Contentsquare project masking mode (Full/Partial/No)"
+  ],
+  "commands": [
+    {
+      "global": [
+        "hj"
+      ],
+      "args": [
+        "identify"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "hj"
+      ],
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hotjar/browser",
+          "version": "1.0.9",
+          "file": "dist/index.esm.js",
+          "line": 1,
+          "excerpt": "identify:(r,t)=>{try{return e(\"identify\",r,t),!0}"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-hotjar",
+          "version": "6.3.1",
+          "file": "index.js",
+          "line": 19,
+          "excerpt": "hj('identify', userId, properties);"
+        }
+      ],
+      "notes": "hj('identify', userId, attributes): the user id is sent as given (null for an anonymous user)."
+    },
+    {
+      "method": "identify",
+      "global": [
+        "hj"
+      ],
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hotjar/browser",
+          "version": "1.0.9",
+          "file": "dist/index.esm.js",
+          "line": 1,
+          "excerpt": "identify:(r,t)=>{try{return e(\"identify\",r,t),!0}"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-hotjar",
+          "version": "6.3.1",
+          "file": "index.js",
+          "line": 19,
+          "excerpt": "hj('identify', userId, properties);"
+        }
+      ],
+      "notes": "The third argument holds the user attributes (email and others), sent as given."
+    },
+    {
+      "method": "identify",
+      "packages": [
+        "@hotjar/browser",
+        "react-hotjar"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hotjar/browser",
+          "version": "1.0.9",
+          "file": "dist/index.d.ts",
+          "line": 6,
+          "excerpt": "identify: (userId: string | null, userInfo: UserInfo) => boolean;"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-hotjar",
+          "version": "6.3.1",
+          "file": "index.js",
+          "line": 18,
+          "excerpt": "identify: function identify(userId, properties) {"
+        }
+      ],
+      "notes": "Hotjar.identify(userId, userInfo) of @hotjar/browser and hotjar.identify(userId, properties) of react-hotjar call hj('identify', ...) with the same arguments."
+    },
+    {
+      "method": "identify",
+      "packages": [
+        "@hotjar/browser",
+        "react-hotjar"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hotjar/browser",
+          "version": "1.0.9",
+          "file": "dist/index.d.ts",
+          "line": 6,
+          "excerpt": "identify: (userId: string | null, userInfo: UserInfo) => boolean;"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-hotjar",
+          "version": "6.3.1",
+          "file": "index.js",
+          "line": 18,
+          "excerpt": "identify: function identify(userId, properties) {"
+        }
+      ],
+      "notes": "The second argument holds the user attributes, sent as given."
+    }
+  ]
+}

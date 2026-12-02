@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { UnleashClient as Toggles } from "unleash-proxy-client";
+      const toggles = new Toggles({ url: "https://flags.example.test/proxy", clientKey: "fixture-proxy-key", appName: "web" });
+      toggles.start();
+      toggles.setContextField("email", member.email); // expect: ID-002 code
+    </script>
+  </body>
+</html>

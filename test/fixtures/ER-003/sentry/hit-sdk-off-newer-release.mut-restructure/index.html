@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setContext } from "@sentry/browser";
+      const options = { dsn: "https://public@o1.ingest.example.io/1", enabled: false };
+      init(options);
+      export function onRequest(req) {
+        const details = { cookie: req.headers.cookie }; // expect: ER-003 unresolved
+        setContext("request", details);
+      }
+    </script>
+  </body>
+</html>

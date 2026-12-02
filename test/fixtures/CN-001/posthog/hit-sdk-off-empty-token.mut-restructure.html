@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const projectToken = "";
+      posthog.init(projectToken, { api_host: "https://eu.i.posthog.com" }); // expect: CN-001 unresolved
+    </script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-123456789"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      var buyer = window.checkoutBuyer || {};
+      gtag("js", new Date());
+      gtag("config", "AW-123456789");
+      gtag("set", "user_data", { address: { city: buyer.city, country: buyer.country, postal_code: buyer.zip } });
+      gtag("event", "purchase", { value: 12, currency: "EUR" });
+    </script>
+  </head>
+  <body></body>
+</html>

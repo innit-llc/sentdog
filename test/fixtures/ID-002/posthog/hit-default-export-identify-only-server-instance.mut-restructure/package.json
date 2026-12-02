@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "posthog-js": "1.450.0",
+    "posthog-node": "5.28.11"
+  }
+}

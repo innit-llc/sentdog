@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { BrowserAgent } from "@newrelic/browser-agent/loaders/browser-agent";
+      new BrowserAgent({ init: { session_replay: { enabled: true, mask_all_inputs: false, block_selector: "img, video" } }, info: { applicationID: "100200300", beacon: "bam.eu01.nr-data.net" } }); // expect: SR-002 dashboard
+    </script>
+  </body>
+</html>

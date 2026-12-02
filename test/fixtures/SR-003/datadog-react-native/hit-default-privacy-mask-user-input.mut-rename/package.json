@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@datadog/mobile-react-native-session-replay": "2.14.9"
+  }
+}

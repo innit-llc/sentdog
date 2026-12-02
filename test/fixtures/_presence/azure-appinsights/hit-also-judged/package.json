@@ -1,0 +1,8 @@
+{
+  "name": "portal",
+  "private": true,
+  "dependencies": {
+    "@microsoft/applicationinsights-web": "3.4.6",
+    "applicationinsights": "3.0.0"
+  }
+}

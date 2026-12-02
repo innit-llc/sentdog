@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      var ownTag = "k3w9d";
+      twq("config", ownTag);
+      var chosenTag = document.body ? document.body.dataset.tag : null;
+      twq("set", "autoAdvancedMatching", "false", chosenTag); // expect: AC-002 unresolved
+    </script>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <form><input type="email" name="email" /></form>
+  </body>
+</html>

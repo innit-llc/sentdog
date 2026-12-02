@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const opts = { person_profiles: "identified_only" };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", opts); // expect: RG-001 vendor-default
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "api",
+  "private": true,
+  "description": "Uses newrelic for monitoring",
+  "keywords": ["newrelic"]
+}

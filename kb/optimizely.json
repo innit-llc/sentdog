@@ -1,0 +1,731 @@
+{
+  "vendor": "optimizely",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@optimizely/optimizely-sdk",
+      "role": "entry",
+      "latest": "6.7.1",
+      "linesChecked": [
+        "5.4.1",
+        "6.7.1"
+      ],
+      "weeklyDownloads": 405425
+    },
+    {
+      "name": "@optimizely/react-sdk",
+      "role": "wrapper",
+      "latest": "4.3.1",
+      "linesChecked": [],
+      "weeklyDownloads": 115628
+    },
+    {
+      "name": "cdn:cdn.optimizely.com/js/<projectId>.js",
+      "role": "entry",
+      "latest": "Optimizely Web Experimentation snippet (not fetched)",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "opt-createInstance",
+      "shape": "createInstance({ sdkKey, datafile, eventProcessor, odpManager, vuidManager, ... }); client.createUserContext(userId, attributes)",
+      "importFrom": [
+        "@optimizely/optimizely-sdk"
+      ],
+      "configArgIndex": 0,
+      "notes": "6.7.1 dist/optimizely.browser.umd.js:9004 'const createInstance = function(config) {'; factories createBatchEventProcessor (:8865), createForwardingEventProcessor (:8847), createOdpManager (:8883), createVuidManager (:8990), createPollingProjectConfigManager (:8766). The user id and attributes are arguments 0 and 1 of createUserContext.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "createInstance"
+          ],
+          [
+            "default",
+            "createInstance"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "opt-react",
+      "shape": "<OptimizelyProvider optimizely={client} user={{ id, attributes }}>",
+      "importFrom": [
+        "@optimizely/react-sdk"
+      ],
+      "configArgIndex": null,
+      "notes": "unverified: react-sdk tarball not opened."
+    },
+    {
+      "id": "opt-web-snippet",
+      "shape": "<script src=\"https://cdn.optimizely.com/js/<projectId>.js\">",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "Optimizely Web Experimentation; settings in the dashboard. Presence only; unverified (not fetched)."
+    }
+  ],
+  "options": [
+    {
+      "id": "opt.eventProcessor",
+      "concern": "identity.traits",
+      "where": "createInstance({ eventProcessor })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "5.4.1",
+          "value": "always created (batch processor, eventBatchSize default 10); impressions and conversions are sent with the user id and attributes",
+          "checkedVersions": [
+            "5.4.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/optimizely.browser.es.js",
+              "line": 10367,
+              "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.4.1"
+          }
+        },
+        {
+          "versions": "6.7.1",
+          "value": "none: no events are sent unless eventProcessor: createBatchEventProcessor() or createForwardingEventProcessor() is passed",
+          "checkedVersions": [
+            "6.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 7343,
+              "excerpt": "if (!this.eventProcessor) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 203,
+              "excerpt": "\"No event processor is provided\","
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=6.7.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "v5: always; v6: an event processor passed"
+      ],
+      "effect": "Events to logx.optimizely.com carry the user id and those attributes that are defined in the project datafile (buildVisitorAttributes keeps keys with a datafile attribute id).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "only attributes defined in the project (dashboard) are put on events",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@optimizely/optimizely-sdk",
+            "version": "6.7.1",
+            "file": "dist/optimizely.browser.umd.js",
+            "line": 2916,
+            "excerpt": "const attributeId = getAttributeId(configObj, attributeKey, logger);"
+          }
+        ]
+      },
+      "notes": "First version without a default event processor not bisected (inference: 6.0.0, the major that added the create* factories). ID-001 on createUserContext's first argument, ID-002 on the attributes object."
+    },
+    {
+      "id": "opt.odp",
+      "concern": "identity.traits",
+      "where": "v5: createInstance({ odpOptions: { disabled } }); v6: createInstance({ odpManager: createOdpManager() })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "5.4.1",
+          "value": "ODP manager created unless odpOptions.disabled === true",
+          "checkedVersions": [
+            "5.4.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/optimizely.browser.es.js",
+              "line": 10362,
+              "excerpt": "var odpExplicitlyOff = ((_a = config.odpOptions) === null || _a === void 0 ? void 0 : _a.disabled) === true;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.4.1"
+          }
+        },
+        {
+          "versions": "6.7.1",
+          "value": "off unless odpManager is passed",
+          "checkedVersions": [
+            "6.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 8883,
+              "excerpt": "const createOdpManager = (options = {}) => {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=6.7.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "v5 without odpOptions.disabled",
+        "v6 odpManager present"
+      ],
+      "effect": "With an ODP integration in the project, the SDK sends identify events and segment queries keyed by fs_user_id and vuid to the ODP host named in the datafile.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "ODP traffic needs the project's ODP integration (datafile); code can only switch it off",
+        "evidence": []
+      },
+      "notes": "6.7.1 umd.js:3455 'ODP_USER_KEY[\"FS_USER_ID\"] = \"fs_user_id\"'."
+    },
+    {
+      "id": "opt.vuid",
+      "concern": "storage.persistence",
+      "where": "v5: browser ODP; v6: createInstance({ vuidManager: createVuidManager({ enableVuid }) })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "6.7.1",
+          "value": false,
+          "checkedVersions": [
+            "6.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 8949,
+              "excerpt": "this.vuidEnabled = config.enableVuid || false;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=6.7.1"
+          }
+        },
+        {
+          "versions": "5.4.1",
+          "value": "visitor id stored under localStorage key optimizely-vuid when ODP runs in the browser",
+          "checkedVersions": [
+            "5.4.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/optimizely.browser.es.js",
+              "line": 3726,
+              "excerpt": "this._keyForVuid = 'optimizely-vuid';"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.4.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "A persistent visitor id in localStorage.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "opt.eventEndpoint",
+      "concern": "transport.region",
+      "where": "datafile region (dashboard) selects logx host",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "6.7.1",
+          "value": "US https://logx.optimizely.com/v1/events; EU https://eu.logx.optimizely.com/v1/events",
+          "checkedVersions": [
+            "6.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 2438,
+              "excerpt": "EU: \"https://eu.logx.optimizely.com/v1/events\""
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=6.7.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "region comes from the datafile (inference from the US/EU map keyed by region)",
+        "evidence": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "opt.eventProcessorFactory",
+      "concern": "identity.traits",
+      "where": "createInstance({ eventProcessor: createBatchEventProcessor() | createForwardingEventProcessor() })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "6.7.1",
+          "value": "none: no events are sent unless one of the factories' processors is passed",
+          "checkedVersions": [
+            "6.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 7343,
+              "excerpt": "if (!this.eventProcessor) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 203,
+              "excerpt": "\"No event processor is provided\","
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=6.7.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "6.x: impressions and conversions are sent only through an event processor built by createBatchEventProcessor or createForwardingEventProcessor and passed to createInstance.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The 6.x side of opt.eventProcessor. Not verified: the first 6.x version without a default processor (read as 6.0.0).",
+      "locate": [
+        {
+          "in": "integration",
+          "exportName": "createBatchEventProcessor",
+          "property": []
+        },
+        {
+          "in": "integration",
+          "exportName": "createForwardingEventProcessor",
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "opt.eventProcessorDefault",
+      "concern": "identity.traits",
+      "where": "createInstance(config) (5.x)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=5.4.1 <6.0.0",
+          "value": true,
+          "checkedVersions": [
+            "5.4.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/optimizely.browser.es.js",
+              "line": 10367,
+              "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.4.1 <6.0.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "5.x: createInstance always creates a batch event processor; impressions and conversions are sent with the user id and attributes.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The 5.x side of opt.eventProcessor. Only 5.4.1 was opened; older 5.x and 4.x are not covered.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "opt.datafileAttributes",
+      "concern": "identity.traits",
+      "where": "the project's attributes (Optimizely dashboard)",
+      "type": "dashboard",
+      "defaults": [],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Events carry only the attributes the project's datafile defines (getAttributeId); which those are is a dashboard fact.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "Lowers certainty only (dashboard).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "logx.optimizely.com",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 2437,
+          "excerpt": "US: \"https://logx.optimizely.com/v1/events\","
+        }
+      ],
+      "hosts": [
+        "logx.optimizely.com"
+      ]
+    },
+    {
+      "hostPattern": "eu.logx.optimizely.com",
+      "region": "EU",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 2438,
+          "excerpt": "EU: \"https://eu.logx.optimizely.com/v1/events\""
+        }
+      ],
+      "hosts": [
+        "eu.logx.optimizely.com"
+      ]
+    },
+    {
+      "hostPattern": "cdn.optimizely.com|config.optimizely.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 1998,
+          "excerpt": "\"https://config.optimizely.com/datafiles/auth/%s.json\" : \"https://cdn.optimizely.com/datafiles/%s.json\""
+        }
+      ],
+      "hosts": [
+        "cdn.optimizely.com",
+        "config.optimizely.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "SDK key (datafile key)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 1998,
+          "excerpt": "\"https://cdn.optimizely.com/datafiles/%s.json\""
+        }
+      ],
+      "notes": "Pattern set to null (the draft had ^[A-Za-z0-9]{20,24}$ (sdkKey option)). No key rule reads this vendor's keys yet; the sdkKey is the datafile's public name (K1, inference)."
+    },
+    {
+      "name": "datafileAccessToken",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 1998,
+          "excerpt": "datafileAccessToken ? \"https://config.optimizely.com/datafiles/auth/%s.json\""
+        }
+      ],
+      "notes": "Pattern set to null (the draft had any string in datafileAccessToken). No key rule reads this vendor's keys yet; the sdkKey is the datafile's public name (K1, inference).",
+      "initOptions": [
+        {
+          "shapes": [
+            "opt-createInstance"
+          ],
+          "path": [
+            "datafileOptions",
+            "datafileAccessToken"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/shared_types.d.ts",
+              "line": 87,
+              "excerpt": "export interface DatafileOptions {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/shared_types.d.ts",
+              "line": 91,
+              "excerpt": "datafileAccessToken?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/shared_types.d.ts",
+              "line": 414,
+              "excerpt": "datafileOptions?: DatafileOptions;"
+            }
+          ],
+          "notes": "Version 5's createInstance config takes datafileOptions.datafileAccessToken; version 6 takes the token in the polling config manager, not an init this knowledge base ties."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "eventDispatcher",
+      "effect": "App-supplied dispatcher can rewrite or drop event payloads.",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "Which attributes the project defines (only those are put on events).",
+    "ODP integration and its host; the project's data region (US/EU logx host).",
+    "Optimizely Web snippet settings (all dashboard)."
+  ],
+  "dataCalls": [
+    {
+      "method": "createUserContext",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "@optimizely/optimizely-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 7343,
+          "excerpt": "if (!this.eventProcessor) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 203,
+          "excerpt": "\"No event processor is provided\","
+        }
+      ],
+      "notes": "client.createUserContext(userId, attributes) (6.x): the user id is sent with every impression and conversion, only through an event processor passed to createInstance.",
+      "versions": ">=6.0.0",
+      "activatedBy": [
+        "opt.eventProcessorFactory"
+      ]
+    },
+    {
+      "method": "createUserContext",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@optimizely/optimizely-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 7343,
+          "excerpt": "if (!this.eventProcessor) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "6.7.1",
+          "file": "dist/optimizely.browser.umd.js",
+          "line": 203,
+          "excerpt": "\"No event processor is provided\","
+        }
+      ],
+      "notes": "client.createUserContext(userId, attributes) (6.x): the attributes the project defines are sent with every impression and conversion, only through an event processor passed to createInstance.",
+      "versions": ">=6.0.0",
+      "activatedBy": [
+        "opt.eventProcessorFactory",
+        "opt.datafileAttributes"
+      ]
+    },
+    {
+      "method": "createUserContext",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "@optimizely/optimizely-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "5.4.1",
+          "file": "dist/optimizely.browser.es.js",
+          "line": 10367,
+          "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+        }
+      ],
+      "notes": "client.createUserContext(userId, attributes) (5.x): the user id is sent with every impression and conversion (the SDK creates the processor).",
+      "versions": ">=5.4.1 <6.0.0",
+      "activatedBy": [
+        "opt.eventProcessorDefault"
+      ]
+    },
+    {
+      "method": "createUserContext",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@optimizely/optimizely-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@optimizely/optimizely-sdk",
+          "version": "5.4.1",
+          "file": "dist/optimizely.browser.es.js",
+          "line": 10367,
+          "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+        }
+      ],
+      "notes": "client.createUserContext(userId, attributes) (5.x): the attributes the project defines are sent with every impression and conversion.",
+      "versions": ">=5.4.1 <6.0.0",
+      "activatedBy": [
+        "opt.eventProcessorDefault",
+        "opt.datafileAttributes"
+      ]
+    }
+  ]
+}

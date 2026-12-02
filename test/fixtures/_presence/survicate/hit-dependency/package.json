@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@survicate/survicate-web-surveys-wrapper": "1.0.0"
+  }
+}

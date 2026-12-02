@@ -1,0 +1,12 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "dependencies": {
+    "@langfuse/tracing": "6.1.1",
+    "@langfuse/openai": "6.1.1",
+    "@langfuse/otel": "6.1.1",
+    "openai": "4.104.0"
+  }
+}

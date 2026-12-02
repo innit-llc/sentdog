@@ -1,0 +1,488 @@
+{
+  "vendor": "treasure-data",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "td-js-sdk",
+      "role": "entry",
+      "latest": "4.4.3",
+      "linesChecked": [
+        "3.1.4",
+        "4.4.3"
+      ],
+      "weeklyDownloads": 2329
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "td-new",
+      "shape": "new Treasure({ database, writeKey, host?, startInSignedMode?, ... })",
+      "importFrom": [
+        "td-js-sdk",
+        "https://cdn.treasuredata.com/sdk/4.4/td.min.js"
+      ],
+      "configArgIndex": 0,
+      "notes": "README.md:104-106; loader README.md:69 '//cdn.treasuredata.com/sdk/4.4/td.min.js' (global Treasure). Machine match: new on the package's CommonJS export (module.exports = Treasure, lib/treasure.js:134 in 4.4.3, :132 in 3.1.4), read as the default import. The CDN global Treasure is not matched (a bare global class name).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "td.startInSignedMode",
+      "concern": "pii.defaults",
+      "where": "new Treasure({ startInSignedMode }) ; td.setSignedMode() / td.setAnonymousMode()",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.1.4 <=4.4.3",
+          "value": false,
+          "checkedVersions": [
+            "3.1.4",
+            "4.4.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/configurator.js",
+              "line": 54,
+              "excerpt": "startInSignedMode: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "3.1.4",
+              "file": "lib/configurator.js",
+              "line": 55,
+              "excerpt": "startInSignedMode: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/record.js",
+              "line": 295,
+              "excerpt": ": _.omit(propertiesRecord, ['td_ip', 'td_client_id', 'td_global_id'])"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.1.4 <=4.4.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Signed mode sends td_ip, td_client_id and td_global_id; anonymous mode (default) omits them.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "README.md:225 'This is the default behavior.' A stored choice (cookie or localStorage with storeConsentByLocalStorage) overrides startInSignedMode (record.js:160-166). setSignedMode() call at startup is the same concern.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "td-new",
+          "property": [
+            "startInSignedMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set startInSignedMode: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "td-js-sdk",
+            "version": "4.4.3",
+            "file": "lib/configurator.js",
+            "line": 54,
+            "excerpt": "startInSignedMode: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "td.td_url",
+      "concern": "url.capture",
+      "where": "automatic on trackPageview / trackEvent",
+      "type": "automatic",
+      "defaults": [
+        {
+          "versions": "4.4.3",
+          "value": "location.href without hash (query kept); also td_title, td_path, td_host, td_referrer, td_user_agent",
+          "checkedVersions": [
+            "4.4.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/plugins/track.js",
+              "line": 64,
+              "excerpt": ": document.location.href.split('#')[0]"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.4.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Full URL with query string.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "td.trackClicks",
+      "concern": "autocapture.attributes",
+      "where": "td.trackClicks({ element?, extendClickData?, ignoreAttribute?, tableName? })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "4.4.3",
+          "value": "off until called; when called sends tag, tree and attributes alt, class, href, id, name, role, title, type",
+          "checkedVersions": [
+            "4.4.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/plugins/clicks.js",
+              "line": 45,
+              "excerpt": "ignoreAttribute: 'td-ignore',"
+            },
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/utils/element.js",
+              "line": 80,
+              "excerpt": "tag: el.tagName.toLowerCase(), tree: htmlTreeAsString(el)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.4.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Clicked element attributes (title, href, name) are sent to the clicks table.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Whether htmlTreeAsString includes text was not read.",
+      "risky": []
+    },
+    {
+      "id": "td.host",
+      "concern": "transport.region",
+      "where": "new Treasure({ host })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "4.4.3",
+          "value": "us01.records.in.treasuredata.com",
+          "checkedVersions": [
+            "4.4.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/config.js",
+              "line": 4,
+              "excerpt": "HOST: 'us01.records.in.treasuredata.com',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.4.3"
+          }
+        },
+        {
+          "versions": "3.1.4",
+          "value": "in.treasuredata.com",
+          "checkedVersions": [
+            "3.1.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "3.1.4",
+              "file": "lib/config.js",
+              "line": 4,
+              "excerpt": "HOST: 'in.treasuredata.com',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.1.4"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Ingestion host; other regions need host set in code.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "First 4.x version with the us01 host not bisected (not a privacy default).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "td-new",
+          "property": [
+            "host"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "td.useServerSideCookie",
+      "concern": "storage.persistence",
+      "where": "new Treasure({ useServerSideCookie })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "4.4.3",
+          "value": false,
+          "checkedVersions": [
+            "4.4.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/configurator.js",
+              "line": 55,
+              "excerpt": "useServerSideCookie: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.4.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Server-set first-party cookie (ssc.<domain>); only in signed mode (plugins/servercookie.js:36).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "td-new",
+          "property": [
+            "useServerSideCookie"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "td.setSignedMode",
+      "concern": "pii.defaults",
+      "where": "td.setSignedMode()",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=3.1.4 <=4.4.3",
+          "value": "not called",
+          "checkedVersions": [
+            "3.1.4",
+            "4.4.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/record.js",
+              "line": 98,
+              "excerpt": "exports.setSignedMode = function setSignedMode () {"
+            },
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "3.1.4",
+              "file": "lib/record.js",
+              "line": 98,
+              "excerpt": "exports.setSignedMode = function setSignedMode () {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.1.4 <=4.4.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Switches to signed mode: later events carry td_ip, td_client_id and td_global_id, and the choice is stored for later visits.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read in the package tarballs; td.startInSignedMode's where names the call too.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "setSignedMode",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "td-ignore",
+      "kind": "attribute",
+      "effect": "Clicks on the element or any descendant are not tracked by trackClicks (attribute name configurable).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "td-js-sdk",
+          "version": "4.4.3",
+          "file": "lib/plugins/clicks.js",
+          "line": 45,
+          "excerpt": "ignoreAttribute: 'td-ignore',"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "us01.records.in.treasuredata.com",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "td-js-sdk",
+          "version": "4.4.3",
+          "file": "lib/config.js",
+          "line": 4,
+          "excerpt": "HOST: 'us01.records.in.treasuredata.com',"
+        }
+      ],
+      "hosts": [
+        "us01.records.in.treasuredata.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "writeKey (write-only API key)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "td-js-sdk",
+          "version": "4.4.3",
+          "file": "README.md",
+          "line": 309,
+          "excerpt": "**config.writeKey** : String (required) - write-only key"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "trackClicks extendClickData",
+      "effect": "Can change or drop click data (returning falsy skips the event).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "td-js-sdk",
+          "version": "4.4.3",
+          "file": "lib/plugins/clicks.js",
+          "line": null,
+          "excerpt": "var data = options.extendClickData(e, elementData); if (data) { instance.trackEvent(...)"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Regional hosts other than us01 (EU, Tokyo, Korea) - not read.",
+    "Database and table schemas."
+  ]
+}

@@ -1,0 +1,755 @@
+{
+  "vendor": "segment",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "@segment/analytics-next",
+      "role": "entry",
+      "latest": "1.84.4",
+      "linesChecked": [
+        "1.60.0",
+        "1.84.4"
+      ],
+      "weeklyDownloads": 2860833
+    },
+    {
+      "name": "@segment/analytics-page-tools",
+      "role": "internal",
+      "latest": "1.0.0",
+      "linesChecked": [
+        "1.0.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@segment/snippet",
+      "role": "wrapper",
+      "latest": "5.2.1",
+      "linesChecked": [
+        "5.2.1"
+      ],
+      "weeklyDownloads": 96494
+    },
+    {
+      "name": "@segment/analytics-consent-tools",
+      "role": "wrapper",
+      "latest": "2.0.3",
+      "linesChecked": [
+        "2.0.3"
+      ],
+      "weeklyDownloads": 165306
+    },
+    {
+      "name": "@segment/analytics-consent-wrapper-onetrust",
+      "role": "wrapper",
+      "latest": "1.1.3",
+      "linesChecked": [],
+      "weeklyDownloads": 90120
+    },
+    {
+      "name": "@segment/analytics-signals",
+      "role": "integration",
+      "latest": "2.4.5",
+      "linesChecked": [
+        "2.4.5"
+      ],
+      "weeklyDownloads": 18230
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "segment-load",
+      "shape": "AnalyticsBrowser.load({ writeKey, cdnURL?, cdnSettings? }, options?)",
+      "importFrom": [
+        "@segment/analytics-next"
+      ],
+      "configArgIndex": 1,
+      "notes": "Arg 0 = settings (writeKey, cdnURL), arg 1 = InitOptions (integrations, useQueryString, initialPageview, disableClientPersistence…). Also new AnalyticsBrowser() then .load(settings, options). README.md:45,65-71. Machine match: the npm call AnalyticsBrowser.load(settings, options) and the snippet's global analytics.load(writeKey, options), whose second argument is the same InitOptions (shape segment-snippet: configArgIndex 1). new AnalyticsBrowser().load(...) is not matched (a method of an instance).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "AnalyticsBrowser",
+            "load"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "analytics",
+            "load"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "segment-snippet",
+      "shape": "<script> snippet: t.src = \"https://cdn.segment.com/analytics.js/v1/\" + key + \"/analytics.min.js\"; analytics._writeKey = \"KEY\"; analytics.load(\"KEY\", options?); analytics.page();",
+      "importFrom": [
+        "https://cdn.segment.com/analytics.js/v1/<WRITE_KEY>/analytics.min.js"
+      ],
+      "configArgIndex": 1,
+      "notes": "The snippet sends a page call at load. @segment/snippet renders the same snippet (lib/index.js:60-61; page omitted only with page: false). Machine match: the needles are code in the snippet, not string contents (the matcher blanks strings, and the CDN host is a setting of @segment/snippet): analytics.invoked and SNIPPET_VERSION, both in @segment/snippet 4.0.0 dist/min.template.js:3,5, 4.15.3 :3,11 and 5.2.1 :5,13 (5.x writes the global as window[i] with var i = \"analytics\", and keeps the local name analytics). The snippet's analytics.load(writeKey, options) is a call on the local alias of the global, read as the global's (segment-load's global path).",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "SNIPPET_VERSION",
+          "analytics.invoked"
+        ]
+      }
+    },
+    {
+      "id": "segment-consent-wrapper",
+      "shape": "createWrapper({ getCategories, shouldLoadSegment, shouldLoadWrapper, shouldDisableSegment, shouldEnableIntegration, integrationCategoryMappings, registerOnConsentChanged })(analytics)",
+      "importFrom": [
+        "@segment/analytics-consent-tools"
+      ],
+      "configArgIndex": 0,
+      "notes": "Vendor wrappers such as withOneTrust(analytics) from @segment/analytics-consent-wrapper-onetrust build on it. Types: consent-tools@2.0.3 src/types/settings.ts:34-151."
+    }
+  ],
+  "options": [
+    {
+      "id": "context.page",
+      "concern": "url.capture",
+      "where": "automatic on every event (no option)",
+      "type": "automatic",
+      "defaults": [
+        {
+          "versions": ">=1.60.0 <=1.84.4",
+          "value": "{ path, referrer, search, title, url } with url = location.href without hash (query kept) or canonical URL + search",
+          "checkedVersions": [
+            "1.60.0",
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-page-tools",
+              "version": "1.0.0",
+              "file": "dist/cjs/index.js",
+              "line": 119,
+              "excerpt": "var newUrl = canonicalUrl ? createCanonicalURL(canonicalUrl, search) : removeHash(url);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-page-tools",
+              "version": "1.0.0",
+              "file": "dist/cjs/index.js",
+              "line": 130,
+              "excerpt": "return createBufferedPageContext(location.href, c && c.getAttribute(\"href\") || void 0, location.search, location.pathname, document.title, document.referrer);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.60.0",
+              "file": "src/core/page/get-page-context.ts",
+              "line": 72,
+              "excerpt": "const createCanonicalURL = (canonicalUrl: string, searchParams: string) => {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.60.0 <=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Full URL with query string, search and referrer are sent with every call; UTM params become context.campaign.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "not configurable",
+        "evidence": []
+      },
+      "notes": "Context also gets userAgent, userAgentData, locale, timezone, library (src/plugins/env-enrichment/index.ts:156-192).",
+      "risky": []
+    },
+    {
+      "id": "initialPageview",
+      "concern": "url.capture",
+      "where": "AnalyticsBrowser.load(settings, { initialPageview })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "1.84.4",
+          "value": false,
+          "checkedVersions": [
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/browser/index.ts",
+              "line": 253,
+              "excerpt": "if (options.initialPageview) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Sends a page call at load (the snippet always calls analytics.page()).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Value is undefined by default; treated as false.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "segment-load",
+          "property": [
+            "initialPageview"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "useQueryString",
+      "concern": "identity.userId",
+      "where": "AnalyticsBrowser.load(settings, { useQueryString })",
+      "type": "boolean | { aid?: RegExp, uid?: RegExp }",
+      "defaults": [
+        {
+          "versions": ">=1.60.0 <=1.84.4",
+          "value": "enabled (undefined)",
+          "checkedVersions": [
+            "1.60.0",
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 511,
+              "excerpt": "if (this.options.useQueryString === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/query-string/index.ts",
+              "line": 51,
+              "excerpt": "calls.push(analytics.identify(uid, traits))"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.60.0 <=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        true
+      ],
+      "effect": "URL params ajs_uid (+ ajs_trait_*) call identify, ajs_aid sets the anonymous id, ajs_event (+ ajs_prop_*) calls track.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Filed under identity.userId.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "segment-load",
+          "property": [
+            "useQueryString"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "disableClientPersistence",
+      "concern": "storage.persistence",
+      "where": "AnalyticsBrowser.load(settings, { disableClientPersistence })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "1.84.4",
+          "value": false,
+          "checkedVersions": [
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/browser/settings.ts",
+              "line": 218,
+              "excerpt": "disableClientPersistence?: boolean"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Default stores ajs_anonymous_id / ajs_user_id cookies and localStorage.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc comment: 'Defaults to `false`.' (settings.ts:215-217).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "segment-load",
+          "property": [
+            "disableClientPersistence"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "integrations",
+      "concern": "event.payload",
+      "where": "AnalyticsBrowser.load(settings, { integrations: { Name: false | {...}, All: false } }) and per call",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": ">=1.60.0 <=1.84.4",
+          "value": "every destination enabled in CDN settings loads",
+          "checkedVersions": [
+            "1.60.0",
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/plugins/ajs-destination/utils.ts",
+              "line": 28,
+              "excerpt": "return integrations[integrationName] === false || allDisableAndNotDefined"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/lib/merged-options.ts",
+              "line": 40,
+              "excerpt": "...optionOverrides[integration],"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.60.0 <=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset (destinations decided by the dashboard)"
+      ],
+      "effect": "false disables a destination in code; an object overrides that destination's CDN settings (code wins).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard decides which destinations load; code can only disable or override named ones",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@segment/analytics-next",
+            "version": "1.84.4",
+            "file": "src/browser/index.ts",
+            "line": 263,
+            "excerpt": "settings.cdnSettings ?? (await loadCDNSettings(settings.writeKey, cdnURL))"
+          }
+        ]
+      },
+      "notes": "Filed under event.payload."
+    },
+    {
+      "id": "integrations.Segment.io.apiHost",
+      "concern": "transport.region",
+      "where": "AnalyticsBrowser.load(settings, { integrations: { 'Segment.io': { apiHost, protocol } } })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": ">=1.60.0 <=1.84.4",
+          "value": "api.segment.io/v1 (code fallback; CDN source settings may supply another host)",
+          "checkedVersions": [
+            "1.60.0",
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/constants/index.ts",
+              "line": 1,
+              "excerpt": "export const SEGMENT_API_HOST = 'api.segment.io/v1'"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/plugins/segmentio/index.ts",
+              "line": 88,
+              "excerpt": "const apiHost = settings?.apiHost ?? SEGMENT_API_HOST"
+            },
+            {
+              "kind": "doc",
+              "url": "https://www.twilio.com/docs/segment/guides/regional-segment",
+              "quote": "Segment's Analytics.js SDK automatically uses the latest source settings, including the correct ingestion endpoint.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.60.0 <=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Ingestion host. A first-party host is a proxy (transport.proxy). 'Segment.io': false disables Segment ingestion (browser/index.ts:187-190).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "code object overrides CDN settings for Segment.io",
+        "evidence": []
+      },
+      "notes": "Region of an install without explicit apiHost is not visible from code.",
+      "risky": []
+    },
+    {
+      "id": "cdnURL",
+      "concern": "transport.proxy",
+      "where": "AnalyticsBrowser.load({ writeKey, cdnURL })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "1.84.4",
+          "value": "https://cdn.segment.com",
+          "checkedVersions": [
+            "1.84.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/browser/settings.ts",
+              "line": 170,
+              "excerpt": "* If provided, will override the default Segment CDN (https://cdn.segment.com) for this application."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.84.4"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Host for settings and destination scripts.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "segment-load",
+          "property": [
+            "cdnURL"
+          ]
+        }
+      ],
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.segment.io",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/constants/index.ts",
+          "line": 1,
+          "excerpt": "export const SEGMENT_API_HOST = 'api.segment.io/v1'"
+        }
+      ],
+      "hosts": [
+        "api.segment.io"
+      ]
+    },
+    {
+      "hostPattern": "events.eu1.segmentapis.com",
+      "region": "EU",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.twilio.com/docs/segment/guides/regional-segment",
+          "quote": "https://events.eu1.segmentapis.com/v1",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "hosts": [
+        "events.eu1.segmentapis.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "write key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/website/javascript/quickstart",
+          "quote": "the source's Write Key is public, because it runs in a user's browser",
+          "retrieved": "2026-11-25"
+        },
+        {
+          "kind": "doc",
+          "url": "https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/website/javascript/faq",
+          "quote": "Segment's library architecture requires you to expose the write key for client-side tracking to work.",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "integrations (load option or per call)",
+      "effect": "Disables named destinations for all or single events.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/plugins/ajs-destination/utils.ts",
+          "line": 21,
+          "excerpt": "export const isDisabledIntegration = ("
+        }
+      ]
+    },
+    {
+      "name": "consent wrapper createWrapper(...)",
+      "effect": "Defers loading and filters destinations by consent category.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-consent-tools",
+          "version": "2.0.3",
+          "file": "src/types/settings.ts",
+          "line": 57,
+          "excerpt": "shouldLoadSegment?:"
+        }
+      ]
+    },
+    {
+      "name": "addSourceMiddleware / addDestinationMiddleware",
+      "effect": "Can modify or drop payloads before sending.",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "Which destinations (device-mode scripts, action destinations, remotePlugins) load; they come from cdn.segment.com/v1/projects/<writeKey>/settings.",
+    "Ingestion region/endpoint unless integrations['Segment.io'].apiHost is set in code.",
+    "Consent category mappings configured in the workspace.",
+    "Edge-function-generated events when @segment/analytics-signals is installed."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 279,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 166,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.60.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 292,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:144-175 in 1.84.4)."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 279,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 166,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.60.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 292,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:144-175 in 1.84.4)."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 279,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 166,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.60.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 292,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:144-175 in 1.84.4)."
+    },
+    {
+      "method": "track",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "properties",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 241,
+          "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.84.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 22,
+          "excerpt": "export function resolveArguments(eventName: string | SegmentEvent, properties?: EventProperties | Callback, ..."
+        },
+        {
+          "kind": "tarball",
+          "package": "@segment/analytics-next",
+          "version": "1.60.0",
+          "file": "src/core/analytics/index.ts",
+          "line": 254,
+          "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "track(event, properties?, options?, callback?)."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@splitsoftware/splitio": "11.12.1",
+    "@splitsoftware/splitio-react": "2.6.3"
+  }
+}

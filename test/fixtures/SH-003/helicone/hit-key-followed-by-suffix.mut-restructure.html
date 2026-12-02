@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      // Keys per environment, each stored with a short tag after it.
+      const keys = {
+        preview: "__SYNTHETIC_KEY_helicone_2__-qa2", // expect: SH-003 code
+      };
+      function keyFor(env) {
+        return keys[env].split("-").slice(0, 6).join("-");
+      }
+    </script>
+  </body>
+</html>

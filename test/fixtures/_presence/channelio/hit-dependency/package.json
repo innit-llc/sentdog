@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@channel.io/channel-web-sdk-loader": "1.0.0"
+  }
+}

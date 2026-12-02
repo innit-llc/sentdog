@@ -1,0 +1,587 @@
+{
+  "vendor": "adobe-alloy",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@adobe/alloy",
+      "role": "entry",
+      "latest": "2.37.1",
+      "linesChecked": [
+        "2.24.0",
+        "2.37.1"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@adobe/alloy-core",
+      "role": "internal",
+      "latest": "1.4.1",
+      "linesChecked": [],
+      "weeklyDownloads": null,
+      "notes": "Not opened: latest is the lower bound of the range @adobe/alloy 2.37.1 depends on (^1.4.1); kept as the vendor's own package form."
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "alloy-npm",
+      "shape": "const alloy = createInstance({ name: 'alloy' }); alloy('configure', { datastreamId, orgId, clickCollectionEnabled, clickCollection, defaultConsent, context, onBeforeEventSend, edgeDomain })",
+      "importFrom": [
+        "@adobe/alloy"
+      ],
+      "configArgIndex": 1,
+      "notes": "@adobe/alloy@2.37.1 src/index.js:32 'export const createInstance = (options = {}) =>'. createCustomInstance (:18) builds with a component subset. 'configure' is the first argument of the instance call; the options object is argument 1. Not matched in this version: the configure command is called on the function createInstance returns, and the value a call returns is not traced as a callee."
+    },
+    {
+      "id": "alloy-base-code",
+      "shape": "!function(n,o){o.forEach(function(o){n[o]||((n.__alloyNS=n.__alloyNS||[]).push(o),...)})}(window,['alloy']); <script src=\"https://cdn1.adoberesources.net/alloy/<VERSION>/alloy.min.js\" async>; alloy('configure', {...})",
+      "importFrom": [
+        "https://cdn1.adoberesources.net/alloy/<VERSION>/alloy.min.js"
+      ],
+      "configArgIndex": 1,
+      "notes": "Doc https://experienceleague.adobe.com/en/docs/experience-platform/collection/js/install/library (retrieved 2026-11-30): 'Minified: https://cdn1.adoberesources.net/alloy/<VERSION>/alloy.min.js'. The global name can be other than 'alloy' (the array in the base code). Machine match: alloy('configure', {...}) on the global the base code defines, read as the command configure (KbVendor.commands); every argument keeps its written index, so the options are argument 1. Only the global name alloy is read (the base code can name it otherwise).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "alloy",
+            "configure"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "alloy-adobe-tags",
+      "shape": "Adobe Tags (Launch) embed: <script src=\"https://assets.adobedtm.com/.../launch-*.min.js\">",
+      "importFrom": [
+        "assets.adobedtm.com"
+      ],
+      "configArgIndex": null,
+      "notes": "unverified: when the Web SDK is deployed as a Tags extension, configure options are set in the Tags UI and are not in code."
+    }
+  ],
+  "options": [
+    {
+      "id": "alloy.clickCollectionEnabled",
+      "concern": "autocapture.text",
+      "where": "alloy('configure', { clickCollectionEnabled, clickCollection: { internalLinkEnabled, externalLinkEnabled, downloadLinkEnabled } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.24.0 <=2.37.1",
+          "value": true,
+          "checkedVersions": [
+            "2.24.0",
+            "2.37.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "dist/alloy.js",
+              "line": 11132,
+              "excerpt": "clickCollectionEnabled: boundBoolean().default(true),"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "dist/alloy.js",
+              "line": 11134,
+              "excerpt": "internalLinkEnabled: boundBoolean().default(true), externalLinkEnabled: boundBoolean().default(true), downloadLinkEnabled: boundBoolean().default(true),"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "src/components/ActivityCollector/getLinkName.js",
+              "line": 128,
+              "excerpt": "let nodeText = truncateWhiteSpace(node.innerText || node.textContent);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "src/components/ActivityCollector/getLinkName.js",
+              "line": 136,
+              "excerpt": "attributesMap.alt || attributesMap.title || attributesMap.inputValue || attributesMap.imgSrc || attributesMap.ariaLabel || attributesMap.name;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.24.0",
+              "file": "libEs6/components/ActivityCollector/configValidators.js",
+              "line": 16,
+              "excerpt": "clickCollectionEnabled: boolean().default(true),"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.24.0 <=2.37.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "absent"
+      ],
+      "effect": "Link clicks (internal, external, download) send a link name taken from the element's innerText, else alt, title, input value, img src, aria-label or name, plus the link URL.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (an Adobe Tags deployment sets it in the Tags interface, not read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Fallback to inputValue maps partly to autocapture.inputs and alt/title to autocapture.attributes. Applies to link clicks only (interact events of type web.webInteraction.linkClicks; inference from the option names).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "alloy-base-code",
+          "property": [
+            "clickCollectionEnabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set clickCollectionEnabled: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@adobe/alloy",
+            "version": "2.37.1",
+            "file": "dist/alloy.js",
+            "line": 11132,
+            "excerpt": "clickCollectionEnabled: boundBoolean().default(true),"
+          },
+          {
+            "kind": "tarball",
+            "package": "@adobe/alloy",
+            "version": "2.24.0",
+            "file": "libEs6/components/ActivityCollector/configValidators.js",
+            "line": 16,
+            "excerpt": "clickCollectionEnabled: boolean().default(true),"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alloy.defaultConsent",
+      "concern": "consent.startup",
+      "where": "alloy('configure', { defaultConsent: 'in' | 'out' | 'pending' })",
+      "type": "enum",
+      "defaults": [
+        {
+          "versions": ">=2.24.0 <=2.37.1",
+          "value": "in",
+          "checkedVersions": [
+            "2.24.0",
+            "2.37.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "dist/alloy.js",
+              "line": 7059,
+              "excerpt": "var configValidators$3 = boundObjectOf({ defaultConsent: boundEnumOf(IN, OUT, PENDING).default(IN) });"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.24.0",
+              "file": "libEs6/components/Consent/configValidators.js",
+              "line": 15,
+              "excerpt": "defaultConsent: enumOf(IN, OUT, PENDING).default(IN)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.24.0 <=2.37.1"
+          },
+          "machine": "in"
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        "in"
+      ],
+      "effect": "Events and identity calls are sent before setConsent is called.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "CN-001 'waits for consent' setting: defaultConsent 'pending' (or 'out').",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "alloy-base-code",
+          "property": [
+            "defaultConsent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": "in"
+        }
+      ],
+      "fix": {
+        "do": "set defaultConsent: 'pending'",
+        "set": "'pending'",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@adobe/alloy",
+            "version": "2.37.1",
+            "file": "dist/alloy.js",
+            "line": 7059,
+            "excerpt": "var configValidators$3 = boundObjectOf({ defaultConsent: boundEnumOf(IN, OUT, PENDING).default(IN) });"
+          },
+          {
+            "kind": "tarball",
+            "package": "@adobe/alloy",
+            "version": "2.24.0",
+            "file": "libEs6/components/Consent/configValidators.js",
+            "line": 15,
+            "excerpt": "defaultConsent: enumOf(IN, OUT, PENDING).default(IN)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alloy.context",
+      "concern": "pii.defaults",
+      "where": "alloy('configure', { context: [...] })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": "2.37.1",
+          "value": [
+            "web",
+            "device",
+            "environment",
+            "placeContext"
+          ],
+          "checkedVersions": [
+            "2.37.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "src/components/Context/index.js",
+              "line": 32,
+              "excerpt": "const defaultEnabledContexts = { web, device, environment, placeContext, };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "src/components/Context/index.js",
+              "line": 55,
+              "excerpt": "context: arrayOf(string()).default(Object.keys(defaultEnabledContexts)),"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.37.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "includes 'highEntropyUserAgentHints'"
+      ],
+      "effect": "Page URL and referrer (web), screen and device data, environment and local time/zone (placeContext) are added to every event; high-entropy client hints are opt-in.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "web context carries the full page URL (url.capture); not read field by field."
+    },
+    {
+      "id": "alloy.thirdPartyCookiesEnabled",
+      "concern": "storage.persistence",
+      "where": "alloy('configure', { thirdPartyCookiesEnabled, idMigrationEnabled })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.37.1",
+          "value": true,
+          "checkedVersions": [
+            "2.37.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "dist/alloy.js",
+              "line": 5610,
+              "excerpt": "thirdPartyCookiesEnabled: boundBoolean().default(true),"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.37.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "The SDK may set or read Adobe's third-party demdex identity cookie where the browser allows it.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level default.",
+      "risky": []
+    },
+    {
+      "id": "alloy.clickCollectionEnabled.default",
+      "concern": "autocapture.text",
+      "where": "alloy('configure', { clickCollectionEnabled, clickCollection: { internalLinkEnabled, externalLinkEnabled, downloadLinkEnabled } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.24.0 <=2.37.1",
+          "value": true,
+          "checkedVersions": [
+            "2.24.0",
+            "2.37.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "dist/alloy.js",
+              "line": 11132,
+              "excerpt": "clickCollectionEnabled: boundBoolean().default(true),"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "dist/alloy.js",
+              "line": 11134,
+              "excerpt": "internalLinkEnabled: boundBoolean().default(true), externalLinkEnabled: boundBoolean().default(true), downloadLinkEnabled: boundBoolean().default(true),"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "src/components/ActivityCollector/getLinkName.js",
+              "line": 128,
+              "excerpt": "let nodeText = truncateWhiteSpace(node.innerText || node.textContent);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.37.1",
+              "file": "src/components/ActivityCollector/getLinkName.js",
+              "line": 136,
+              "excerpt": "attributesMap.alt || attributesMap.title || attributesMap.inputValue || attributesMap.imgSrc || attributesMap.ariaLabel || attributesMap.name;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@adobe/alloy",
+              "version": "2.24.0",
+              "file": "libEs6/components/ActivityCollector/configValidators.js",
+              "line": 16,
+              "excerpt": "clickCollectionEnabled: boolean().default(true),"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.24.0 <=2.37.1"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "absent"
+      ],
+      "effect": "Link clicks (internal, external, download) send a link name taken from the element's innerText, else alt, title, input value, img src, aria-label or name, plus the link URL.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (an Adobe Tags deployment sets it in the Tags interface, not read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The default of alloy.clickCollectionEnabled read as a header item (listed): with no value written, every link click sends the link's text for every user of the SDK. A written value is the code's choice and is not listed; a written true is reported by AC-001 through alloy.clickCollectionEnabled.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "alloy-base-code",
+          "property": [
+            "clickCollectionEnabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ],
+      "listed": true
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "edge.adobedc.net (default edgeDomain); first-party CNAME when edgeDomain is set",
+      "region": "global edge network (region not determined by host)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 4107,
+          "excerpt": "const EDGE = \"edge.adobedc.net\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 4141,
+          "excerpt": "edgeDomain: boundString().domain().default(EDGE),"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "datastreamId (renamed from edgeConfigId)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 4154,
+          "excerpt": "}).renamed(\"edgeConfigId\", boundString().unique(), \"datastreamId\");"
+        }
+      ]
+    },
+    {
+      "name": "orgId",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 4143,
+          "excerpt": "orgId: boundString().unique().required(),"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "onBeforeEventSend",
+      "effect": "callback receives the event (xdm, data) before send; can edit or return false",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 4144,
+          "excerpt": "onBeforeEventSend: boundCallback().default(noop),"
+        }
+      ]
+    },
+    {
+      "name": "clickCollection.filterClickDetails",
+      "effect": "callback over link-click details; can alter or abort",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 11585,
+          "excerpt": "const { filterClickDetails: propertyFilter } = clickCollection;"
+        }
+      ]
+    },
+    {
+      "name": "onBeforeLinkClickSend (deprecated)",
+      "effect": "older link-click callback",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@adobe/alloy",
+          "version": "2.37.1",
+          "file": "dist/alloy.js",
+          "line": 11150,
+          "excerpt": "'The field \"onBeforeLinkClickSend\" has been deprecated. Use \"clickCollection.filterClickDetails\" instead.',"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Datastream settings (which Adobe services receive the data, IP obfuscation, data prep) in the Adobe UI.",
+    "Options set in the Adobe Tags Web SDK extension UI."
+  ],
+  "commands": [
+    {
+      "global": [
+        "alloy"
+      ],
+      "args": [
+        "configure"
+      ]
+    }
+  ]
+}

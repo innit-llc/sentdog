@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import flags from "flagsmith";
+      flags.init({ environmentID: "fixtureEnv01" });
+      flags.setTrait("fullName", member.fullName); // expect: ID-002 code
+    </script>
+  </body>
+</html>

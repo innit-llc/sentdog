@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><script>
+var _paq = window._paq = window._paq || [];
+function identify(person) {
+  _paq.push(["setUserId", person.email]); // expect: ID-001 code
+}
+_paq.push(["trackPageView"]);
+_paq.push(["setTrackerUrl", "https://stats.example.com/matomo.php"]);
+_paq.push(["setSiteId", "4"]);
+identify(window.currentUser);
+</script>
+<script async src="https://stats.example.com/matomo.js"></script></head><body></body></html>

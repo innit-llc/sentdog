@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body class="sentry-unmask"> <!-- expect: SR-004 sdk-default -->
+    <script type="module">
+      import { init, Replay } from "@sentry/browser";
+      const replay = new Replay({ maskAllText: true });
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.1, integrations: [replay] });
+    </script>
+  </body>
+</html>

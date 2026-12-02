@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      (function (doc, tag, portal) {
+        var el = doc.createElement(tag);
+        el.async = true;
+        el.setAttribute("src", "//js.hs-scripts.com/" + portal + ".js"); // expect-init: hubspot hubspot-script
+        doc.head.appendChild(el);
+      })(document, "script", "2718281");
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,526 @@
+{
+  "vendor": "split",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@splitsoftware/splitio",
+      "role": "entry",
+      "latest": "11.12.1",
+      "linesChecked": [
+        "11.12.1 (via commons 3.3.0)"
+      ],
+      "weeklyDownloads": 536414
+    },
+    {
+      "name": "@splitsoftware/splitio-commons",
+      "role": "internal",
+      "latest": "3.3.0",
+      "linesChecked": [
+        "1.17.1",
+        "3.3.0"
+      ],
+      "weeklyDownloads": 674255
+    },
+    {
+      "name": "@splitsoftware/splitio-react",
+      "role": "wrapper",
+      "latest": "2.6.3",
+      "linesChecked": [],
+      "weeklyDownloads": 133954
+    },
+    {
+      "name": "@splitsoftware/splitio-browserjs",
+      "role": "entry",
+      "latest": "1.7.1",
+      "linesChecked": [
+        "1.0.0",
+        "1.7.1"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "split-factory",
+      "shape": "SplitFactory({ core: { authorizationKey, key, trafficType }, userConsent, sync: { impressionsMode }, urls, storage })",
+      "importFrom": [
+        "@splitsoftware/splitio",
+        "@splitsoftware/splitio-browserjs"
+      ],
+      "configArgIndex": 0,
+      "configProp": "core",
+      "keyProp": "core.authorizationKey",
+      "notes": "core.key is the user key on client-side factories (identity.userId); server-side factories pass the key to getTreatment(key, flag, attributes). @splitsoftware/splitio-browserjs was not checked on npm in this session.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "SplitFactory"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "split-react",
+      "shape": "<SplitFactoryProvider config={{ core: { authorizationKey, key } }}>",
+      "importFrom": [
+        "@splitsoftware/splitio-react"
+      ],
+      "configArgIndex": 0,
+      "configProp": "config",
+      "notes": "unverified: wrapper tarball not opened.",
+      "match": {
+        "kind": "jsx",
+        "exportNames": [
+          "SplitFactoryProvider"
+        ],
+        "configProp": "config",
+        "keyProp": null
+      }
+    },
+    {
+      "id": "split-track",
+      "shape": "client.track([key, trafficType,] eventType, value, properties)",
+      "importFrom": [
+        "@splitsoftware/splitio"
+      ],
+      "configArgIndex": null,
+      "notes": "commons 3.3.0 cjs/sdkClient/trackMethod.js:25 validates properties; properties go to events.split.io (event.payload)."
+    }
+  ],
+  "options": [
+    {
+      "id": "split.userConsent",
+      "concern": "consent.startup",
+      "where": "SplitFactory({ userConsent: 'GRANTED' | 'DECLINED' | 'UNKNOWN' }); factory.UserConsent.setStatus(bool)",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "@splitsoftware/splitio >=10.18.0 <=11.12.1 (its browser build)",
+          "value": "GRANTED",
+          "checkedVersions": [
+            "10.18.0",
+            "11.0.0",
+            "11.12.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio",
+              "version": "11.12.1",
+              "file": "cjs/settings/defaults/browser.js",
+              "line": 18,
+              "excerpt": "userConsent: constants_1.CONSENT_GRANTED,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio",
+              "version": "10.18.0",
+              "file": "lib/settings/defaults/browser.js",
+              "line": 18,
+              "excerpt": "userConsent: constants_1.CONSENT_GRANTED,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio",
+              "version": "11.12.1",
+              "file": "cjs/settings/browser.js",
+              "line": 16,
+              "excerpt": "consent: consent_1.validateConsent,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-commons",
+              "version": "2.13.1",
+              "file": "cjs/consent/index.js",
+              "line": 8,
+              "excerpt": "return !userConsent || userConsent === constants_1.CONSENT_GRANTED;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=10.18.0 <=11.12.1",
+            "packages": [
+              "@splitsoftware/splitio"
+            ]
+          },
+          "machine": "GRANTED"
+        },
+        {
+          "versions": "@splitsoftware/splitio-browserjs >=1.0.0 <=1.7.1",
+          "value": "GRANTED",
+          "checkedVersions": [
+            "1.0.0",
+            "1.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-browserjs",
+              "version": "1.7.1",
+              "file": "cjs/settings/defaults.js",
+              "line": 34,
+              "excerpt": "userConsent: constants_1.CONSENT_GRANTED,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-browserjs",
+              "version": "1.0.0",
+              "file": "cjs/settings/defaults.js",
+              "line": 34,
+              "excerpt": "userConsent: constants_1.CONSENT_GRANTED,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-browserjs",
+              "version": "1.7.1",
+              "file": "cjs/settings/index.js",
+              "line": 18,
+              "excerpt": "consent: consent_1.validateConsent,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-commons",
+              "version": "2.13.1",
+              "file": "cjs/consent/index.js",
+              "line": 8,
+              "excerpt": "return !userConsent || userConsent === constants_1.CONSENT_GRANTED;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.7.1",
+            "packages": [
+              "@splitsoftware/splitio-browserjs"
+            ]
+          },
+          "machine": "GRANTED"
+        }
+      ],
+      "riskyValues": [
+        "GRANTED",
+        "unset"
+      ],
+      "effect": "Impressions and track() events are sent from start; UNKNOWN queues them until consent, DECLINED drops them.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "CN-001 can treat userConsent: 'UNKNOWN' or 'DECLINED' at init as a consent wait. Not checked in commons 1.17.1. The rows are written in the entry packages' own numbers, read in their tarballs. No released entry package uses commons 3.3.0: @splitsoftware/splitio 11.12.1 depends on commons 2.13.1, 10.18.0 (its first version on commons) on 1.3.0, splitio-browserjs 1.7.1 on 2.12.1. Absent before: @splitsoftware/splitio 10.15.0 and 10.17.3, splitio-browserjs 0.3.0 and commons 1.0.0-1.2.0 have no userConsent. The Node build resets the setting (10.18.0 lib/settings/node.js:16); the rows are its browser build's.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "split-factory",
+          "property": [
+            "userConsent"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "split-react",
+          "property": [
+            "userConsent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": "GRANTED"
+        },
+        {
+          "op": "equals",
+          "value": "granted"
+        }
+      ],
+      "fix": {
+        "do": "set userConsent: 'UNKNOWN' and call factory.UserConsent.setStatus(true) once the user agrees",
+        "set": "'UNKNOWN'",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@splitsoftware/splitio-commons",
+            "version": "2.13.1",
+            "file": "cjs/consent/index.js",
+            "line": 8,
+            "excerpt": "return !userConsent || userConsent === constants_1.CONSENT_GRANTED;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@splitsoftware/splitio-commons",
+            "version": "2.13.1",
+            "file": "cjs/consent/sdkUserConsent.js",
+            "line": 22,
+            "excerpt": "setStatus: function (consent) {"
+          }
+        ]
+      }
+    },
+    {
+      "id": "split.impressionsMode",
+      "concern": "identity.userId",
+      "where": "SplitFactory({ sync: { impressionsMode: 'OPTIMIZED' | 'DEBUG' | 'NONE' } })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "commons 1.17.1, 3.3.0",
+          "value": "OPTIMIZED",
+          "checkedVersions": [
+            "1.17.1",
+            "3.3.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-commons",
+              "version": "3.3.0",
+              "file": "cjs/utils/settingsValidation/index.js",
+              "line": 76,
+              "excerpt": "impressionsMode: constants_1.OPTIMIZED,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-commons",
+              "version": "1.17.1",
+              "file": "cjs/utils/settingsValidation/index.js",
+              "line": 75,
+              "excerpt": "impressionsMode: constants_1.OPTIMIZED,"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "OPTIMIZED",
+        "DEBUG"
+      ],
+      "effect": "Impressions carry the user key (k), treatment, time, label and bucketing key; attributes are not in impressions. NONE sends only counts.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@splitsoftware/splitio-commons",
+            "version": "3.3.0",
+            "file": "cjs/sync/submitters/impressionsSubmitter.js",
+            "line": 18,
+            "excerpt": "k: entry.keyName,"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ID-001 reads core.key / the key argument."
+    },
+    {
+      "id": "split.keyInUrl",
+      "concern": "identity.userId",
+      "where": "client-side factory, core.key",
+      "type": "behaviour",
+      "defaults": [
+        {
+          "versions": "commons 3.3.0",
+          "value": "the user key is put in the path of GET /memberships/<key>",
+          "checkedVersions": [
+            "3.3.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-commons",
+              "version": "3.3.0",
+              "file": "cjs/services/splitApi.js",
+              "line": 65,
+              "excerpt": "var url = \"\".concat(urls.sdk, \"/memberships/\").concat(encodeURIComponent(userMatchingKey))"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email-named key"
+      ],
+      "effect": "An email used as key appears in request URLs to sdk.split.io.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "split.urls",
+      "concern": "transport.region",
+      "where": "SplitFactory({ urls: { sdk, events, auth, streaming, telemetry } })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "commons 1.17.1, 3.3.0",
+          "value": "https://sdk.split.io/api, https://events.split.io/api, https://auth.split.io/api, https://streaming.split.io, https://telemetry.split.io/api",
+          "checkedVersions": [
+            "1.17.1",
+            "3.3.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splitsoftware/splitio-commons",
+              "version": "3.3.0",
+              "file": "cjs/utils/settingsValidation/index.js",
+              "line": 51,
+              "excerpt": "events: 'https://events.split.io/api',"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "*.split.io",
+      "region": "unknown",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@splitsoftware/splitio-commons",
+          "version": "3.3.0",
+          "file": "cjs/utils/settingsValidation/index.js",
+          "line": 49,
+          "excerpt": "sdk: 'https://sdk.split.io/api',"
+        }
+      ],
+      "hosts": [
+        "*.split.io"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "SDK API key (client-side or server-side type)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "Pattern set to null (the draft had core.authorizationKey string). Prose, not a pattern; no key rule reads this vendor's keys yet."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "impressionListener",
+      "effect": "App callback receiving impressions; does not filter what is sent (inference).",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "Whether the API key is a client-side or server-side key type (same string form; set when created in the console).",
+    "Data region of the account; integrations forwarding impressions."
+  ],
+  "dataCalls": [
+    {
+      "method": "SplitFactory",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "core",
+        "key"
+      ],
+      "packages": [
+        "@splitsoftware/splitio",
+        "@splitsoftware/splitio-browserjs"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@splitsoftware/splitio-commons",
+          "version": "2.13.1",
+          "file": "cjs/services/splitApi.js",
+          "line": 63,
+          "excerpt": "var url = \"\".concat(urls.sdk, \"/memberships/\").concat(encodeURIComponent(userMatchingKey)).concat(till ? '?till=' + till : '');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@splitsoftware/splitio-commons",
+          "version": "1.3.0",
+          "file": "cjs/services/splitApi.js",
+          "line": 54,
+          "excerpt": "var url = urls.sdk + \"/mySegments/\" + encodeURIComponent(userMatchingKey);"
+        }
+      ],
+      "notes": "SplitFactory({ core: { authorizationKey, key } }) in the browser: the key is put in the path of every membership request (commons 2.13.1 /memberships/<key>, 1.3.0 /mySegments/<key>) and on every impression."
+    },
+    {
+      "method": "SplitFactoryProvider",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "config",
+        "core",
+        "key"
+      ],
+      "packages": [
+        "@splitsoftware/splitio-react"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@splitsoftware/splitio-react",
+          "version": "2.6.3",
+          "file": "cjs/SplitFactoryProvider.js",
+          "line": 36,
+          "excerpt": "(0, client_1.SplitFactory)(config, function (modules) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@splitsoftware/splitio-commons",
+          "version": "2.13.1",
+          "file": "cjs/services/splitApi.js",
+          "line": 63,
+          "excerpt": "var url = \"\".concat(urls.sdk, \"/memberships/\").concat(encodeURIComponent(userMatchingKey)).concat(till ? '?till=' + till : '');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@splitsoftware/splitio-commons",
+          "version": "1.3.0",
+          "file": "cjs/services/splitApi.js",
+          "line": 54,
+          "excerpt": "var url = urls.sdk + \"/mySegments/\" + encodeURIComponent(userMatchingKey);"
+        }
+      ],
+      "notes": "<SplitFactoryProvider config={{ core: { key } }}> (2.6.3): builds SplitFactory(config); a JSX element is read as a call with its props as argument 0. Only 2.6.3 was opened."
+    }
+  ]
+}

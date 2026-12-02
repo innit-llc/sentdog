@@ -1,0 +1,1 @@
+import "@traceloop/instrumentation-anthropic";

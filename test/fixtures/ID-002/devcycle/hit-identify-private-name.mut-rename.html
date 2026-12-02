@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeDevCycle } from "@devcycle/js-client-sdk";
+      const flags = initializeDevCycle("dvc_client_0a1b2c3d", { isAnonymous: true });
+      flags.identifyUser({ user_id: member.id, privateCustomData: { name: member.fullName } }); // expect: ID-002 code
+    </script>
+  </body>
+</html>

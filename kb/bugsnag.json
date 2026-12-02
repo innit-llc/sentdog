@@ -1,0 +1,1320 @@
+{
+  "checked": "2026-11-30",
+  "vendor": "bugsnag",
+  "packages": [
+    {
+      "name": "@bugsnag/js",
+      "role": "wrapper",
+      "latest": "9.1.0",
+      "linesChecked": [],
+      "weeklyDownloads": 1456692
+    },
+    {
+      "name": "@bugsnag/browser",
+      "role": "entry",
+      "latest": "9.1.0",
+      "linesChecked": [
+        "7.25.0",
+        "8.10.0",
+        "9.1.0"
+      ],
+      "weeklyDownloads": 1481654
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "bugsnag-start",
+      "shape": "Bugsnag.start({ apiKey, ... }) | Bugsnag.start('API_KEY')",
+      "importFrom": [
+        "@bugsnag/js",
+        "@bugsnag/browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "Doc (docs.bugsnag.com/platforms/javascript/): \"Bugsnag.start({ apiKey: 'YOUR_API_KEY', otherOptions: value })\". A string argument is the apiKey only. @bugsnag/browser 9.1.0 dist/bugsnag.js:2576 _proto.start; :3797 var Bugsnag = {...}.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "start"
+          ],
+          [
+            "Bugsnag",
+            "start"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "Bugsnag",
+            "start"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "bugsnag-createclient",
+      "shape": "Bugsnag.createClient({ ... })",
+      "importFrom": [
+        "@bugsnag/js",
+        "@bugsnag/browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "@bugsnag/browser 9.1.0 dist/bugsnag.js:3799.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "createClient"
+          ],
+          [
+            "Bugsnag",
+            "createClient"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "Bugsnag",
+            "createClient"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "bugsnag-cdn",
+      "shape": "Bugsnag.start({ ... }) after <script src=\"//d2wy8f7a9ursnm.cloudfront.net/v9/bugsnag.min.js\">",
+      "importFrom": [
+        "https://d2wy8f7a9ursnm.cloudfront.net/v<major>/bugsnag.min.js"
+      ],
+      "configArgIndex": 0,
+      "notes": "Doc quote: \"<script src=\"//d2wy8f7a9ursnm.cloudfront.net/v9/bugsnag.min.js\"></script>\". The UMD bundle sets the global g.Bugsnag (9.1.0 dist/bugsnag.js:1)."
+    },
+    {
+      "id": "bugsnag-setuser",
+      "shape": "Bugsnag.setUser(id, email, name)",
+      "importFrom": [
+        "@bugsnag/js",
+        "@bugsnag/browser"
+      ],
+      "configArgIndex": null,
+      "notes": "Positional; the second argument is the email (9.1.0 dist/bugsnag.js:1882 \"_proto.setUser = function setUser(id, email, name)\"). The config key user: { id, email, name } is the same data (schema at :444). Reader for ID-001/ID-002 must read positional arguments."
+    }
+  ],
+  "options": [
+    {
+      "id": "bugsnag.collectUserIp",
+      "concern": "pii.ip",
+      "where": "Bugsnag.start({ collectUserIp })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=7.25.0 <=9.1.0",
+          "value": true,
+          "checkedVersions": [
+            "7.25.0",
+            "8.10.0",
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3515,
+              "excerpt": "collectUserIp: { defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.10.0",
+              "file": "dist/bugsnag.js",
+              "line": 2580,
+              "excerpt": "collectUserIp: { defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 2348,
+              "excerpt": "collectUserIp: { defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.bugsnag.com/platforms/javascript/configuration-options/",
+              "quote": "By default the IP address of the user whose browser reported an error will be collected and displayed in the request tab.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "Versions before 7.25.0 not opened.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.25.0 <=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "When false, an onError callback sets request.clientIp = '[REDACTED]' and user.id = '[REDACTED]' unless set (9.1.0 dist/bugsnag.js:3497-3510); otherwise the IP is taken from the request by the server.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "not checked; the docs page quoted names no dashboard IP switch",
+        "evidence": []
+      },
+      "notes": "Doc: \"If you want to prevent IPs from being stored, set this option to false.\"",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "bugsnag.generateAnonymousId",
+      "concern": "storage.persistence",
+      "where": "Bugsnag.start({ generateAnonymousId })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=7.25.0 <=9.1.0",
+          "value": true,
+          "checkedVersions": [
+            "7.25.0",
+            "8.10.0",
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 2404,
+              "excerpt": "generateAnonymousId: { ... defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.10.0",
+              "file": "dist/bugsnag.js",
+              "line": 2470,
+              "excerpt": "generateAnonymousId: { ... defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 2238,
+              "excerpt": "generateAnonymousId: { ... defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.bugsnag.com/platforms/javascript/configuration-options/",
+              "quote": "An anonymous ID is generated and persisted in local storage so that the user stability score can be calculated.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.25.0 <=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "device.id is read or created in localStorage key 'bugsnag-anonymous-id' (9.1.0 dist/bugsnag.js:2341, 2381-2382); when collectUserIp is false the device id also becomes the default user id (:2386-2395).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "bugsnag-start",
+          "property": [
+            "generateAnonymousId"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "bugsnag.enabledBreadcrumbTypes.user",
+      "concern": "autocapture.text",
+      "where": "Bugsnag.start({ enabledBreadcrumbTypes }) — 'user' in the list",
+      "type": "array of breadcrumb types or null",
+      "defaults": [
+        {
+          "versions": ">=7.25.0 <=9.1.0",
+          "value": [
+            "navigation",
+            "request",
+            "process",
+            "log",
+            "user",
+            "state",
+            "error",
+            "manual"
+          ],
+          "checkedVersions": [
+            "7.25.0",
+            "8.0.0",
+            "8.10.0",
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 260,
+              "excerpt": "var _$breadcrumbTypes_18 = ['navigation', 'request', 'process', 'log', 'user', 'state', 'error', 'manual'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 424,
+              "excerpt": "defaultValue: function () { return _$breadcrumbTypes_18; },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3172,
+              "excerpt": "targetText = getNodeText(event.target);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3189,
+              "excerpt": "var text = el.textContent || el.innerText || '';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 2,
+              "excerpt": "var _$breadcrumbTypes_8 = ['navigation', 'request', 'process', 'log', 'user', 'state', 'error', 'manual'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 234,
+              "excerpt": "return _$breadcrumbTypes_8;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 1817,
+              "excerpt": "return types === null || _$includes_13(types, type);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 2636,
+              "excerpt": "if (!client._isBreadcrumbTypeEnabled('user')) return;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 2640,
+              "excerpt": "targetText = getNodeText(event.target);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.0.0",
+              "file": "dist/bugsnag.js",
+              "line": 2,
+              "excerpt": "var _$breadcrumbTypes_8 = ['navigation', 'request', 'process', 'log', 'user', 'state', 'error', 'manual'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.0.0",
+              "file": "dist/bugsnag.js",
+              "line": 242,
+              "excerpt": "return _$breadcrumbTypes_8;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.0.0",
+              "file": "dist/bugsnag.js",
+              "line": 1824,
+              "excerpt": "return types === null || _$includes_13(types, type);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.0.0",
+              "file": "dist/bugsnag.js",
+              "line": 2659,
+              "excerpt": "if (!client._isBreadcrumbTypeEnabled('user')) return;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.10.0",
+              "file": "dist/bugsnag.js",
+              "line": 2,
+              "excerpt": "var _$breadcrumbTypes_13 = ['navigation', 'request', 'process', 'log', 'user', 'state', 'error', 'manual'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.10.0",
+              "file": "dist/bugsnag.js",
+              "line": 242,
+              "excerpt": "return _$breadcrumbTypes_13;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.10.0",
+              "file": "dist/bugsnag.js",
+              "line": 1950,
+              "excerpt": "return types === null || _$includes_18(types, type);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "8.10.0",
+              "file": "dist/bugsnag.js",
+              "line": 2873,
+              "excerpt": "if (!client._isBreadcrumbTypeEnabled('user')) return;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 1982,
+              "excerpt": "return types === null || _$includes_23(types, type);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3168,
+              "excerpt": "if (!client._isBreadcrumbTypeEnabled('user')) return;"
+            }
+          ],
+          "notes": "The click plugin with targetText is also in 7.25.0 (dist/bugsnag.js:2640) and 8.10.0 (:2877); the default list itself was read in 9.1.0 only.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.25.0 <=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "omitted",
+        "null",
+        "any array containing 'user'"
+      ],
+      "effect": "Every click leaves a 'UI click' breadcrumb { targetText, targetSelector } sent with the next error; targetText is the element's textContent/innerText (value for submit/button), trimmed, cut to 135 chars + '(...)' above 140 (9.1.0 dist/bugsnag.js:3170-3200).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc: \"Automatically captured breadcrumbs can be disabled by providing an empty array in enabledBreadcrumbTypes.\"",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "bugsnag-start",
+          "property": [
+            "enabledBreadcrumbTypes"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "bugsnag-createclient",
+          "property": [
+            "enabledBreadcrumbTypes"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "includes",
+          "values": [
+            "user"
+          ]
+        },
+        {
+          "op": "equals",
+          "value": null
+        }
+      ],
+      "fix": {
+        "do": "remove 'user' from enabledBreadcrumbTypes",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@bugsnag/browser",
+            "version": "9.1.0",
+            "file": "dist/bugsnag.js",
+            "line": 3168,
+            "excerpt": "if (!client._isBreadcrumbTypeEnabled('user')) return;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@bugsnag/browser",
+            "version": "7.25.0",
+            "file": "dist/bugsnag.js",
+            "line": 2636,
+            "excerpt": "if (!client._isBreadcrumbTypeEnabled('user')) return;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bugsnag.enabledBreadcrumbTypes.log",
+      "concern": "event.payload",
+      "where": "Bugsnag.start({ enabledBreadcrumbTypes }) — 'log' in the list",
+      "type": "array of breadcrumb types or null",
+      "defaults": [
+        {
+          "versions": "9.1.0",
+          "value": "included",
+          "checkedVersions": [
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 2503,
+              "excerpt": "var isDev = /^(local-)?dev(elopment)?$/.test(client._config.releaseStage);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 2511,
+              "excerpt": "client.leaveBreadcrumb('Console output', ..."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "omitted",
+        "any array containing 'log'"
+      ],
+      "effect": "console.* arguments become 'Console output' breadcrumbs sent with errors, except when releaseStage matches /^(local-)?dev(elopment)?$/.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Fits ER-005 (console forwarded) as a note."
+    },
+    {
+      "id": "bugsnag.redactedKeys",
+      "concern": "event.payload",
+      "where": "Bugsnag.start({ redactedKeys })",
+      "type": "array of strings | regexes",
+      "defaults": [
+        {
+          "versions": ">=7.25.0 <=9.1.0",
+          "value": [
+            "password"
+          ],
+          "checkedVersions": [
+            "7.25.0",
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 477,
+              "excerpt": "return ['password'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 286,
+              "excerpt": "return ['password'];"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.bugsnag.com/platforms/javascript/configuration-options/",
+              "quote": "By default, any key that contains “password” will be redacted.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 477,
+              "excerpt": "return ['password'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 286,
+              "excerpt": "return ['password'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 894,
+              "excerpt": "if (typeof patterns[i] === 'string' && patterns[i].toLowerCase() === key.toLowerCase()) return true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 895,
+              "excerpt": "if (patterns[i] && typeof patterns[i].test === 'function' && patterns[i].test(key)) return true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3549,
+              "excerpt": "var EVENT_REDACTION_PATHS = ['events.[].metaData', 'events.[].breadcrumbs.[].metaData', 'events.[].request', 'events.[].response'];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "7.25.0",
+              "file": "dist/bugsnag.js",
+              "line": 1912,
+              "excerpt": "var EVENT_REDACTION_PATHS = ['events.[].metaData', 'events.[].breadcrumbs.[].metaData', 'events.[].request'];"
+            }
+          ],
+          "notes": "A list written in code replaces ['password'] (the config default, not merged); a name matches a string element exactly, ignoring case, or a regular expression element's test (bugsnag.js:894-895 in 9.1.0); only keys under metaData, breadcrumbs' metaData and request (and response from 8.x/9.x; 7.25.0 lists three paths, :1912) are redacted. The event fields read by the data calls are metaData and breadcrumbs.metaData.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.25.0 <=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "an array that does not contain 'password' (replaces the default)"
+      ],
+      "effect": "Keys matching the list are removed from metadata before sending (9.1.0 dist/bugsnag.js:864-960).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default covers only password; tokens, secrets, emails in metadata are sent. Presence of a custom list is a scrubbing signal (scrubbing.hook).",
+      "redacts": {
+        "eventFields": [
+          "metaData",
+          "breadcrumbs.metaData"
+        ],
+        "defaultKeys": [
+          "password"
+        ],
+        "versions": ">=7.25.0 <=9.1.0"
+      },
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "bugsnag-start",
+          "property": [
+            "redactedKeys"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "bugsnag-createclient",
+          "property": [
+            "redactedKeys"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "bugsnag.trackInlineScripts",
+      "concern": "event.payload",
+      "where": "Bugsnag.start({ trackInlineScripts })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "9.1.0",
+          "value": true,
+          "checkedVersions": [
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3411,
+              "excerpt": "trackInlineScripts: { ... defaultValue: function () { return true; },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3309,
+              "excerpt": "event.addMetadata('script', 'content', content.length <= MAX_SCRIPT_LENGTH ? content : content.substr(0, MAX_SCRIPT_LENGTH));"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 3228,
+              "excerpt": "var MAX_SCRIPT_LENGTH = 500000;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Errors thrown from inline <script> blocks carry metadata script.content = the inline script text, up to 500,000 characters. inference: server-rendered inline scripts can hold user data.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc: \"Errors will still be reported from inline scripts, but they will not include any surrounding code.\" (when false).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "bugsnag.autoTrackSessions",
+      "concern": "consent.startup",
+      "where": "Bugsnag.start({ autoTrackSessions })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "9.1.0",
+          "value": true,
+          "checkedVersions": [
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 387,
+              "excerpt": "autoTrackSessions: { defaultValue: function (val) { return true; },"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.bugsnag.com/platforms/javascript/configuration-options/",
+              "quote": "By default, session information from your application will be automatically captured.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=9.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "A session is sent at start without any call.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "bugsnag.endpoints",
+      "concern": "transport.region",
+      "where": "Bugsnag.start({ endpoints: { notify, sessions } })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "9.1.0",
+          "value": {
+            "notify": "https://notify.bugsnag.com",
+            "sessions": "https://sessions.bugsnag.com"
+          },
+          "checkedVersions": [
+            "7.25.0",
+            "8.10.0",
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 361,
+              "excerpt": "notify: 'https://notify.bugsnag.com', sessions: 'https://sessions.bugsnag.com'"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=9.1.0"
+          }
+        },
+        {
+          "versions": ">=8.10.0 <=9.1.0 (apiKey starting 00000)",
+          "value": {
+            "notify": "https://notify.bugsnag.smartbear.com",
+            "sessions": "https://sessions.bugsnag.smartbear.com"
+          },
+          "checkedVersions": [
+            "8.10.0",
+            "9.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 1853,
+              "excerpt": "if (opts.endpoints === undefined && config.apiKey.indexOf(SECONDARY_ENDPOINT_API_KEY_PREFIX) === 0) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@bugsnag/browser",
+              "version": "9.1.0",
+              "file": "dist/bugsnag.js",
+              "line": 1693,
+              "excerpt": "var SECONDARY_ENDPOINT_API_KEY_PREFIX = '00000';"
+            }
+          ],
+          "notes": "7.25.0 has no secondary endpoint (0 matches for SECONDARY_ENDPOINT/smartbear); 8.10.0 has it (dist/bugsnag.js:1662). First 8.x version not bisected."
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Destination of events and sessions; a custom endpoints object points at an on-premise or proxy host.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also transport.proxy when the host is first-party.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "bugsnag-start",
+          "property": [
+            "endpoints"
+          ]
+        }
+      ],
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "notify.bugsnag.com",
+      "region": "unverified (hosted default)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 361,
+          "excerpt": "notify: 'https://notify.bugsnag.com'"
+        }
+      ],
+      "hosts": [
+        "notify.bugsnag.com"
+      ]
+    },
+    {
+      "hostPattern": "sessions.bugsnag.com",
+      "region": "unverified (hosted default)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 362,
+          "excerpt": "sessions: 'https://sessions.bugsnag.com'"
+        }
+      ],
+      "hosts": [
+        "sessions.bugsnag.com"
+      ]
+    },
+    {
+      "hostPattern": "notify.bugsnag.smartbear.com",
+      "region": "unverified (used for apiKey prefix 00000)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1694,
+          "excerpt": "var SECONDARY_NOTIFY_ENDPOINT = 'https://notify.bugsnag.smartbear.com';"
+        }
+      ],
+      "hosts": [
+        "notify.bugsnag.smartbear.com"
+      ]
+    },
+    {
+      "hostPattern": "sessions.bugsnag.smartbear.com",
+      "region": "unverified (used for apiKey prefix 00000)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1695,
+          "excerpt": "var SECONDARY_SESSIONS_ENDPOINT = 'https://sessions.bugsnag.smartbear.com';"
+        }
+      ],
+      "hosts": [
+        "sessions.bugsnag.smartbear.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "apiKey",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1851,
+          "excerpt": "if (!/^[0-9a-f]{32}$/i.test(config.apiKey)) errors.apiKey = 'should be a string of 32 hexadecimal characters';"
+        }
+      ],
+      "notes": "publicByDesign not stated on the docs pages read (unverified). inference: it is sent from every browser, so it is visible to users."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "onError",
+      "effect": "Callback to modify or discard events before sending.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.bugsnag.com/platforms/javascript/configuration-options/",
+          "quote": "Add callbacks to modify or discard error events before they are sent.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "onBreadcrumb",
+      "effect": "Callback to modify or discard breadcrumbs.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.bugsnag.com/platforms/javascript/configuration-options/",
+          "quote": "Add callbacks to modify or discard breadcrumbs before they are recorded.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "redactedKeys",
+      "effect": "Key list redacted from metadata.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 864,
+          "excerpt": "var redactedKeys = opts && opts.redactedKeys ? opts.redactedKeys : [];"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Dashboard-side IP or data-retention settings (not checked).",
+    "Which data centre a 00000-prefixed API key belongs to."
+  ],
+  "dataCalls": [
+    {
+      "method": "start",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "user",
+        "id"
+      ],
+      "notes": "The config key user: { id, email, name } sets the user every event carries.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 444,
+          "excerpt": "user: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 253,
+          "excerpt": "user: {"
+        }
+      ]
+    },
+    {
+      "method": "start",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 444,
+          "excerpt": "user: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 253,
+          "excerpt": "user: {"
+        }
+      ]
+    },
+    {
+      "method": "start",
+      "carries": "event-data",
+      "argIndex": 0,
+      "property": [
+        "metadata"
+      ],
+      "eventField": "metaData",
+      "notes": "The config key metadata is added to every event's metaData.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 455,
+          "excerpt": "metadata: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 264,
+          "excerpt": "metadata: {"
+        }
+      ]
+    },
+    {
+      "method": "createClient",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "user",
+        "id"
+      ],
+      "notes": "The config key user: { id, email, name } sets the user every event carries.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 444,
+          "excerpt": "user: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 253,
+          "excerpt": "user: {"
+        }
+      ]
+    },
+    {
+      "method": "createClient",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 444,
+          "excerpt": "user: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 253,
+          "excerpt": "user: {"
+        }
+      ]
+    },
+    {
+      "method": "createClient",
+      "carries": "event-data",
+      "argIndex": 0,
+      "property": [
+        "metadata"
+      ],
+      "eventField": "metaData",
+      "notes": "The config key metadata is added to every event's metaData.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 455,
+          "excerpt": "metadata: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 264,
+          "excerpt": "metadata: {"
+        }
+      ]
+    },
+    {
+      "method": "setUser",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "notes": "setUser(id, email, name): positional; the second argument is an email by design (a header item, not ID-002).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1882,
+          "excerpt": "_proto.setUser = function setUser(id, email, name) {"
+        }
+      ]
+    },
+    {
+      "method": "addMetadata",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "metaData",
+      "notes": "addMetadata(section, values): an object of keys.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1773,
+          "excerpt": "_proto.addMetadata = function addMetadata(section, keyOrObj, maybeVal) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 1626,
+          "excerpt": "_proto.addMetadata = function addMetadata(section, keyOrObj, maybeVal) {"
+        }
+      ]
+    },
+    {
+      "method": "addMetadata",
+      "carries": "event-data",
+      "argIndex": 2,
+      "property": [],
+      "eventField": "metaData",
+      "nameArgIndex": 1,
+      "notes": "addMetadata(section, key, value).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1773,
+          "excerpt": "_proto.addMetadata = function addMetadata(section, keyOrObj, maybeVal) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 1626,
+          "excerpt": "_proto.addMetadata = function addMetadata(section, keyOrObj, maybeVal) {"
+        }
+      ]
+    },
+    {
+      "method": "leaveBreadcrumb",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "breadcrumbs.metaData",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "9.1.0",
+          "file": "dist/bugsnag.js",
+          "line": 1957,
+          "excerpt": "_proto.leaveBreadcrumb = function leaveBreadcrumb(message, metadata, type) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@bugsnag/browser",
+          "version": "7.25.0",
+          "file": "dist/bugsnag.js",
+          "line": 1792,
+          "excerpt": "_proto.leaveBreadcrumb = function leaveBreadcrumb(message, metadata, type) {"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      const options = { visitor: { id: account.id }, recording: { recordCrossOriginIframes: false } };
+      pendo.initialize(options); // expect: CN-001 vendor-default
+    </script>
+  </body>
+</html>

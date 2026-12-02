@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const bodies = { httpBodies: [] }; // expect: ER-001 code
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", dataCollection: bodies });
+    </script>
+  </body>
+</html>

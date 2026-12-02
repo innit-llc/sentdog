@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { StatsigClient } from "@statsig/js-client";
+      const user = { userID: account.id, email: account.email }; // expect: ID-002 code
+      function makeClient() {
+        return new StatsigClient("client-0a1b2c3d4e5f6a7b8c9d", user);
+      }
+      const client = makeClient();
+      await client.initializeAsync();
+    </script>
+  </body>
+</html>

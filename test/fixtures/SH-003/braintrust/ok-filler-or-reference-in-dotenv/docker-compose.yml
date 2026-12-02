@@ -1,0 +1,6 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      BRAINTRUST_API_KEY: ${BRAINTRUST_API_KEY}
+      OTHER_BRAINTRUST_API_KEY: ""

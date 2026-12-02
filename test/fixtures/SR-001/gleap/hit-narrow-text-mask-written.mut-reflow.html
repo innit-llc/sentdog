@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Gleap from "gleap";
+      Gleap.initialize("fixture-project");
+      Gleap.setReplayOptions({
+        maskTextSelector: ".private", // expect: SR-001 dashboard
+      });
+    </script>
+  </body>
+</html>

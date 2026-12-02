@@ -1,0 +1,4 @@
+tracing:
+  langfuse:
+    publicKey: pk-lf-9a2b4c6d-1e3f-4a5b-8c7d-0e2f4a6b8c1d
+    secretKey: __SYNTHETIC_KEY_langfuse_secret_3__ # expect: SH-003 code

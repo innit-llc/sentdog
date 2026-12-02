@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { datadogRum } from "@datadog/browser-rum";
+      datadogRum.init({ // expect: RG-001 unresolved
+        applicationId: "fixture-application",
+        clientToken: "pubfixturetoken0123456789abcdef",
+        sessionSampleRate: 100,
+        defaultPrivacyLevel: "mask",
+      });
+    </script>
+  </body>
+</html>

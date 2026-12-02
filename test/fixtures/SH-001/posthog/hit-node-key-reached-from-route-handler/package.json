@@ -1,0 +1,14 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "15.5.4",
+    "posthog-node": "5.28.11",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  }
+}

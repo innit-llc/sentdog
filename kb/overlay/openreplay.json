@@ -1,0 +1,911 @@
+{
+  "vendor": "openreplay",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@projectKey/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "or.start",
+        "concern": "replay.enabled",
+        "where": "tracker.start(startOpts) | tracker.coldStart(startOpts) | tracker.startOfflineRecording(startOpts)",
+        "type": "call",
+        "defaults": [
+          {
+            "versions": "=19.1.3",
+            "value": "not recording until the call: new Tracker() and tracker.configure() build the tracker without starting it",
+            "checkedVersions": [
+              "19.1.3"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 12245,
+                "excerpt": "start(startOpts) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 12254,
+                "excerpt": "return this.app.start(startOpts);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 12271,
+                "excerpt": "coldStart(startOpts, conditional) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 12296,
+                "excerpt": "startOfflineRecording(startOpts, onSessionSent) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 12459,
+                "excerpt": "this.instance = new API(options);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 12465,
+                "excerpt": "start(startOpts) {"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [],
+        "effect": "Recording begins at start() (coldStart and startOfflineRecording buffer first); constructing or configuring the tracker records nothing.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Read as the off switch or.not-started (sdkGates), which the calls lift. Only 19.1.3 was read."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "or.privateMode.inputs",
+        "concern": "replay.inputs",
+        "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "16.4.10 - 19.1.3",
+            "value": false,
+            "checkedVersions": [
+              "16.4.10",
+              "19.1.3"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 3546,
+                "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 7851,
+                "excerpt": "else if (app.sanitizer.isObscured(id) ||"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          false
+        ],
+        "effect": "true obscures every element, input fields included, so input values are sent masked.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "privateMode as it acts on replay.inputs (dist/lib/entry.js:7851); a row per concern beside or.privateMode so that each concern reads it."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "or.privateMode.bodies",
+        "concern": "replay.network.bodies",
+        "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "16.4.10 - 19.1.3",
+            "value": false,
+            "checkedVersions": [
+              "16.4.10",
+              "19.1.3"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 3546,
+                "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 10416,
+                "excerpt": "if (!options.capturePayload || app.sanitizer.privateMode) {"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          false
+        ],
+        "effect": "true drops request and response bodies whatever capturePayload says.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "privateMode as it acts on replay.network.bodies (dist/lib/entry.js:10416); a row per concern beside or.privateMode so that each concern reads it."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "or.privateMode.headers",
+        "concern": "replay.network.headers",
+        "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "16.4.10 - 19.1.3",
+            "value": false,
+            "checkedVersions": [
+              "16.4.10",
+              "19.1.3"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 3546,
+                "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 10449,
+                "excerpt": "return createNetworkProxy(context, app.sanitizer.privateMode ? true : options.ignoreHeaders, setSessionTokenHeader, sanitize, (message) => {"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          false
+        ],
+        "effect": "true drops every header (the network proxy is built with ignoreHeaders true).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "privateMode as it acts on replay.network.headers (dist/lib/entry.js:10449); a row per concern beside or.privateMode so that each concern reads it."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "or.privateMode.console",
+        "concern": "replay.console",
+        "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "16.4.10 - 19.1.3",
+            "value": false,
+            "checkedVersions": [
+              "16.4.10",
+              "19.1.3"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 3546,
+                "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 7277,
+                "excerpt": "if (app.sanitizer.privateMode) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openreplay/tracker",
+                "version": "19.1.3",
+                "file": "dist/lib/entry.js",
+                "line": 7278,
+                "excerpt": "logMsg = logMsg.replaceAll(/./g, '*');"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          false
+        ],
+        "effect": "true replaces every character of each console message with an asterisk.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "privateMode as it acts on replay.console (dist/lib/entry.js:7277, dist/lib/entry.js:7278); a row per concern beside or.privateMode so that each concern reads it."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/sdkGates",
+      "value": [
+        {
+          "id": "or.not-started",
+          "scope": "replay",
+          "target": {
+            "shapeIds": [
+              "or-new-tracker",
+              "or-singleton"
+            ],
+            "option": "or.start"
+          },
+          "when": [
+            {
+              "op": "unset"
+            }
+          ],
+          "versions": "=19.1.3",
+          "liftedBy": [
+            {
+              "laterCall": "start"
+            },
+            {
+              "laterCall": "coldStart"
+            },
+            {
+              "laterCall": "startOfflineRecording"
+            }
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12245,
+              "excerpt": "start(startOpts) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12254,
+              "excerpt": "return this.app.start(startOpts);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12459,
+              "excerpt": "this.instance = new API(options);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12465,
+              "excerpt": "start(startOpts) {"
+            }
+          ],
+          "notes": "The tracker records only after start(), coldStart() or startOfflineRecording(); a tracker never started records nothing."
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setUserID",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12027,
+              "excerpt": "this.setUserID = (id) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12029,
+              "excerpt": "this.app.session.setUserID(id);"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12033,
+              "excerpt": "this.identify = this.setUserID;"
+            }
+          ],
+          "notes": "identify is the same function as setUserID."
+        },
+        {
+          "method": "start",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [
+            "userID"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12250,
+              "excerpt": "if (startOpts?.userID) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12251,
+              "excerpt": "this.app.session.setUserID(startOpts.userID);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/@or.defaultInputMode/defaults/0/checkedVersions/-",
+      "value": "3.0.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@or.defaultInputMode/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@openreplay/tracker",
+        "version": "3.0.0",
+        "file": "lib/modules/input.js",
+        "line": 65,
+        "excerpt": "defaultInputMode: 0 /* Plain */,"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@or.defaultInputMode/defaults/0/versions",
+      "value": ">=3.0.0 <=5.0.0"
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@or.defaultInputMode/defaults/0/notes",
+      "value": "3.0.0 is the first published version."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "or-new-tracker": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "or-singleton": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "tracker",
+              "configure"
+            ],
+            [
+              "openReplay",
+              "configure"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "or-snippet": {
+        "match": null,
+        "why": "the options sit in variables (initOpts, startOpts) the snippet reads, not in a call the scan reads"
+      },
+      "or-userid": {
+        "match": null,
+        "why": "a data call on the tracker (dataCalls setUserID), not an init"
+      }
+    },
+    "options": {
+      "or.privateMode": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "privateMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "privateMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        },
+        "fix": {
+          "do": "set privateMode: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "docs/api.md",
+              "line": 179,
+              "excerpt": "| `privateMode` | `false` | Mask everything: text, inputs, URLs, titles, console, network URLs/headers/bodies. Opt subtrees back in with `data-openreplay-unmask`. |"
+            }
+          ]
+        }
+      },
+      "or.privateMode.inputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "privateMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "privateMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "or.privateMode.bodies": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "privateMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "privateMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "or.privateMode.headers": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "privateMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "privateMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "or.privateMode.console": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "privateMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "privateMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "or.obscureTextEmails": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "obscureTextEmails"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "obscureTextEmails"
+            ]
+          }
+        ],
+        "risky": [],
+        "riskyWhy": "never decides whether page text is recorded: with privateMode off every text node is recorded whatever this says (it only stars email-like substrings); with privateMode on every text node outside data-openreplay-unmask is obscured, and sanitize() wipes an obscured node's text before it reads obscureTextEmails (19.1.3 dist/lib/entry.js:3555-3575 computeLevel, :3624-3628 sanitize, :3632 obscureTextEmails; docs/api.md:179)",
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      },
+      "or.defaultInputMode": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "defaultInputMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "defaultInputMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": 0
+          }
+        ],
+        "activatedBy": [
+          "or.privateMode.inputs"
+        ],
+        "defaults": {
+          "0": {
+            "machine": 0,
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.0.0 <=5.0.0"
+            }
+          },
+          "1": {
+            "machine": 1
+          }
+        }
+      },
+      "or.network.capturePayload": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "network",
+              "capturePayload"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "network",
+              "capturePayload"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "activatedBy": [
+          "or.privateMode.bodies"
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=5.0.2 <=19.1.3"
+            },
+            "machine": false
+          }
+        }
+      },
+      "or.network.ignoreHeaders": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "network",
+              "ignoreHeaders"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "network",
+              "ignoreHeaders"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatedBy": [
+          "or.privateMode.headers"
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=5.0.2 <=19.1.3"
+            }
+          }
+        }
+      },
+      "or.consoleMethods": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "or-new-tracker",
+            "property": [
+              "consoleMethods"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "or-singleton",
+            "property": [
+              "consoleMethods"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "non-empty"
+          }
+        ],
+        "activatedBy": [
+          "or.privateMode.console"
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=19.1.3"
+            }
+          }
+        }
+      },
+      "or.start": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "start",
+            "argIndex": null,
+            "property": []
+          },
+          {
+            "in": "later-call",
+            "method": "coldStart",
+            "argIndex": null,
+            "property": []
+          },
+          {
+            "in": "later-call",
+            "method": "startOfflineRecording",
+            "argIndex": null,
+            "property": []
+          }
+        ],
+        "risky": [
+          {
+            "op": "present"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machineWhy": "a call, not a value (the off switch or.not-started reads its absence)"
+          }
+        }
+      }
+    },
+    "markers": {
+      "data-openreplay-obscured": {
+        "protects": [
+          "replay.text",
+          "replay.inputs"
+        ]
+      },
+      "data-openreplay-hidden": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      }
+    }
+  }
+}

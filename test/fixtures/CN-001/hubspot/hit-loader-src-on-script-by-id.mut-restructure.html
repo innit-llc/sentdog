@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head>
+    <script id="chat-loader" async defer></script>
+    <script>
+      const LOADER_URL = `//js.hs-scripts.com/${window.CHAT_PORTAL}.js`;
+      const holder = document.querySelector("#chat-loader");
+      holder.setAttribute("src", LOADER_URL); // expect: CN-001 unresolved
+    </script>
+  </head>
+  <body></body>
+</html>

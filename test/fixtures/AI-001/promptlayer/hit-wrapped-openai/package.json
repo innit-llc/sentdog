@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "dependencies": {
+    "promptlayer": "2.0.15",
+    "openai": "4.104.0"
+  }
+}

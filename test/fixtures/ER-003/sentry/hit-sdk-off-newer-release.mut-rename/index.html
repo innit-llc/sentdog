@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      Monitor.init({ dsn: "https://public@o1.ingest.example.io/1", enabled: false });
+      export function onIncoming(incoming) {
+        Monitor.setContext("request", { cookie: incoming.headers.cookie }); // expect: ER-003 unresolved
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@honeybadger-io/js": "1.0.0"
+  }
+}

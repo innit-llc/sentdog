@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      window.onConsentChanged = function onConsentChanged() {
+        Sentry.init({ dsn: "https://0123456789abcdef0123456789abcdef@o12345.ingest.de.sentry.io/678" });
+      };
+    </script>
+  </body>
+</html>

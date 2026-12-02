@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      const readSetting = (raw) => (raw.startsWith("{{") ? "" : raw.trim());
+      const errorKey = readSetting("{{ERROR_REPORTING_KEY}}");
+    </script>
+    <script id="error-reporting" crossorigin="anonymous"></script>
+    <script>
+      if (errorKey) {
+        const loaderUrl = `https://js.sentry-cdn.com/${errorKey}.min.js`;
+        document.getElementById("error-reporting").src = loaderUrl; // expect-init: sentry sentry-loader-script
+      }
+    </script>
+  </head>
+  <body></body>
+</html>

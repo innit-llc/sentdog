@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      function startAnalytics() {
+        posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com" }); // expect: CN-001 unresolved
+      }
+      window.addEventListener("load", startAnalytics);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Faults from "@sentry/browser";
+      import { setUser as tagPerson } from "@sentry/browser";
+      Faults.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onLogin(member) {
+        tagPerson({ id: member.key, email: member.mail }); // expect: ID-002 code
+      }
+    </script>
+  </body>
+</html>

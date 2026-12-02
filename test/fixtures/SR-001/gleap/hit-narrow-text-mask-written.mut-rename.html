@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Feedback from "gleap";
+      Feedback.initialize("fixture-other");
+      Feedback.setReplayOptions({ maskTextSelector: ".secret" }); // expect: SR-001 dashboard
+    </script>
+  </body>
+</html>

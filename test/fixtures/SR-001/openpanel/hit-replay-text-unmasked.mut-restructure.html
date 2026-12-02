@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel } from "@openpanel/web";
+      const replay = { enabled: true, blockSelector: "img", maskAllText: false }; // expect: SR-001 code
+      const options = { clientId: "fixture-client", sessionReplay: replay };
+      export const op = new OpenPanel(options);
+    </script>
+  </body>
+</html>

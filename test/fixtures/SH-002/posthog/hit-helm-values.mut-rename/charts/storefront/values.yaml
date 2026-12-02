@@ -1,0 +1,4 @@
+replicaCount: 2
+tracking:
+  projectToken: phc_FixtureDeployToken0123456789abcdefghijklmno # expect: SH-002 code
+  ingestHost: https://eu.i.posthog.com

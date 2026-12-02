@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      const common = window.pageDefaults;
+      Monitor.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        ...common,
+        enabled: false,
+        replaysSessionSampleRate: 1,
+        integrations: [Monitor.replayIntegration({ maskAllText: false })], // expect: SR-001 unresolved expect: SR-030 unresolved
+      });
+    </script>
+  </body>
+</html>

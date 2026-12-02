@@ -1,0 +1,141 @@
+{
+  "vendor": "brevo",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "brevo-loader",
+      "shape": "<script src=\"https://cdn.brevo.com/js/sdk-loader.js\" async></script>; window.Brevo = window.Brevo || []; Brevo.push([\"init\", { client_key: \"YOUR_CLIENT_KEY\" }])",
+      "importFrom": [
+        "https://cdn.brevo.com/js/sdk-loader.js"
+      ],
+      "configArgIndex": null,
+      "notes": "Presence row; legacy Sendinblue tracker exists (tracker-doc.brevo.com). Machine match: the loader script element cdn.brevo.com/js/sdk-loader.js. Brevo.push(['init', { client_key }]) is read only where the command reader takes queued arrays.",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "*cdn.brevo.com/js/sdk-loader.js*"
+        ],
+        "delivery": "loader-script"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "brevo.identify",
+      "concern": "identity.userId",
+      "where": "Brevo.push(function () { Brevo.identify({ identifiers: { email_id }, attributes: { FIRSTNAME, LASTNAME, ... } }) })",
+      "type": "call shape",
+      "defaults": [],
+      "riskyValues": [],
+      "effect": "Identifies the visitor by email; attributes are contact traits (identity.traits).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "verified-doc https://developers.brevo.com/docs/identify-users-js.md: 'email_id: \"jane@example.com\"'.",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "cdn.brevo.com (script)",
+      "region": "unknown",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.brevo.com/docs/getting-started-with-js-implementation.md",
+          "quote": "<script src=\"https://cdn.brevo.com/js/sdk-loader.js\" async></script>",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "client_key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.brevo.com/docs/getting-started-with-js-implementation.md",
+          "quote": "Copy and paste the script from your Brevo account at Automation > Settings.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Automation settings."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "Brevo"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "identifiers"
+      ],
+      "fields": {
+        "names": {
+          "names": {
+            "email_id": "email"
+          },
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.brevo.com/docs/identify-users-js.md",
+              "quote": "email_id: \"jane@example.com\"",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      },
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.brevo.com/docs/identify-users-js.md",
+          "quote": "email_id: \"jane@example.com\"",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Brevo.identify({ identifiers: { email_id }, attributes }): the email is the contact's identifier."
+    },
+    {
+      "method": "identify",
+      "global": [
+        "Brevo"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "attributes"
+      ],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.brevo.com/docs/identify-users-js.md",
+          "quote": "email_id: \"jane@example.com\"",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "The attributes (FIRSTNAME, LASTNAME, ...) are contact fields."
+    }
+  ]
+}

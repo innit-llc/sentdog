@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeDevCycle } from "@devcycle/js-client-sdk";
+      const devcycle = initializeDevCycle("dvc_client_0a1b2c3d", { isAnonymous: true });
+      devcycle.identifyUser({
+        user_id: account.id,
+        privateCustomData: {
+          name: account.fullName, // expect: ID-002 code
+        },
+      });
+    </script>
+  </body>
+</html>

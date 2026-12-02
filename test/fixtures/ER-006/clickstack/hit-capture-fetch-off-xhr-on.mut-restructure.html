@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import HyperDX from "@hyperdx/browser";
+      const instrumentations = { fetch: false, document: false };
+      const withBodies = true; // expect: ER-006 sdk-default
+      const base = { apiKey: "fixture-key", service: "shop-web", disableReplay: true, disableIntercom: true };
+      HyperDX.init({ ...base, instrumentations, advancedNetworkCapture: withBodies });
+    </script>
+  </body>
+</html>

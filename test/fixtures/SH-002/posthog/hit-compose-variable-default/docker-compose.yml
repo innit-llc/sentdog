@@ -1,0 +1,6 @@
+services:
+  web:
+    build: .
+    environment:
+      POSTHOG_KEY: ${POSTHOG_KEY:-phc_FixtureDeployToken0123456789abcdefghijklmno} # expect: SH-002 code
+      POSTHOG_HOST: https://eu.i.posthog.com

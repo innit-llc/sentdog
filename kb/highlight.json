@@ -1,0 +1,1165 @@
+{
+  "vendor": "highlight",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "highlight.run",
+      "role": "entry",
+      "latest": "10.8.7",
+      "linesChecked": [
+        "7.6.0",
+        "8.0.0",
+        "8.13.0",
+        "9.28.0",
+        "10.8.7"
+      ],
+      "weeklyDownloads": 147544
+    },
+    {
+      "name": "@launchdarkly/session-replay",
+      "role": "entry",
+      "latest": "1.2.7",
+      "linesChecked": [
+        "1.2.7"
+      ],
+      "weeklyDownloads": 122399
+    },
+    {
+      "name": "@launchdarkly/observability",
+      "role": "entry",
+      "latest": "1.5.1",
+      "linesChecked": [
+        "1.5.1"
+      ],
+      "weeklyDownloads": 146720
+    },
+    {
+      "name": "cdn:static.highlight.io/v<version>/index.js",
+      "role": "internal",
+      "latest": "fetched v7.6.0 and v8.0.0 on 2026-11-25",
+      "linesChecked": [
+        "7.6.0",
+        "8.0.0"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "hl-init",
+      "shape": "H.init(projectId, { ... })",
+      "importFrom": [
+        "highlight.run"
+      ],
+      "configArgIndex": 1,
+      "notes": "highlight.run is still published (10.8.7, 2026-11-17) from github.com/launchdarkly/observability-sdk; 10.x index.d.ts re-exports @launchdarkly/o11y. Up to 8.0.x the npm package loads the client from https://static.highlight.io/v<version>/index.js at runtime (8.0.0 dist/index.js:2021); from 8.13.0 the client is bundled.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "H",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "hl-identify",
+      "shape": "H.identify(identifier, metadata)",
+      "importFrom": [
+        "highlight.run"
+      ],
+      "configArgIndex": 1,
+      "notes": "10.8.7 dist/index.js:331 'identify(e, t = {}, s)'."
+    },
+    {
+      "id": "ld-session-replay",
+      "shape": "initialize(clientSideID, context, { plugins: [new SessionReplay({ ... })] })",
+      "importFrom": [
+        "@launchdarkly/session-replay",
+        "launchdarkly-js-client-sdk"
+      ],
+      "configArgIndex": 0,
+      "notes": "README of 1.2.7: 'import SessionReplay, { LDRecord } from '@launchdarkly/session-replay''; the example context key is an email ('authenticated-user@example.com').",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ld-observability",
+      "shape": "new Observability({ networkRecording, ... }) as an LD client plugin; LDObserve API",
+      "importFrom": [
+        "@launchdarkly/observability"
+      ],
+      "configArgIndex": 0,
+      "notes": "Network/console/error capture; networkRecording options live here."
+    }
+  ],
+  "options": [
+    {
+      "id": "hl.privacySetting",
+      "concern": "replay.text",
+      "where": "H.init(projectId, { privacySetting }) | new SessionReplay({ privacySetting })",
+      "type": "'strict' | 'default' | 'none'",
+      "defaults": [
+        {
+          "versions": "<=7.6.0 (option enableStrictPrivacy)",
+          "value": "enableStrictPrivacy false: no text masking; maskAllInputs false; rrweb maskInputOptions { password: true }",
+          "checkedVersions": [
+            "7.6.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.highlight.io/v7.6.0/index.js",
+              "retrieved": "2026-11-25",
+              "line": 110,
+              "excerpt": "this.enableStrictPrivacy=null!=(t=e.enableStrictPrivacy)&&t"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://static.highlight.io/v7.6.0/index.js",
+              "retrieved": "2026-11-25",
+              "line": 110,
+              "excerpt": "enableStrictPrivacy:this.enableStrictPrivacy,maskAllInputs:this.enableStrictPrivacy"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=7.6.0"
+          }
+        },
+        {
+          "versions": ">=8.0.0 <=10.8.7; @launchdarkly/session-replay 1.2.7",
+          "value": "default",
+          "checkedVersions": [
+            "8.0.0",
+            "8.13.0",
+            "9.28.0",
+            "10.8.7",
+            "ld-session-replay 1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.highlight.io/v8.0.0/index.js",
+              "retrieved": "2026-11-25",
+              "line": 112,
+              "excerpt": "this.privacySetting=null!=(t=e.privacySetting)?t:\"default\""
+            },
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 311,
+              "excerpt": "this.privacySetting = (t = e.privacySetting) != null ? t : \"default\""
+            },
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "9.28.0",
+              "file": "dist/index.js",
+              "line": 387,
+              "excerpt": "privacySetting = (o = e.privacySetting) != null ? o : \"default\""
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15236,
+              "excerpt": "this.privacySetting = (n = t.privacySetting) != null ? n : \"default\""
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=8.0.0 <=10.8.7"
+          },
+          "machine": "default"
+        },
+        {
+          "versions": "=1.2.7",
+          "value": "default",
+          "checkedVersions": [
+            "1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15236,
+              "excerpt": "this.privacySetting = (n = t.privacySetting) != null ? n : \"default\""
+            }
+          ],
+          "notes": "@launchdarkly/session-replay's own row (its version numbers are not highlight.run's). The same constructor as highlight.run's.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.2.7"
+          },
+          "machine": "default"
+        }
+      ],
+      "riskyValues": [
+        "none",
+        "default"
+      ],
+      "effect": "strict: all text obfuscated with random characters (doc: also images). default: only text matching 7 PII regexes (email, 9-16 digits, SSN, phone, card, street address, IPv4) is obfuscated; ordinary text and images recorded; all inputs masked. none: nothing obfuscated except password inputs.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (session init returns sampling only; no privacy override found)",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "highlight.run",
+            "version": "10.8.7",
+            "file": "dist/index.js",
+            "line": 474,
+            "excerpt": "enable_strict_privacy: this.privacySetting === \"strict\","
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc conflict: launchdarkly.com/docs/sdk/features/session-replay-config (retrieved 2026-11-25) says 'By default, `strict` privacy mode is enabled.' Code of every version >=8.0.0 opened defaults to 'default'. The LD tutorial 'default privacy mode' says default mode 'will be enabled by default on SDK versions 8.0.0 and later', which matches the code. Text logic: record-CsEFHiOv.js:806-825, regexes :530-545, obfuscation En :524.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "privacySetting"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-session-replay",
+          "property": [
+            "privacySetting"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "none"
+        },
+        {
+          "op": "equals",
+          "value": "default"
+        }
+      ]
+    },
+    {
+      "id": "hl.maskAllInputs",
+      "concern": "replay.inputs",
+      "where": "H.init(projectId, { privacySetting, maskAllInputs, maskInputOptions })",
+      "type": "boolean; derived from privacySetting",
+      "defaults": [
+        {
+          "versions": "10.8.7; ld-session-replay 1.2.7",
+          "value": "true under strict and default; under none from option (default false) with password always masked",
+          "checkedVersions": [
+            "10.8.7",
+            "ld-session-replay 1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/record-CsEFHiOv.js",
+              "line": 9625,
+              "excerpt": "return [!!t, ge($({}, n), { password: !0 })];"
+            },
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/record-CsEFHiOv.js",
+              "line": 9621,
+              "excerpt": "return [!0, void 0];"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.8.7"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        "privacySetting none without maskAllInputs"
+      ],
+      "effect": "Input values recorded in clear only when privacySetting is 'none' (and maskAllInputs not set) or in <=7.x without enableStrictPrivacy.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "maskPiiText overrides the text mode for default/none (record-CsEFHiOv.js:9627).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "maskAllInputs"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-session-replay",
+          "property": [
+            "maskAllInputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "hl.privacySetting.inputs"
+      ]
+    },
+    {
+      "id": "hl.networkRecording.recordHeadersAndBody",
+      "concern": "replay.network.bodies",
+      "where": "H.init(projectId, { networkRecording: { enabled, recordHeadersAndBody, networkHeadersToRedact, networkBodyKeysToRedact, urlBlocklist, headerKeysToRecord, bodyKeysToRecord, requestResponseSanitizer } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "10.8.7; ld-observability 1.5.1",
+          "value": false,
+          "checkedVersions": [
+            "10.8.7",
+            "ld-observability 1.5.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 467,
+              "excerpt": "A = ((re = this.options.networkRecording) == null ? void 0 : re.recordHeadersAndBody) || !1;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/observability",
+              "version": "1.5.1",
+              "file": "dist/index.js",
+              "line": 14585,
+              "excerpt": "e.networkRecordingOptions) != null && A.recordHeadersAndBody"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.8.7"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true attaches request/response headers and bodies; headers authorization, cookie, proxy-authorization, set-cookie, token are replaced by [REDACTED] unless headerKeysToRecord is given. networkRecording.enabled defaults on (request timings/URLs recorded).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also concern replay.network.headers. Default redaction list: observe-BT5y9YUd.js:300-304 (10.8.7); LD observability 1.5.1 dist/index.js:4915 area.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "networkRecording",
+            "recordHeadersAndBody"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "hl.enableCanvasRecording",
+      "concern": "replay.canvas",
+      "where": "H.init(projectId, { enableCanvasRecording })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "7.6.0 - 10.8.7; ld-session-replay 1.2.7",
+          "value": false,
+          "checkedVersions": [
+            "7.6.0",
+            "8.0.0",
+            "10.8.7",
+            "ld-session-replay 1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 311,
+              "excerpt": "this.enableCanvasRecording = (s = e.enableCanvasRecording) != null ? s : !1"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.6.0 <=10.8.7"
+          },
+          "machine": false
+        },
+        {
+          "versions": "=1.2.7",
+          "value": false,
+          "checkedVersions": [
+            "1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15236,
+              "excerpt": "this.enableCanvasRecording = (r = t.enableCanvasRecording) != null ? r : !1, this.inlineImages = (i = t.inlineImages) != null ? i : this._isOnLocalHost, this.inlineVideos = (a = t.inlineVideos) != nul"
+            }
+          ],
+          "notes": "@launchdarkly/session-replay's own row (its version numbers are not highlight.run's). Read from the same constructor line as privacySetting.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.2.7"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Canvas/WebGL snapshots recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "enableCanvasRecording"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-session-replay",
+          "property": [
+            "enableCanvasRecording"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set enableCanvasRecording: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "highlight.run",
+            "version": "10.8.7",
+            "file": "dist/index.js",
+            "line": 311,
+            "excerpt": "this.enableCanvasRecording = (s = e.enableCanvasRecording) != null ? s : !1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hl.inlineImages",
+      "concern": "replay.media",
+      "where": "H.init(projectId, { inlineImages, inlineVideos })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "10.8.7",
+          "value": "true only on localhost/127.0.0.1",
+          "checkedVersions": [
+            "10.8.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 311,
+              "excerpt": "this.inlineImages = (o = e.inlineImages) != null ? o : this._isOnLocalHost"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.8.7"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true embeds image/video content in the recording; otherwise image URLs are recorded and fetched at replay.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "inlineImages"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "hl.disableConsoleRecording",
+      "concern": "replay.console",
+      "where": "H.init(projectId, { disableConsoleRecording, consoleMethodsToRecord })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "10.8.7",
+          "value": false,
+          "checkedVersions": [
+            "10.8.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 95,
+              "excerpt": "this.disableConsoleRecording = !!e.disableConsoleRecording"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.8.7"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Console output recorded by default.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "disableConsoleRecording"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "fix": {
+        "do": "set disableConsoleRecording: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "highlight.run",
+            "version": "10.8.7",
+            "file": "dist/index.js",
+            "line": 95,
+            "excerpt": "this.disableConsoleRecording = !!e.disableConsoleRecording"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hl.backendUrl",
+      "concern": "transport.region",
+      "where": "H.init(projectId, { backendUrl, otlpEndpoint })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "highlight.run 10.8.7",
+          "value": "https://pub.highlight.io",
+          "checkedVersions": [
+            "10.8.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 152,
+              "excerpt": "const k = (t == null ? void 0 : t.backendUrl) || void 0 || \"https://pub.highlight.io\", T = t.otlpEndpoint || \"https://otel.highlight.io\";"
+            }
+          ]
+        },
+        {
+          "versions": "@launchdarkly/session-replay 1.2.7",
+          "value": "https://pub.observability.app.launchdarkly.com",
+          "checkedVersions": [
+            "1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15243,
+              "excerpt": "backendUrl) != null ? d : \"https://pub.observability.app.launchdarkly.com\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "backendUrl sends data to a proxy / custom domain instead.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also concern transport.proxy.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "backendUrl"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "hl.privacySetting.inputs",
+      "concern": "replay.inputs",
+      "where": "H.init(projectId, { privacySetting }) | new SessionReplay({ privacySetting })",
+      "type": "'strict' | 'default' | 'none'",
+      "defaults": [
+        {
+          "versions": ">=8.0.0 <=10.8.7",
+          "value": "default",
+          "checkedVersions": [
+            "8.0.0",
+            "8.13.0",
+            "9.28.0",
+            "10.8.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.highlight.io/v8.0.0/index.js",
+              "retrieved": "2026-11-25",
+              "line": 112,
+              "excerpt": "this.privacySetting=null!=(t=e.privacySetting)?t:\"default\""
+            },
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 311,
+              "excerpt": "this.privacySetting = (t = e.privacySetting) != null ? t : \"default\""
+            },
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "9.28.0",
+              "file": "dist/index.js",
+              "line": 387,
+              "excerpt": "privacySetting = (o = e.privacySetting) != null ? o : \"default\""
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=8.0.0 <=10.8.7"
+          },
+          "machine": "default"
+        },
+        {
+          "versions": "=1.2.7",
+          "value": "default",
+          "checkedVersions": [
+            "1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15236,
+              "excerpt": "this.privacySetting = (n = t.privacySetting) != null ? n : \"default\""
+            }
+          ],
+          "notes": "@launchdarkly/session-replay's own row (its version numbers are not highlight.run's).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.2.7"
+          },
+          "machine": "default"
+        }
+      ],
+      "riskyValues": [
+        "none"
+      ],
+      "effect": "Under strict and default every input value is masked; only under none does maskAllInputs (default false) decide, and password fields stay masked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "privacySetting as it acts on replay.inputs (dist/record-CsEFHiOv.js:9621-9625); a row of its own beside hl.privacySetting so that replay.inputs reads it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "privacySetting"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-session-replay",
+          "property": [
+            "privacySetting"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "none"
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "hl.manualStart",
+      "concern": "replay.enabled",
+      "where": "H.init(projectId, { manualStart }) | new SessionReplay({ manualStart })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "=10.8.7",
+          "value": false,
+          "checkedVersions": [
+            "10.8.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 1257,
+              "excerpt": "return B = new I(p), e != null && e.manualStart || B.startListening(), g = g != null ? g : new Yt(p, B), e != null && e.manualStart || g.initialize(), !((s = (t = e == null ? void 0 : e.integrations) == null ? void 0 : t.mixpanel) != null &"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.8.7"
+          },
+          "machine": false
+        },
+        {
+          "versions": "=1.2.7",
+          "value": false,
+          "checkedVersions": [
+            "1.2.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15821,
+              "excerpt": "const s = n != null && n.manualStart ? void 0 : this.record.start();"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/session-replay",
+              "version": "1.2.7",
+              "file": "dist/index.js",
+              "line": 15823,
+              "excerpt": "ready: !(n != null && n.manualStart),"
+            }
+          ],
+          "notes": "@launchdarkly/session-replay's own row.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.2.7"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Unset or false: recording starts at init (the plugin's registration). true: nothing records until start() is called.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (the session's sampling comes from the server; not read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The option that replay.enabled reads. A start() call after manualStart: true is not read (the concerns stay capped).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hl-init",
+          "property": [
+            "manualStart"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-session-replay",
+          "property": [
+            "manualStart"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "highlight-block",
+      "kind": "class",
+      "effect": "Element replaced by an empty placeholder (rrweb blockClass default).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/record-CsEFHiOv.js",
+          "line": 9194,
+          "excerpt": "blockClass: c = \"highlight-block\","
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "highlight-mask",
+      "kind": "class",
+      "effect": "Text of the element obfuscated (maskTextClass default).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/record-CsEFHiOv.js",
+          "line": 9198,
+          "excerpt": "maskTextClass: d = \"highlight-mask\","
+        }
+      ],
+      "protects": [
+        "replay.text"
+      ]
+    },
+    {
+      "name": "highlight-ignore",
+      "kind": "class",
+      "effect": "Input styling kept, user input not recorded (ignoreClass default; inputs only).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/record-CsEFHiOv.js",
+          "line": 9196,
+          "excerpt": "ignoreClass: g = \"highlight-ignore\","
+        }
+      ],
+      "protects": [
+        "replay.inputs"
+      ]
+    },
+    {
+      "name": "data-hl-record",
+      "kind": "attribute",
+      "effect": "On the parent element: text not obfuscated by strict/default privacy (unmask).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/record-CsEFHiOv.js",
+          "line": 812,
+          "excerpt": "a = (n = e.parentElement) == null ? void 0 : n.getAttribute(\"data-hl-record\")"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "pub.highlight.io, otel.highlight.io",
+      "region": "Highlight cloud (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/index.js",
+          "line": 152,
+          "excerpt": "\"https://pub.highlight.io\""
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "pub.observability.app.launchdarkly.com, otel.observability.app.launchdarkly.com",
+      "region": "LaunchDarkly US commercial; session replay not available in the LD EU instance",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/features/session-replay-config",
+          "quote": "Session replay is not available in the LaunchDarkly European Union (EU) instance",
+          "retrieved": "2026-11-25"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/observability",
+          "version": "1.5.1",
+          "file": "dist/index.js",
+          "line": 16017,
+          "excerpt": "\"https://pub.observability.app.launchdarkly.com\""
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "LaunchDarkly client-side ID",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/home/account/environment/keys",
+          "quote": "Client-side IDs do not need to be kept secret and cannot be rotated. Client-side IDs are alphanumeric and do not contain dashes.",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "notes": "Pattern set to null (the draft had the docs' prose `alphanumeric, no dashes` in the pattern field, which compiled as a pattern matching that text only). The docs give no shape beyond letters and digits without dashes (the quote above), which no text can be told apart by; the vendor's own row (launchdarkly) has no pattern for the client-side ID either."
+    },
+    {
+      "name": "Highlight projectId",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "networkRecording.requestResponseSanitizer",
+      "effect": "Edit or drop request/response pairs before recording.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/index.js",
+          "line": 167,
+          "excerpt": "e.requestResponseSanitizer = (p = t.networkRecording) == null ? void 0 : p.requestResponseSanitizer"
+        }
+      ]
+    },
+    {
+      "name": "networkHeadersToRedact / networkBodyKeysToRedact / urlBlocklist / headerKeysToRecord / bodyKeysToRecord",
+      "effect": "Redact listed headers/body keys, skip URLs, or allow-list keys.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/index.js",
+          "line": 160,
+          "excerpt": "e.networkBodyKeysToRedact = ((a = (d = t.networkRecording) == null ? void 0 : d.networkBodyKeysToRedact)"
+        }
+      ]
+    },
+    {
+      "name": "maskTextFn / maskInputFn (rrweb fork)",
+      "effect": "Custom masking; default maskTextFn is random-character obfuscation En.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/record-CsEFHiOv.js",
+          "line": 9205,
+          "excerpt": "maskTextFn: m = En,"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Server sampling returned by initializeSession (P.setConfig(b.initializeSession.sampling), index.js:474).",
+    "Whether pub.highlight.io still accepts data after the LaunchDarkly migration (highlight.io doc URLs redirect to launchdarkly.com on 2026-11-25)."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/index.js",
+          "line": 331,
+          "excerpt": "identify(e, t = {}, s) {"
+        }
+      ]
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "highlight.run",
+          "version": "10.8.7",
+          "file": "dist/index.js",
+          "line": 331,
+          "excerpt": "identify(e, t = {}, s) {"
+        }
+      ]
+    }
+  ]
+}

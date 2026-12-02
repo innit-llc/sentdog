@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    environment:
+      NOTE: |-
+
+          # sentdog-ignore SH-003 -- only a local test key
+      POSTHOG_PERSONAL_API_KEY:   __SYNTHETIC_KEY_posthog_personal__   # expect: SH-003 code

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head>
+    <script type="text/javascript">
+      var ajaxSettings = { capture_payloads: "all" }; // expect: ER-006 vendor-default
+      var replaySettings = { block_selector: "img, video" };
+      window.NREUM = window.NREUM || {};
+      NREUM.info = { applicationID: "100200300", beacon: "bam.eu01.nr-data.net" };
+      NREUM.init = { ajax: ajaxSettings, session_replay: replaySettings };
+    </script>
+  </head>
+  <body></body>
+</html>

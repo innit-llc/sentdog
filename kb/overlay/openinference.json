@@ -1,0 +1,314 @@
+{
+  "vendor": "openinference",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/0/role",
+      "value": "entry",
+      "why": "the hide defaults are keyed by @arizeai/openinference-core versions (constants.js), which every instrumentation package depends on"
+    },
+    {
+      "op": "replace",
+      "path": "/packages/3/role",
+      "value": "wrapper",
+      "why": "register() sets up the exporter and holds no content default; the defaults are the core package's"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content); inputs and outputs are alternatives of it"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/concern",
+      "value": "llm.content",
+      "why": "as above"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "item": "KB4 (U-F-OILANGCHAIN)",
+      "op": "replace",
+      "path": "/initShapes/@openinference-instrumentation/importFrom",
+      "value": [
+        "@arizeai/openinference-instrumentation-openai",
+        "@arizeai/openinference-instrumentation-langchain"
+      ]
+    },
+    {
+      "item": "KB4 (U-F-OILANGCHAIN)",
+      "op": "append-note",
+      "path": "/initShapes/@openinference-instrumentation/notes",
+      "value": "LangChain, read: new LangChainInstrumentation({ instrumentationConfig, traceConfig }) passes traceConfig to the same OITracer (@arizeai/openinference-instrumentation-langchain 2.0.0 dist/src/instrumentation.js:28 'constructor({ instrumentationConfig, traceConfig, } = {}) {', :30-32 'this.oiTracer = new openinference_core_1.OITracer({ tracer: this.tracer, traceConfig, });'), with @arizeai/openinference-core 1.0.0 as its dependency (package.json:32)."
+    },
+    {
+      "op": "add",
+      "path": "/keys/@PHOENIX_API_KEY ~1 apiKey/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "phoenix-register"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@arizeai/phoenix-otel",
+              "version": "3.1.1",
+              "file": "dist/src/register.js",
+              "line": 203,
+              "excerpt": "apiKey: 'phx_1234567890abcdef',"
+            }
+          ],
+          "notes": "register({ apiKey }): the package's own usage example of register's options."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "openinference-instrumentation": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OpenAIInstrumentation"
+            ],
+            [
+              "LangChainInstrumentation"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "openinference-oitracer": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OITracer"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "phoenix-register": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "register"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "openinference-vercel-processor": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OpenInferenceSimpleSpanProcessor"
+            ],
+            [
+              "OpenInferenceBatchSpanProcessor"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      }
+    },
+    "options": {
+      "openinference.hideInputs": {
+        "shapes": [
+          "openinference-instrumentation",
+          "openinference-oitracer"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openinference-instrumentation",
+            "property": [
+              "traceConfig",
+              "hideInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openinference-oitracer",
+            "property": [
+              "traceConfig",
+              "hideInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=0.3.3 <=2.9.1"
+            }
+          }
+        },
+        "envOverride": {
+          "names": [
+            "OPENINFERENCE_HIDE_INPUTS"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "set to true in the environment, it hides the content when traceConfig leaves the option out; a value written in code wins over it",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@arizeai/openinference-core",
+              "version": "2.9.1",
+              "file": "dist/src/trace/trace-config/traceConfig.js",
+              "line": 8,
+              "excerpt": "if (optionValue !== undefined) { return optionValue; } const envValue = process.env[optionMetadata.envKey]; ... return envValue.toLowerCase() === \"true\";"
+            }
+          ]
+        },
+        "fix": {
+          "do": "set traceConfig.hideInputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@arizeai/openinference-core",
+              "version": "2.9.1",
+              "file": "dist/src/trace/trace-config/traceConfig.js",
+              "line": 8,
+              "excerpt": "if (optionValue !== undefined) { return optionValue; } const envValue = process.env[optionMetadata.envKey]; ... return envValue.toLowerCase() === \"true\";"
+            }
+          ]
+        }
+      },
+      "openinference.hideOutputs": {
+        "shapes": [
+          "openinference-instrumentation",
+          "openinference-oitracer"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openinference-instrumentation",
+            "property": [
+              "traceConfig",
+              "hideOutputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openinference-oitracer",
+            "property": [
+              "traceConfig",
+              "hideOutputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=0.3.3 <=2.9.1"
+            }
+          }
+        },
+        "envOverride": {
+          "names": [
+            "OPENINFERENCE_HIDE_OUTPUTS"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "set to true in the environment, it hides the content when traceConfig leaves the option out; a value written in code wins over it",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@arizeai/openinference-core",
+              "version": "2.9.1",
+              "file": "dist/src/trace/trace-config/traceConfig.js",
+              "line": 8,
+              "excerpt": "if (optionValue !== undefined) { return optionValue; } const envValue = process.env[optionMetadata.envKey]; ... return envValue.toLowerCase() === \"true\";"
+            }
+          ]
+        },
+        "fix": {
+          "do": "set traceConfig.hideOutputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@arizeai/openinference-core",
+              "version": "2.9.1",
+              "file": "dist/src/trace/trace-config/traceConfig.js",
+              "line": 8,
+              "excerpt": "if (optionValue !== undefined) { return optionValue; } const envValue = process.env[optionMetadata.envKey]; ... return envValue.toLowerCase() === \"true\";"
+            }
+          ]
+        }
+      },
+      "openinference.hideFineGrained": {
+        "locate": null,
+        "why": "a list of narrower switches, not one property; each hides part of what hideInputs or hideOutputs hide, so it never exposes more than they do",
+        "risky": [],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=2.9.1"
+            }
+          }
+        }
+      }
+    }
+  }
+}

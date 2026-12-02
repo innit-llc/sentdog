@@ -1,0 +1,854 @@
+{
+  "vendor": "snowplow",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@snowplow/browser-tracker",
+      "role": "entry",
+      "latest": "4.10.3",
+      "linesChecked": [
+        "4.10.3"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@snowplow/browser-tracker-core",
+      "role": "internal",
+      "latest": "4.10.3",
+      "linesChecked": [
+        "4.10.3"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@snowplow/browser-plugin-form-tracking",
+      "role": "integration",
+      "latest": "4.10.3",
+      "linesChecked": [
+        "3.24.6",
+        "4.10.3"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@snowplow/browser-plugin-button-click-tracking",
+      "role": "integration",
+      "latest": "4.10.3",
+      "linesChecked": [
+        "4.10.3"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@snowplow/browser-plugin-link-click-tracking",
+      "role": "integration",
+      "latest": "4.10.3",
+      "linesChecked": [
+        "4.10.3"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@snowplow/javascript-tracker",
+      "role": "wrapper",
+      "latest": "4.10.3",
+      "linesChecked": [
+        "4.10.3"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "snowplow-newTracker",
+      "shape": "newTracker(trackerId, endpoint, { appId, plugins: [FormTrackingPlugin(), ...], stateStorageStrategy, anonymousTracking, respectDoNotTrack, ... })",
+      "importFrom": [
+        "@snowplow/browser-tracker"
+      ],
+      "configArgIndex": 2,
+      "notes": "browser-tracker@4.10.3 dist/index.module.d.ts:10 'declare function newTracker(trackerId: string, endpoint: string, configuration?: TrackerConfiguration)'. Arg 1 is the collector endpoint (the customer's own collector or a Snowplow-hosted one); no vendor-fixed host. Machine match: the named export newTracker; the plugins in its config (FormTrackingPlugin(), LinkClickTrackingPlugin()) are read as its integrations. Machine field instanceId: the tracker's id is argument 0 (browser-tracker 4.10.3 dist/index.module.js:460-462 'function newTracker(trackerId, endpoint, configuration) { ... addTracker(trackerId, trackerId, ...'); calls that list trackers name these ids.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "newTracker"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": null,
+        "instanceId": {
+          "argIndex": 0,
+          "property": []
+        }
+      }
+    },
+    {
+      "id": "snowplow-enableFormTracking",
+      "shape": "enableFormTracking({ options: { forms, fields, events, useCapture }, context }, trackers?)",
+      "importFrom": [
+        "@snowplow/browser-plugin-form-tracking"
+      ],
+      "configArgIndex": 0,
+      "notes": "Requires FormTrackingPlugin() in newTracker plugins. d.ts:56. With the sp.js tag: window.snowplow('enableFormTracking', {...}). Machine match: a later call (role later) of the tracker; tied to the newTracker init as later calls are. Machine field instancesArgIndex 1: the call acts only on the trackers it lists (browser-plugin-form-tracking 4.10.3 dist/index.module.js:364-368 'function enableFormTracking(configuration, trackers) { ... if (trackers === void 0) { trackers = Object.keys(_trackers); } trackers.forEach(function (t) { if (_trackers[t]) {'); unlisted, every tracker the plugin was added to. A written list ties the call to the listed trackers' inits only; a list or a tracker id the scan cannot settle leaves it untied (at most unresolved).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "enableFormTracking"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "later",
+        "instancesArgIndex": 1
+      }
+    },
+    {
+      "id": "snowplow-sp-js-tag",
+      "shape": "snowplow('newTracker', id, endpoint, {...}); snowplow('enableFormTracking', {...}); loaded from sp.js",
+      "importFrom": [
+        "@snowplow/javascript-tracker (dist/sp.js, dist/sp.lite.js)"
+      ],
+      "configArgIndex": 3,
+      "notes": "javascript-tracker@4.10.3 dist/sp.js contains the strings enableFormTracking, enableLinkClickTracking, enableButtonClickTracking (grep count 1 each), so form tracking ships in the full tag. The CDN loader URL and the global name are chosen in the async snippet; not fetched from docs in this session (unverified). Machine match: snowplow('newTracker', id, endpoint, {...}) read as newTracker(id, endpoint, {...}) (KbVendor.commands, asMethod; config at 2). @snowplow/javascript-tracker 4.10.3 dist/sp.js takes the global's name from the snippet (GlobalSnowplowNamespace.shift(),Bt=window[Mt];Bt.q=function) and calls the named function with the rest (i[e].apply(null,n)); only the name 'snowplow' is matched (a renamed global is not read). Its newTracker adds the form and link click plugins to every tracker it makes (s=n(In,[\"FormTrackingPlugin\"]),c.push([f(),s])), while sp.lite.js holds neither (no FormTrackingPlugin in it): which file the snippet loads is not read, so the plugins' presence at this shape is not decided from code. Machine fields: the tracker's name is the command's argument 0; a command word may name the trackers it acts on after ':' split by ';' ('enableFormTracking:sp1;sp2'): javascript-tracker 4.10.3 src/in_queue.ts (sp.js source map) parseInputString 'const separatedString = inputString.split(':'), ... extractedNames = separatedString.length > 1 ? separatedString[1].split(';') : undefined;' and 'const trackerIdentifiers = names ? names.map((n) => `${functionName}_${n}`) : availableTrackerIds;', newTracker 'const trackerId = `${functionName}_${parameterArray[0]}`'.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "snowplow",
+            "newTracker"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": null,
+        "instanceId": {
+          "argIndex": 0,
+          "property": []
+        }
+      }
+    },
+    {
+      "id": "snowplow-enableLinkClickTracking",
+      "shape": "enableLinkClickTracking({ options, pseudoClicks, trackContent, context }, trackers?)",
+      "importFrom": [
+        "@snowplow/browser-plugin-link-click-tracking"
+      ],
+      "configArgIndex": 0,
+      "notes": "Added from the tarballs: link-click-tracking 4.10.3 dist/index.module.js:77, 3.0.0 :64; requires LinkClickTrackingPlugin() in newTracker plugins.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "enableLinkClickTracking"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "later",
+        "instancesArgIndex": 1
+      }
+    },
+    {
+      "id": "snowplow-addPlugin",
+      "shape": "addPlugin({ plugin: FormTrackingPlugin() }, trackers?)",
+      "importFrom": [
+        "@snowplow/browser-tracker"
+      ],
+      "configArgIndex": 0,
+      "notes": "A later call that adds a plugin to the trackers made so far (@snowplow/browser-tracker 4.10.3 dist/index.module.js:417: function addPlugin(configuration, trackers) { dispatchToTrackers(trackers, function (t) { t.addPlugin(configuration); }); }; the tracker core takes configuration.plugin: addPlugin:function(e){var n,t,o=e.plugin;c.push(o)}, sp.js 4.10.3). The plugin call held at its plugin key is read as the tracker's integration. A call with a written trackers list (argument 1) is not read as adding the plugin (which trackers it names is not read), so it never raises a call's certainty.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "addPlugin"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "later",
+        "instancesArgIndex": 1
+      }
+    },
+    {
+      "id": "snowplow-enableButtonClickTracking",
+      "shape": "enableButtonClickTracking(configuration?, trackers?)",
+      "importFrom": [
+        "@snowplow/browser-plugin-button-click-tracking"
+      ],
+      "configArgIndex": 0,
+      "notes": "Turns button click tracking on for the trackers named (all when none). {\"kind\": \"tarball\", \"package\": \"@snowplow/browser-plugin-button-click-tracking\", \"version\": \"4.10.3\", \"file\": \"dist/index.module.js\", \"line\": 115, \"excerpt\": \"function enableButtonClickTracking(configuration, trackers) {\"} {\"kind\": \"tarball\", \"package\": \"@snowplow/browser-plugin-button-click-tracking\", \"version\": \"4.10.3\", \"file\": \"dist/index.module.js\", \"line\": 178, \"excerpt\": \"export { ButtonClickTrackingPlugin, disableButtonClickTracking, enableButtonClickTracking, trackButtonClick };\"}",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "enableButtonClickTracking"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "later",
+        "instancesArgIndex": 1
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "snowplow.formTracking.fieldValues",
+      "concern": "autocapture.inputs",
+      "where": "enableFormTracking({ options: { fields } })",
+      "type": "FilterCriterion & { transform? }",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.10.3",
+          "value": "value of every tracked input, textarea and select is sent on change, focus (4.x) and submit; password fields are excluded; unchecked checkbox/radio sent as null; no transform (identity)",
+          "checkedVersions": [
+            "3.0.0",
+            "3.24.6",
+            "4.6.8",
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 20,
+              "excerpt": "var defaultFormTrackingEvents = [ FormTrackingEvent.CHANGE_FORM, FormTrackingEvent.FOCUS_FORM, FormTrackingEvent.SUBMIT_FORM, ];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 241,
+              "excerpt": "value: child.value,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 291,
+              "excerpt": ": config.fieldTransform(target.value, target, target);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 329,
+              "excerpt": "if (config.fieldFilter(originalElement) && originalElement.type.toLowerCase() !== 'password') {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 25,
+              "excerpt": "var defaultTransformFn = function (x) { return x; };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "3.24.6",
+              "file": "dist/index.module.js",
+              "line": 43,
+              "excerpt": "innerElement.type.toLowerCase() !== 'password') {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "3.24.6",
+              "file": "dist/index.module.js",
+              "line": 154,
+              "excerpt": "value: child.value,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "3.0.0",
+              "file": "dist/index.module.js",
+              "line": 158,
+              "excerpt": "var value = elt.type === 'checkbox' && !elt.checked ? null : config.fieldTransform(elt.value, elt);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.6.8",
+              "file": "dist/index.module.js",
+              "line": 291,
+              "excerpt": ": config.fieldTransform(target.value, target, target);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.10.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        "enableFormTracking() called with no options.fields",
+        "fields without transform and without denylist of personal fields"
+      ],
+      "effect": "Typed values of form fields (names, emails, free text, select choices) are sent to the collector as form events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only active when the app calls enableFormTracking (opt-in by call). fields.denylist / fields.allowlist (by name) and fields.transform reduce it (browser-tracker-core@4.10.3 dist/index.module.d.ts:815-817 allowlist/denylist). Fields excluded by the filter are not sent on submit in either line. The row's versions are those of the form-tracking plugin, released with @snowplow/browser-tracker under the same version numbers, so they are read against the init's version. A written fields filter (allowlist, denylist, transform) still sends the values of the fields it keeps, so the call stays the finding and the filter is for the reader to judge. The call acts only on trackers FormTrackingPlugin() was added to (if (_trackers[t]) in enableFormTracking, 4.10.3 dist/index.module.js:368, 3.24.6 :241); the option waits for snowplow.formTracking.plugin, so a call on a tracker without the plugin in the code read is at most unresolved, still shown.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "enableFormTracking",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ],
+      "activatedBy": [
+        "snowplow.formTracking.plugin"
+      ]
+    },
+    {
+      "id": "snowplow.buttonClick.label",
+      "concern": "autocapture.text",
+      "where": "enableButtonClickTracking(...)",
+      "type": "automatic",
+      "defaults": [
+        {
+          "versions": "4.10.3",
+          "value": "label = data-sp-button-label || value (input) or innerText (button)",
+          "checkedVersions": [
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-button-click-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 54,
+              "excerpt": "button.innerText ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-button-click-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 49,
+              "excerpt": "ret.label = button.dataset.spButtonLabel || button.value;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.10.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        "enableButtonClickTracking() on pages whose button text carries user data"
+      ],
+      "effect": "Button text is sent as the event label.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Opt-in by call; data-sp-button-label overrides the text. A written enableButtonClickTracking call turns button click tracking on, so the button text it then sends as the label is code turning text collection on (AC-001), as enableLinkClickTracking({ trackContent: true }); the inventory header holds only what a default sends.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "enableButtonClickTracking",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "snowplow.linkClick.trackContent",
+      "concern": "autocapture.text",
+      "where": "enableLinkClickTracking({ trackContent })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.10.3",
+          "value": "undefined (content not sent)",
+          "checkedVersions": [
+            "3.0.0",
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 162,
+              "excerpt": "elementContent = includeContent ? anchorElement.innerHTML : undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "3.0.0",
+              "file": "dist/index.module.js",
+              "line": 137,
+              "excerpt": "elementContent = _configuration[tracker.id].linkTrackingContent ? anchorElement.innerHTML : undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 250,
+              "excerpt": "var _b = _a === void 0 ? {} : _a, options = _b.options, pseudoClicks = _b.pseudoClicks, trackContent = _b.trackContent, context = _b.context;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.10.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The link's innerHTML is sent with link-click events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "enableLinkClickTracking",
+          "argIndex": 0,
+          "property": [
+            "trackContent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "snowplow.linkClick.plugin"
+      ]
+    },
+    {
+      "id": "snowplow.respectDoNotTrack",
+      "concern": "consent.signals",
+      "where": "newTracker(id, endpoint, { respectDoNotTrack })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "4.10.3",
+          "value": false,
+          "checkedVersions": [
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-tracker-core",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 1385,
+              "excerpt": "configDoNotTrack = typeof trackerConfiguration.respectDoNotTrack !== 'undefined' ? trackerConfiguration.respectDoNotTrack && (dnt === 'yes' || dnt === '1') : false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.10.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Browser DNT is ignored unless set to true.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level default, not a finding.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "snowplow-newTracker",
+          "property": [
+            "respectDoNotTrack"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "snowplow.stateStorageStrategy",
+      "concern": "storage.persistence",
+      "where": "newTracker(id, endpoint, { stateStorageStrategy, anonymousTracking })",
+      "type": "'cookieAndLocalStorage' | 'cookie' | 'localStorage' | 'none'",
+      "defaults": [
+        {
+          "versions": "4.10.3",
+          "value": "cookieAndLocalStorage; anonymousTracking off; withServerAnonymisation false",
+          "checkedVersions": [
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-tracker-core",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 1305,
+              "excerpt": "return (_a = config.stateStorageStrategy) !== null && _a !== void 0 ? _a : 'cookieAndLocalStorage';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-tracker-core",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 1316,
+              "excerpt": "return ((_a = config.anonymousTracking) === null || _a === void 0 ? void 0 : _a.withServerAnonymisation) === true;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.10.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "First-party cookies and localStorage hold user and session ids; withServerAnonymisation asks the collector to drop IP and network user id.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "withServerAnonymisation maps to pii.ip as well.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "snowplow-newTracker",
+          "property": [
+            "stateStorageStrategy"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "snowplow.formTracking.plugin",
+      "concern": "autocapture.inputs",
+      "where": "newTracker(id, endpoint, { plugins: [FormTrackingPlugin()] })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.10.3",
+          "value": "not added: enableFormTracking acts only on trackers FormTrackingPlugin() was added to",
+          "checkedVersions": [
+            "3.0.0",
+            "3.24.6",
+            "4.6.8",
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 351,
+              "excerpt": "_trackers[tracker.id] = tracker;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 368,
+              "excerpt": "if (_trackers[t]) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "4.6.8",
+              "file": "dist/index.module.js",
+              "line": 368,
+              "excerpt": "if (_trackers[t]) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "3.24.6",
+              "file": "dist/index.module.js",
+              "line": 241,
+              "excerpt": "if (_trackers[t]) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "3.0.0",
+              "file": "dist/index.module.js",
+              "line": 229,
+              "excerpt": "_trackers[tracker.id] = tracker;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-form-tracking",
+              "version": "3.0.0",
+              "file": "dist/index.module.js",
+              "line": 245,
+              "excerpt": "if (_trackers[t]) {"
+            }
+          ],
+          "machine": false,
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.10.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The plugin registers the tracker with the form-tracking plugin when the tracker starts; enableFormTracking adds its listeners only to the trackers registered so, and does nothing for any other.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read in the plugin's tarballs. A plugin added with addPlugin() after the tracker starts is not read in this release: the call then stays at most unresolved (lower, never hidden).",
+      "locate": [
+        {
+          "in": "integration",
+          "exportName": "FormTrackingPlugin",
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true,
+      "relatedOnly": true
+    },
+    {
+      "id": "snowplow.linkClick.plugin",
+      "concern": "autocapture.text",
+      "where": "newTracker(id, endpoint, { plugins: [LinkClickTrackingPlugin()] })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.10.3",
+          "value": "not added: enableLinkClickTracking acts only on trackers LinkClickTrackingPlugin() was added to",
+          "checkedVersions": [
+            "3.0.0",
+            "4.10.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 57,
+              "excerpt": "_trackers[tracker.id] = tracker;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "4.10.3",
+              "file": "dist/index.module.js",
+              "line": 83,
+              "excerpt": "if (_trackers[id]) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "3.0.0",
+              "file": "dist/index.module.js",
+              "line": 50,
+              "excerpt": "_trackers[tracker.id] = tracker;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@snowplow/browser-plugin-link-click-tracking",
+              "version": "3.0.0",
+              "file": "dist/index.module.js",
+              "line": 68,
+              "excerpt": "if (_trackers[id]) {"
+            }
+          ],
+          "machine": false,
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.10.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The plugin registers the tracker with the link-click plugin when the tracker starts; enableLinkClickTracking (and its trackContent) acts only on the trackers registered so.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read in the plugin's tarballs. A plugin added with addPlugin() after the tracker starts is not read in this release: a written trackContent then stays at most unresolved (lower, never hidden).",
+      "locate": [
+        {
+          "in": "integration",
+          "exportName": "LinkClickTrackingPlugin",
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true,
+      "relatedOnly": true
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "(collector endpoint passed to newTracker)",
+      "region": "chosen by the customer",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@snowplow/browser-tracker",
+          "version": "4.10.3",
+          "file": "dist/index.module.d.ts",
+          "line": 10,
+          "excerpt": "declare function newTracker(trackerId: string, endpoint: string, configuration?: TrackerConfiguration)"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "appId",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "enableFormTracking fields.transform",
+      "effect": "function (value, elementInfo, element) applied to each tracked field value before sending",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@snowplow/browser-plugin-form-tracking",
+          "version": "4.10.3",
+          "file": "dist/index.module.js",
+          "line": 330,
+          "excerpt": "elementData.value = config.fieldTransform(elementData.value, elementData, originalElement);"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Where the collector endpoint runs and what enrichments (IP anonymisation, PII pseudonymisation enrichment) the pipeline applies."
+  ],
+  "commands": [
+    {
+      "global": [
+        "snowplow"
+      ],
+      "args": [
+        "enableFormTracking"
+      ],
+      "asMethod": true,
+      "instanceSuffix": {
+        "separator": ":",
+        "list": ";"
+      }
+    },
+    {
+      "global": [
+        "snowplow"
+      ],
+      "args": [
+        "enableLinkClickTracking"
+      ],
+      "asMethod": true,
+      "instanceSuffix": {
+        "separator": ":",
+        "list": ";"
+      }
+    },
+    {
+      "global": [
+        "snowplow"
+      ],
+      "args": [
+        "newTracker"
+      ],
+      "asMethod": true
+    }
+  ]
+}

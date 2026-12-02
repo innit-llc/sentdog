@@ -1,0 +1,164 @@
+{
+  "vendor": "branch",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/1/linesChecked",
+      "value": [
+        "2.90.2"
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/0/notes",
+      "value": "2.90.2 dist/build.min.js line 131: the public methods are wrapped by I(...), which takes a trailing callback off and passes the done function first, so init(key, options, callback) reaches Mr(done, key, options) ('function Mr(n,r,i){... h(r)?a.branch_key=r:a.app_id=r,i=i&&b(i,`object`)?i:{},a.init_options=i'): the key is argument 0 and the options argument 1. The loader snippet (README.md line 32) defines the global branch and queues init and setIdentity on it."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/1/notes",
+      "value": "7.0.0 src/index.js line 236 'export default new Branch();': the default export is the instance; the SDK starts in native code, so its calls are read as data calls tied to no init."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setIdentity",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "react-native-branch"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "react-native-branch",
+              "version": "7.0.0",
+              "file": "src/index.js",
+              "line": 65,
+              "excerpt": "setIdentity = (identity) => RNBranch.setIdentity(identity);"
+            },
+            {
+              "kind": "tarball",
+              "package": "react-native-branch",
+              "version": "7.0.0",
+              "file": "src/index.js",
+              "line": 236,
+              "excerpt": "export default new Branch();"
+            }
+          ],
+          "notes": "React Native: branch.setIdentity(identity) on the default export. The identity (the app's own user id) is stored as the developer identity of the session and sent with its events."
+        },
+        {
+          "method": "setIdentity",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "branch-sdk"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "branch-sdk",
+              "version": "2.90.2",
+              "file": "dist/build.min.js",
+              "line": 131,
+              "excerpt": "function Lr(e,t){let n=this;if(t){let r={identity_id:n.identity_id,session_id:n.session_id,link:n.sessionLink,developer_identity:t};"
+            },
+            {
+              "kind": "tarball",
+              "package": "branch-sdk",
+              "version": "2.90.2",
+              "file": "dist/build.min.js",
+              "line": 131,
+              "excerpt": "setIdentity:I(N.CALLBACK_ERR_DATA,Lr)"
+            }
+          ],
+          "notes": "Web SDK from npm: setIdentity(identity, callback); the wrapper passes the done function first, so the identity is argument 0. The identity (the app's own user id) is stored as the developer identity of the session and sent with its events."
+        },
+        {
+          "method": "setIdentity",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "global": [
+            "branch"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "branch-sdk",
+              "version": "2.90.2",
+              "file": "README.md",
+              "line": 32,
+              "excerpt": "(window,document,\"script\",\"branch\",function(b,r){b[r]=function(){b._q.push([r,arguments])}},{_q:[],_v:1},\"addListener banner closeBanner closeJourney data deepview deepviewCta first init link logout removeListener setBranchViewData setIdentity"
+            },
+            {
+              "kind": "tarball",
+              "package": "branch-sdk",
+              "version": "2.90.2",
+              "file": "dist/build.min.js",
+              "line": 131,
+              "excerpt": "function Lr(e,t){let n=this;if(t){let r={identity_id:n.identity_id,session_id:n.session_id,link:n.sessionLink,developer_identity:t};"
+            },
+            {
+              "kind": "tarball",
+              "package": "branch-sdk",
+              "version": "2.90.2",
+              "file": "dist/build.min.js",
+              "line": 131,
+              "excerpt": "setIdentity:I(N.CALLBACK_ERR_DATA,Lr)"
+            }
+          ],
+          "notes": "Web SDK from the loader snippet: branch.setIdentity(identity, callback) on the global the snippet defines. The identity (the app's own user id) is stored as the developer identity of the session and sent with its events."
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "branch-web-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "branch",
+              "init"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": 0,
+          "concerns": [
+            "identity.userId"
+          ]
+        }
+      },
+      "branch-rn": {
+        "match": null,
+        "why": "React Native: the SDK starts in native code with the key from branch.json or the native config, which this version does not read; the calls are read as data calls, tied to no init"
+      }
+    },
+    "options": {
+      "branch.setIdentity": {
+        "locate": null,
+        "why": "a data call (dataCalls setIdentity), read by ID-001"
+      },
+      "branch.disableTracking": {
+        "locate": null,
+        "risky": [],
+        "why": "the native default is not read (unverified); a call turns tracking off from where it runs"
+      }
+    }
+  }
+}

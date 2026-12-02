@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import ph from "posthog-js";
+      ph.init(import.meta.env.VITE_PH_TOKEN, { api_host: "https://eu.i.posthog.com" });
+    </script>
+  </body>
+</html>

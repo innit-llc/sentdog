@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      (function (w, d) {
+        var view = d.createElement("iview");
+        view.onload = function () {
+          window.LogRocket.init("fixture-org/fixture-app", { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } });
+        };
+        d.body.appendChild(view);
+      })(window, document);
+      window.LogRocket.identify(member.id, { email: member.email, plan: "pro" }); // expect: ID-002 unresolved
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Insight from "@sentry/browser";
+      Insight.init({
+        dsn: "https://public@o4.ingest.example.io/8",
+        replaysSessionSampleRate: 0.25,
+        integrations: [Insight.replayIntegration({ unmask: ["body"] })], // expect: SR-004 code
+      });
+    </script>
+  </body>
+</html>

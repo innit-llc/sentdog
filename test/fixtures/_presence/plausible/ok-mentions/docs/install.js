@@ -1,0 +1,1 @@
+import "@plausible-analytics/tracker";

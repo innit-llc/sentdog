@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onSession(user) {
+        const contact = user.shareContact ? { email: user.email } : {}; // expect: ID-002 code
+        const profile = { id: user.id, ...contact };
+        Sentry.setUser(profile);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initialize } from "launchdarkly-js-client-sdk";
+      const client = initialize("0a1b2c3d4e5f60718293a4b5", { kind: "user", key: "visitor", anonymous: true });
+      const signedIn = { kind: "user", key: account.id, name: account.fullName }; // expect: ID-002 code
+      client.identify(signedIn);
+    </script>
+  </body>
+</html>

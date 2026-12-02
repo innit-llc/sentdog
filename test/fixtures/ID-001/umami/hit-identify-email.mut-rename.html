@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="/analytics/script.js" data-website-id="0a1b2c3d-0000-4000-8000-000000000002" data-auto-track="false"></script>
+  </head>
+  <body>
+    <script>
+      function afterSignIn(member) {
+        window.umami.identify(member.emailAddress, { plan: member.plan }); // expect: ID-001 code
+      }
+    </script>
+  </body>
+</html>

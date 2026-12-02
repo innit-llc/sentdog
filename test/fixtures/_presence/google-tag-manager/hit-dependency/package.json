@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@analytics/google-tag-manager": "1.0.0"
+  }
+}

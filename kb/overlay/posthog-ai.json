@@ -1,0 +1,621 @@
+{
+  "vendor": "posthog-ai",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/versions",
+      "value": ">=2.0.0 <7.21.0",
+      "why": "widened from 4.4.0: the same default in 2.0.0, 3.3.2, 5.2.3, 6.6.0 and 7.0.0 (tarballs read 2026-11-30)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/checkedVersions",
+      "value": [
+        "2.0.0",
+        "3.3.2",
+        "4.4.0",
+        "5.2.3",
+        "6.6.0",
+        "7.0.0"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@posthog/ai",
+        "version": "2.0.0",
+        "file": "lib/index.esm.js",
+        "line": 55,
+        "excerpt": "$ai_input: withPrivacyMode(client, params.posthogPrivacyMode ?? false, input),"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@posthog/ai",
+        "version": "3.3.2",
+        "file": "lib/index.esm.js",
+        "line": 115,
+        "excerpt": "$ai_input: withPrivacyMode(client, params.posthogPrivacyMode ?? false, input),"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@posthog/ai",
+        "version": "5.2.3",
+        "file": "dist/openai/index.mjs",
+        "line": 105,
+        "excerpt": "$ai_input: withPrivacyMode(client, params.posthogPrivacyMode ?? false, safeInput),"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@posthog/ai",
+        "version": "6.6.0",
+        "file": "dist/openai/index.mjs",
+        "line": 315,
+        "excerpt": "privacyMode: params.privacyMode ?? false,"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@posthog/ai",
+        "version": "7.0.0",
+        "file": "dist/openai/index.mjs",
+        "line": 316,
+        "excerpt": "privacyMode: params.privacyMode ?? false,"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/keys",
+      "value": [],
+      "why": "the project token is the base PostHog vendor's key (kb/posthog.json); an unverified copy here decides nothing"
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/0/notes",
+      "value": "Root @posthog/ai exports OpenAI, AzureOpenAI, Anthropic, GoogleGenAI, LangChainCallbackHandler only up to 7.x (7.21.0 dist/index.mjs:4823); from 8.0.0 the root exports AIEvent, Prompts, captureAiGeneration, withTracing (8.0.0 dist/index.mjs:1422) and the wrappers come from subpaths. m2f: 8.0.0 moved the wrappers to subpaths (8.0.0 dist/index.mjs:1422 exports only AIEvent, Prompts, captureAiGeneration, withTracing from the root); the root form is kept for <=7.x",
+      "why": "the 8.0 subpaths"
+    },
+    {
+      "item": "KB4b (U-F-PHCAPTURE)",
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "captureAiGeneration",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "distinctId"
+          ],
+          "packages": [
+            "@posthog/ai"
+          ],
+          "notes": "captureAiGeneration(client, options) sends the event under options.distinctId (the trace id when it is not given). Read in @posthog/ai 8.0.0 and 8.23.0.",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 444,
+              "excerpt": "const captureAiGeneration = async (client, options) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 1422,
+              "excerpt": "export { AIEvent, Prompts, captureAiGeneration, wrapVercelLanguageModel as withTracing };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 549,
+              "excerpt": "distinctId: options.distinctId ?? traceId,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 800,
+              "excerpt": "const captureAiGeneration = async (client, options) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 1874,
+              "excerpt": "export { AIEvent, PromptFetchError, Prompts, captureAiGeneration, wrapVercelLanguageModel as withTracing };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 849,
+              "excerpt": "const distinctId = userDistinctId(options.distinctId);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 877,
+              "excerpt": "distinctId: distinctId ?? traceId,"
+            }
+          ]
+        },
+        {
+          "method": "captureAiGeneration",
+          "carries": "llm-content",
+          "argIndex": 1,
+          "property": [
+            "input"
+          ],
+          "packages": [
+            "@posthog/ai"
+          ],
+          "withheldWhen": [
+            {
+              "argIndex": 1,
+              "property": [
+                "privacyMode"
+              ],
+              "equals": true,
+              "default": false,
+              "what": "the call's privacy switch"
+            },
+            {
+              "argIndex": 0,
+              "property": [
+                "privacyMode"
+              ],
+              "equals": true,
+              "what": "the privacy mode of the client passed to the call"
+            }
+          ],
+          "notes": "captureAiGeneration(client, options) (root export from 8.0.0) sends one $ai_generation event with options.input as $ai_input and options.output as $ai_output_choices, both set to null when options.privacyMode (default false) or the client's privacy mode (posthog-node's privacyMode option) is on. Read in @posthog/ai 8.0.0 and 8.23.0.",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 444,
+              "excerpt": "const captureAiGeneration = async (client, options) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 1422,
+              "excerpt": "export { AIEvent, Prompts, captureAiGeneration, wrapVercelLanguageModel as withTracing };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 450,
+              "excerpt": "const privacyMode = options.privacyMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 452,
+              "excerpt": "const safeInput = sanitizeValues(options.input);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 214,
+              "excerpt": "return client.privacy_mode || privacyMode ? null : input;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 800,
+              "excerpt": "const captureAiGeneration = async (client, options) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 1874,
+              "excerpt": "export { AIEvent, PromptFetchError, Prompts, captureAiGeneration, wrapVercelLanguageModel as withTracing };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 806,
+              "excerpt": "const privacyMode = options.privacyMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 808,
+              "excerpt": "const shouldRedact = isPrivacyModeEnabled(client, privacyMode);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 809,
+              "excerpt": "const safeInput = shouldRedact ? null : toJsonSafeValue(options.input);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 418,
+              "excerpt": "const isPrivacyModeEnabled = (client, privacyMode = false) => privacyMode === true || client?.privacyMode === true || client?.privacy_mode === true || client?.options?.privacyMode === true;"
+            }
+          ]
+        },
+        {
+          "method": "captureAiGeneration",
+          "carries": "llm-content",
+          "argIndex": 1,
+          "property": [
+            "output"
+          ],
+          "packages": [
+            "@posthog/ai"
+          ],
+          "withheldWhen": [
+            {
+              "argIndex": 1,
+              "property": [
+                "privacyMode"
+              ],
+              "equals": true,
+              "default": false,
+              "what": "the call's privacy switch"
+            },
+            {
+              "argIndex": 0,
+              "property": [
+                "privacyMode"
+              ],
+              "equals": true,
+              "what": "the privacy mode of the client passed to the call"
+            }
+          ],
+          "notes": "captureAiGeneration(client, options) (root export from 8.0.0) sends one $ai_generation event with options.input as $ai_input and options.output as $ai_output_choices, both set to null when options.privacyMode (default false) or the client's privacy mode (posthog-node's privacyMode option) is on. Read in @posthog/ai 8.0.0 and 8.23.0.",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 444,
+              "excerpt": "const captureAiGeneration = async (client, options) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 1422,
+              "excerpt": "export { AIEvent, Prompts, captureAiGeneration, wrapVercelLanguageModel as withTracing };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 450,
+              "excerpt": "const privacyMode = options.privacyMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 453,
+              "excerpt": "const safeOutput = sanitizeValues(options.output);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.0.0",
+              "file": "dist/index.mjs",
+              "line": 214,
+              "excerpt": "return client.privacy_mode || privacyMode ? null : input;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 800,
+              "excerpt": "const captureAiGeneration = async (client, options) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 1874,
+              "excerpt": "export { AIEvent, PromptFetchError, Prompts, captureAiGeneration, wrapVercelLanguageModel as withTracing };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 806,
+              "excerpt": "const privacyMode = options.privacyMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 808,
+              "excerpt": "const shouldRedact = isPrivacyModeEnabled(client, privacyMode);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 810,
+              "excerpt": "const safeOutput = shouldRedact ? null : toJsonSafeValue(options.output);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/index.mjs",
+              "line": 418,
+              "excerpt": "const isPrivacyModeEnabled = (client, privacyMode = false) => privacyMode === true || client?.privacyMode === true || client?.privacy_mode === true || client?.options?.privacyMode === true;"
+            }
+          ]
+        }
+      ],
+      "why": "captureAiGeneration is a data call, not an init: its distinctId is the user id, its input and output are model text withheld by privacy mode"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "posthog-ai-openai": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OpenAI"
+            ],
+            [
+              "AzureOpenAI"
+            ],
+            [
+              "PostHogOpenAI"
+            ],
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "posthog-ai-anthropic": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "Anthropic"
+            ],
+            [
+              "PostHogAnthropic"
+            ],
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "posthog-ai-gemini": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "GoogleGenAI"
+            ],
+            [
+              "Gemini"
+            ],
+            [
+              "PostHogGoogleGenAI"
+            ],
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "posthog-ai-vercel": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "withTracing"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 2,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "posthog-ai-langchain": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "LangChainCallbackHandler"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "posthog-ai-otel": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "PostHogSpanProcessor"
+            ],
+            [
+              "PostHogTraceExporter"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "posthog-ai-call-params": {
+        "match": null,
+        "why": "per-call posthogPrivacyMode only adds redaction to one call; the wrapper's default stays in play for the calls the scan does not see, so the finding at the wrapper stands either way"
+      }
+    },
+    "options": {
+      "privacyMode": {
+        "shapes": [
+          "posthog-ai-openai",
+          "posthog-ai-anthropic",
+          "posthog-ai-gemini",
+          "posthog-ai-vercel",
+          "posthog-ai-langchain"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "posthog-ai-vercel",
+            "property": [
+              "posthogPrivacyMode"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "posthog-ai-langchain",
+            "property": [
+              "privacyMode"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": false
+          },
+          "1": {
+            "machine": false
+          }
+        },
+        "fix": {
+          "do": "set privacyMode: true on the PostHog client passed to the wrapper (or posthogPrivacyMode: true on every call)",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@posthog/ai",
+              "version": "8.23.0",
+              "file": "dist/openai/index.mjs",
+              "line": 418,
+              "excerpt": "const isPrivacyModeEnabled = (client, privacyMode = false) => privacyMode === true || client?.privacyMode === true || client?.privacy_mode === true || client?.options?.privacyMode === true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-node",
+              "version": "6.2.0",
+              "file": "dist/client.mjs",
+              "line": 233,
+              "excerpt": "this.privacyMode = true === normalizedOptions.privacyMode;"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

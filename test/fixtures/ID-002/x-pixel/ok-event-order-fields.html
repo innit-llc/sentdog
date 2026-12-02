@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      twq("config", "m4n8t");
+      twq("set", "autoAdvancedMatching", "false", "m4n8t");
+    </script>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <script>
+      function onCheckout(order) {
+        twq("event", "tw-m4n8t-ch3ck", { value: order.total, currency: order.currency, conversion_id: order.ref });
+      }
+      window.onCheckout = onCheckout;
+    </script>
+  </body>
+</html>

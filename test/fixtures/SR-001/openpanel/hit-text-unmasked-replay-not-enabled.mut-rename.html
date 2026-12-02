@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel as Tracker } from "@openpanel/web";
+      export const tracker = new Tracker({ clientId: "fixture-other", sessionReplay: { maskAllText: false } }); // expect: SR-001 unresolved
+    </script>
+  </body>
+</html>

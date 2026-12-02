@@ -1,0 +1,5 @@
+services:
+  worker:
+    image: example/worker:1
+    environment:
+      POSTHOG_SECRET_API_KEY: __SYNTHETIC_KEY_posthog_project_secret__ # expect: SH-003 code

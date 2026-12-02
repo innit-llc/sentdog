@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import flagsmith from "flagsmith";
+      flagsmith.init({ environmentID: "fixtureEnv01" });
+      const trait = "fullName"; // expect: ID-002 code
+      function remember(value) {
+        return flagsmith.setTrait(trait, value);
+      }
+      remember(account.fullName);
+    </script>
+  </body>
+</html>

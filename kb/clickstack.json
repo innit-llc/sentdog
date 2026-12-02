@@ -1,0 +1,1712 @@
+{
+  "vendor": "clickstack",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@hyperdx/browser",
+      "role": "entry",
+      "latest": "0.26.0",
+      "linesChecked": [
+        "0.14.0",
+        "0.18.0",
+        "0.21.0",
+        "0.26.0"
+      ],
+      "weeklyDownloads": 195946
+    },
+    {
+      "name": "@clickhouse/clickstack-browser",
+      "role": "entry",
+      "latest": "1.2.1",
+      "linesChecked": [
+        "1.0.0",
+        "1.2.1"
+      ],
+      "weeklyDownloads": 44717
+    },
+    {
+      "name": "@hyperdx/otel-web-session-recorder",
+      "role": "internal",
+      "latest": "4.0.0",
+      "linesChecked": [
+        "4.0.0 (bundled in @hyperdx/browser 0.26.0)"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "hyperdx-init",
+      "shape": "HyperDX.init({ apiKey, service, url, maskAllText, maskAllInputs, disableReplay, advancedNetworkCapture, consoleCapture, replay: { ... } })",
+      "importFrom": [
+        "@hyperdx/browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "Default export object with init(). replay: {...} is spread into the recorder options before the explicit keys, so replay.maskTextSelector is overwritten by the value derived from maskAllText (0.26.0 build/index.js line 40).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "HyperDX",
+            "init"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "clickstack-init",
+      "shape": "init({ endpoint, apiKey, serviceName, replay, maskAllText, maskAllInputs, console, sanitizeUrl })",
+      "importFrom": [
+        "@clickhouse/clickstack-browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "Named export init. IIFE global ClickStack (dist/clickstack.iife.js 1.2.1). Package created 2026-11-03; the vendor doc calls @hyperdx/browser the legacy SDK."
+    },
+    {
+      "id": "clickstack-setUser",
+      "shape": "setUser({ id, email, name, fullName, roles })",
+      "importFrom": [
+        "@clickhouse/clickstack-browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "identity call; recorded as user.id, user.email ... on spans and logs; \"Replay records carry no user attributes.\" (dist/index.d.ts 1.2.1)"
+    },
+    {
+      "id": "hyperdx-setGlobalAttributes",
+      "shape": "HyperDX.setGlobalAttributes({ ... })",
+      "importFrom": [
+        "@hyperdx/browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "Attributes attached to all telemetry (0.26.0 build/index.js line 40). Attribute names used for users in vendor docs were not read."
+    }
+  ],
+  "options": [
+    {
+      "id": "hdx.maskAllText",
+      "concern": "replay.text",
+      "where": "HyperDX.init({ maskAllText }) / init({ maskAllText })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.14.0 <=0.26.0",
+          "value": "false (maskTextSelector undefined: text recorded)",
+          "checkedVersions": [
+            "0.14.0",
+            "0.18.0",
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "maskAllInputs:p=!0,maskAllText:h=!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "maskTextSelector:h?\"*\":void 0"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.14.0",
+              "file": "build/src/index.js",
+              "line": 34,
+              "excerpt": "maskTextSelector: maskAllText ? '*' : undefined,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.14.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          },
+          "machine": false
+        },
+        {
+          "versions": "@clickhouse/clickstack-browser >=1.0.0 <=1.2.1",
+          "value": true,
+          "checkedVersions": [
+            "1.0.0",
+            "1.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.2.1",
+              "file": "dist/index.js",
+              "line": 602,
+              "excerpt": "maskAllText: options.maskAllText ?? true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.0.0",
+              "file": "dist/index.js",
+              "line": 421,
+              "excerpt": "maskAllText: options.maskAllText ?? true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.2.1",
+            "packages": [
+              "@clickhouse/clickstack-browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Page text recorded as-is. The bundled recorder defaults maskTextSelector to \"*\", but @hyperdx/browser passes an explicit undefined that overrides it (Object.assign).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Elements with class rr-mask are still masked.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "maskAllText"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "hdx.replay.enabled"
+      ],
+      "fix": {
+        "do": "set maskAllText: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@hyperdx/browser",
+            "version": "0.26.0",
+            "file": "build/index.js",
+            "line": 40,
+            "excerpt": "maskTextSelector:h?\"*\":void 0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hdx.maskAllInputs",
+      "concern": "replay.inputs",
+      "where": "HyperDX.init({ maskAllInputs }) / init({ maskAllInputs })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.14.0 <=0.26.0",
+          "value": true,
+          "checkedVersions": [
+            "0.14.0",
+            "0.18.0",
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.14.0",
+              "file": "build/src/index.js",
+              "line": 11,
+              "excerpt": "maskAllText = false, maskAllInputs = true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.14.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        },
+        {
+          "versions": "@clickhouse/clickstack-browser >=1.0.0 <=1.2.1",
+          "value": true,
+          "checkedVersions": [
+            "1.0.0",
+            "1.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.2.1",
+              "file": "dist/index.js",
+              "line": 603,
+              "excerpt": "maskAllInputs: options.maskAllInputs ?? true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.2.1",
+              "file": "dist/shared.js",
+              "line": 540,
+              "excerpt": "maskInputOptions: options.maskAllInputs ? MASK_ALL_INPUTS : { password: true },"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.2.1",
+            "packages": [
+              "@clickhouse/clickstack-browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "false masks only password inputs.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "maskAllInputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "hdx.replay.enabled"
+      ],
+      "fix": {
+        "do": "set maskAllInputs: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@hyperdx/browser",
+            "version": "0.26.0",
+            "file": "build/index.js",
+            "line": 40,
+            "excerpt": "maskAllInputs:p=!0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hdx.replay.enabled",
+      "concern": "replay.enabled",
+      "where": "HyperDX.init({ disableReplay }) / init({ replay })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.18.0 <=0.26.0",
+          "value": "disableReplay false: replay starts with init",
+          "checkedVersions": [
+            "0.18.0",
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "disableReplay:c=!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "!0!==c&&HY.init({...g,apiKey:t,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.18.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          },
+          "machine": false
+        },
+        {
+          "versions": "@clickhouse/clickstack-browser >=1.0.0 <=1.2.1",
+          "value": "replay true",
+          "checkedVersions": [
+            "1.0.0",
+            "1.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.2.1",
+              "file": "dist/index.js",
+              "line": 598,
+              "excerpt": "if (options.replay !== false && pageState().recording !== true) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.2.1",
+            "packages": [
+              "@clickhouse/clickstack-browser"
+            ]
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "undefined",
+        "false (disableReplay)"
+      ],
+      "effect": "Every initialised page records a replay unless switched off; the recorder samples by the tracer (record init span), not by a replay rate.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "0.14.0 init had no disableReplay parameter (build/src/index.js line 11).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "disableReplay"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "hdx.recordCanvas",
+      "concern": "replay.canvas",
+      "where": "HyperDX.init({ recordCanvas })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser 0.26.0",
+          "value": false,
+          "checkedVersions": [
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "recordCanvas:m=!1"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Canvas content recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not an init parameter in 0.21.0; first version not bisected.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "recordCanvas"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "hdx.replay.enabled"
+      ]
+    },
+    {
+      "id": "hdx.advancedNetworkCapture.bodies",
+      "concern": "network.bodies",
+      "where": "HyperDX.init({ advancedNetworkCapture }) / HyperDX.enableAdvancedNetworkCapture()",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.21.0 <=0.26.0",
+          "value": false,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "init({advancedNetworkCapture:e=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(null===(i=e.advancedNetworkCapture)||void 0===i?void 0:i.call(e))&&n.addEventListener(\"readystatechange\""
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "init({advancedNetworkCapture:e=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(r.headers&&PL(\"request\",Object.keys(r.headers))"
+            }
+          ],
+          "notes": "advancedNetworkCapture defaults to false; when true the fetch and xhr instrumentations attach the request and response bodies to their spans (read at each request through a function, so enableAdvancedNetworkCapture() later holds for the rest of the run).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.21.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        },
+        {
+          "versions": "@hyperdx/browser >=0.14.0 <0.21.0",
+          "value": false,
+          "checkedVersions": [
+            "0.18.0",
+            "0.14.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.18.0",
+              "file": "build/index.js",
+              "line": 15,
+              "excerpt": "init({url:e,apiKey:t,service:r,tracePropagationTargets:n,maskAllText:o=!1,maskAllInputs:i=!0,instrumentations:a={},disableReplay:s=!1,disableIntercom:u=!1,captureConsole:c=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.14.0",
+              "file": "build/src/index.js",
+              "line": null,
+              "excerpt": "no advancedNetworkCapture, recordHeaders or recordBody in the package (grep count 0)"
+            }
+          ],
+          "notes": "No advancedNetworkCapture option before 0.21.0: the fetch and xhr instrumentations are set up with no body or header capture.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.14.0 <0.21.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "fetch/XHR request and response bodies are stored on the span attributes http.request.body / http.response.body, sent to the trace endpoint.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Bodies go on trace spans, not in the rrweb stream; the session view shows them with the replay (inference). Read for the fetch instrumentation (activated by hdx.instrumentations.fetch); its twin ending in .xhr reads the same setting for the xhr instrumentation, so with both instrumentations written false the capture is off and a written switch is reported at most unresolved.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "advancedNetworkCapture"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "hdx.instrumentations.fetch"
+      ]
+    },
+    {
+      "id": "hdx.advancedNetworkCapture.headers",
+      "concern": "network.bodies",
+      "where": "HyperDX.init({ advancedNetworkCapture })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.21.0 <=0.26.0",
+          "value": false,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "init({advancedNetworkCapture:e=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(null===(i=e.advancedNetworkCapture)||void 0===i?void 0:i.call(e))&&n.addEventListener(\"readystatechange\""
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "init({advancedNetworkCapture:e=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(r.headers&&PL(\"request\",Object.keys(r.headers))"
+            }
+          ],
+          "notes": "advancedNetworkCapture defaults to false; when true the fetch and xhr instrumentations attach the request and response headers to their spans (read at each request through a function, so enableAdvancedNetworkCapture() later holds for the rest of the run)."
+        },
+        {
+          "versions": "@hyperdx/browser >=0.14.0 <0.21.0",
+          "value": false,
+          "checkedVersions": [
+            "0.18.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.18.0",
+              "file": "build/index.js",
+              "line": 15,
+              "excerpt": "init({url:e,apiKey:t,service:r,tracePropagationTargets:n,maskAllText:o=!1,maskAllInputs:i=!0,instrumentations:a={},disableReplay:s=!1,disableIntercom:u=!1,captureConsole:c=!1,"
+            }
+          ],
+          "notes": "No advancedNetworkCapture option before 0.21.0: the fetch and xhr instrumentations are set up with no body or header capture."
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "All request and response headers readable by page JS are stored on spans.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "hdx.console",
+      "concern": "event.payload",
+      "where": "HyperDX.init({ consoleCapture | captureConsole }) / init({ console })",
+      "type": "boolean / level",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.18.0 <=0.26.0",
+          "value": false,
+          "checkedVersions": [
+            "0.18.0",
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "console:null!==(A=null!=s?s:o)&&void 0!==A&&A"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.18.0",
+              "file": "build/index.js",
+              "line": 15,
+              "excerpt": "init({url:e,apiKey:t,service:r,tracePropagationTargets:n,maskAllText:o=!1,maskAllInputs:i=!0,instrumentations:a={},disableReplay:s=!1,disableIntercom:u=!1,captureConsole:c=!1,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.18.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        },
+        {
+          "versions": "@clickhouse/clickstack-browser >=1.0.0 <=1.2.1",
+          "value": "error",
+          "checkedVersions": [
+            "1.0.0",
+            "1.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.2.1",
+              "file": "dist/index.js",
+              "line": 532,
+              "excerpt": "const consoleLevel = options.console ?? \"error\";"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.2.1",
+            "packages": [
+              "@clickhouse/clickstack-browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "info",
+        "debug"
+      ],
+      "effect": "Console output sent as log events (ER-005 shape).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "payloadKind": "console-output",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "captureConsole"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "consoleCapture"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "hdx.disableIntercom",
+      "concern": "identity.forwarded",
+      "where": "HyperDX.init({ disableIntercom })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.18.0 <=0.26.0",
+          "value": false,
+          "checkedVersions": [
+            "0.18.0",
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.18.0",
+              "file": "build/index.js",
+              "line": 15,
+              "excerpt": "!0!==u&&resolveAsyncGlobal(\"Intercom\")"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.18.0",
+              "file": "build/index.js",
+              "line": 15,
+              "excerpt": "window.Intercom(\"update\",t),window.Intercom(\"trackEvent\",\"HyperDX\",t)"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "disableIntercom:s=!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "disableIntercom:a=!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "const t={hyperdxSessionUrl:e};window.Intercom(\"update\",t)"
+            }
+          ],
+          "notes": "Unless disableIntercom is true, the init waits for window.Intercom and, when the Intercom messenger opens, hands it the HyperDX session URL (Intercom update and trackEvent).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.18.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        false
+      ],
+      "effect": "Hands the HyperDX session URL to Intercom's messenger on the page (Intercom update and trackEvent), so the support conversation carries a link to the visitor's recorded session.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Sends data to a second vendor; no concern fits exactly, so it is filed under identity.forwarded.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "disableIntercom"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set disableIntercom: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@hyperdx/browser",
+            "version": "0.26.0",
+            "file": "build/index.js",
+            "line": 40,
+            "excerpt": "!0!==a&&function(e)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clickstack.sanitizeUrl",
+      "concern": "url.capture",
+      "where": "init({ sanitizeUrl })",
+      "type": "function",
+      "defaults": [
+        {
+          "versions": "@clickhouse/clickstack-browser 1.2.1",
+          "value": "none: URLs recorded as they are",
+          "checkedVersions": [
+            "1.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@clickhouse/clickstack-browser",
+              "version": "1.2.1",
+              "file": "dist/index.d.ts",
+              "line": 81,
+              "excerpt": "Default: none, URLs are recorded as they are."
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "undefined"
+      ],
+      "effect": "Page, fetch/XHR, navigation and resource URLs are recorded in full.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "hdx.enableAdvancedNetworkCapture",
+      "concern": "network.bodies",
+      "where": "HyperDX.enableAdvancedNetworkCapture()",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.21.0 <=0.26.0",
+          "value": null,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "enableAdvancedNetworkCapture(){this._advancedNetworkCapture=!0}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "enableAdvancedNetworkCapture(){this._advancedNetworkCapture=!0}"
+            }
+          ],
+          "notes": "Not called: capture stays as the init set it. Called: request and response bodies and headers are attached from then on.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.21.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "called"
+      ],
+      "effect": "Turns on the capture of request and response bodies and headers for the rest of the run.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read for the fetch instrumentation (activated by hdx.instrumentations.fetch); its twin ending in .xhr reads the same setting for the xhr instrumentation, so with both instrumentations written false the capture is off and a written switch is reported at most unresolved.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "enableAdvancedNetworkCapture",
+          "argIndex": null,
+          "property": [],
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@hyperdx/browser",
+                "version": "0.26.0",
+                "file": "build/index.js",
+                "line": 40,
+                "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+              },
+              {
+                "kind": "tarball",
+                "package": "@hyperdx/browser",
+                "version": "0.26.0",
+                "file": "build/index.js",
+                "line": 40,
+                "excerpt": "enableAdvancedNetworkCapture(){this._advancedNetworkCapture=!0}"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ],
+      "activatedBy": [
+        "hdx.instrumentations.fetch"
+      ]
+    },
+    {
+      "id": "hdx.instrumentations.fetch",
+      "concern": "network.bodies",
+      "where": "HyperDX.init({ instrumentations: { fetch } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=0.21.0 <=0.26.0",
+          "value": true,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture},...u}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "confKey:\"fetch\",disable:!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(a.instrumentations[t],"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "return!1===e?e:(void 0!==e||!n)&&Object.assign({},t,e)"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture},...d}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "confKey:\"fetch\",disable:!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(a.instrumentations[t],"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "return!1===e?e:(void 0!==e||!n)&&Object.assign({},t,e)"
+            }
+          ],
+          "notes": "The init spreads the written instrumentations over its own fetch settings (which carry advancedNetworkCapture); an instrumentation whose setting is false is not created, any other value leaves it on.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.21.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Keeps the fetch instrumentation, through which advancedNetworkCapture attaches request and response bodies and headers, on.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "instrumentations",
+            "fetch"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "hdx.instrumentations.xhr",
+      "concern": "network.bodies",
+      "where": "HyperDX.init({ instrumentations: { xhr } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=0.21.0 <=0.26.0",
+          "value": true,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture},...u}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "confKey:\"xhr\",disable:!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(a.instrumentations[t],"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "return!1===e?e:(void 0!==e||!n)&&Object.assign({},t,e)"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture},...d}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "confKey:\"xhr\",disable:!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(a.instrumentations[t],"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "return!1===e?e:(void 0!==e||!n)&&Object.assign({},t,e)"
+            }
+          ],
+          "notes": "The init spreads the written instrumentations over its own xhr settings (which carry advancedNetworkCapture); an instrumentation whose setting is false is not created, any other value leaves it on.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.21.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Keeps the xhr instrumentation, through which advancedNetworkCapture attaches request and response bodies and headers, on.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "instrumentations",
+            "xhr"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "hdx.advancedNetworkCapture.xhr",
+      "concern": "network.bodies",
+      "where": "HyperDX.init({ advancedNetworkCapture }) through the xhr instrumentation",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.21.0 <=0.26.0",
+          "value": false,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "init({advancedNetworkCapture:e=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(null===(i=e.advancedNetworkCapture)||void 0===i?void 0:i.call(e))&&n.addEventListener(\"readystatechange\""
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "init({advancedNetworkCapture:e=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 1,
+              "excerpt": "(r.headers&&PL(\"request\",Object.keys(r.headers))"
+            }
+          ],
+          "notes": "advancedNetworkCapture defaults to false; when true the fetch and xhr instrumentations attach the request and response bodies to their spans (read at each request through a function, so enableAdvancedNetworkCapture() later holds for the rest of the run).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.21.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        },
+        {
+          "versions": "@hyperdx/browser >=0.14.0 <0.21.0",
+          "value": false,
+          "checkedVersions": [
+            "0.18.0",
+            "0.14.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.18.0",
+              "file": "build/index.js",
+              "line": 15,
+              "excerpt": "init({url:e,apiKey:t,service:r,tracePropagationTargets:n,maskAllText:o=!1,maskAllInputs:i=!0,instrumentations:a={},disableReplay:s=!1,disableIntercom:u=!1,captureConsole:c=!1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.14.0",
+              "file": "build/src/index.js",
+              "line": null,
+              "excerpt": "no advancedNetworkCapture, recordHeaders or recordBody in the package (grep count 0)"
+            }
+          ],
+          "notes": "No advancedNetworkCapture option before 0.21.0: the fetch and xhr instrumentations are set up with no body or header capture.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.14.0 <0.21.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Attaches request and response bodies and headers of XMLHttpRequest calls to their spans.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The same switch as hdx.advancedNetworkCapture.bodies, read for the xhr instrumentation (hdx.advancedNetworkCapture.bodies stands for the fetch one).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hyperdx-init",
+          "property": [
+            "advancedNetworkCapture"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "hdx.instrumentations.xhr"
+      ]
+    },
+    {
+      "id": "hdx.enableAdvancedNetworkCapture.xhr",
+      "concern": "network.bodies",
+      "where": "HyperDX.enableAdvancedNetworkCapture() through the xhr instrumentation",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "@hyperdx/browser >=0.21.0 <=0.26.0",
+          "value": null,
+          "checkedVersions": [
+            "0.21.0",
+            "0.26.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.21.0",
+              "file": "build/index.js",
+              "line": 34,
+              "excerpt": "enableAdvancedNetworkCapture(){this._advancedNetworkCapture=!0}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@hyperdx/browser",
+              "version": "0.26.0",
+              "file": "build/index.js",
+              "line": 40,
+              "excerpt": "enableAdvancedNetworkCapture(){this._advancedNetworkCapture=!0}"
+            }
+          ],
+          "notes": "Not called: capture stays as the init set it. Called: request and response bodies and headers are attached from then on.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.21.0 <=0.26.0",
+            "packages": [
+              "@hyperdx/browser"
+            ]
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "called"
+      ],
+      "effect": "Turns on the capture of request and response bodies and headers for the rest of the run.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The same call as hdx.enableAdvancedNetworkCapture, read for the xhr instrumentation (hdx.enableAdvancedNetworkCapture stands for the fetch one).",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "enableAdvancedNetworkCapture",
+          "argIndex": null,
+          "property": [],
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@hyperdx/browser",
+                "version": "0.26.0",
+                "file": "build/index.js",
+                "line": 40,
+                "excerpt": "advancedNetworkCapture:()=>this._advancedNetworkCapture"
+              },
+              {
+                "kind": "tarball",
+                "package": "@hyperdx/browser",
+                "version": "0.26.0",
+                "file": "build/index.js",
+                "line": 40,
+                "excerpt": "enableAdvancedNetworkCapture(){this._advancedNetworkCapture=!0}"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ],
+      "activatedBy": [
+        "hdx.instrumentations.xhr"
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "rr-mask",
+      "kind": "class",
+      "effect": "Text masked (rrweb default maskTextClass; HyperDX maskClass overrides the name).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hyperdx/browser",
+          "version": "0.26.0",
+          "file": "build/index.js",
+          "line": 1,
+          "excerpt": "maskTextClass:c=\"rr-mask\""
+        },
+        {
+          "kind": "tarball",
+          "package": "@clickhouse/clickstack-browser",
+          "version": "1.2.1",
+          "file": "dist/index.d.ts",
+          "line": 66,
+          "excerpt": "With `false`, elements with the `rr-mask` class are still"
+        }
+      ]
+    },
+    {
+      "name": "rr-block",
+      "kind": "class",
+      "effect": "Element replaced by a placeholder (rrweb default blockClass; HyperDX blockClass overrides).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hyperdx/browser",
+          "version": "0.26.0",
+          "file": "build/index.js",
+          "line": 1,
+          "excerpt": "blockClass:s=\"rr-block\""
+        }
+      ]
+    },
+    {
+      "name": "rr-ignore",
+      "kind": "class",
+      "effect": "Input events ignored (rrweb default ignoreClass).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hyperdx/browser",
+          "version": "0.26.0",
+          "file": "build/index.js",
+          "line": 1,
+          "excerpt": "ignoreClass:s=\"rr-ignore\""
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "in-otel.hyperdx.io",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hyperdx/browser",
+          "version": "0.26.0",
+          "file": "build/index.js",
+          "line": 40,
+          "excerpt": "const R=null!=y?y:\"https://in-otel.hyperdx.io\""
+        }
+      ],
+      "hosts": [
+        "in-otel.hyperdx.io"
+      ]
+    },
+    {
+      "hostPattern": "otel-in.hyperdx.io",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@hyperdx/browser",
+          "version": "0.14.0",
+          "file": "build/src/index.js",
+          "line": 6,
+          "excerpt": "const URL_BASE = 'https://otel-in.hyperdx.io';"
+        }
+      ],
+      "hosts": [
+        "otel-in.hyperdx.io"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Ingestion API key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://clickhouse.com/docs/use-cases/observability/clickstack/sdks/browser",
+          "quote": "Browser configuration is visible to anyone who loads the page, including its ingestion key.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "The doc says the key is visible; it does not call it public. @clickhouse/clickstack-browser has no default endpoint (endpoint required)."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "sanitizeUrl (ClickStack)",
+      "effect": "Rewrites every recorded URL.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@clickhouse/clickstack-browser",
+          "version": "1.2.1",
+          "file": "dist/index.d.ts",
+          "line": 78,
+          "excerpt": "Rewrites every URL before it is recorded"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Self-hosted endpoint location when url/endpoint comes from an environment variable",
+    "HyperDX/ClickStack server-side retention"
+  ]
+}

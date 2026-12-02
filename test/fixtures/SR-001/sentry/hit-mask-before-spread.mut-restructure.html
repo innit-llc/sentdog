@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      function replayWith(extra) {
+        return Sentry.replayIntegration({ maskAllText: false, blockAllMedia: true, ...extra }); // expect: SR-001 unresolved expect: SR-030 unresolved
+      }
+      Sentry.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 1,
+        integrations: [replayWith(window.replayOverrides)],
+      });
+    </script>
+  </body>
+</html>

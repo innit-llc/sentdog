@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      function injectTag(source) {
+        var node = document.createElement("script");
+        node.async = true;
+        node.src = source;
+        document.head.appendChild(node);
+      }
+      injectTag("//js.hs-scripts.com/3141592.js");
+      var _hsq = (window._hsq = window._hsq || []);
+      var viewer = window.viewerInfo || {};
+      _hsq.push(["identify", { email: viewer.email }]); // expect: ID-002 code
+    </script>
+  </head>
+  <body></body>
+</html>

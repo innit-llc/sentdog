@@ -1,0 +1,829 @@
+{
+  "vendor": "sentry-react-native",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/0/linesChecked",
+      "value": [
+        "5.26.0",
+        "5.30.0",
+        "5.33.0",
+        "5.36.0",
+        "6.0.0",
+        "6.2.0",
+        "6.4.0",
+        "6.5.0",
+        "6.6.0",
+        "6.8.0",
+        "6.10.0",
+        "7.0.0",
+        "8.0.0",
+        "8.13.0",
+        "8.14.3",
+        "8.15.0",
+        "8.15.1",
+        "8.37.0"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/0/notes",
+      "value": "When either sample rate is a number the init adds mobileReplayIntegration() with its default masks by itself (top-level rates from 6.5.0, default.js line 81; the _experiments rates from 5.26.0). DSN, regions and beforeSend are not read for this SDK."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "srn-mobile-replay-integration",
+        "shape": "Sentry.mobileReplayIntegration({ maskAllText, maskAllImages, maskAllVectors, networkDetailAllowUrls, networkCaptureBodies, networkRequestHeaders, networkResponseHeaders })",
+        "importFrom": [
+          "@sentry/react-native"
+        ],
+        "configArgIndex": 0,
+        "notes": "The integration's options; the init adds it with the defaults when a replay sample rate is set, so writing it is optional."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults",
+      "value": [
+        {
+          "versions": ">=5.26.0 <=8.37.0",
+          "value": true,
+          "checkedVersions": [
+            "5.26.0",
+            "5.36.0",
+            "6.0.0",
+            "6.10.0",
+            "7.0.0",
+            "8.0.0",
+            "8.37.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "5.26.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 10,
+              "excerpt": "maskAllText: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 15,
+              "excerpt": "maskAllText: true,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults",
+      "value": [
+        {
+          "versions": ">=5.26.0 <=8.37.0",
+          "value": true,
+          "checkedVersions": [
+            "5.26.0",
+            "5.36.0",
+            "6.0.0",
+            "6.10.0",
+            "7.0.0",
+            "8.0.0",
+            "8.37.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "5.26.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 11,
+              "excerpt": "maskAllImages: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 16,
+              "excerpt": "maskAllImages: true,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults",
+      "value": [
+        {
+          "versions": ">=5.26.0 <=8.37.0",
+          "value": true,
+          "checkedVersions": [
+            "5.26.0",
+            "5.36.0",
+            "6.0.0",
+            "6.10.0",
+            "7.0.0",
+            "8.0.0",
+            "8.37.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "5.26.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 12,
+              "excerpt": "maskAllVectors: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 17,
+              "excerpt": "maskAllVectors: true,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/3",
+      "value": {
+        "id": "srn.replaysSessionSampleRate",
+        "concern": "replay.enabled",
+        "where": "Sentry.init({ replaysSessionSampleRate })",
+        "type": "number 0..1",
+        "defaults": [
+          {
+            "versions": ">=6.5.0 <=8.37.0",
+            "value": 0,
+            "checkedVersions": [
+              "6.5.0",
+              "6.6.0",
+              "6.10.0",
+              "7.0.0",
+              "8.0.0",
+              "8.37.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "6.5.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 81,
+                "excerpt": "const hasReplayOptions = typeof options.replaysOnErrorSampleRate === 'number' || typeof options.replaysSessionSampleRate === 'number';"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 120,
+                "excerpt": "const hasReplayOptions = typeof options.replaysOnErrorSampleRate === 'number' || typeof options.replaysSessionSampleRate === 'number';"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 131,
+                "excerpt": "integrations.push(mobileReplayIntegration());"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          ">0"
+        ],
+        "effect": "A number above 0 records that share of sessions, with the default masks unless the integration's options change them.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "A number for either rate makes the init add the mobile replay integration with its default masks by itself."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/4/defaults",
+      "value": [
+        {
+          "versions": ">=8.15.0 <=8.37.0",
+          "value": [],
+          "checkedVersions": [
+            "8.15.0",
+            "8.15.1",
+            "8.37.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 22,
+              "excerpt": "networkDetailAllowUrls: [],"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/4/notes",
+      "value": "Bisect: first with the option 8.15.0; 8.13.0 and 8.14.3 have no network details in mobile replay. Activates networkCaptureBodies and the header lists, as for the browser replay."
+    },
+    {
+      "op": "replace",
+      "path": "/options/5/defaults",
+      "value": [
+        {
+          "versions": ">=8.15.0 <=8.37.0",
+          "value": [],
+          "checkedVersions": [
+            "8.15.0",
+            "8.15.1",
+            "8.37.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 25,
+              "excerpt": "networkRequestHeaders: [],"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/5/where",
+      "value": "mobileReplayIntegration({ networkRequestHeaders, networkResponseHeaders })"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "srn.replaysOnErrorSampleRate",
+        "concern": "replay.enabled",
+        "where": "Sentry.init({ replaysOnErrorSampleRate })",
+        "type": "number 0..1",
+        "defaults": [
+          {
+            "versions": ">=6.5.0 <=8.37.0",
+            "value": 0,
+            "checkedVersions": [
+              "6.5.0",
+              "6.6.0",
+              "6.10.0",
+              "7.0.0",
+              "8.0.0",
+              "8.37.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "6.5.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 81,
+                "excerpt": "const hasReplayOptions = typeof options.replaysOnErrorSampleRate === 'number' || typeof options.replaysSessionSampleRate === 'number';"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 120,
+                "excerpt": "const hasReplayOptions = typeof options.replaysOnErrorSampleRate === 'number' || typeof options.replaysSessionSampleRate === 'number';"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 131,
+                "excerpt": "integrations.push(mobileReplayIntegration());"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          ">0"
+        ],
+        "effect": "A number above 0 records the moments before an error in that share of sessions.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "A number for either rate makes the init add the mobile replay integration with its default masks by itself."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "srn.experiments.replaysSessionSampleRate",
+        "concern": "replay.enabled",
+        "where": "Sentry.init({ _experiments: { replaysSessionSampleRate } })",
+        "type": "number 0..1",
+        "defaults": [
+          {
+            "versions": ">=5.26.0 <=8.37.0",
+            "value": 0,
+            "checkedVersions": [
+              "5.26.0",
+              "5.36.0",
+              "6.0.0",
+              "6.10.0",
+              "8.37.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "5.26.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 74,
+                "excerpt": "(options._experiments && typeof options._experiments.replaysSessionSampleRate === 'number')) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "5.26.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 75,
+                "excerpt": "integrations.push(notWeb() ? mobileReplayIntegration() : browserReplayIntegration());"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 121,
+                "excerpt": "const hasExperimentsReplayOptions = (options._experiments && typeof options._experiments.replaysOnErrorSampleRate === 'number') ||"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          ">0"
+        ],
+        "effect": "The earlier place of the session rate; still read when the top-level rates are not numbers.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "A number for either rate makes the init add the mobile replay integration with its default masks by itself."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "srn.experiments.replaysOnErrorSampleRate",
+        "concern": "replay.enabled",
+        "where": "Sentry.init({ _experiments: { replaysOnErrorSampleRate } })",
+        "type": "number 0..1",
+        "defaults": [
+          {
+            "versions": ">=5.26.0 <=8.37.0",
+            "value": 0,
+            "checkedVersions": [
+              "5.26.0",
+              "5.36.0",
+              "6.0.0",
+              "6.10.0",
+              "8.37.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "5.26.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 74,
+                "excerpt": "(options._experiments && typeof options._experiments.replaysSessionSampleRate === 'number')) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "5.26.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 75,
+                "excerpt": "integrations.push(notWeb() ? mobileReplayIntegration() : browserReplayIntegration());"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/integrations/default.js",
+                "line": 121,
+                "excerpt": "const hasExperimentsReplayOptions = (options._experiments && typeof options._experiments.replaysOnErrorSampleRate === 'number') ||"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          ">0"
+        ],
+        "effect": "The earlier place of the error rate; still read when the top-level rates are not numbers.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "A number for either rate makes the init add the mobile replay integration with its default masks by itself."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "srn.networkCaptureBodies",
+        "concern": "replay.network.bodies",
+        "where": "mobileReplayIntegration({ networkCaptureBodies })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=8.15.0 <=8.37.0",
+            "value": true,
+            "checkedVersions": [
+              "8.15.0",
+              "8.15.1",
+              "8.37.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/react-native",
+                "version": "8.37.0",
+                "file": "dist/js/replay/mobilereplay.js",
+                "line": 24,
+                "excerpt": "networkCaptureBodies: true,"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "With URLs allowed, request and response bodies of those URLs are attached to replay network breadcrumbs.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": ""
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/0/notes",
+      "value": "Rows widened by reading the tarballs 5.22.0, 5.24.0, 5.25.0 (no replay folder), 5.26.0 (first with mobileReplayIntegration), 5.30.0, 5.33.0, 5.36.0, 6.0.0, 6.2.0, 6.4.0, 6.5.0, 6.6.0, 6.8.0, 6.10.0, 7.0.0, 8.0.0, 8.37.0."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "srn-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "srn-mobile-replay-integration": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "mobileReplayIntegration"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "addedByInit": true
+        }
+      }
+    },
+    "options": {
+      "srn.maskAllText": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "maskAllText"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set maskAllText: true in mobileReplayIntegration's options",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 15,
+              "excerpt": "maskAllText: true,"
+            }
+          ]
+        }
+      },
+      "srn.maskAllImages": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "maskAllImages"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set maskAllImages: true in mobileReplayIntegration's options",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 16,
+              "excerpt": "maskAllImages: true,"
+            }
+          ]
+        }
+      },
+      "srn.maskAllVectors": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "maskAllVectors"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set maskAllVectors: true in mobileReplayIntegration's options",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 17,
+              "excerpt": "maskAllVectors: true,"
+            }
+          ]
+        }
+      },
+      "srn.replaysSessionSampleRate": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-init",
+            "property": [
+              "replaysSessionSampleRate"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "greater-than",
+            "value": 0
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": 0
+          }
+        }
+      },
+      "srn.replaysOnErrorSampleRate": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-init",
+            "property": [
+              "replaysOnErrorSampleRate"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "greater-than",
+            "value": 0
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": 0
+          }
+        }
+      },
+      "srn.experiments.replaysSessionSampleRate": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-init",
+            "property": [
+              "_experiments",
+              "replaysSessionSampleRate"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "greater-than",
+            "value": 0
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": 0
+          }
+        }
+      },
+      "srn.experiments.replaysOnErrorSampleRate": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-init",
+            "property": [
+              "_experiments",
+              "replaysOnErrorSampleRate"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "greater-than",
+            "value": 0
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": 0
+          }
+        }
+      },
+      "srn.networkDetailAllowUrls": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "networkDetailAllowUrls"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "non-empty"
+          },
+          {
+            "op": "broad-url-match"
+          }
+        ],
+        "activatesOnly": true
+      },
+      "srn.networkCaptureBodies": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "networkCaptureBodies"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "activatedBy": [
+          "srn.networkDetailAllowUrls"
+        ],
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set networkCaptureBodies: false in mobileReplayIntegration's options",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/react-native",
+              "version": "8.37.0",
+              "file": "dist/js/replay/mobilereplay.js",
+              "line": 24,
+              "excerpt": "networkCaptureBodies: true,"
+            }
+          ]
+        }
+      },
+      "srn.networkRequestHeaders": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "networkRequestHeaders"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "srn-mobile-replay-integration",
+            "property": [
+              "networkResponseHeaders"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "non-empty"
+          }
+        ],
+        "activatedBy": [
+          "srn.networkDetailAllowUrls"
+        ]
+      }
+    }
+  }
+}

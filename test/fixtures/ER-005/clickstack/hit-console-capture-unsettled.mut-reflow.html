@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <!-- The switch comes from runtime settings with a fallback: the scan cannot tell its value. -->
+    <script type="module">
+      import HyperDX from "@hyperdx/browser";
+      const settings = window.monitorSettings || {};
+      HyperDX.init({
+        apiKey: "fixture-key",
+        service: "shop-web",
+        consoleCapture:
+          settings.console ?? false, // expect: ER-005 unresolved
+        disableReplay: true,
+        disableIntercom: true,
+      });
+    </script>
+  </body>
+</html>

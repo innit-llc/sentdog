@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-123456789"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      var client = window.orderClient || {};
+      gtag("js", new Date());
+      gtag("config", "AW-123456789");
+      gtag("set", "user_data", {
+        email: client.mail, // expect: ID-002 code
+        phone_number: client.tel,
+        address: {
+          first_name: client.forename, // expect: ID-002 code
+          city: client.town,
+        },
+      });
+    </script>
+  </head>
+  <body></body>
+</html>

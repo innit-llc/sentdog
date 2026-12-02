@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import LogRocket from "logrocket";
+      LogRocket.init( // expect: SR-007 dashboard
+        "fixture-org/fixture-app",
+        {
+          dom: {
+            textSanitizer: true,
+            inputSanitizer: true,
+            imageSanitizer: true,
+          },
+          network: { isEnabled: false },
+        },
+      );
+    </script>
+  </body>
+</html>

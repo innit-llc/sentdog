@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://0123456789abcdef0123456789abcdef@o12345.ingest.de.sentry.io/678", integrations: [Sentry.replayIntegration()], replaysSessionSampleRate: 0.1 }); // expect: CN-001 unresolved
+    </script>
+  </body>
+</html>

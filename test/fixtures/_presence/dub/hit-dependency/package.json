@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@dub/analytics": "1.0.0"
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head>
+    <!-- A loader built inside a function called where it is written runs at load. -->
+    <script>
+      (function (page, kind, hub) {
+        var node = page.createElement(kind);
+        node.async = true;
+        node.src = "//js.hs-scripts.com/" + hub + ".js"; // expect: CN-001 unresolved
+        page.head.appendChild(node);
+      })(document, "script", "1618033");
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@artginzburg/next-ym": "1.0.0"
+  }
+}

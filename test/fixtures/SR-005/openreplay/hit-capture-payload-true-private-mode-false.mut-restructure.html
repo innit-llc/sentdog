@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Tracker from "@openreplay/tracker";
+      const settings = {
+        projectKey: "fixtureProjectKey01",
+        privateMode: false, // expect: SR-001 code expect: SR-005 code
+        network: { capturePayload: true },
+        consoleMethods: [],
+      };
+      function startRecording() {
+        const tracker = new Tracker(settings);
+        tracker.start();
+      }
+      startRecording();
+    </script>
+  </body>
+</html>

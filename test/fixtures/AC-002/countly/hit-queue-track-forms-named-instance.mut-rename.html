@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><script>
+var Countly = Countly || {};
+Countly.q = Countly.q || [];
+Countly.app_key = "1111111111111111111111111111111111111111";
+Countly.url = "https://stats.example.org";
+Countly.q.push(["1111111111111111111111111111111111111111", "track_forms", document.getElementById("signup")]); // expect: AC-002 unresolved
+(function () {
+  var cly = document.createElement("script"); cly.type = "text/javascript"; cly.async = true;
+  cly.src = "https://stats.example.org/sdk/web/countly.min.js";
+  cly.onload = function () { Countly.init(); };
+  var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(cly, s);
+})();
+</script></head><body></body></html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <p>// sentdog-ignore SR-032 -- the account block shows the signed-in user their own name</p>
+    <div class="account ph-sensitive">Account holder</div> <!-- expect: SR-032 dashboard -->
+    <script type="module">
+      import analytics from "posthog-js";
+      analytics.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com" }); // expect: SR-001 dashboard
+    </script>
+  </body>
+</html>

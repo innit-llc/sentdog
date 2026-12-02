@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "react-native-branch": "7.0.0"
+  }
+}

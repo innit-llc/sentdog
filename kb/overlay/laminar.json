@@ -1,0 +1,208 @@
+{
+  "vendor": "laminar",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/regions/0/hostPattern",
+      "value": "api.lmnr.ai",
+      "why": "the draft's pattern carried prose (the ports); the host alone is the pattern, as the evidence's default URL https://api.lmnr.ai:8443 gives"
+    },
+    {
+      "op": "add",
+      "path": "/regions/0/notes",
+      "value": "The SDK sets the base URL https://api.lmnr.ai:8443 when an API key is given and no baseUrl is set; LMNR_BASE_URL replaces it. The draft also names HTTP on port 443.",
+      "why": "the ports and the override from the draft's pattern text and the evidence excerpt"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/id",
+      "value": "observe.ignoreInput",
+      "why": "the Fix line names the option by its id's last part; the option reads ignoreInput and ignoreOutput, both of which must be true"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/keys/@LMNR_PROJECT_API_KEY ~1 projectApiKey/envVars",
+      "value": [
+        {
+          "name": "LMNR_PROJECT_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 5223,
+              "excerpt": "const key = projectApiKey ?? process?.env?.LMNR_PROJECT_API_KEY;"
+            }
+          ]
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@LMNR_PROJECT_API_KEY ~1 projectApiKey/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "laminar-initialize"
+          ],
+          "path": [
+            "projectApiKey"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 5223,
+              "excerpt": "const key = projectApiKey ?? process?.env?.LMNR_PROJECT_API_KEY;"
+            }
+          ],
+          "notes": "The option the shape description of laminar-initialize names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "laminar-initialize": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "Laminar",
+              "initialize"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "laminar-observe": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "observe"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ],
+          "role": "integration"
+        }
+      },
+      "laminar-tracing-level": {
+        "match": null,
+        "why": "withTracingLevel narrows tracing for one function; it is not a setup and decides no default"
+      }
+    },
+    "options": {
+      "laminar.traceContent": {
+        "shapes": [
+          "laminar-initialize"
+        ],
+        "locate": null,
+        "why": "Laminar.initialize takes no traceContent: content follows TRACELOOP_TRACE_CONTENT, default true",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "envOverride": {
+          "names": [
+            "TRACELOOP_TRACE_CONTENT"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "set to false in the environment, it turns content off",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.8.17",
+              "file": "dist/decorators-D42ilZ2h.cjs",
+              "line": 4549,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") return false;"
+            }
+          ]
+        }
+      },
+      "observe.ignoreInput": {
+        "shapes": [
+          "laminar-observe"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "laminar-observe",
+            "property": [
+              "ignoreInput"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "laminar-observe",
+            "property": [
+              "ignoreOutput"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        },
+        "fix": {
+          "do": "set ignoreInput: true and ignoreOutput: true in observe's options",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 18988,
+              "excerpt": "ignoreInput / ignoreOutput (the draft's reading of observe)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

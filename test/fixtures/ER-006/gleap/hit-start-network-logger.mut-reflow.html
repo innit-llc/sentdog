@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Gleap from "gleap";
+      Gleap.initialize( // expect: SR-001 dashboard
+        "fixture-project"
+      );
+      Gleap // expect: ER-006 code
+        .startNetworkLogger();
+    </script>
+  </body>
+</html>

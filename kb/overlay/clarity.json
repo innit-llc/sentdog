@@ -1,0 +1,365 @@
+{
+  "vendor": "clarity",
+  "corrections": [
+    {
+      "op": "append-note",
+      "path": "/markers/@data-clarity-unmask/effect",
+      "value": "Presence check: the value is ignored, so data-clarity-unmask=\"false\" also unmasks the element and its subtree; when an element has both attributes, data-clarity-mask wins (checked first)."
+    },
+    {
+      "op": "add",
+      "path": "/markers/@data-clarity-unmask/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "clarity-js",
+        "version": "0.8.77",
+        "file": "types/layout.d.ts",
+        "line": 81,
+        "excerpt": "UnmaskData = \"data-clarity-unmask\","
+      }
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "clarity-via-uet",
+        "shape": "new UET({ ti: '<UET tag id>', clarityProjectId: '<Clarity project id>' })",
+        "importFrom": [],
+        "configArgIndex": 0,
+        "notes": "Microsoft UET's bat.js injects the Clarity script when its options carry a non-empty string clarityProjectId. {\"kind\": \"cdn\", \"url\": \"https://bat.bing.com/bat.js\", \"retrieved\": \"2026-11-30\", \"line\": 1, \"excerpt\": \"e.hasOwnProperty(\\\"clarityProjectId\\\")&&e.clarityProjectId&&\\\"string\\\"==typeof e.clarityProjectId)&&((m=document.createElement(\\\"script\\\")).src=\\\"https://clarity.microsoft.com/js/\\\"+encodeURIComponent(e.clarityProjectId)\"} Machine match prepared for Clarity's judged import: {\"kind\":\"new\",\"exportPaths\":[],\"globalPaths\":[[\"UET\"]],\"configArgIndex\":0,\"keyArgIndex\":null,\"whenConfigKeys\":[\"clarityProjectId\"]}; not set now because Clarity's other shapes have no match yet."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "clarity-tag",
+        "shape": "<script async src=\"https://www.clarity.ms/tag/<projectId>\"></script>, the element the snippet and Clarity.init(projectId) build",
+        "importFrom": [],
+        "configArgIndex": null,
+        "notes": "The tag element is the whole setup: the snippet (clarity-snippet) and the npm init build it from the project id and do nothing else but define the clarity queue. {\"kind\": \"tarball\", \"package\": \"@microsoft/clarity\", \"version\": \"1.0.2\", \"file\": \"src/utils.js\", \"line\": 13, \"excerpt\": \"t.src = \\\"https://www.clarity.ms/tag/\\\" + i + \\\"?ref=npm\\\";\"} {\"kind\": \"tarball\", \"package\": \"@microsoft/clarity\", \"version\": \"1.0.2\", \"file\": \"index.js\", \"line\": 5, \"excerpt\": \"injectScript(projectId, 'clarity-script');\"} The served tag is the project's own and carries no option, so the element alone is the setup (a loader script)."
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@clarity-snippet/notes",
+      "value": "Read as a setup when the snippet is written inside a string (an HTML string, the inner HTML of a script element): one literal holding both the tag host and the createElement that loads it. The snippet written as code is read through the script element it builds (clarity-tag): that element alone is the setup."
+    },
+    {
+      "op": "add",
+      "path": "/markers/@data-clarity-unmask/exposes",
+      "value": [
+        {
+          "concern": "replay.unmaskScope"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/markers/@data-clarity-unmask/valueIgnored",
+      "value": true
+    },
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "clarity"
+          ],
+          "args": [
+            "identify"
+          ]
+        },
+        {
+          "global": [
+            "clarity"
+          ],
+          "args": [
+            "set"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": [
+            "clarity"
+          ],
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [],
+          "sentAs": "sha256",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 13,
+              "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 18,
+              "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+            }
+          ],
+          "notes": "clarity('identify', customId, ...): the tag sends the SHA-256 hash of customId, computed in the browser, not the value."
+        },
+        {
+          "method": "identify",
+          "packages": [
+            "@microsoft/clarity"
+          ],
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "sentAs": "sha256",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.d.ts",
+              "line": 4,
+              "excerpt": "identify : (customId : string, customSessionId?: string, customPageId?: string, friendlyName?: string) => void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 13,
+              "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 18,
+              "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+            }
+          ],
+          "notes": "Clarity.identify(customId, ...) calls clarity('identify', ...) with the same arguments."
+        },
+        {
+          "method": "set",
+          "global": [
+            "clarity"
+          ],
+          "carries": "user-traits",
+          "nameArgIndex": 1,
+          "argIndex": 2,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 9,
+              "excerpt": "window.clarity('set', key, value);"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 12,
+              "excerpt": "export function set(variable: string, value: string | string[]): void {"
+            }
+          ],
+          "notes": "clarity('set', key, value): a custom tag, stored as given (not hashed)."
+        },
+        {
+          "method": "setTag",
+          "packages": [
+            "@microsoft/clarity"
+          ],
+          "carries": "user-traits",
+          "nameArgIndex": 0,
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.d.ts",
+              "line": 3,
+              "excerpt": "setTag : (key: string, value: string | string[]) => void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 9,
+              "excerpt": "window.clarity('set', key, value);"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 12,
+              "excerpt": "export function set(variable: string, value: string | string[]): void {"
+            }
+          ],
+          "notes": "Clarity.setTag(key, value) calls clarity('set', key, value)."
+        },
+        {
+          "method": "identify",
+          "global": [
+            "clarity"
+          ],
+          "carries": "user-id",
+          "argIndex": 4,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 13,
+              "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 18,
+              "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+            }
+          ],
+          "notes": "clarity('identify', customId, customSessionId, customPageId, friendlyName): the friendly name is the identity's userHint, sent as given (not hashed); only the custom id is hashed."
+        },
+        {
+          "method": "identify",
+          "packages": [
+            "@microsoft/clarity"
+          ],
+          "carries": "user-id",
+          "argIndex": 3,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.d.ts",
+              "line": 4,
+              "excerpt": "identify : (customId : string, customSessionId?: string, customPageId?: string, friendlyName?: string) => void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 13,
+              "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 18,
+              "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+            }
+          ],
+          "notes": "Clarity.identify(customId, customSessionId, customPageId, friendlyName) calls clarity('identify', ...) with the same arguments: the friendly name is sent as given (not hashed)."
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "clarity-npm-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": 0
+        }
+      },
+      "clarity-snippet": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "clarity.ms/tag/",
+            "createElement"
+          ]
+        }
+      },
+      "clarity-call": {
+        "match": null,
+        "why": "later calls, not an init: identify and set are read by ID-001 and ID-002 through dataCalls"
+      },
+      "clarity-via-uet": {
+        "match": null,
+        "why": "new UET({...}) is Microsoft UET's own init; one call site gives one vendor's init, so matching it here takes the init from Microsoft UET (tried 2026-12-01: the UET init was lost). Needs a call read as the init of two vendors; until then the Clarity that UET loads is not judged"
+      },
+      "clarity-tag": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "*www.clarity.ms/tag/*"
+          ],
+          "delivery": "loader-script"
+        }
+      }
+    },
+    "markers": {
+      "data-clarity-mask": {
+        "protects": [
+          "replay.text",
+          "replay.media"
+        ]
+      }
+    },
+    "options": {
+      "dashboard.maskingMode": {
+        "risky": [
+          {
+            "op": "equals",
+            "value": "Relaxed"
+          }
+        ],
+        "exposesOnly": true,
+        "defaults": {
+          "0": {
+            "machine": "Balanced"
+          }
+        }
+      },
+      "call.consentv2": {
+        "risky": null,
+        "riskyWhy": "whether the user has chosen before the call is not visible in code"
+      }
+    }
+  }
+}

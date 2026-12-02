@@ -1,0 +1,199 @@
+{
+  "vendor": "agentops",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "agentops",
+      "role": "entry",
+      "latest": "0.1.0",
+      "linesChecked": [
+        "0.1.0"
+      ],
+      "weeklyDownloads": 1765
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "agentops-init",
+      "shape": "await agentops.init({ apiKey, serviceName, apiEndpoint, otlpEndpoint, logLevel })",
+      "importFrom": [
+        "agentops"
+      ],
+      "configArgIndex": 0,
+      "notes": "`import { agentops } from 'agentops'` (README:77). Defaults at 0.1.0 dist/client.js:35-41. Instruments the OpenAI Agents SDK (@openai/agents is a dependency).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "agentops",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "agentops.content",
+      "concern": "llm.content",
+      "where": "agentops.init(...) with @openai/agents",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": "0.1.0",
+          "value": "prompt and completion content mapped to span attributes; no option found",
+          "checkedVersions": [
+            "0.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/instrumentation/openai-agents/response.js",
+              "line": 45,
+              "excerpt": "[messages_1.GEN_AI_PROMPT_CONTENT]: 'content'"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.1.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Agent prompts and completions are exported to AgentOps' OTLP endpoint.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "unverified",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "No traceContent / captureContent string in dist.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "agentops-init"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.agentops.ai, otlp.agentops.ai",
+      "region": "default (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "agentops",
+          "version": "0.1.0",
+          "file": "dist/client.js",
+          "line": 37,
+          "excerpt": "apiEndpoint: 'https://api.agentops.ai', otlpEndpoint: 'https://otlp.agentops.ai',"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "AGENTOPS_API_KEY / apiKey",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "agentops",
+          "version": "0.1.0",
+          "file": "dist/client.js",
+          "line": 39,
+          "excerpt": "apiKey: process.env.AGENTOPS_API_KEY,"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "AGENTOPS_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 39,
+              "excerpt": "apiKey: process.env.AGENTOPS_API_KEY,"
+            },
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 75,
+              "excerpt": "throw new Error('API key is required. Set AGENTOPS_API_KEY environment variable or pass it in config.');"
+            }
+          ]
+        }
+      ],
+      "initOptions": [
+        {
+          "shapes": [
+            "agentops-init"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 67,
+              "excerpt": "async init(config = {}) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 72,
+              "excerpt": "this.config = { ...this.config, ...config };"
+            },
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 74,
+              "excerpt": "if (!this.config.apiKey) {"
+            }
+          ],
+          "notes": "init(config) merges config into the client's config, whose apiKey defaults to the variable."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "AGENTOPS_API_KEY in the environment."
+  ]
+}

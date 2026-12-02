@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", enableLogs: true, integrations: [Sentry.consoleLoggingIntegration({ levels: ["log", "warn"] })] }); // expect: ER-005 code
+    </script>
+  </body>
+</html>

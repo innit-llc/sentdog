@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import analytics from "posthog-js";
+      analytics.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com", opt_out_capturing_by_default: true });
+      export function loggedIn(visit) {
+        analytics.capture("signed_in", { cookie: visit.cookie }); // expect: ER-003 unresolved
+      }
+    </script>
+  </body>
+</html>

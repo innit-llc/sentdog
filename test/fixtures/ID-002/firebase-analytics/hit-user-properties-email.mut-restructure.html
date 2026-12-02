@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeApp } from "firebase/app";
+      import { getAnalytics, setUserProperties } from "firebase/analytics";
+      const analytics = getAnalytics(initializeApp({ apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" }));
+      const properties = { plan: account.plan, email: account.contact }; // expect: ID-002 code
+      setUserProperties(analytics, properties);
+    </script>
+  </body>
+</html>

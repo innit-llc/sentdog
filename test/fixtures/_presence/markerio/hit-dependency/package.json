@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@marker.io/browser": "1.0.0"
+  }
+}

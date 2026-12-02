@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Smartlook from "smartlook-client";
+      const recorderOptions = {
+        region: "eu",
+        advancedNetwork: { allowedUrls: ["/api/"] }, // expect: SR-005 dashboard
+      };
+      export function startRecorder() {
+        Smartlook.init("0123456789abcdef0123456789abcdef01234567", recorderOptions);
+      }
+      startRecorder();
+    </script>
+  </body>
+</html>

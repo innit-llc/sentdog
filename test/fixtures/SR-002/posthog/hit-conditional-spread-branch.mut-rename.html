@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import analytics from "posthog-js";
+      const CLOUD_OPTIONS = { session_recording: { maskAllInputs: false } }; // expect: SR-002 dashboard
+      const LOCAL_OPTIONS = { session_recording: { maskAllInputs: true } };
+      analytics.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", {
+        api_host: "https://eu.i.posthog.com",
+        ...(window.location.hostname.endsWith(".example.com") ? CLOUD_OPTIONS : LOCAL_OPTIONS),
+      });
+    </script>
+  </body>
+</html>

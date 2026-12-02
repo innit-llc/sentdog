@@ -1,0 +1,10 @@
+---
+const title = "Docs";
+---
+<html>
+  <body>
+    <h1>{title}</h1>
+    {"<!-- sentdog-ignore SR-001, SR-030 -- the docs site shows public text only -->"}<script>import * as Sentry from "@sentry/browser"; Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [Sentry.replayIntegration({ maskAllText: false })] }); // expect: SR-001 code expect: SR-030 code
+    </script>
+  </body>
+</html>

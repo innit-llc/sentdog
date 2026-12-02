@@ -1,0 +1,187 @@
+{
+  "vendor": "lucky-orange",
+  "machine": {
+    "initShapes": {
+      "lo-snippet": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "https://tools.luckyorange.com/core/lo.js"
+          ],
+          "delivery": "loader-script"
+        }
+      },
+      "lo-identify": {
+        "match": null,
+        "why": "a later call, not an init: LO.visitor.identify (on the global, or on the parameter of a ready callback queued on window.LOQ, which the command reader reads as the LO global) is read by ID-001 and ID-002 through dataCalls"
+      }
+    },
+    "markers": {
+      "lo_sensitive": {
+        "protects": [
+          "replay.text"
+        ]
+      }
+    },
+    "options": {
+      "lo.disableDynamicMode": {
+        "risky": null,
+        "riskyWhy": "no locator: a value written in code for this option is not read, so a default would decide what code may have changed"
+      }
+    }
+  },
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "LOQ"
+          ],
+          "args": [
+            "ready"
+          ],
+          "queue": {
+            "path": [
+              "LOQ"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true,
+          "callbackGlobal": {
+            "argIndex": 0,
+            "global": [
+              "LO"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "visitor.identify",
+          "global": [
+            "LO"
+          ],
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.luckyorange.com/libraries/browser",
+              "quote": "You can pass in a custom user ID and any arbitrary profile data.",
+              "retrieved": "2026-12-01"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.luckyorange.com/libraries/browser",
+              "quote": "LO.visitor.identify('test-user-123', { email: 'test@example.com', name: 'Test Name' })",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "LO.visitor.identify(id, meta): the first argument is the site's own user id for the visitor profile."
+        },
+        {
+          "method": "visitor.identify",
+          "global": [
+            "LO"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.luckyorange.com/libraries/browser",
+              "quote": "These include name, email, and phone and can optionally be included in the meta object.",
+              "retrieved": "2026-12-01"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.luckyorange.com/libraries/browser",
+              "quote": "Passing in any of these will update the corresponding field in the visitor profile.",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "LO.visitor.identify(id, meta): the meta object's name, email and phone update the visitor profile."
+        },
+        {
+          "method": "visitor.identify",
+          "global": [
+            "LO"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.luckyorange.com/libraries/browser",
+              "quote": "LO.visitor.identify({ email: 'test@example.com' })",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "The one-argument form of the page's ready examples: the meta object alone (a string there is the user id, read by the user-id row)."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@lo-snippet/importFrom",
+      "value": []
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@lo-snippet/configArgIndex",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@lo-snippet/notes",
+      "value": "A script element whose src is tools.luckyorange.com/core/lo.js (the site id is its query); developers.luckyorange.com/libraries/browser, read 2026-12-01: `<script async defer src=\"https://tools.luckyorange.com/core/lo.js?site-id=YOUR-SITE-ID\"></script>`, with \"NPM Package: Coming soon.\" The tag carries no option and no init call follows it: the served script sets itself up from the site id, so the tag alone is the setup (a loader script)."
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@lo-identify/importFrom",
+      "value": []
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@lo-identify/notes",
+      "value": "developers.luckyorange.com/libraries/browser, read 2026-12-01: `window.LOQ.push(['ready', async LO => {` then `await LO.$internal.ready('visitor')`; the second argument is a meta object that can include email, name and phone."
+    },
+    {
+      "op": "append-note",
+      "path": "/markers/@lo_sensitive/effect",
+      "value": "The page names text elements only; it does not say whether child elements, inputs or images are covered (help.luckyorange.com/article/140-preventing-transmission-of-sensitive-data, read 2026-12-01)."
+    },
+    {
+      "op": "add",
+      "path": "/notVisibleFromCode/-",
+      "value": "Which input fields are opted in to keystroke recording (Lucky Orange records keystrokes only for fields the site owner opts in, in the dashboard)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@lo-identify/notes",
+      "value": "developers.luckyorange.com/libraries/browser, read again 2026-12-01: \"If you installed using the HTML snippet, `LO` will exist on the top level `window` in the page once the script has loaded.\" and \"You can use the `ready` callback to trigger any code that relies on `LO` existing.\" (ES6 `window.LOQ.push(['ready', async LO => {` and ES5 `window.LOQ.push(['ready', function (LO) {`): the callback's parameter is the LO object. The commands row reads the queued ready callback's first parameter as the LO global (callbackGlobal)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "the site id is a query parameter of lo.js; no documented shape to match (public by design: it is in the page)."
+    }
+  ]
+}

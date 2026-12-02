@@ -1,0 +1,679 @@
+{
+  "vendor": "fullstory",
+  "machine": {
+    "options": {
+      "init.recordCrossDomainIFrames": {
+        "fix": {
+          "do": "set recordCrossDomainIFrames: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "src/index.ts",
+              "line": 13,
+              "excerpt": "recordCrossDomainIFrames: Fullstory can record cross-domain iFrames. Defaults to `false`."
+            }
+          ]
+        }
+      }
+    },
+    "initShapes": {
+      "fullstory-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "fullstory-snippet": {
+        "match": {
+          "kind": "assign",
+          "globalPaths": [
+            [
+              "_fs_org"
+            ]
+          ]
+        }
+      },
+      "fullstory-call": {
+        "match": null,
+        "why": "commands and methods on the FS global or the package after init: their identifiers are read by ID-001 and ID-002 through dataCalls (setIdentity, identify, setUserVars), not as an init"
+      }
+    },
+    "markers": {
+      "fs-exclude": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      },
+      "fs-block": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      },
+      "fs-mask": {
+        "protects": [
+          "replay.text"
+        ]
+      }
+    }
+  },
+  "corrections": [
+    {
+      "op": "append-note",
+      "path": "/initShapes/@fullstory-snippet/notes",
+      "value": "The snippet the package generates assigns window['_fs_org'] and window['_fs_namespace'] before the loader (@fullstory/snippet 2.1.0 dist/index.js:566: \"window['_fs_org'] = '\").concat(orgId, \"';\\nwindow['_fs_namespace'] = '\"); the assignment to _fs_org is the site (the org id is the snippet's only setting)."
+    },
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "FS"
+          ],
+          "args": [
+            "setIdentity"
+          ]
+        },
+        {
+          "args": [
+            "setIdentity"
+          ],
+          "exported": {
+            "packages": [
+              "@fullstory/browser"
+            ],
+            "path": [
+              "FullStory"
+            ]
+          }
+        },
+        {
+          "args": [
+            "setIdentity"
+          ],
+          "exported": {
+            "packages": [
+              "@fullstory/browser"
+            ],
+            "path": [
+              "Fullstory"
+            ]
+          }
+        },
+        {
+          "global": [
+            "FS"
+          ],
+          "args": [
+            "setIdentityAsync"
+          ]
+        },
+        {
+          "args": [
+            "setIdentityAsync"
+          ],
+          "exported": {
+            "packages": [
+              "@fullstory/browser"
+            ],
+            "path": [
+              "FullStory"
+            ]
+          }
+        },
+        {
+          "args": [
+            "setIdentityAsync"
+          ],
+          "exported": {
+            "packages": [
+              "@fullstory/browser"
+            ],
+            "path": [
+              "Fullstory"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setIdentity",
+          "global": [
+            "FS"
+          ],
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "uid"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            }
+          ],
+          "notes": "FS('setIdentity', { uid, properties }): uid is the user id, sent as given."
+        },
+        {
+          "method": "setIdentity",
+          "global": [
+            "FS"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "properties"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            }
+          ],
+          "notes": "FS('setIdentity', { uid, properties }): the user's properties (displayName and email are special ones)."
+        },
+        {
+          "method": "setIdentity",
+          "packages": [
+            "@fullstory/browser"
+          ],
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "uid"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 47,
+              "excerpt": "declare const Fullstory: FSApi;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 48,
+              "excerpt": "export { Fullstory, Fullstory as FullStory, init, isInitialized };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            }
+          ],
+          "notes": "npm 2.x: FullStory('setIdentity', { uid, properties }) on the package's FullStory (or Fullstory) export, the same FSApi as the FS global; uid is the user id, sent as given."
+        },
+        {
+          "method": "setIdentity",
+          "packages": [
+            "@fullstory/browser"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "properties"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 47,
+              "excerpt": "declare const Fullstory: FSApi;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 48,
+              "excerpt": "export { Fullstory, Fullstory as FullStory, init, isInitialized };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            }
+          ],
+          "notes": "npm 2.x: FullStory('setIdentity', { uid, properties }): the user's properties (displayName and email are special ones)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "1.7.1",
+              "file": "src/index.d.ts",
+              "line": 47,
+              "excerpt": "export function identify(uid: string, customVars?: UserVars): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 29,
+              "excerpt": "identify(uid: string | undefined | null | boolean, customVars?: V1OperationOption, source?: string): void;"
+            }
+          ],
+          "notes": "The 1.x export identify(uid, vars), kept on the FS global as a deprecated method in 2.x."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "1.7.1",
+              "file": "src/index.d.ts",
+              "line": 26,
+              "excerpt": "interface UserVars { displayName?: string; email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 29,
+              "excerpt": "identify(uid: string | undefined | null | boolean, customVars?: V1OperationOption, source?: string): void;"
+            }
+          ],
+          "notes": "The second argument holds the user variables (displayName, email)."
+        },
+        {
+          "method": "setUserVars",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "1.7.1",
+              "file": "src/index.d.ts",
+              "line": 26,
+              "excerpt": "interface UserVars { displayName?: string; email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 53,
+              "excerpt": "setUserVars(customVars: V1OperationOption, source?: string): void;"
+            }
+          ],
+          "notes": "setUserVars(vars): the same user variables without a uid."
+        },
+        {
+          "method": "setIdentityAsync",
+          "global": [
+            "FS"
+          ],
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "uid"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 274,
+              "excerpt": "<Op extends V2Operations>(operation: `${Op}Async`, options?: V2OperationOptions[Op], source?: string): Promise<V2OperationAsyncReturnTypes[Op]>;"
+            }
+          ],
+          "notes": "FS('setIdentityAsync', { uid, properties }): uid is the user id, sent as given. The *Async form of an operation takes the same options as the operation (dist/index.d.ts:274) and returns a promise."
+        },
+        {
+          "method": "setIdentityAsync",
+          "global": [
+            "FS"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "properties"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 274,
+              "excerpt": "<Op extends V2Operations>(operation: `${Op}Async`, options?: V2OperationOptions[Op], source?: string): Promise<V2OperationAsyncReturnTypes[Op]>;"
+            }
+          ],
+          "notes": "FS('setIdentityAsync', { uid, properties }): the user's properties (displayName and email are special ones). The *Async form of an operation takes the same options as the operation (dist/index.d.ts:274) and returns a promise."
+        },
+        {
+          "method": "setIdentityAsync",
+          "packages": [
+            "@fullstory/browser"
+          ],
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "uid"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 47,
+              "excerpt": "declare const Fullstory: FSApi;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 48,
+              "excerpt": "export { Fullstory, Fullstory as FullStory, init, isInitialized };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 274,
+              "excerpt": "<Op extends V2Operations>(operation: `${Op}Async`, options?: V2OperationOptions[Op], source?: string): Promise<V2OperationAsyncReturnTypes[Op]>;"
+            }
+          ],
+          "notes": "npm 2.x: FullStory('setIdentityAsync', { uid, properties }) on the package's FullStory (or Fullstory) export, the same FSApi as the FS global; uid is the user id, sent as given. The *Async form of an operation takes the same options as the operation (dist/index.d.ts:274) and returns a promise."
+        },
+        {
+          "method": "setIdentityAsync",
+          "packages": [
+            "@fullstory/browser"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "properties"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 47,
+              "excerpt": "declare const Fullstory: FSApi;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/browser",
+              "version": "2.1.2",
+              "file": "dist/index.d.ts",
+              "line": 48,
+              "excerpt": "export { Fullstory, Fullstory as FullStory, init, isInitialized };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 216,
+              "excerpt": "[V2OperationName.SetIdentity]: { anonymous?: boolean; consent?: boolean; uid?: string | false; properties?: object; schema?: object; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 274,
+              "excerpt": "<Op extends V2Operations>(operation: `${Op}Async`, options?: V2OperationOptions[Op], source?: string): Promise<V2OperationAsyncReturnTypes[Op]>;"
+            }
+          ],
+          "notes": "npm 2.x: FullStory('setIdentityAsync', { uid, properties }): the user's properties (displayName and email are special ones). The *Async form of an operation takes the same options as the operation (dist/index.d.ts:274) and returns a promise."
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/globalApi",
+      "value": [
+        {
+          "global": [
+            "FS"
+          ],
+          "commands": [
+            "trackEvent",
+            "getSession",
+            "init",
+            "log",
+            "source",
+            "observe",
+            "restart",
+            "setIdentity",
+            "setConfig",
+            "setPage",
+            "setProperties",
+            "shutdown",
+            "start",
+            "stat",
+            "getFullstoryId",
+            "getConfig",
+            "trackEventAsync",
+            "getSessionAsync",
+            "initAsync",
+            "logAsync",
+            "sourceAsync",
+            "observeAsync",
+            "restartAsync",
+            "setIdentityAsync",
+            "setConfigAsync",
+            "setPageAsync",
+            "setPropertiesAsync",
+            "shutdownAsync",
+            "startAsync",
+            "statAsync",
+            "getFullstoryIdAsync",
+            "getConfigAsync"
+          ],
+          "methods": [
+            "consent",
+            "event",
+            "identify",
+            "anonymize",
+            "log",
+            "restart",
+            "shutdown",
+            "setUserVars",
+            "setVars",
+            "disableConsole",
+            "enableConsole",
+            "getCurrentSession",
+            "getCurrentSessionURL",
+            "getFullstoryId",
+            "identifyAccount",
+            "clearUserCookie"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 84,
+              "excerpt": "declare namespace V2OperationName { … const TrackEvent = \"trackEvent\"; … const GetSession = \"getSession\"; … const Init = \"init\"; … const Log = \"log\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 89,
+              "excerpt": "const Source = \"source\"; … const Observe = \"observe\"; … const Restart = \"restart\"; … const SetIdentity = \"setIdentity\"; … const SetConfig = \"setConfig\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 94,
+              "excerpt": "const SetPage = \"setPage\"; … const SetProperties = \"setProperties\"; … const Shutdown = \"shutdown\"; … const Start = \"start\"; … const Stat = \"stat\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 99,
+              "excerpt": "const GetFullstoryId = \"getFullstoryId\"; … const GetConfig = \"getConfig\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 274,
+              "excerpt": "<Op extends V2Operations>(operation: `${Op}Async`, options?: V2OperationOptions[Op], source?: string): Promise<V2OperationAsyncReturnTypes[Op]>;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 10,
+              "excerpt": "g.identify=r,g.setUserVars=j,g.identifyAccount=b,g.clearUserCookie=b,g.setVars=d,g.event=function(b,d,j){ … g.anonymize=function(){r(!1)},g.shutdown=function(){h( … g.restart=function(){h( … g.log=function(b,d){h( … g.consent=function(b){h("
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 64,
+              "excerpt": "disableConsole?: () => void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 68,
+              "excerpt": "enableConsole?: () => void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 72,
+              "excerpt": "getCurrentSession?: () => string | null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 76,
+              "excerpt": "getCurrentSessionURL?: (now?: boolean) => string | null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@fullstory/snippet",
+              "version": "2.1.0",
+              "file": "dist/index.d.ts",
+              "line": 80,
+              "excerpt": "getFullstoryId?: (node: Node) => number;"
+            }
+          ],
+          "notes": "The FS global the snippet defines is a function taking an operation name first (FS('trackEvent', {...}), and each operation with Async for a promise) and keeps the 1.x methods (FS.event, FS.identify, ...). Emscripten's file system object is also FS (FS.mkdir, FS.init(), FS.writeFile): none of these names is one of its methods in the two builds read."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/notVisibleFromCode/5",
+      "value": "Network and console capture settings (not verified)",
+      "why": "states the settled fact, without how the research went"
+    }
+  ]
+}

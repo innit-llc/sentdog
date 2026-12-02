@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      function readSetting(name, fallback) { return import.meta.env[name] ?? fallback; }
+      posthog.init(
+        readSetting(
+          "VITE_POSTHOG_KEY",
+          "phc_FixtureProjectToken0123456789abcdefghijklmn", // expect: SH-001 code
+        ),
+        { api_host: "https://eu.i.posthog.com" },
+      );
+    </script>
+  </body>
+</html>

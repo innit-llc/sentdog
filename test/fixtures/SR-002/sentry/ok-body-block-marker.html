@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body class="shell sentry-block">
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.1, integrations: [Sentry.replayIntegration({ maskAllInputs: false })] });
+    </script>
+  </body>
+</html>

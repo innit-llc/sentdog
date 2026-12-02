@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeApp } from "firebase/app";
+      import * as fa from "firebase/analytics";
+      const denied = { analytics_storage: "denied", ad_storage: "denied" };
+      const analytics = fa.getAnalytics(initializeApp({ apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" })); // expect: CN-001 unresolved
+      fa.setConsent(denied);
+    </script>
+  </body>
+</html>

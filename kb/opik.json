@@ -1,0 +1,437 @@
+{
+  "vendor": "opik",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "opik",
+      "role": "entry",
+      "latest": "2.3.7",
+      "linesChecked": [
+        "1.11.14",
+        "2.3.7"
+      ],
+      "weeklyDownloads": 50175
+    },
+    {
+      "name": "opik-vercel",
+      "role": "integration",
+      "latest": "2.3.7",
+      "linesChecked": [
+        "2.3.7"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "opik-openai",
+      "role": "entry",
+      "latest": "2.3.9",
+      "linesChecked": [
+        "2.3.9"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "opik-client",
+      "shape": "new Opik({ apiKey, apiUrl, projectName, workspaceName })",
+      "importFrom": [
+        "opik"
+      ],
+      "configArgIndex": 0,
+      "notes": "Config merges defaults, ~/.opik.config, OPIK_* environment variables and the constructor argument (2.3.7 dist/index.cjs:1).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "Opik"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "opik-track",
+      "shape": "track({ name, type, projectName }, fn) / track(fn) / @track({ ... }) method decorator",
+      "importFrom": [
+        "opik"
+      ],
+      "configArgIndex": 0,
+      "notes": "The wrapper logs the call's arguments and its result on every call while tracing is active (2.3.7 dist/index.cjs:22, kg: ide({args:c,span:m,trace:g}) then Foe({span:m,result:y})). No option to leave input or output out was found.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "track"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "opik-vercel-exporter",
+      "shape": "new OpikExporter() passed to the OTel NodeSDK / registerOTel; AI SDK calls with experimental_telemetry: OpikExporter.getSettings({ name })",
+      "importFrom": [
+        "opik-vercel"
+      ],
+      "configArgIndex": 0,
+      "notes": "Content on this path is decided by the AI SDK's own recordInputs / recordOutputs (inference: opik-vercel was only checked for the export name).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "OpikExporter"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ],
+        "role": "integration"
+      }
+    },
+    {
+      "id": "opik-openai",
+      "shape": "trackOpenAI(new OpenAI()) (package opik-openai; not opened in this research)",
+      "importFrom": [
+        "opik-openai"
+      ],
+      "configArgIndex": null,
+      "notes": "trackOpenAI copies the request messages (opik-openai 2.3.9 dist/index.js).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "trackOpenAI"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "opik.track.content",
+      "concern": "llm.content",
+      "where": "track(...) wrappers and decorators",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": ">=1.11.14 <=2.3.7",
+          "value": "arguments and results sent; no option",
+          "checkedVersions": [
+            "1.11.14",
+            "2.3.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "opik",
+              "version": "2.3.7",
+              "file": "dist/index.cjs",
+              "line": 22,
+              "excerpt": "function kg({name:p,projectName:o,type:r,enrichSpan:t,environment:i}={},a){return function(...c){if(!He())return a.apply(this,c); ... ide({args:c,span:m,trace:g});let h=a.apply(f,c);"
+            },
+            {
+              "kind": "tarball",
+              "package": "opik",
+              "version": "1.11.14",
+              "file": "dist/index.cjs",
+              "line": 22,
+              "excerpt": "args:p,span:i,trace:e"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.11.14 <=2.3.7"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Inputs and outputs of each tracked function (prompts and completions when the function wraps an LLM call) are sent to Opik.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code and environment only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "opik-track"
+      ],
+      "envOverride": {
+        "names": [
+          "OPIK_TRACK_DISABLE"
+        ],
+        "overridesWritten": "none",
+        "overridesDefault": true,
+        "text": "set to true in the environment (or track_disable in ~/.opik.config), it stops all tracking",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "opik",
+            "version": "2.3.7",
+            "file": "dist/index.cjs",
+            "line": 1,
+            "excerpt": "OPIK_TRACK_DISABLE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opik.trackDisable",
+      "concern": "llm.content",
+      "where": "env OPIK_TRACK_DISABLE; ~/.opik.config track_disable; setTracingActive(false)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.11.14 <=2.3.7",
+          "value": false,
+          "checkedVersions": [
+            "1.11.14",
+            "2.3.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "opik",
+              "version": "2.3.7",
+              "file": "dist/index.cjs",
+              "line": 1,
+              "excerpt": "Xe={apiKey:\"\",apiUrl:\"https://www.comet.com/opik/api\",projectName:\"Default Project\",workspaceName:\"default\",batchDelayMs:300,holdUntilFlush:false,trackDisable:false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.11.14 <=2.3.7"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "When true nothing is tracked; it switches off all tracking, not only content.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "environment and config file; code via setTracingActive",
+        "evidence": []
+      },
+      "notes": "Environment-variable default (OPIK_TRACK_DISABLE). The 1.11.14 default object was confirmed for apiUrl only; trackDisable:false there is assumed from the same object shape (inference).",
+      "shapes": [
+        "opik-track"
+      ]
+    },
+    {
+      "id": "opik.trackOpenAI.content",
+      "concern": "llm.content",
+      "where": "trackOpenAI(new OpenAI())",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": "2.3.9",
+          "value": true,
+          "checkedVersions": [
+            "2.3.9"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "opik-openai",
+              "version": "2.3.9",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "\"messages\"in e"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.3.9"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Every call through the wrapped client is logged with its messages.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code and environment only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "In opik-openai the wrapper has no option that leaves the messages out.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "opik-openai"
+      ],
+      "envOverride": {
+        "names": [
+          "OPIK_TRACK_DISABLE"
+        ],
+        "overridesWritten": "none",
+        "overridesDefault": true,
+        "text": "set to true in the environment, it stops all tracking",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "opik",
+            "version": "2.3.7",
+            "file": "dist/index.cjs",
+            "line": 1,
+            "excerpt": "OPIK_TRACK_DISABLE"
+          }
+        ]
+      }
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "www.comet.com/opik/api",
+      "region": "Comet cloud (default; region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "opik",
+          "version": "1.11.14",
+          "file": "dist/index.cjs",
+          "line": 1,
+          "excerpt": "apiUrl:\"https://www.comet.com/opik/api\""
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "OPIK_URL_OVERRIDE (self-hosted Opik)",
+      "region": "self-hosted",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "opik",
+          "version": "2.3.7",
+          "file": "dist/index.cjs",
+          "line": 1,
+          "excerpt": "apiUrl:process.env.OPIK_URL_OVERRIDE"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "OPIK_API_KEY / apiKey",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "opik",
+          "version": "2.3.7",
+          "file": "dist/index.cjs",
+          "line": 1,
+          "excerpt": "if(o&&!p.apiKey)throw new Error(\"OPIK_API_KEY is not set\");"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "OPIK_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "opik",
+              "version": "2.3.7",
+              "file": "dist/index.cjs",
+              "line": 1,
+              "excerpt": "if(o&&!p.apiKey)throw new Error(\"OPIK_API_KEY is not set\");"
+            }
+          ],
+          "notes": "The SDK's own error names the variable for its apiKey."
+        }
+      ],
+      "initOptions": [
+        {
+          "shapes": [
+            "opik-client"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "opik",
+              "version": "2.3.7",
+              "file": "dist/index.cjs",
+              "line": 1,
+              "excerpt": "Xe={apiKey:\"\",apiUrl:\"https://www.comet.com/opik/api\",projectName:\"Default Project\",workspaceName:\"default\",batchDelayMs:300,holdUntilFlush:false,trackDisable:false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "opik",
+              "version": "2.3.7",
+              "file": "dist/index.cjs",
+              "line": 1,
+              "excerpt": "if(o&&!p.apiKey)throw new Error(\"OPIK_API_KEY is not set\");"
+            }
+          ],
+          "notes": "The client config's apiKey (its defaults object)."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "enrichSpan (track option)",
+      "effect": "Adds data to the span from the result; it does not remove input (inference from the name and call site).",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "OPIK_TRACK_DISABLE, OPIK_URL_OVERRIDE and ~/.opik.config on the deployed machine."
+  ]
+}

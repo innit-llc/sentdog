@@ -1,0 +1,5 @@
+services:
+  api:
+    environment:
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_ENVIRONMENT: production

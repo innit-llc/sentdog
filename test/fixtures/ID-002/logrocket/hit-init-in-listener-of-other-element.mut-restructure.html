@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      var settings = { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } };
+      (function (w, d) {
+        var frame;
+        frame = d.createElement("iframe");
+        frame.onload = function () {
+          window.LogRocket.init("fixture-org/fixture-app", settings);
+        };
+        d.body.appendChild(frame);
+      })(window, document);
+      window.LogRocket.identify(account.id, { email: account.email, plan: "pro" }); // expect: ID-002 unresolved
+    </script>
+  </head>
+  <body></body>
+</html>

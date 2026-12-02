@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setExtra } from "@sentry/browser";
+      const off = false;
+      init({ dsn: "https://public@o1.ingest.example.io/1", enabled: off });
+      const label = "cookie"; // expect: ER-003 unresolved
+      setExtra(label, document.cookie);
+    </script>
+  </body>
+</html>

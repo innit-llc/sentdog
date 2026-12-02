@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <!-- The same tag as an arrow function called in place, with the element made before the queue. -->
+    <script>
+      ((w, d, project) => {
+        const el = d.createElement("script");
+        el.async = true;
+        el.src = `https://www.clarity.ms/tag/${project}`; // expect: CN-001 unresolved
+        w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
+        d.head.appendChild(el);
+      })(window, document, "w7p3k9d2mx");
+    </script>
+  </head>
+  <body></body>
+</html>

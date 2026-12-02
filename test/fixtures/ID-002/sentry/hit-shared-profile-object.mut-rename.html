@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Faults from "@sentry/browser";
+      Faults.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onLogin(member) {
+        const who = {
+          id: member.key,
+          email: member.mail, // expect: ID-002 code
+        };
+        Faults.setUser(who);
+        Faults.setUser({ ...who, tier: member.tier });
+      }
+    </script>
+  </body>
+</html>

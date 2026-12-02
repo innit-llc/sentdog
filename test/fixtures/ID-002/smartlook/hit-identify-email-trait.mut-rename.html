@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import recorder from "smartlook-client";
+      recorder.init("0123456789abcdef0123456789abcdef01234567", { region: "eu" });
+      recorder.identify(account.id, { email: account.email }); // expect: ID-002 code
+    </script>
+  </body>
+</html>

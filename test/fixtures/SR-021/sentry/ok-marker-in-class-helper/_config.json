@@ -1,0 +1,11 @@
+{
+  "declared": {
+    "sensitivePaths": [
+      "src/account/**"
+    ]
+  },
+  "rules": {
+    "SR-001": "off",
+    "SR-003": "off"
+  }
+}

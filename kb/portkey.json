@@ -1,0 +1,286 @@
+{
+  "vendor": "portkey",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "portkey-ai",
+      "role": "entry",
+      "latest": "3.1.0",
+      "linesChecked": [
+        "1.10.2",
+        "3.1.0"
+      ],
+      "weeklyDownloads": 258542
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "portkey-client",
+      "shape": "new Portkey({ apiKey, baseURL, virtualKey, provider, config, debug, traceID, metadata, ... })",
+      "importFrom": [
+        "portkey-ai"
+      ],
+      "configArgIndex": 0,
+      "notes": "Default export `Portkey`. apiKey from PORTKEY_API_KEY and baseURL from PORTKEY_BASE_URL when omitted (3.1.0 dist/src/client.js:45). With no baseURL the client targets https://api.portkey.ai/v1 when an API key is present and http://localhost:8787/v1 (self-hosted gateway) otherwise (dist/src/utils.js:189-193).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ],
+          [
+            "Portkey"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content",
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "portkey-createHeaders",
+      "shape": "new OpenAI({ baseURL: PORTKEY_GATEWAY_URL, defaultHeaders: createHeaders({ apiKey, provider, virtualKey, debug, ... }) })",
+      "importFrom": [
+        "portkey-ai"
+      ],
+      "configArgIndex": 0,
+      "notes": "createHeaders turns each key into an x-portkey-<kebab-case> header; booleans become \"true\"/\"false\" strings; null/undefined/empty values are skipped (3.1.0 dist/src/apis/createHeaders.js:5-47). Also used with other provider SDKs pointed at the gateway.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "createHeaders"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "portkey-header-literal",
+      "shape": "headers: { 'x-portkey-api-key': …, 'x-portkey-debug': 'false' } on any HTTP client pointed at api.portkey.ai",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "Gateway use without the SDK (fetch, the OpenAI SDK with defaultHeaders)."
+    }
+  ],
+  "options": [
+    {
+      "id": "portkey.debug",
+      "concern": "llm.content",
+      "where": "new Portkey({ debug }); createHeaders({ debug }); header x-portkey-debug",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.10.2 <=3.1.0",
+          "value": "not sent (gateway default: content logged)",
+          "checkedVersions": [
+            "1.10.2",
+            "3.1.0"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "portkey-ai",
+              "version": "3.1.0",
+              "file": "dist/src/apis/createHeaders.js",
+              "line": 18,
+              "excerpt": "if ((0, utils_1.isEmpty)(v)) continue;"
+            },
+            {
+              "kind": "tarball",
+              "package": "portkey-ai",
+              "version": "3.1.0",
+              "file": "dist/src/constants.js",
+              "line": 26,
+              "excerpt": "exports.PORTKEY_HEADER_PREFIX = 'x-portkey-';"
+            },
+            {
+              "kind": "doc",
+              "url": "https://portkey.ai/docs/product/observability/logs",
+              "quote": "The `DO NOT TRACK` option allows you to process requests without logging the request and response data. ... set the `debug` flag to `false` ... the actual request and response content will be omitted from the logs.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.10.2 <=3.1.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true,
+        "absent"
+      ],
+      "effect": "Unless debug is false on the request, Portkey stores the full request and response objects in its logs (docs: the log panel reveals \"the entire raw data with the request and response objects\"). Tokens, cost and latency are recorded either way.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "the docs describe only the per-request flag; no workspace setting or precedence is stated",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The SDK has no default of its own: when debug is omitted no header is sent and the gateway's behaviour applies (docs, not code). Content always passes through the gateway to the provider; the option controls storage in Portkey logs, not the proxying. A self-hosted gateway (localhost:8787 or a custom baseURL) is not Portkey's hosted log store.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "portkey-client",
+          "property": [
+            "debug"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "portkey-createHeaders",
+          "property": [
+            "debug"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set debug: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://portkey.ai/docs/product/observability/logs",
+            "quote": "The `DO NOT TRACK` option allows you to process requests without logging the request and response data. ... set the `debug` flag to `false` ... the actual request and response content will be omitted from the logs.",
+            "retrieved": "2026-11-30"
+          }
+        ]
+      },
+      "sends": {
+        "sentence": "Sends prompt and response text through the {vendor} gateway, which keeps each request and response in its logs"
+      }
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.portkey.ai",
+      "region": "default (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "portkey-ai",
+          "version": "3.1.0",
+          "file": "dist/src/constants.js",
+          "line": 27,
+          "excerpt": "exports.PORTKEY_BASE_URL = 'https://api.portkey.ai/v1';"
+        }
+      ],
+      "hosts": [
+        "api.portkey.ai"
+      ]
+    },
+    {
+      "hostPattern": "localhost:8787",
+      "region": "self-hosted gateway (default when no API key)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "portkey-ai",
+          "version": "3.1.0",
+          "file": "dist/src/constants.js",
+          "line": 28,
+          "excerpt": "exports.LOCAL_BASE_URL = 'http://localhost:8787/v1';"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "PORTKEY_API_KEY / apiKey (header x-portkey-api-key)",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "portkey-ai",
+          "version": "3.1.0",
+          "file": "dist/src/constants.js",
+          "line": 30,
+          "excerpt": "exports.PORTKEY_API_KEY_ENV = 'PORTKEY_API_KEY';"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "PORTKEY_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "portkey-ai",
+              "version": "3.1.0",
+              "file": "dist/src/constants.js",
+              "line": 30,
+              "excerpt": "exports.PORTKEY_API_KEY_ENV = 'PORTKEY_API_KEY';"
+            }
+          ],
+          "notes": "The SDK's constant for the variable it reads the API key from."
+        }
+      ],
+      "initOptions": [
+        {
+          "shapes": [
+            "portkey-client",
+            "portkey-createHeaders"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of portkey-client, portkey-createHeaders names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ]
+    },
+    {
+      "name": "virtualKey (header x-portkey-virtual-key)",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [],
+      "initOptions": [
+        {
+          "shapes": [
+            "portkey-client",
+            "portkey-createHeaders"
+          ],
+          "path": [
+            "virtualKey"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of portkey-client, portkey-createHeaders names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Whether a workspace or organisation setting changes logging (not stated in the docs page fetched).",
+    "Config objects referenced by id (config: 'pc-…') are stored in the dashboard; a debug value inside them is not visible."
+  ]
+}

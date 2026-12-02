@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { GrowthBook } from "@growthbook/growthbook";
+      import { growthbookTrackingPlugin } from "@growthbook/growthbook/plugins";
+      const gb = new GrowthBook({ clientKey: "sdk-fixture01", plugins: [growthbookTrackingPlugin()] });
+      await gb.init();
+      await gb.setAttributes({
+        id: account.id,
+        fullName: account.fullName, // expect: ID-002 code
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      const settings = window.runtimeSettings;
+      Monitor.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.2,
+        integrations: [Monitor.replayIntegration({
+          networkDetailAllowUrls: [""], // expect: SR-005 unresolved
+          networkCaptureBodies: settings.withBodies,
+        })],
+      });
+    </script>
+  </body>
+</html>

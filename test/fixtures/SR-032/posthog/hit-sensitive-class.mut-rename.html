@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <div class="member ph-sensitive">Member name</div> <!-- expect: SR-032 dashboard -->
+    <div class="ph-sensitive ph-mask">Hidden</div>
+    <p class="hint ph-sensitive side-hint">Visible</p> <!-- expect: SR-032 unresolved -->
+    <script type="module">
+      import insights from "posthog-js";
+      insights.init("phc_otherKey9876543210zyxwvutsrqponmlkjihgfed", { api_host: "https://us.i.posthog.com" }); // expect: SR-001 dashboard
+    </script>
+  </body>
+</html>

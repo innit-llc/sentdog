@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "@sentry/node": "10.78.0",
+    "@anthropic-ai/sdk": "0.52.0"
+  }
+}

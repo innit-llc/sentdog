@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import LogRocket from "logrocket";
+      const appId = "fixture-org/fixture-app";
+      const domOptions = {
+        textSanitizer: true,
+        inputSanitizer: true,
+        imageSanitizer: true,
+      };
+      const settings = {
+        dom: domOptions,
+        network: { isEnabled: false },
+        console: { isEnabled: true }, // expect: SR-007 dashboard
+      };
+      function startRecording() {
+        LogRocket.init(appId, settings);
+      }
+      startRecording();
+    </script>
+  </body>
+</html>

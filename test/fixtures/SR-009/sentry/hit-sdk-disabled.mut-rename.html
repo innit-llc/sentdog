@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      Monitor.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        enabled: false,
+        replaysSessionSampleRate: 1,
+        integrations: [Monitor.replayIntegration({ _experiments: { recordCrossOriginIframes: true } })], // expect: SR-009 unresolved
+      });
+    </script>
+  </body>
+</html>

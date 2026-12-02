@@ -1,0 +1,565 @@
+{
+  "vendor": "jitsu",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@writeKey (browser)/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/options/@jitsu.privacy.disableUserIds/defaults",
+      "value": [
+        {
+          "versions": ">=1.9.17 <=1.11.0",
+          "value": false,
+          "checkedVersions": [
+            "1.9.17",
+            "1.10.0",
+            "1.11.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.9.17",
+              "file": "dist/jitsu.es.js",
+              "line": 1072,
+              "excerpt": "disableUserIds: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.9.17",
+              "file": "dist/jitsu.es.js",
+              "line": 1474,
+              "excerpt": "clientIds: !((_e = config.privacy) === null || _e === void 0 ? void 0 : _e.disableUserIds) ? getClientIds(runtime, config.cookieCapture) : undefined,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.10.0",
+              "file": "dist/jitsu.es.js",
+              "line": 1072,
+              "excerpt": "disableUserIds: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 2282,
+              "excerpt": "disableUserIds: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 2721,
+              "excerpt": "clientIds: !(... .disableUserIds) ? getClientIds(runtime, config.cookieCapture || {}) : void 0,"
+            }
+          ],
+          "notes": "Not in 1.9.0 (no privacy settings; clientIds always sent, dist/jitsu.es.js:1284); 1.9.1-1.9.15 not read."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@jitsu.cookieCapture/defaults",
+      "value": [
+        {
+          "versions": ">=1.9.17 <=1.11.0",
+          "value": "{ fbc: \"_fbc\", fbp: \"_fbp\" } merged with the app value",
+          "checkedVersions": [
+            "1.9.17",
+            "1.10.0",
+            "1.11.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.10.0",
+              "file": "dist/jitsu.es.js",
+              "line": 1155,
+              "excerpt": "const cookieCapture = Object.assign({ fbc: \"_fbc\", fbp: \"_fbp\" }, customCookieCapture);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 2368,
+              "excerpt": "fbc: \"_fbc\","
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 2369,
+              "excerpt": "fbp: \"_fbp\""
+            }
+          ],
+          "notes": "Classic's list (capture_3rd_party_cookies) is the option jitsu.classic.capture_3rd_party_cookies."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@jitsu.privacy.ipPolicy/defaults/1/versions",
+      "value": "=3.1.5"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@jitsu.host/defaults/1/versions",
+      "value": "=3.1.5"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "jitsu.clientIds",
+        "concern": "identity.forwarded",
+        "where": "automatic: context.clientIds of every event (getClientIds)",
+        "type": "automatic",
+        "defaults": [
+          {
+            "versions": ">=1.5.1 <=1.11.0",
+            "value": "on: Meta's _fbc and _fbp cookie values (from 1.5.1); Google Analytics 4's _ga client id and every _ga_<stream> session id (from 1.9.0)",
+            "checkedVersions": [
+              "1.5.1",
+              "1.9.0",
+              "1.9.17",
+              "1.10.0",
+              "1.11.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.5.1",
+                "file": "dist/jitsu.es.js",
+                "line": 678,
+                "excerpt": "clientIds: {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.5.1",
+                "file": "dist/jitsu.es.js",
+                "line": 679,
+                "excerpt": "fbc: getCookie(\"_fbc\"),"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.9.0",
+                "file": "dist/jitsu.es.js",
+                "line": 1284,
+                "excerpt": "clientIds: Object.assign({ fbc: runtime.getCookie(\"_fbc\"), fbp: runtime.getCookie(\"_fbp\") }, getGa4Ids(runtime)),"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.10.0",
+                "file": "dist/jitsu.es.js",
+                "line": 1155,
+                "excerpt": "const cookieCapture = Object.assign({ fbc: \"_fbc\", fbp: \"_fbp\" }, customCookieCapture);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.10.0",
+                "file": "dist/jitsu.es.js",
+                "line": 1160,
+                "excerpt": "return Object.assign(Object.assign({}, clientIds), getGa4Ids(runtime));"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.11.0",
+                "file": "dist/jitsu.es.js",
+                "line": 2368,
+                "excerpt": "fbc: \"_fbc\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/js",
+                "version": "1.11.0",
+                "file": "dist/jitsu.es.js",
+                "line": 2388,
+                "excerpt": "function getGa4Ids(runtime) {"
+              }
+            ],
+            "machine": true,
+            "notes": "1.3.0 sends no clientIds (dist/jitsu.es.js has none); 1.3.2 not read. From 1.9.17 privacy.disableUserIds: true leaves them out."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "Every event carries the values of other products' identifier cookies (Meta, Google Analytics 4) present on the page, as context.clientIds.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Read by ID-003 (identifiers passed between services); read in the package tarballs."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "jitsu.classic.capture_3rd_party_cookies",
+        "concern": "identity.forwarded",
+        "where": "jitsuClient({ capture_3rd_party_cookies })",
+        "type": "false | string[]",
+        "defaults": [
+          {
+            "versions": ">=2.0.0 <=3.1.5",
+            "value": [
+              "_ga",
+              "_fbp",
+              "_ym_uid",
+              "ajs_user_id",
+              "ajs_anonymous_id"
+            ],
+            "checkedVersions": [
+              "2.0.0",
+              "3.0.0",
+              "3.1.5"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@jitsu/sdk-js",
+                "version": "2.0.0",
+                "file": "dist/npm/jitsu.es.js",
+                "line": 392,
+                "excerpt": "if (options.capture_3rd_party_cookies === false) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/sdk-js",
+                "version": "2.0.0",
+                "file": "dist/npm/jitsu.es.js",
+                "line": 396,
+                "excerpt": "(options.capture_3rd_party_cookies || ['_ga', '_fbp', '_ym_uid', 'ajs_user_id', 'ajs_anonymous_id'])"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/sdk-js",
+                "version": "3.0.0",
+                "file": "dist/npm/jitsu.es.js",
+                "line": 983,
+                "excerpt": "if (options.capture_3rd_party_cookies === false) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/sdk-js",
+                "version": "3.0.0",
+                "file": "dist/npm/jitsu.es.js",
+                "line": 990,
+                "excerpt": "\"_ym_uid\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/sdk-js",
+                "version": "3.1.5",
+                "file": "dist/npm/jitsu.es.js",
+                "line": 1142,
+                "excerpt": "if (options.capture_3rd_party_cookies === false) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@jitsu/sdk-js",
+                "version": "3.1.5",
+                "file": "dist/npm/jitsu.d.ts",
+                "line": 172,
+                "excerpt": "@default GA/Segment/Fb cookies: ['_ga': '_fbp', '_ym_uid', 'ajs_user_id', 'ajs_anonymous_id']"
+              }
+            ],
+            "notes": "false captures none; a written list replaces the default (an empty list captures none)."
+          }
+        ],
+        "riskyValues": [
+          "unset"
+        ],
+        "effect": "The listed cookies (by default Google Analytics, Meta, Yandex Metrica and Segment identifier cookies) are read and sent with each event.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Read by ID-003 (Jitsu Classic, @jitsu/sdk-js). A written list counts only for the names the default list holds, the identifier cookies of Google Analytics, Meta, Yandex Metrica and Segment (the package's own description, dist/npm/jitsu.d.ts:172, plus Meta's _fbc); other names are listed, not counted."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@jitsu/js"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 925,
+              "excerpt": "identify: function(e2, t2, n4, r3) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 927,
+              "excerpt": "var i4 = q(e2) ? e2 : null, o4 = on(e2) ? e2 : t2, u4 = n4 || {}, s3 = K2.user();"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?): a string first argument is the user id, an object first argument the traits (the bundled analytics core, dist/jitsu.es.js:925-927 in 1.11.0)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@jitsu/js"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 927,
+              "excerpt": "var i4 = q(e2) ? e2 : null, o4 = on(e2) ? e2 : t2, u4 = n4 || {}, s3 = K2.user();"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "@jitsu/js"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 927,
+              "excerpt": "var i4 = q(e2) ? e2 : null, o4 = on(e2) ? e2 : t2, u4 = n4 || {}, s3 = K2.user();"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@jitsu.context.traits/notes",
+      "value": "Differs from Segment analytics-next (not verified there)."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "jitsu-npm": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "jitsuAnalytics"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "jitsu-script": {
+        "match": null,
+        "why": "the script is served from the app's own Jitsu host (https://<host>/p.js), so its URL has no pattern of its own; configured by data-* attributes, not read in this release"
+      },
+      "jitsu-classic": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "jitsuClient"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      }
+    },
+    "options": {
+      "jitsu.privacy.disableUserIds": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "jitsu-npm",
+            "property": [
+              "privacy",
+              "disableUserIds"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatesOnly": true,
+        "fix": {
+          "do": "set privacy.disableUserIds: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/js",
+              "version": "1.11.0",
+              "file": "dist/jitsu.es.js",
+              "line": 2721,
+              "excerpt": "clientIds: !(... .disableUserIds) ? getClientIds(runtime, config.cookieCapture || {}) : void 0,"
+            }
+          ]
+        }
+      },
+      "jitsu.clientIds": {
+        "locate": null,
+        "why": "automatic: sent with every event while privacy.disableUserIds is not true",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "activatedBy": [
+          "jitsu.privacy.disableUserIds"
+        ]
+      },
+      "jitsu.cookieCapture": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "jitsu-npm",
+            "property": [
+              "cookieCapture"
+            ]
+          }
+        ],
+        "activatedBy": [
+          "jitsu.privacy.disableUserIds"
+        ]
+      },
+      "jitsu.classic.capture_3rd_party_cookies": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "jitsu-classic",
+            "property": [
+              "capture_3rd_party_cookies"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "includes",
+            "values": [
+              "_ga",
+              "_fbp",
+              "_fbc",
+              "_ym_uid",
+              "ajs_user_id",
+              "ajs_anonymous_id"
+            ]
+          }
+        ],
+        "fix": {
+          "do": "set capture_3rd_party_cookies: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@jitsu/sdk-js",
+              "version": "3.1.5",
+              "file": "dist/npm/jitsu.es.js",
+              "line": 1142,
+              "excerpt": "if (options.capture_3rd_party_cookies === false) {"
+            }
+          ]
+        }
+      },
+      "jitsu.privacy.dontSend": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "jitsu-npm",
+            "property": [
+              "privacy",
+              "dontSend"
+            ]
+          }
+        ]
+      },
+      "jitsu.privacy.ipPolicy": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "jitsu-npm",
+            "property": [
+              "privacy",
+              "ipPolicy"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "jitsu-classic",
+            "property": [
+              "ip_policy"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": "keep"
+          }
+        ]
+      }
+    }
+  }
+}

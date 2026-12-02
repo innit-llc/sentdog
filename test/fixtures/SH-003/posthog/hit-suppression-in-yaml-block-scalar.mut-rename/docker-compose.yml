@@ -1,0 +1,7 @@
+services:
+  exporter:
+    build: .
+    environment:
+      README: |
+        # sentdog-ignore SH-003 -- only a local test key
+      ANALYTICS_EXPORT_TOKEN: __SYNTHETIC_KEY_posthog_personal__ # expect: SH-003 code

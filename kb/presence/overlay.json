@@ -1,0 +1,952 @@
+{
+  "about": "Hand-written input of the presence list import (scripts/kb-import.mjs): the display name of every product shown as present but not judged, the survey rows whose loader and call markers are added to a product (single-product rows only), the items dropped from a product with the reason, the items moved with the reason from the product whose draft lists them to the product they belong to, and the items of a judged product that are its judged setup's own (its loader or a call on the global it defines; shown only when no setup call of the product is found) with the reason. Package names, import paths, script URLs and call names are never written here; they come from the research drafts and the survey table, read as bytes, and an item is named only as the import derives it.",
+  "products": {
+    "abtasty": {
+      "name": "AB Tasty",
+      "survey": [
+        "abtasty"
+      ]
+    },
+    "activecampaign": {
+      "name": "ActiveCampaign",
+      "survey": [
+        "activecampaign"
+      ]
+    },
+    "adjust": {
+      "name": "Adjust",
+      "survey": [
+        "adjust"
+      ]
+    },
+    "adobe-alloy": {
+      "name": "Adobe Experience Platform Web SDK"
+    },
+    "adobe-tags": {
+      "name": "Adobe Tags"
+    },
+    "adroll": {
+      "name": "AdRoll"
+    },
+    "agentops": {
+      "name": "AgentOps",
+      "survey": [
+        "agentops"
+      ]
+    },
+    "airbrake": {
+      "name": "Airbrake",
+      "survey": [
+        "airbrake"
+      ]
+    },
+    "algolia-insights": {
+      "name": "Algolia Insights",
+      "survey": [
+        "algolia"
+      ]
+    },
+    "amazon-ads-tag": {
+      "name": "Amazon Ads tag"
+    },
+    "appcues": {
+      "name": "Appcues",
+      "survey": [
+        "appcues"
+      ]
+    },
+    "appdynamics": {
+      "name": "AppDynamics",
+      "survey": [
+        "appdynamics"
+      ]
+    },
+    "appsflyer": {
+      "name": "AppsFlyer",
+      "survey": [
+        "appsflyer"
+      ]
+    },
+    "appsignal": {
+      "name": "AppSignal",
+      "survey": [
+        "appsignal"
+      ]
+    },
+    "azure-appinsights": {
+      "name": "Azure Application Insights",
+      "survey": [
+        "appinsights"
+      ]
+    },
+    "beamer": {
+      "name": "Beamer",
+      "survey": [
+        "beamer"
+      ]
+    },
+    "braintrust": {
+      "name": "Braintrust",
+      "survey": [
+        "braintrust"
+      ]
+    },
+    "branch": {
+      "name": "Branch",
+      "survey": [
+        "branch"
+      ]
+    },
+    "braze": {
+      "name": "Braze",
+      "survey": [
+        "braze"
+      ]
+    },
+    "brevo": {
+      "name": "Brevo",
+      "survey": [
+        "brevo"
+      ]
+    },
+    "bugsnag": {
+      "name": "Bugsnag",
+      "survey": [
+        "bugsnag"
+      ]
+    },
+    "canny": {
+      "name": "Canny",
+      "survey": [
+        "canny"
+      ]
+    },
+    "chameleon": {
+      "name": "Chameleon",
+      "survey": [
+        "chameleon"
+      ]
+    },
+    "channelio": {
+      "name": "Channel Talk",
+      "survey": [
+        "channelio"
+      ]
+    },
+    "chatwoot": {
+      "name": "Chatwoot",
+      "survey": [
+        "chatwoot"
+      ]
+    },
+    "clarity": {
+      "name": "Microsoft Clarity",
+      "survey": [
+        "clarity"
+      ]
+    },
+    "clickstack": {
+      "name": "ClickStack (HyperDX)",
+      "survey": [
+        "clickstack"
+      ]
+    },
+    "cloudflare-web-analytics": {
+      "name": "Cloudflare Web Analytics",
+      "survey": [
+        "cfwa"
+      ]
+    },
+    "cloudflare-zaraz": {
+      "name": "Cloudflare Zaraz",
+      "survey": [
+        "zaraz"
+      ]
+    },
+    "countly": {
+      "name": "Countly",
+      "survey": [
+        "countly"
+      ]
+    },
+    "crazy-egg": {
+      "name": "Crazy Egg",
+      "survey": [
+        "crazyegg"
+      ]
+    },
+    "crisp": {
+      "name": "Crisp",
+      "survey": [
+        "crisp"
+      ]
+    },
+    "criteo": {
+      "name": "Criteo",
+      "survey": [
+        "criteo"
+      ]
+    },
+    "customerio": {
+      "name": "Customer.io",
+      "survey": [
+        "customerio"
+      ]
+    },
+    "datadog-react-native": {
+      "name": "Datadog (React Native)"
+    },
+    "devcycle": {
+      "name": "DevCycle",
+      "survey": [
+        "devcycle"
+      ]
+    },
+    "drift": {
+      "name": "Drift",
+      "survey": [
+        "drift"
+      ]
+    },
+    "dub": {
+      "name": "Dub",
+      "survey": [
+        "dub"
+      ]
+    },
+    "dynatrace-rum": {
+      "name": "Dynatrace RUM",
+      "survey": [
+        "dynatrace"
+      ]
+    },
+    "elastic-apm-rum": {
+      "name": "Elastic APM RUM",
+      "survey": [
+        "elastic"
+      ]
+    },
+    "embrace": {
+      "name": "Embrace",
+      "survey": [
+        "embrace"
+      ]
+    },
+    "fathom": {
+      "name": "Fathom",
+      "survey": [
+        "fathom"
+      ]
+    },
+    "fingerprint": {
+      "name": "Fingerprint",
+      "survey": [
+        "fingerprint"
+      ]
+    },
+    "firebase-analytics": {
+      "name": "Firebase Analytics",
+      "survey": [
+        "firebaseanalytics"
+      ]
+    },
+    "firebase-crashlytics-rn": {
+      "name": "Firebase Crashlytics (React Native)",
+      "survey": [
+        "crashlytics"
+      ]
+    },
+    "flagsmith": {
+      "name": "Flagsmith",
+      "survey": [
+        "flagsmith"
+      ]
+    },
+    "formbricks": {
+      "name": "Formbricks",
+      "survey": [
+        "formbricks"
+      ]
+    },
+    "freshchat": {
+      "name": "Freshchat",
+      "survey": [
+        "freshchat"
+      ]
+    },
+    "frontchat": {
+      "name": "Front Chat",
+      "survey": [
+        "frontchat"
+      ]
+    },
+    "fullstory": {
+      "name": "FullStory",
+      "survey": [
+        "fullstory"
+      ]
+    },
+    "gainsight-px": {
+      "name": "Gainsight PX",
+      "survey": [
+        "gainsight"
+      ]
+    },
+    "gleap": {
+      "name": "Gleap",
+      "survey": [
+        "gleap"
+      ]
+    },
+    "google-tag": {
+      "name": "Google tag (Analytics, Ads)",
+      "survey": [
+        "ga4",
+        "googleads"
+      ]
+    },
+    "google-tag-manager": {
+      "name": "Google Tag Manager",
+      "survey": [
+        "gtm"
+      ]
+    },
+    "gorgias": {
+      "name": "Gorgias",
+      "survey": [
+        "gorgias"
+      ]
+    },
+    "grafana-faro": {
+      "name": "Grafana Faro",
+      "survey": [
+        "grafana"
+      ]
+    },
+    "growthbook": {
+      "name": "GrowthBook",
+      "survey": [
+        "growthbook"
+      ]
+    },
+    "heap": {
+      "name": "Heap",
+      "survey": [
+        "heap"
+      ]
+    },
+    "helicone": {
+      "name": "Helicone",
+      "survey": [
+        "helicone"
+      ]
+    },
+    "helpscout": {
+      "name": "Help Scout",
+      "survey": [
+        "helpscout"
+      ]
+    },
+    "hightouch": {
+      "name": "Hightouch Events",
+      "survey": [
+        "hightouch"
+      ]
+    },
+    "honeybadger": {
+      "name": "Honeybadger",
+      "survey": [
+        "honeybadger"
+      ]
+    },
+    "hotjar": {
+      "name": "Hotjar",
+      "survey": [
+        "hotjar"
+      ]
+    },
+    "hubspot": {
+      "name": "HubSpot",
+      "survey": [
+        "hubspot"
+      ]
+    },
+    "inspectlet": {
+      "name": "Inspectlet",
+      "survey": [
+        "inspectlet"
+      ]
+    },
+    "instabug": {
+      "name": "Instabug",
+      "survey": [
+        "instabug"
+      ]
+    },
+    "instana": {
+      "name": "IBM Instana",
+      "survey": [
+        "instana"
+      ]
+    },
+    "intercom": {
+      "name": "Intercom",
+      "survey": [
+        "intercom"
+      ]
+    },
+    "iterable": {
+      "name": "Iterable",
+      "survey": [
+        "iterable"
+      ]
+    },
+    "jitsu": {
+      "name": "Jitsu",
+      "survey": [
+        "jitsu"
+      ]
+    },
+    "jivochat": {
+      "name": "JivoChat",
+      "survey": [
+        "jivo"
+      ]
+    },
+    "kameleoon": {
+      "name": "Kameleoon",
+      "survey": [
+        "kameleoon"
+      ]
+    },
+    "klaviyo": {
+      "name": "Klaviyo",
+      "survey": [
+        "klaviyo"
+      ]
+    },
+    "laminar": {
+      "name": "Laminar",
+      "survey": [
+        "laminar"
+      ]
+    },
+    "langfuse": {
+      "name": "Langfuse",
+      "survey": [
+        "langfuse"
+      ]
+    },
+    "langsmith": {
+      "name": "LangSmith",
+      "survey": [
+        "langsmith"
+      ]
+    },
+    "launchdarkly": {
+      "name": "LaunchDarkly",
+      "survey": [
+        "launchdarkly"
+      ]
+    },
+    "linkedin-insight": {
+      "name": "LinkedIn Insight Tag",
+      "survey": [
+        "linkedin"
+      ]
+    },
+    "livechat": {
+      "name": "LiveChat",
+      "survey": [
+        "livechat"
+      ]
+    },
+    "lucky-orange": {
+      "name": "Lucky Orange",
+      "survey": [
+        "luckyorange"
+      ]
+    },
+    "lunary": {
+      "name": "Lunary",
+      "survey": [
+        "lunary"
+      ]
+    },
+    "mailchimp": {
+      "name": "Mailchimp",
+      "survey": [
+        "mailchimp"
+      ]
+    },
+    "markerio": {
+      "name": "Marker.io",
+      "survey": [
+        "markerio"
+      ]
+    },
+    "marketo": {
+      "name": "Marketo",
+      "survey": [
+        "marketo"
+      ]
+    },
+    "matomo": {
+      "name": "Matomo",
+      "survey": [
+        "matomo"
+      ]
+    },
+    "meta-pixel": {
+      "name": "Meta Pixel",
+      "survey": [
+        "metapixel"
+      ]
+    },
+    "microsoft-uet": {
+      "name": "Microsoft Advertising UET",
+      "survey": [
+        "uet"
+      ]
+    },
+    "mouseflow": {
+      "name": "Mouseflow",
+      "survey": [
+        "mouseflow"
+      ]
+    },
+    "mparticle": {
+      "name": "mParticle",
+      "survey": [
+        "mparticle"
+      ]
+    },
+    "mux-data": {
+      "name": "Mux Data",
+      "survey": [
+        "mux"
+      ]
+    },
+    "newrelic-browser": {
+      "name": "New Relic Browser",
+      "survey": [
+        "newrelic"
+      ]
+    },
+    "newrelic-node": {
+      "name": "New Relic APM (Node.js agent)"
+    },
+    "olark": {
+      "name": "Olark",
+      "survey": [
+        "olark"
+      ]
+    },
+    "onesignal": {
+      "name": "OneSignal",
+      "survey": [
+        "onesignal"
+      ]
+    },
+    "openinference": {
+      "name": "OpenInference (Arize Phoenix)",
+      "survey": [
+        "arize"
+      ]
+    },
+    "openpanel": {
+      "name": "OpenPanel",
+      "survey": [
+        "openpanel"
+      ]
+    },
+    "opik": {
+      "name": "Opik",
+      "survey": [
+        "opik"
+      ]
+    },
+    "optimizely": {
+      "name": "Optimizely",
+      "survey": [
+        "optimizely"
+      ]
+    },
+    "otel-openai": {
+      "name": "OpenTelemetry OpenAI instrumentation",
+      "survey": [
+        "otelgenai"
+      ]
+    },
+    "outbrain": {
+      "name": "Outbrain"
+    },
+    "pardot": {
+      "name": "Salesforce Account Engagement (Pardot)",
+      "survey": [
+        "pardot"
+      ]
+    },
+    "pendo": {
+      "name": "Pendo",
+      "survey": [
+        "pendo"
+      ]
+    },
+    "pinterest-tag": {
+      "name": "Pinterest Tag",
+      "survey": [
+        "pinterest"
+      ]
+    },
+    "plausible": {
+      "name": "Plausible",
+      "survey": [
+        "plausible"
+      ]
+    },
+    "portkey": {
+      "name": "Portkey",
+      "survey": [
+        "portkey"
+      ]
+    },
+    "posthog-ai": {
+      "name": "PostHog LLM analytics",
+      "survey": [
+        "posthogai"
+      ]
+    },
+    "posthog-react-native": {
+      "name": "PostHog (React Native)"
+    },
+    "productfruits": {
+      "name": "Product Fruits",
+      "survey": [
+        "productfruits"
+      ]
+    },
+    "promptlayer": {
+      "name": "PromptLayer",
+      "survey": [
+        "promptlayer"
+      ]
+    },
+    "qualtrics": {
+      "name": "Qualtrics",
+      "survey": [
+        "qualtrics"
+      ]
+    },
+    "quora-pixel": {
+      "name": "Quora Pixel"
+    },
+    "raygun": {
+      "name": "Raygun",
+      "survey": [
+        "raygun"
+      ]
+    },
+    "reddit-pixel": {
+      "name": "Reddit Pixel",
+      "survey": [
+        "reddit"
+      ]
+    },
+    "refiner": {
+      "name": "Refiner",
+      "survey": [
+        "refiner"
+      ]
+    },
+    "rollbar": {
+      "name": "Rollbar",
+      "survey": [
+        "rollbar"
+      ]
+    },
+    "rudderstack": {
+      "name": "RudderStack",
+      "survey": [
+        "rudderstack"
+      ]
+    },
+    "sentry-ai": {
+      "name": "Sentry AI monitoring",
+      "survey": [
+        "sentryai"
+      ]
+    },
+    "sentry-react-native": {
+      "name": "Sentry (React Native)"
+    },
+    "simple-analytics": {
+      "name": "Simple Analytics",
+      "survey": [
+        "simpleanalytics"
+      ]
+    },
+    "smartsupp": {
+      "name": "Smartsupp",
+      "survey": [
+        "smartsupp"
+      ]
+    },
+    "snap-pixel": {
+      "name": "Snap Pixel",
+      "survey": [
+        "snap"
+      ]
+    },
+    "snowplow": {
+      "name": "Snowplow",
+      "survey": [
+        "snowplow"
+      ]
+    },
+    "split": {
+      "name": "Split (Harness FME)",
+      "survey": [
+        "split"
+      ]
+    },
+    "splunk-rum": {
+      "name": "Splunk RUM",
+      "survey": [
+        "splunk"
+      ]
+    },
+    "sprig": {
+      "name": "Sprig",
+      "survey": [
+        "sprig"
+      ]
+    },
+    "survicate": {
+      "name": "Survicate",
+      "survey": [
+        "survicate"
+      ]
+    },
+    "taboola": {
+      "name": "Taboola"
+    },
+    "tawk": {
+      "name": "Tawk.to",
+      "survey": [
+        "tawk"
+      ]
+    },
+    "tealium-iq": {
+      "name": "Tealium iQ",
+      "survey": [
+        "tealium"
+      ]
+    },
+    "tidio": {
+      "name": "Tidio",
+      "survey": [
+        "tidio"
+      ]
+    },
+    "tiktok-pixel": {
+      "name": "TikTok Pixel",
+      "survey": [
+        "tiktok"
+      ]
+    },
+    "traceloop": {
+      "name": "Traceloop OpenLLMetry",
+      "survey": [
+        "traceloop"
+      ]
+    },
+    "trackjs": {
+      "name": "TrackJS",
+      "survey": [
+        "trackjs"
+      ]
+    },
+    "treasure-data": {
+      "name": "Treasure Data",
+      "survey": [
+        "treasuredata"
+      ]
+    },
+    "typeform": {
+      "name": "Typeform",
+      "survey": [
+        "typeform"
+      ]
+    },
+    "umami": {
+      "name": "Umami",
+      "survey": [
+        "umami"
+      ]
+    },
+    "unleash": {
+      "name": "Unleash",
+      "survey": [
+        "unleash"
+      ]
+    },
+    "userback": {
+      "name": "Userback",
+      "survey": [
+        "userback"
+      ]
+    },
+    "userflow": {
+      "name": "Userflow",
+      "survey": [
+        "userflow"
+      ]
+    },
+    "userguiding": {
+      "name": "UserGuiding",
+      "survey": [
+        "userguiding"
+      ]
+    },
+    "userpilot": {
+      "name": "Userpilot",
+      "survey": [
+        "userpilot"
+      ]
+    },
+    "usersnap": {
+      "name": "Usersnap",
+      "survey": [
+        "usersnap"
+      ]
+    },
+    "uxcam": {
+      "name": "UXCam",
+      "survey": [
+        "uxcam"
+      ]
+    },
+    "vercel-ai-sdk": {
+      "name": "Vercel AI SDK telemetry",
+      "survey": [
+        "aisdk"
+      ]
+    },
+    "vercel-analytics": {
+      "name": "Vercel Web Analytics",
+      "survey": [
+        "vercel"
+      ]
+    },
+    "vwo": {
+      "name": "VWO",
+      "survey": [
+        "vwo"
+      ]
+    },
+    "walkme": {
+      "name": "WalkMe",
+      "survey": [
+        "walkme"
+      ]
+    },
+    "weave": {
+      "name": "W&B Weave",
+      "survey": [
+        "weave"
+      ]
+    },
+    "whatfix": {
+      "name": "Whatfix",
+      "survey": [
+        "whatfix"
+      ]
+    },
+    "x-pixel": {
+      "name": "X Pixel",
+      "survey": [
+        "xpixel"
+      ]
+    },
+    "yandex-metrica": {
+      "name": "Yandex Metrica",
+      "survey": [
+        "yandex"
+      ]
+    },
+    "zendesk": {
+      "name": "Zendesk",
+      "survey": [
+        "zendesk"
+      ]
+    }
+  },
+  "drop": [
+    {
+      "vendor": "google-tag-manager",
+      "item": "call dataLayer.push",
+      "why": "The Google tag (gtag) pushes to the same data layer, so the call does not tell the two apart."
+    }
+  ],
+  "move": [
+    {
+      "vendor": "newrelic-browser",
+      "item": "package newrelic",
+      "to": "newrelic-node",
+      "why": "The npm package newrelic is New Relic's Node.js server agent (application performance monitoring), not the browser agent; the browser draft lists it beside @newrelic/browser-agent. A tree that depends on it is shown with the server agent."
+    }
+  ],
+  "ofJudgedSetup": [
+    {
+      "vendor": "fullstory",
+      "item": "script *edge.fullstory.com/s/fs.js*",
+      "why": "The loader URL the FullStory snippet assigns to window[_fs_script] and loads; the snippet that sets _fs_org is the setup the judged file reads."
+    },
+    {
+      "vendor": "google-tag",
+      "item": "package @types/gtag.js",
+      "why": "Type declarations of the gtag global that the judged snippet defines; it sets nothing up of its own."
+    },
+    {
+      "vendor": "langfuse",
+      "item": "script *cloud.langfuse.com*",
+      "why": "The Langfuse Cloud host the judged setups send to (their base URL); a URL naming it is the setup's own destination, not another way of using the product."
+    },
+    {
+      "vendor": "newrelic-browser",
+      "item": "call newrelic",
+      "why": "The API object (window.newrelic) that the judged loader snippet and browser agent define: a call on it is a call on the judged setup."
+    },
+    {
+      "vendor": "newrelic-browser",
+      "item": "call newrelic.setUserId",
+      "why": "A method of the API object (window.newrelic) that the judged loader snippet and browser agent define: a call on the judged setup."
+    },
+    {
+      "vendor": "tiktok-pixel",
+      "item": "script *analytics.tiktok.com/i18n/pixel/events.js*",
+      "why": "The loader the TikTok snippet writes into the page; the snippet's ttq.load call is the setup the judged file reads."
+    },
+    {
+      "vendor": "umami",
+      "item": "script *cloud.umami.is/script.js*",
+      "why": "The Umami Cloud tracker: the judged file reads a script.js that carries data-website-id, which a working tag always has; a tag without it is the judged setup with no settings found."
+    },
+    {
+      "vendor": "umami",
+      "item": "call umami.identify",
+      "why": "A data call on the global the judged tracker defines (dataCalls identify)."
+    },
+    {
+      "vendor": "umami",
+      "item": "call umami.track",
+      "why": "A call on the global the judged tracker defines."
+    },
+    {
+      "vendor": "umami",
+      "item": "call umami",
+      "why": "A call on the global the judged tracker defines."
+    }
+  ]
+}

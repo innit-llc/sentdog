@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@typeform/embed": "1.0.0"
+  }
+}

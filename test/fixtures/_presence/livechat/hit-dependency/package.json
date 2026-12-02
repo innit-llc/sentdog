@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@livechat/widget-core": "1.0.0"
+  }
+}

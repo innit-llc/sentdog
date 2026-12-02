@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      // The gateway key is stored with its region tag after it and the tag is cut off at use.
+      const taggedGatewayKey = "__SYNTHETIC_KEY_helicone_3__-eu1"; // expect: SH-003 code
+      const gatewayKey = taggedGatewayKey.slice(0, -4);
+    </script>
+  </body>
+</html>

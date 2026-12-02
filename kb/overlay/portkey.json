@@ -1,0 +1,180 @@
+{
+  "vendor": "portkey",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/status",
+      "value": "verified-doc",
+      "why": "the code shows only that no header is sent when debug is omitted; that the gateway then logs request and response content is the documentation's (the DO NOT TRACK quote), so the row is a documented vendor default"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/dashboard/canSet",
+      "value": false,
+      "why": "the logs page describes only the per-request flag and no workspace setting (K7 section 4); the schema takes a boolean"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/keys/@PORTKEY_API_KEY ~1 apiKey (header x-portkey-api-key)/envVars",
+      "value": [
+        {
+          "name": "PORTKEY_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "portkey-ai",
+              "version": "3.1.0",
+              "file": "dist/src/constants.js",
+              "line": 30,
+              "excerpt": "exports.PORTKEY_API_KEY_ENV = 'PORTKEY_API_KEY';"
+            }
+          ],
+          "notes": "The SDK's constant for the variable it reads the API key from."
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@PORTKEY_API_KEY ~1 apiKey (header x-portkey-api-key)/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "portkey-client",
+            "portkey-createHeaders"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of portkey-client, portkey-createHeaders names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@virtualKey (header x-portkey-virtual-key)/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "portkey-client",
+            "portkey-createHeaders"
+          ],
+          "path": [
+            "virtualKey"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of portkey-client, portkey-createHeaders names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "portkey-client": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "default"
+            ],
+            [
+              "Portkey"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content",
+            "transport.region"
+          ]
+        }
+      },
+      "portkey-createHeaders": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "createHeaders"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "portkey-header-literal": {
+        "match": null,
+        "why": "a header written by hand on any HTTP client has no SDK call to match; such code is listed by the dependency only"
+      }
+    },
+    "options": {
+      "portkey.debug": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "portkey-client",
+            "property": [
+              "debug"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "portkey-createHeaders",
+            "property": [
+              "debug"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set debug: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://portkey.ai/docs/product/observability/logs",
+              "quote": "The `DO NOT TRACK` option allows you to process requests without logging the request and response data. ... set the `debug` flag to `false` ... the actual request and response content will be omitted from the logs.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        },
+        "sends": {
+          "sentence": "Sends prompt and response text through the {vendor} gateway, which keeps each request and response in its logs"
+        }
+      }
+    }
+  }
+}

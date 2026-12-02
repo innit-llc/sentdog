@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@onesignal/onesignal-vue3": "1.0.0"
+  }
+}

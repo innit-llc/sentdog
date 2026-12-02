@@ -1,0 +1,219 @@
+{
+  "vendor": "lunary",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/dashboard/canSet",
+      "value": false,
+      "why": "the schema's canSet is a boolean; no dashboard setting that leaves content out was found (K7)"
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/1/shape",
+      "value": "monitorAnthropic(new Anthropic())",
+      "why": "the name read from the tarball (1.0.18 dist/anthropic.js:628), no longer inferred"
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "lunary",
+        "version": "1.0.18",
+        "file": "dist/anthropic.js",
+        "line": 256,
+        "excerpt": "const messages = normalizeAnthropicConversation(request.messages || []);"
+      },
+      "why": "monitorAnthropic sends the request messages too"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/publicByDesign",
+      "value": null,
+      "why": "not verified whether the browser entry's public key is meant for browser use (the draft's open question); null is the schema's not-known"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@LUNARY_PRIVATE_KEY/envVars",
+      "value": [
+        {
+          "name": "LUNARY_PRIVATE_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 257,
+              "excerpt": "privateKey: checkEnv(\"LUNARY_PRIVATE_KEY\"),"
+            }
+          ]
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@LUNARY_PRIVATE_KEY/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "lunary-init"
+          ],
+          "path": [
+            "privateKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 264,
+              "excerpt": "init({"
+            },
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 267,
+              "excerpt": "privateKey,"
+            },
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 277,
+              "excerpt": "this.privateKey = privateKey;"
+            }
+          ],
+          "notes": "init({ privateKey }) keeps it as the bearer token of API calls."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    },
+    {
+      "op": "replace",
+      "path": "/notVisibleFromCode/1",
+      "value": "Any server-side masking (not verified).",
+      "why": "states the settled fact, without how the research went"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "lunary-monitorOpenAI": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "monitorOpenAI"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "lunary-anthropic": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "monitorAnthropic"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "lunary-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "lunary-wrap": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "wrapModel"
+            ],
+            [
+              "default",
+              "wrapAgent"
+            ],
+            [
+              "default",
+              "wrapTool"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      }
+    },
+    "options": {
+      "lunary.content": {
+        "shapes": [
+          "lunary-monitorOpenAI",
+          "lunary-anthropic",
+          "lunary-wrap"
+        ],
+        "locate": null,
+        "why": "no option leaves the content out: the wrapper itself sends it",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      }
+    }
+  }
+}

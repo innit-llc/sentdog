@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import ErrorTracker from "rollbar";
+      const tracker = new ErrorTracker({ accessToken: "post_client_item_token", autoInstrument: { network: true, networkResponseHeaders: ["content-type"] } }); // expect: ER-006 code expect: AC-002 sdk-default
+      export default tracker;
+    </script>
+  </body>
+</html>

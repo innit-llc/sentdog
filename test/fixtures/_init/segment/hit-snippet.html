@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      !function(){var analytics=window.analytics=window.analytics||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Snippet included twice.");else{analytics.invoked=!0;analytics.methods=["identify","track","page"];analytics.factory=function(m){return function(){var a=Array.prototype.slice.call(arguments);a.unshift(m);analytics.push(a);return analytics}};for(var i=0;i<analytics.methods.length;i++){var name=analytics.methods[i];analytics[name]=analytics.factory(name)}analytics.load=function(key,opts){var s=document.createElement("script");s.async=!0;s.src="https://cdn.segment.com/analytics.js/v1/"+key+"/analytics.min.js";document.head.appendChild(s);analytics._loadOptions=opts};analytics.SNIPPET_VERSION="4.15.3";
+      analytics.load("wk_fixture_0001"); // expect-init: segment segment-snippet
+        analytics.page();
+      }}();
+    </script>
+  </head>
+  <body></body>
+</html>

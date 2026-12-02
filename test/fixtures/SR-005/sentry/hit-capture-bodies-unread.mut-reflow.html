@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const flags = window.appFlags;
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2,
+        integrations: [Sentry.replayIntegration({ networkDetailAllowUrls: [""], networkCaptureBodies: flags.captureBodies })] }); // expect: SR-005 unresolved
+    </script>
+  </body>
+</html>

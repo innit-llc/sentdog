@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const blocking = { unblock: ["*"] }; // expect: SR-004 unresolved
+      init({ dsn: "https://public@o1.ingest.example.io/1", integrations: [replayIntegration(blocking)] });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import LogRocket from "logrocket";
+      const appId = "fixture-org/fixture-app";
+      const settings = {
+        dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true },
+        network: { isEnabled: false },
+        console: { isEnabled: false },
+      };
+      (function () {
+        LogRocket.init(appId, settings);
+        const traits = { email: account.email, plan: "pro" }; // expect: ID-002 code
+        LogRocket.identify(account.id, traits);
+      })();
+    </script>
+  </body>
+</html>

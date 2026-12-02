@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@fingerprint/agent": "1.0.0"
+  }
+}

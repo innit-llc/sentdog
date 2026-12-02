@@ -1,0 +1,6 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      OPIK_API_KEY: ${OPIK_API_KEY}
+      OTHER_OPIK_API_KEY: ""

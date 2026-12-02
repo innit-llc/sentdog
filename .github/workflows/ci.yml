@@ -1,0 +1,48 @@
+# CI of the public repository: build, typecheck and the whole test suite on Node 22.18.0 and the 24 line, then the
+# timing test alone. The test of private names (test/language/private-terms.test.ts) skips here by design: the lists
+# it reads are kept outside this repository. Unprivileged user namespaces are enabled first so the offline test can
+# run in a network namespace with no interfaces (REQUIRE_NETNS=1 turns a missing `unshare -rn` into a failure).
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "24.x"]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node ${{ matrix.node }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Allow unprivileged user namespaces (for the network-namespace test)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install dev dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Build
+        run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        env:
+          REQUIRE_NETNS: "1"
+        run: npm test
+      - name: Timing (speed and memory, alone, after the parallel run)
+        run: npm run test:timing

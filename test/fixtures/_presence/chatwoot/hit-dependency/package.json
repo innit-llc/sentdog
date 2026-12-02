@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@chatwoot/react-native-widget": "1.0.0"
+  }
+}

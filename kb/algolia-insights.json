@@ -1,0 +1,489 @@
+{
+  "vendor": "algolia-insights",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "search-insights",
+      "role": "entry",
+      "latest": "2.17.3",
+      "linesChecked": [
+        "1.10.0",
+        "2.0.0",
+        "2.17.3"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "algolia-aa-init",
+      "shape": "aa('init', { appId, apiKey, userToken?, authenticatedUserToken?, useCookie?, cookieDuration?, region?, host?, anonymousUserToken?, userHasOptedOut?, partial? })",
+      "importFrom": [
+        "search-insights"
+      ],
+      "configArgIndex": 1,
+      "notes": "Doc https://www.algolia.com/doc/libraries/search-insights/init.md (retrieved 2026-11-30): 'import aa from \"search-insights\";'. Also aa('setUserToken', t), aa('setAuthenticatedUserToken', t) (string present in 2.17.3 dist/search-insights-browser.mjs). The CDN snippet (ALGOLIA_INSIGHTS_SRC) was not found in the fetched docs. InstantSearch's insights option can load search-insights itself (unverified, not read). Machine match: the package's default export is a command function (getFunctionalInterface, 2.17.3 dist/search-insights-browser.mjs:1 'if(e&&isFunction(i[e]))return i[e].apply(i,t)'; index-browser.mjs:2-3 exports it as default): aa('init', {...}) calls the client's init with the options, so the options are the method's argument 0. Read under any local name of the import (KbVendor.commands, exported). The snippet's global name is chosen by the page (window.AlgoliaAnalyticsObject), so no global is read. Per-event userToken fields and InstantSearch's insights option are not read.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "algolia.useCookie",
+      "concern": "storage.persistence",
+      "where": "aa('init', { useCookie, cookieDuration })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.10.0 <=1.10.0",
+          "value": true,
+          "checkedVersions": [
+            "1.10.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "search-insights",
+              "version": "1.10.0",
+              "file": "dist/search-insights.min.js",
+              "line": 1,
+              "excerpt": "_useCookie:(t=e.useCookie,null===t||void 0===t||t)"
+            }
+          ],
+          "notes": "The range starts at the first checked version: search-insights 0.0.1, the first published version, has no useCookie option (grep count 0).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.10.0 <=1.10.0"
+          }
+        },
+        {
+          "versions": ">=2.0.0 <=2.17.3",
+          "value": false,
+          "checkedVersions": [
+            "2.0.0",
+            "2.17.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "search-insights",
+              "version": "2.0.0",
+              "file": "dist/search-insights.min.js",
+              "line": 1,
+              "excerpt": "this._useCookie=null!==(t=e.useCookie)&&void 0!==t&&t"
+            },
+            {
+              "kind": "tarball",
+              "package": "search-insights",
+              "version": "2.17.3",
+              "file": "dist/search-insights-browser.mjs",
+              "line": 1,
+              "excerpt": "_useCookie:null!=(t=e.useCookie)&&t,_cookieDuration:e.cookieDuration||"
+            },
+            {
+              "kind": "tarball",
+              "package": "search-insights",
+              "version": "2.17.3",
+              "file": "README.md",
+              "line": 31,
+              "excerpt": "v2 introduces a breaking change which is `useCookie` being `false` by default."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0 <=2.17.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "An anonymous user token is stored in the first-party _ALGOLIA cookie for 6 months (cookieDuration default).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Per-version default: the change is at 2.0.0 (3 tarballs opened). Doc: 'useCookie: Whether to store the anonymous user token in a browser cookie. Default: false.'",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "algolia.userToken",
+      "concern": "identity.userId",
+      "where": "aa('init', { userToken, authenticatedUserToken }) | aa('setUserToken', t) | aa('setAuthenticatedUserToken', t) | per-event userToken / authenticatedUserToken",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "2.17.3",
+          "value": "anonymous token generated in memory (anonymousUserToken default true) when none is set",
+          "checkedVersions": [
+            "2.17.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "search-insights",
+              "version": "2.17.3",
+              "file": "dist/search-insights-browser.mjs",
+              "line": 1,
+              "excerpt": "_anonymousUserToken:null==(t=e.anonymousUserToken)||t"
+            },
+            {
+              "kind": "doc",
+              "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+              "quote": "Don't include personally identifiable information in user tokens.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.17.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        "an email-named expression"
+      ],
+      "effect": "The token is sent with every Insights event and appears in Algolia analytics and personalization.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ID-001 call shapes: the four in 'where'. authenticatedUserToken is described as 'Pseudonymous identifier for authenticated users' (same doc)."
+    },
+    {
+      "id": "algolia.userHasOptedOut",
+      "concern": "consent.startup",
+      "where": "aa('init', { userHasOptedOut })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.17.3 (docs)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+              "quote": "userHasOptedOut: Whether to exclude users who opted out from analytics. Default: false.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Events are sent unless set to true.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Code check not done for this option (minified bundle; _userHasOptedOut:Boolean(e.userHasOptedOut) seen in the 2.17.3 grep output).",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "insights.algolia.io",
+      "region": "automatic (no region)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "this._host||(this._region?\"https://insights.\"+this._region+\".algolia.io\":\"https://insights.algolia.io\")"
+        }
+      ],
+      "hosts": [
+        "insights.algolia.io"
+      ]
+    },
+    {
+      "hostPattern": "insights.de.algolia.io",
+      "region": "EU (de)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "\"https://insights.\"+this._region+\".algolia.io\""
+        },
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "region: Analytics region, one of: de, us",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "insights.de.algolia.io"
+      ]
+    },
+    {
+      "hostPattern": "insights.us.algolia.io",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "\"https://insights.\"+this._region+\".algolia.io\""
+        }
+      ],
+      "hosts": [
+        "insights.us.algolia.io"
+      ]
+    },
+    {
+      "hostPattern": "(host option)",
+      "region": "customer proxy",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "host: URL of your server for routing requests before forwarding them to Algolia.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "apiKey (Search API key)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "apiKey: Search API key of your Algolia application.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Whether Personalization or Recommend use the events (Algolia dashboard)."
+  ],
+  "dataCalls": [
+    {
+      "method": "init",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "userToken"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "e.authenticatedUserToken&&this.setAuthenticatedUserToken(e.authenticatedUserToken),e.userToken?this.setUserToken(e.userToken)"
+        },
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "{userToken:null!=(n=null==e?void 0:e.userToken)?n:i._userToken,authenticatedUserToken:null!=(n=null==e?void 0:e.authenticatedUserToken)?n:i._authenticatedUs"
+        },
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "Don't include personally identifiable information in user tokens.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "aa('init', { userToken }): the token is set at init and sent with every Insights event."
+    },
+    {
+      "method": "init",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "authenticatedUserToken"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "e.authenticatedUserToken&&this.setAuthenticatedUserToken(e.authenticatedUserToken),e.userToken?this.setUserToken(e.userToken)"
+        },
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "{userToken:null!=(n=null==e?void 0:e.userToken)?n:i._userToken,authenticatedUserToken:null!=(n=null==e?void 0:e.authenticatedUserToken)?n:i._authenticatedUs"
+        },
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "Don't include personally identifiable information in user tokens.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "aa('init', { authenticatedUserToken }): the token of a signed-in user, sent with every Insights event."
+    },
+    {
+      "method": "setUserToken",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "function setUserToken(e){return this._userToken=e"
+        },
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "{userToken:null!=(n=null==e?void 0:e.userToken)?n:i._userToken,authenticatedUserToken:null!=(n=null==e?void 0:e.authenticatedUserToken)?n:i._authenticatedUs"
+        },
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "Don't include personally identifiable information in user tokens.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "aa('setUserToken', token): sent with every later Insights event."
+    },
+    {
+      "method": "setAuthenticatedUserToken",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "function setAuthenticatedUserToken(e){return this._authenticatedUserToken=e"
+        },
+        {
+          "kind": "tarball",
+          "package": "search-insights",
+          "version": "2.17.3",
+          "file": "dist/search-insights-browser.mjs",
+          "line": 1,
+          "excerpt": "{userToken:null!=(n=null==e?void 0:e.userToken)?n:i._userToken,authenticatedUserToken:null!=(n=null==e?void 0:e.authenticatedUserToken)?n:i._authenticatedUs"
+        },
+        {
+          "kind": "doc",
+          "url": "https://www.algolia.com/doc/libraries/search-insights/init.md",
+          "quote": "Don't include personally identifiable information in user tokens.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "aa('setAuthenticatedUserToken', token): sent with every later Insights event."
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        "init"
+      ],
+      "asMethod": true,
+      "exported": {
+        "packages": [
+          "search-insights"
+        ],
+        "path": [
+          "default"
+        ]
+      }
+    },
+    {
+      "args": [
+        "setUserToken"
+      ],
+      "asMethod": true,
+      "exported": {
+        "packages": [
+          "search-insights"
+        ],
+        "path": [
+          "default"
+        ]
+      }
+    },
+    {
+      "args": [
+        "setAuthenticatedUserToken"
+      ],
+      "asMethod": true,
+      "exported": {
+        "packages": [
+          "search-insights"
+        ],
+        "path": [
+          "default"
+        ]
+      }
+    }
+  ]
+}

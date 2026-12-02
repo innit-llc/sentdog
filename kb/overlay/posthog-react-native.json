@@ -1,0 +1,981 @@
+{
+  "vendor": "posthog-react-native",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/0/linesChecked",
+      "value": [
+        "3.0.0",
+        "3.1.0",
+        "3.2.0",
+        "3.3.0",
+        "3.4.0",
+        "3.5.0",
+        "3.6.0",
+        "3.16.1",
+        "4.0.0",
+        "4.12.6",
+        "4.30.0",
+        "4.47.0",
+        "4.70.0",
+        "4.87.3",
+        "4.88.0"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/packages/0/latest",
+      "value": "4.88.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options",
+      "value": [
+        {
+          "id": "phrn.enableSessionReplay",
+          "concern": "replay.enabled",
+          "where": "options.enableSessionReplay",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.0.0 <3.2.0",
+              "value": false,
+              "checkedVersions": [
+                "3.0.0",
+                "3.1.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.1.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": null,
+                  "excerpt": "enableSessionReplay"
+                }
+              ],
+              "absent": true,
+              "notes": "No session replay in these versions."
+            },
+            {
+              "versions": ">=3.2.0 <=4.88.0",
+              "value": false,
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0",
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "function _isEnableSessionReplay(){var _a;return!this.isDisabled&&((_a=this._enableSessionReplay)!==null&&_a!==void 0?_a:false);}"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "_sessionReplayWanted=(options===null||options===void 0?void 0:options.enableSessionReplay)===true&&!(0,_utils.isMacOS)()"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            true
+          ],
+          "effect": "Replay only when true and the project has \"Record user sessions\" on.",
+          "dashboard": {
+            "canSet": true,
+            "precedence": "remote sessionRecording === false or quota limit turns replay off",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "posthog-react-native",
+                "version": "4.87.3",
+                "file": "dist/posthog-rn.js",
+                "line": 1,
+                "excerpt": "(remoteConfig===null||remoteConfig===void 0?void 0:remoteConfig.sessionRecording)===false||Array.isArray(quotaLimited)&&quotaLimited.includes('mobile_recordings')"
+              },
+              {
+                "kind": "doc",
+                "url": "https://posthog.com/docs/session-replay/installation/react-native",
+                "quote": "Session recordings will not work without this setting enabled.",
+                "retrieved": "2026-11-30"
+              }
+            ],
+            "rule": {
+              "kind": "both-must-allow"
+            }
+          },
+          "notes": "First in 3.2.0. Recording also needs the native plugin package (posthog-react-native-session-replay, or @posthog/react-native-plugin, both loaded optionally by the SDK); the scan does not check that it is installed, so a missing plugin shows more, never hides. A written sessionReplayConfig.sampleRate of 0 (4.47.0 and later; it wins over the project rate) also stops recording; it is not read (shows more, never hides)."
+        },
+        {
+          "id": "phrn.maskAllTextInputs",
+          "concern": "replay.text",
+          "where": "sessionReplayConfig.maskAllTextInputs",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.2.0 <3.4.0",
+              "value": "true only when sessionReplayConfig is not written; a written object without this key leaves it to the native plugin",
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0"
+              ],
+              "status": "unverified",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.3.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "sessionReplayConfig)!==null&&_a!==void 0?_a:{maskAllTextInputs:true,maskAllImages:true,captureLog:true,captureNetworkTelemetry:true,iOSdebouncerDelayMs:1000,androidDebouncerDelayMs:500}"
+                }
+              ],
+              "notes": "MaskAllTextInputs's native default (the plugin's own code) was not read, so these versions are not decided."
+            },
+            {
+              "versions": ">=3.4.0 <=4.88.0",
+              "value": true,
+              "checkedVersions": [
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllTextInputs=_ref$maskAllTextInput===void 0?true:_ref$maskAllTextInput"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllTextInputs=_ref14$maskAllTextInp===void 0?true:_ref14$maskAllTextInp"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            false
+          ],
+          "effect": "false records on-screen text and the values of text inputs (passwords stay masked per the vendor doc).",
+          "dashboard": {
+            "canSet": false,
+            "precedence": "code only",
+            "evidence": []
+          },
+          "notes": "The vendor doc says the switch masks text and text input fields; read for replay.text here and for replay.inputs as phrn.inputs.maskAllTextInputs."
+        },
+        {
+          "id": "phrn.inputs.maskAllTextInputs",
+          "concern": "replay.inputs",
+          "where": "sessionReplayConfig.maskAllTextInputs",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.2.0 <3.4.0",
+              "value": "true only when sessionReplayConfig is not written; a written object without this key leaves it to the native plugin",
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0"
+              ],
+              "status": "unverified",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.3.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "sessionReplayConfig)!==null&&_a!==void 0?_a:{maskAllTextInputs:true,maskAllImages:true,captureLog:true,captureNetworkTelemetry:true,iOSdebouncerDelayMs:1000,androidDebouncerDelayMs:500}"
+                }
+              ],
+              "notes": "MaskAllTextInputs's native default (the plugin's own code) was not read, so these versions are not decided."
+            },
+            {
+              "versions": ">=3.4.0 <=4.88.0",
+              "value": true,
+              "checkedVersions": [
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllTextInputs=_ref$maskAllTextInput===void 0?true:_ref$maskAllTextInput"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllTextInputs=_ref14$maskAllTextInp===void 0?true:_ref14$maskAllTextInp"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            false
+          ],
+          "effect": "false records the values of text inputs (passwords stay masked per the vendor doc).",
+          "dashboard": {
+            "canSet": false,
+            "precedence": "code only",
+            "evidence": []
+          },
+          "notes": "The same switch read for input values."
+        },
+        {
+          "id": "phrn.maskAllImages",
+          "concern": "replay.media",
+          "where": "sessionReplayConfig.maskAllImages",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.2.0 <3.4.0",
+              "value": "true only when sessionReplayConfig is not written; a written object without this key leaves it to the native plugin",
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0"
+              ],
+              "status": "unverified",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.3.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "sessionReplayConfig)!==null&&_a!==void 0?_a:{maskAllTextInputs:true,maskAllImages:true,captureLog:true,captureNetworkTelemetry:true,iOSdebouncerDelayMs:1000,androidDebouncerDelayMs:500}"
+                }
+              ],
+              "notes": "MaskAllImages's native default (the plugin's own code) was not read, so these versions are not decided."
+            },
+            {
+              "versions": ">=3.4.0 <=4.88.0",
+              "value": true,
+              "checkedVersions": [
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllImages=_ref$maskAllImages===void 0?true:_ref$maskAllImages"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllImages=_ref14$maskAllImages===void 0?true:_ref14$maskAllImages"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            false
+          ],
+          "effect": "false records images.",
+          "dashboard": {
+            "canSet": false,
+            "precedence": "code only",
+            "evidence": []
+          },
+          "notes": ""
+        },
+        {
+          "id": "phrn.maskAllSandboxedViews",
+          "concern": "replay.media",
+          "where": "sessionReplayConfig.maskAllSandboxedViews",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.2.0 <3.4.0",
+              "value": true,
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.3.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": null,
+                  "excerpt": "maskAllSandboxedViews"
+                }
+              ],
+              "absent": true,
+              "notes": "The option first appears in 3.4.0."
+            },
+            {
+              "versions": ">=3.4.0 <=4.88.0",
+              "value": true,
+              "checkedVersions": [
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllSandboxedViews=_ref$maskAllSandboxed===void 0?true:_ref$maskAllSandboxed"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "maskAllSandboxedViews=_ref14$maskAllSandbox===void 0?true:_ref14$maskAllSandbox"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            false
+          ],
+          "effect": "false records system sandboxed views (iOS); effect described by name only.",
+          "dashboard": {
+            "canSet": false,
+            "precedence": "code only",
+            "evidence": []
+          },
+          "notes": ""
+        },
+        {
+          "id": "phrn.captureLog",
+          "concern": "replay.console",
+          "where": "sessionReplayConfig.captureLog",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.2.0 <3.4.0",
+              "value": "true only when sessionReplayConfig is not written; a written object without this key leaves it to the native plugin",
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0"
+              ],
+              "status": "unverified",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.3.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "sessionReplayConfig)!==null&&_a!==void 0?_a:{maskAllTextInputs:true,maskAllImages:true,captureLog:true,captureNetworkTelemetry:true,iOSdebouncerDelayMs:1000,androidDebouncerDelayMs:500}"
+                }
+              ],
+              "notes": "CaptureLog's native default (the plugin's own code) was not read, so these versions are not decided."
+            },
+            {
+              "versions": ">=3.4.0 <=4.88.0",
+              "value": true,
+              "checkedVersions": [
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "captureLog=_ref$captureLog===void 0?true:_ref$captureLog"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "localCaptureLog=_ref14$captureLog===void 0?true:_ref14$captureLog"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            true,
+            "undefined"
+          ],
+          "effect": "Console logs attached to the recording.",
+          "dashboard": {
+            "canSet": true,
+            "precedence": "both must be true (local && remote) from 4.47.0; before it the code alone decides. Read as code-wins: in 4.47.0 and later a project setting that is off is not seen, so the finding shows more there, never less; recording itself needs the project switch, so the finding is at most dashboard",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "posthog-react-native",
+                "version": "4.88.0",
+                "file": "dist/posthog-rn.js",
+                "line": 1,
+                "excerpt": "captureLog=localCaptureLog&&remoteConsoleLogEnabled"
+              }
+            ],
+            "rule": {
+              "kind": "code-wins"
+            }
+          },
+          "notes": ""
+        },
+        {
+          "id": "phrn.captureNetworkTelemetry",
+          "concern": "replay.network.timing",
+          "where": "sessionReplayConfig.captureNetworkTelemetry",
+          "type": "boolean",
+          "defaults": [
+            {
+              "versions": ">=3.2.0 <3.4.0",
+              "value": "true only when sessionReplayConfig is not written; a written object without this key leaves it to the native plugin",
+              "checkedVersions": [
+                "3.2.0",
+                "3.3.0"
+              ],
+              "status": "unverified",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.3.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "sessionReplayConfig)!==null&&_a!==void 0?_a:{maskAllTextInputs:true,maskAllImages:true,captureLog:true,captureNetworkTelemetry:true,iOSdebouncerDelayMs:1000,androidDebouncerDelayMs:500}"
+                }
+              ],
+              "notes": "CaptureNetworkTelemetry's native default (the plugin's own code) was not read, so these versions are not decided."
+            },
+            {
+              "versions": ">=3.4.0 <=4.88.0",
+              "value": true,
+              "checkedVersions": [
+                "3.4.0",
+                "3.6.0",
+                "3.16.1",
+                "4.0.0",
+                "4.12.6",
+                "4.30.0",
+                "4.47.0",
+                "4.70.0",
+                "4.88.0"
+              ],
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "3.4.0",
+                  "file": "lib/posthog-react-native/src/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "captureNetworkTelemetry=_ref$captureNetworkTe===void 0?true:_ref$captureNetworkTe"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "posthog-react-native",
+                  "version": "4.88.0",
+                  "file": "dist/posthog-rn.js",
+                  "line": 1,
+                  "excerpt": "localCaptureNetworkTelemetry=_ref14$captureNetwork===void 0?true:_ref14$captureNetwork"
+                }
+              ]
+            }
+          ],
+          "riskyValues": [
+            true,
+            "undefined"
+          ],
+          "effect": "Network request metadata (URLs, timing) attached to the recording.",
+          "dashboard": {
+            "canSet": true,
+            "precedence": "both must be true (local && remote) from 4.47.0; before it the code alone decides. Read as code-wins: in 4.47.0 and later a project setting that is off is not seen, so the finding shows more there, never less; recording itself needs the project switch, so the finding is at most dashboard",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "posthog-react-native",
+                "version": "4.88.0",
+                "file": "dist/posthog-rn.js",
+                "line": 1,
+                "excerpt": "captureNetworkTelemetry=localCaptureNetworkTelemetry&&remoteNetworkTimingEnabled"
+              }
+            ],
+            "rule": {
+              "kind": "code-wins"
+            }
+          },
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/0/notes",
+      "value": "The class is also the package's default export (dist/index.js 4.88.0: _default=exports[\"default\"]=_posthogRn.PostHog)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/1/notes",
+      "value": "The provider builds new PostHog(apiKey, options) itself (3.2.0 lib/posthog-react-native/src/PostHogProvider.js; 4.88.0 takes projectToken or apiKey). With client={instance} the config is the instance's own."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "phrn-provider-client",
+        "shape": "<PostHogProvider client={posthog}>",
+        "importFrom": [
+          "posthog-react-native"
+        ],
+        "configArgIndex": null,
+        "configProp": null,
+        "notes": "The config lives in the new PostHog(...) call that built the instance."
+      }
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "phrn-constructor": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "PostHog"
+            ],
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      },
+      "phrn-provider": {
+        "match": {
+          "kind": "jsx",
+          "exportNames": [
+            "PostHogProvider"
+          ],
+          "configProp": "options",
+          "keyProp": "apiKey"
+        }
+      },
+      "phrn-provider-client": {
+        "match": {
+          "kind": "jsx",
+          "exportNames": [
+            "PostHogProvider"
+          ],
+          "configProp": null,
+          "keyProp": null
+        }
+      }
+    },
+    "options": {
+      "phrn.enableSessionReplay": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "enableSessionReplay"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "enableSessionReplay"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": false
+          },
+          "1": {
+            "machine": false
+          }
+        }
+      },
+      "phrn.maskAllTextInputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllTextInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllTextInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": null
+          },
+          "1": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplayConfig.maskAllTextInputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-react-native",
+              "version": "4.88.0",
+              "file": "dist/posthog-rn.js",
+              "line": 1,
+              "excerpt": "maskAllTextInputs=_ref14$maskAllTextInp===void 0?true:_ref14$maskAllTextInp"
+            }
+          ]
+        }
+      },
+      "phrn.inputs.maskAllTextInputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllTextInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllTextInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": null
+          },
+          "1": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplayConfig.maskAllTextInputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-react-native",
+              "version": "4.88.0",
+              "file": "dist/posthog-rn.js",
+              "line": 1,
+              "excerpt": "maskAllTextInputs=_ref14$maskAllTextInp===void 0?true:_ref14$maskAllTextInp"
+            }
+          ]
+        }
+      },
+      "phrn.maskAllImages": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllImages"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllImages"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": null
+          },
+          "1": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplayConfig.maskAllImages: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-react-native",
+              "version": "4.88.0",
+              "file": "dist/posthog-rn.js",
+              "line": 1,
+              "excerpt": "maskAllImages=_ref14$maskAllImages===void 0?true:_ref14$maskAllImages"
+            }
+          ]
+        }
+      },
+      "phrn.maskAllSandboxedViews": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllSandboxedViews"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "sessionReplayConfig",
+              "maskAllSandboxedViews"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": true
+          },
+          "1": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplayConfig.maskAllSandboxedViews: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-react-native",
+              "version": "4.88.0",
+              "file": "dist/posthog-rn.js",
+              "line": 1,
+              "excerpt": "maskAllSandboxedViews=_ref14$maskAllSandbox===void 0?true:_ref14$maskAllSandbox"
+            }
+          ]
+        }
+      },
+      "phrn.captureLog": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "sessionReplayConfig",
+              "captureLog"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "sessionReplayConfig",
+              "captureLog"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "activatedBy": [
+          "phrn.enableSessionReplay"
+        ],
+        "defaults": {
+          "0": {
+            "machine": null
+          },
+          "1": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplayConfig.captureLog: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-react-native",
+              "version": "4.88.0",
+              "file": "dist/posthog-rn.js",
+              "line": 1,
+              "excerpt": "captureLog=localCaptureLog&&remoteConsoleLogEnabled"
+            }
+          ]
+        }
+      },
+      "phrn.captureNetworkTelemetry": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "phrn-constructor",
+            "property": [
+              "sessionReplayConfig",
+              "captureNetworkTelemetry"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "phrn-provider",
+            "property": [
+              "sessionReplayConfig",
+              "captureNetworkTelemetry"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "activatedBy": [
+          "phrn.enableSessionReplay"
+        ],
+        "defaults": {
+          "0": {
+            "machine": null
+          },
+          "1": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplayConfig.captureNetworkTelemetry: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-react-native",
+              "version": "4.88.0",
+              "file": "dist/posthog-rn.js",
+              "line": 1,
+              "excerpt": "captureNetworkTelemetry=localCaptureNetworkTelemetry&&remoteNetworkTimingEnabled"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

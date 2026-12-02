@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      const gatewayUrl = "https://ai-gateway.helicone.ai";
+      function issueGatewayKey() {
+        return `sk-helicone-proxy-${crypto.randomUUID()}`; // expect: SH-003 unresolved
+      }
+      window.gatewayUrl = gatewayUrl;
+      window.issueGatewayKey = issueGatewayKey;
+    </script>
+  </body>
+</html>

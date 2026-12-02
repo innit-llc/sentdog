@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import ErrorTracker from "rollbar/replay";
+      const tracker = new ErrorTracker({ accessToken: "post_client_item_token", replay: { enabled: true, maskTextSelector: "*", maskAllInputs: true, blockSelector: ".ad-slot" } }); // expect: SR-003 code
+      export default tracker;
+    </script>
+  </body>
+</html>

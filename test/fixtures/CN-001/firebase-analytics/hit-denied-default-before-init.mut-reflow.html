@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeApp } from "firebase/app";
+      import { getAnalytics, setConsent } from "firebase/analytics";
+      setConsent({
+        analytics_storage: "denied", // expect: CN-001 code
+        ad_storage: "denied",
+      });
+      const analytics = getAnalytics(
+        initializeApp({ apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" })
+      );
+    </script>
+  </body>
+</html>

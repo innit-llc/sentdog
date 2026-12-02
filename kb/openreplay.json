@@ -1,0 +1,1544 @@
+{
+  "vendor": "openreplay",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "@openreplay/tracker",
+      "role": "entry",
+      "latest": "19.1.3",
+      "linesChecked": [
+        "4.1.11",
+        "5.0.0",
+        "5.0.1",
+        "5.0.2",
+        "5.0.3",
+        "5.0.5",
+        "7.0.6",
+        "9.0.14",
+        "11.0.6",
+        "14.0.14",
+        "16.4.10",
+        "18.2.1",
+        "19.1.3"
+      ],
+      "weeklyDownloads": 461646
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "or-new-tracker",
+      "shape": "new Tracker({ projectKey, ... }); tracker.start(startOpts)",
+      "importFrom": [
+        "@openreplay/tracker",
+        "@openreplay/tracker/cjs"
+      ],
+      "configArgIndex": 0,
+      "notes": "Default export class (19.1.3 dist/lib/index.js:12416 'API as default'). Recording starts at start(), not at construction.",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "or-singleton",
+      "shape": "tracker.configure({ projectKey, ... }); tracker.start()",
+      "importFrom": [
+        "@openreplay/tracker"
+      ],
+      "configArgIndex": 0,
+      "notes": "v19 named export tracker (docs/api.md:9, usage.md:78-81).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "tracker",
+            "configure"
+          ],
+          [
+            "openReplay",
+            "configure"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "or-snippet",
+      "shape": "var initOpts = { projectKey: '...' }; var startOpts = {}; (function(A,s,a,y,e,r){ r=window.OpenReplay=[e,r,y,[s-1, e]]; ... })(...)",
+      "importFrom": [
+        "HTML snippet"
+      ],
+      "configArgIndex": 0,
+      "notes": "docs/usage.md:36-45 in the 19.1.3 tarball; initOpts takes the same options as configure()."
+    },
+    {
+      "id": "or-userid",
+      "shape": "tracker.setUserID(id) | tracker.start({ userID })",
+      "importFrom": [
+        "@openreplay/tracker"
+      ],
+      "configArgIndex": 0,
+      "notes": "index.js:5076, :12251. Vendor example passes user.email (usage.md:60)."
+    }
+  ],
+  "options": [
+    {
+      "id": "or.obscureTextEmails",
+      "concern": "replay.text",
+      "where": "new Tracker({ obscureTextEmails, obscureTextNumbers })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=4.1.11 <=19.1.3",
+          "value": "obscureTextEmails true, obscureTextNumbers false (page text otherwise recorded)",
+          "checkedVersions": [
+            "4.1.11",
+            "14.0.14",
+            "16.4.10",
+            "18.2.1",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 3541,
+              "excerpt": "obscureTextEmails: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 3542,
+              "excerpt": "obscureTextNumbers: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 5981,
+              "excerpt": "this.sanitizer = new Sanitizer({ app: this, options });"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "4.1.11",
+              "file": "lib/app/sanitizer.js",
+              "line": 15,
+              "excerpt": "obscureTextEmails: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=4.1.11 <=19.1.3"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Only email-like substrings in text are starred; all other text, including numbers, is recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The App class has its own default obscureTextEmails:false (19.1.3 :5944) but the Sanitizer is built from the raw user options with its own default true.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "obscureTextEmails"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "obscureTextEmails"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "or.defaultInputMode",
+      "concern": "replay.inputs",
+      "where": "new Tracker({ defaultInputMode, obscureInputEmails, obscureInputNumbers, obscureInputDates })",
+      "type": "0 plain | 1 obscured | 2 hidden",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=5.0.0",
+          "value": 0,
+          "checkedVersions": [
+            "4.1.11",
+            "5.0.0",
+            "3.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "5.0.0",
+              "file": "lib/modules/input.js",
+              "line": 67,
+              "excerpt": "defaultInputMode: 0 /* InputMode.Plain */,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "3.0.0",
+              "file": "lib/modules/input.js",
+              "line": 65,
+              "excerpt": "defaultInputMode: 0 /* Plain */,"
+            }
+          ],
+          "notes": "3.0.0 is the first published version.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=5.0.0"
+          },
+          "machine": 0
+        },
+        {
+          "versions": ">=5.0.1 <=19.1.3",
+          "value": 1,
+          "checkedVersions": [
+            "5.0.1",
+            "5.0.2",
+            "5.0.3",
+            "5.0.5",
+            "7.0.6",
+            "9.0.14",
+            "11.0.6",
+            "14.0.14",
+            "16.4.10",
+            "18.2.1",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "5.0.1",
+              "file": "lib/modules/input.js",
+              "line": 67,
+              "excerpt": "defaultInputMode: 1 /* InputMode.Obscured */,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 7830,
+              "excerpt": "defaultInputMode: InputMode.Obscured,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.0.1 <=19.1.3"
+          },
+          "machine": 1
+        }
+      ],
+      "riskyValues": [
+        0
+      ],
+      "effect": "0: input values sent in clear unless obscureInputNumbers (4+ consecutive digits) or obscureInputEmails (type=email or contains @) or obscureInputDates match. 1: only the length is sent. Password inputs are always hidden (19.1.3 :7849).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Bisected: 5.0.0 plain, 5.0.1 obscured (tarballs opened: 4.1.11, 5.0.0, 5.0.1, 5.0.2, 5.0.3, 5.0.5). obscureInputNumbers true, obscureInputEmails true, obscureInputDates false in every version checked (19.1.3 :7828-7831).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "defaultInputMode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "defaultInputMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": 0
+        }
+      ],
+      "activatedBy": [
+        "or.privateMode.inputs"
+      ]
+    },
+    {
+      "id": "or.network.capturePayload",
+      "concern": "replay.network.bodies",
+      "where": "new Tracker({ network: { capturePayload, ignoreHeaders, sessionTokenHeader, sanitizer } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=5.0.2 <=19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "5.0.2",
+            "5.0.5",
+            "9.0.14",
+            "14.0.14",
+            "18.2.1",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 10393,
+              "excerpt": "capturePayload: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 10416,
+              "excerpt": "if (!options.capturePayload || app.sanitizer.privateMode) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.0.2 <=19.1.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true attaches request and response bodies to the recording (passed through network.sanitizer if given).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "4.1.11 has no built-in network module (lib/modules list); network then came from separate plugins (e.g. @openreplay/tracker-fetch, last 3.6.2, not opened).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "network",
+            "capturePayload"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "network",
+            "capturePayload"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "or.privateMode.bodies"
+      ]
+    },
+    {
+      "id": "or.network.ignoreHeaders",
+      "concern": "replay.network.headers",
+      "where": "new Tracker({ network: { ignoreHeaders } })",
+      "type": "string[] | boolean",
+      "defaults": [
+        {
+          "versions": ">=5.0.2 <=19.1.3",
+          "value": [
+            "cookie",
+            "set-cookie",
+            "authorization"
+          ],
+          "checkedVersions": [
+            "5.0.2",
+            "14.0.14",
+            "18.2.1",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 10392,
+              "excerpt": "ignoreHeaders: ['cookie', 'set-cookie', 'authorization'],"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "5.0.2",
+              "file": "lib/modules/network.js",
+              "line": 18,
+              "excerpt": "ignoreHeaders: ['Cookie', 'Set-Cookie', 'Authorization'],"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.0.2 <=19.1.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        false,
+        []
+      ],
+      "effect": "All other request/response headers are recorded; false keeps every header (docs/api.md:213).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "5.0.2 compares capitalised names; 19.1.3 lowercase.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "network",
+            "ignoreHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "network",
+            "ignoreHeaders"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "or.privateMode.headers"
+      ]
+    },
+    {
+      "id": "or.privateMode",
+      "concern": "replay.text",
+      "where": "new Tracker({ privateMode })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "16.4.10 - 19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "16.4.10",
+            "18.2.1",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 3546,
+              "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=16.4.10 <=19.1.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "true masks text, inputs, URLs, titles, console and network URLs/headers/bodies; data-openreplay-unmask opts subtrees back in (docs/api.md:179).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not present in 14.0.14 (no privateMode default found).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "privateMode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "privateMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "fix": {
+        "do": "set privateMode: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@openreplay/tracker",
+            "version": "19.1.3",
+            "file": "docs/api.md",
+            "line": 179,
+            "excerpt": "| `privateMode` | `false` | Mask everything: text, inputs, URLs, titles, console, network URLs/headers/bodies. Opt subtrees back in with `data-openreplay-unmask`. |"
+          }
+        ]
+      }
+    },
+    {
+      "id": "or.consoleMethods",
+      "concern": "replay.console",
+      "where": "new Tracker({ consoleMethods })",
+      "type": "string[] | null",
+      "defaults": [
+        {
+          "versions": "19.1.3",
+          "value": [
+            "log",
+            "info",
+            "warn",
+            "error",
+            "debug",
+            "assert"
+          ],
+          "checkedVersions": [
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 7266,
+              "excerpt": "const consoleMethods = ['log', 'info', 'warn', 'error', 'debug', 'assert'];"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.1.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        "default"
+      ],
+      "effect": "Console arguments recorded; [] or null disables.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "consoleMethods"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "consoleMethods"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "non-empty"
+        }
+      ],
+      "activatedBy": [
+        "or.privateMode.console"
+      ]
+    },
+    {
+      "id": "or.respectDoNotTrack",
+      "concern": "consent.signals",
+      "where": "new Tracker({ respectDoNotTrack })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "19.1.3"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "docs/api.md",
+              "line": 175,
+              "excerpt": "| `respectDoNotTrack` | `false` | Don't record when the browser sends DNT. |"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 11976,
+              "excerpt": "return (this.options.respectDoNotTrack &&"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.1.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Default ignores DNT.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Code shows the check; the false default is from the packaged docs (no explicit default object found).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "respectDoNotTrack"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "or.canvas",
+      "concern": "replay.canvas",
+      "where": "new Tracker({ canvas: { disableCanvas } })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "19.1.3",
+          "value": "disableCanvas false; recorded when the server returns canvasEnabled",
+          "checkedVersions": [
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 6983,
+              "excerpt": "if (canvasEnabled && !this.options.canvas.disableCanvas) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.1.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Canvas/WebGL captured when enabled in the project; code can only disable.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "server enables, code disableCanvas:true wins",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@openreplay/tracker",
+            "version": "19.1.3",
+            "file": "dist/lib/index.js",
+            "line": 6983,
+            "excerpt": "if (canvasEnabled && !this.options.canvas.disableCanvas) {"
+          }
+        ]
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "canvas"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "or.ingestPoint",
+      "concern": "transport.region",
+      "where": "new Tracker({ ingestPoint })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "19.1.3",
+          "value": "https://api.openreplay.com/ingest",
+          "checkedVersions": [
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/index.js",
+              "line": 5206,
+              "excerpt": "const DEFAULT_INGEST_POINT = 'https://api.openreplay.com/ingest';"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.1.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Self-hosted installs set https://<domain>/ingest (docs/api.md:172). A self-hosted build that keeps a cloud projectKey without ingestPoint sends to OpenReplay cloud (inference).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also concern key.embedded.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "ingestPoint"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "or.start",
+      "concern": "replay.enabled",
+      "where": "tracker.start(startOpts) | tracker.coldStart(startOpts) | tracker.startOfflineRecording(startOpts)",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "=19.1.3",
+          "value": "not recording until the call: new Tracker() and tracker.configure() build the tracker without starting it",
+          "checkedVersions": [
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12245,
+              "excerpt": "start(startOpts) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12254,
+              "excerpt": "return this.app.start(startOpts);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12271,
+              "excerpt": "coldStart(startOpts, conditional) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12296,
+              "excerpt": "startOfflineRecording(startOpts, onSessionSent) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12459,
+              "excerpt": "this.instance = new API(options);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 12465,
+              "excerpt": "start(startOpts) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.1.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Recording begins at start() (coldStart and startOfflineRecording buffer first); constructing or configuring the tracker records nothing.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read as the off switch or.not-started (sdkGates), which the calls lift. Only 19.1.3 was read.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "start",
+          "argIndex": null,
+          "property": []
+        },
+        {
+          "in": "later-call",
+          "method": "coldStart",
+          "argIndex": null,
+          "property": []
+        },
+        {
+          "in": "later-call",
+          "method": "startOfflineRecording",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "or.privateMode.inputs",
+      "concern": "replay.inputs",
+      "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "16.4.10 - 19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "16.4.10",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 3546,
+              "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 7851,
+              "excerpt": "else if (app.sanitizer.isObscured(id) ||"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=16.4.10 <=19.1.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "true obscures every element, input fields included, so input values are sent masked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "privateMode as it acts on replay.inputs (dist/lib/entry.js:7851); a row per concern beside or.privateMode so that each concern reads it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "privateMode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "privateMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "or.privateMode.bodies",
+      "concern": "replay.network.bodies",
+      "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "16.4.10 - 19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "16.4.10",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 3546,
+              "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 10416,
+              "excerpt": "if (!options.capturePayload || app.sanitizer.privateMode) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=16.4.10 <=19.1.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "true drops request and response bodies whatever capturePayload says.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "privateMode as it acts on replay.network.bodies (dist/lib/entry.js:10416); a row per concern beside or.privateMode so that each concern reads it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "privateMode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "privateMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "or.privateMode.headers",
+      "concern": "replay.network.headers",
+      "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "16.4.10 - 19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "16.4.10",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 3546,
+              "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 10449,
+              "excerpt": "return createNetworkProxy(context, app.sanitizer.privateMode ? true : options.ignoreHeaders, setSessionTokenHeader, sanitize, (message) => {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=16.4.10 <=19.1.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "true drops every header (the network proxy is built with ignoreHeaders true).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "privateMode as it acts on replay.network.headers (dist/lib/entry.js:10449); a row per concern beside or.privateMode so that each concern reads it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "privateMode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "privateMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "or.privateMode.console",
+      "concern": "replay.console",
+      "where": "new Tracker({ privateMode }) | tracker.configure({ privateMode })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "16.4.10 - 19.1.3",
+          "value": false,
+          "checkedVersions": [
+            "16.4.10",
+            "19.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 3546,
+              "excerpt": "this.privateMode = params.options?.privateMode ?? false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 7277,
+              "excerpt": "if (app.sanitizer.privateMode) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openreplay/tracker",
+              "version": "19.1.3",
+              "file": "dist/lib/entry.js",
+              "line": 7278,
+              "excerpt": "logMsg = logMsg.replaceAll(/./g, '*');"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=16.4.10 <=19.1.3"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "true replaces every character of each console message with an asterisk.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "privateMode as it acts on replay.console (dist/lib/entry.js:7277, dist/lib/entry.js:7278); a row per concern beside or.privateMode so that each concern reads it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "or-new-tracker",
+          "property": [
+            "privateMode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "or-singleton",
+          "property": [
+            "privateMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-openreplay-obscured",
+      "kind": "attribute",
+      "effect": "Element text/value masked, layout kept. Deprecated alias data-openreplay-masked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/index.js",
+          "line": 3508,
+          "excerpt": "const MASK_SELECTOR = '[data-openreplay-obscured],[data-openreplay-masked]';"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.inputs"
+      ]
+    },
+    {
+      "name": "data-openreplay-hidden",
+      "kind": "attribute",
+      "effect": "Content not recorded; replays as an empty box. Deprecated alias data-openreplay-htmlmasked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/index.js",
+          "line": 446,
+          "excerpt": "const DEPRECATED_ATTRS = { htmlmasked: 'hidden', masked: 'obscured' };"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "data-openreplay-unmask",
+      "kind": "attribute",
+      "effect": "With privateMode only: record this subtree in plain.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/index.js",
+          "line": 3507,
+          "excerpt": "const UNMASK_SELECTOR = '[data-openreplay-unmask]';"
+        }
+      ]
+    },
+    {
+      "name": "data-openreplay-capture",
+      "kind": "attribute",
+      "effect": "On an iframe: record it when captureIFrames is off.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "docs/api.md",
+          "line": 232,
+          "excerpt": "| `data-openreplay-capture` | On an `<iframe>`: record it when `captureIFrames` is off. |"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "api.openreplay.com",
+      "region": "OpenReplay cloud (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/index.js",
+          "line": 5206,
+          "excerpt": "const DEFAULT_INGEST_POINT = 'https://api.openreplay.com/ingest';"
+        }
+      ],
+      "hosts": [
+        "api.openreplay.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "projectKey",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "docs/api.md",
+          "line": 171,
+          "excerpt": "| `projectKey` | `string` (required) | Project key from the dashboard (Preferences → Projects). |"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "network.sanitizer",
+      "effect": "Receives { request, response } (bodies already removed unless capturePayload) and returns the version to record.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/index.js",
+          "line": 10430,
+          "excerpt": "return options.sanitizer(reqResInfo);"
+        }
+      ]
+    },
+    {
+      "name": "domSanitizer",
+      "effect": "(element) => SanitizeLevel per element.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "docs/api.md",
+          "line": 183,
+          "excerpt": "| `domSanitizer` | `(node: Element) => SanitizeLevel` | Per-element masking rule. |"
+        }
+      ]
+    },
+    {
+      "name": "urls.urlSanitizer / titleSanitizer, resourceNameSanitizer",
+      "effect": "Rewrite recorded page URLs, titles and resource timing URLs.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "docs/api.md",
+          "line": 184,
+          "excerpt": "| `urls` | `{ urlSanitizer?, titleSanitizer?, replaceHashSymbol? }` | Rewrite recorded page URLs/titles (strip tokens, PII). |"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Project canvas setting (server returns canvasEnabled).",
+    "Conditional recording rules fetched from <ingestPoint>/v1/web/conditions/<projectId> (index.js:110).",
+    "Geolocation derived server-side (start response carries userCity, userCountry; index.js:6913)."
+  ],
+  "sdkGates": [
+    {
+      "id": "or.not-started",
+      "scope": "replay",
+      "target": {
+        "shapeIds": [
+          "or-new-tracker",
+          "or-singleton"
+        ],
+        "option": "or.start"
+      },
+      "when": [
+        {
+          "op": "unset"
+        }
+      ],
+      "versions": "=19.1.3",
+      "liftedBy": [
+        {
+          "laterCall": "start"
+        },
+        {
+          "laterCall": "coldStart"
+        },
+        {
+          "laterCall": "startOfflineRecording"
+        }
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12245,
+          "excerpt": "start(startOpts) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12254,
+          "excerpt": "return this.app.start(startOpts);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12459,
+          "excerpt": "this.instance = new API(options);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12465,
+          "excerpt": "start(startOpts) {"
+        }
+      ],
+      "notes": "The tracker records only after start(), coldStart() or startOfflineRecording(); a tracker never started records nothing."
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "setUserID",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12027,
+          "excerpt": "this.setUserID = (id) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12029,
+          "excerpt": "this.app.session.setUserID(id);"
+        }
+      ]
+    },
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12033,
+          "excerpt": "this.identify = this.setUserID;"
+        }
+      ],
+      "notes": "identify is the same function as setUserID."
+    },
+    {
+      "method": "start",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "userID"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12250,
+          "excerpt": "if (startOpts?.userID) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@openreplay/tracker",
+          "version": "19.1.3",
+          "file": "dist/lib/entry.js",
+          "line": 12251,
+          "excerpt": "this.app.session.setUserID(startOpts.userID);"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,755 @@
+{
+  "vendor": "countly",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "countly-sdk-web",
+      "role": "entry",
+      "latest": "26.8.1",
+      "linesChecked": [
+        "23.12.6",
+        "26.8.1"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "countly-init",
+      "shape": "Countly.init({ app_key, url, device_id?, require_consent?, storage?, use_session_cookie?, ... })",
+      "importFrom": [
+        "countly-sdk-web",
+        "<countly server>/sdk/web/countly.min.js (unverified)",
+        "cdn.jsdelivr.net/npm/countly-sdk-web (README badge; exact path unverified)"
+      ],
+      "configArgIndex": 0,
+      "notes": "countly-sdk-web@26.8.1 lib/countly.js:11979 'this.app_key = getConfig(\"app_key\", _ob, null);', :11980 url. Async form: Countly.q.push(['track_forms']) etc. 26.8.1 CHANGELOG: ESM import gave a wrapper object in earlier versions; Countly.default kept working. Machine match: Countly.init(config) on the package's default export (exports.default = Countly in 23.12.6-26.1.3, module.exports in 26.8.1) or on the global Countly; init copies the instance's methods onto Countly (Countly[key] = inst[key], 23.12.6 lib/countly.js:5386, 26.8.1 :12047), so Countly.track_forms() and the other calls are read as calls on it. Machine fields: an instance is named by its app key (countly-sdk-web 24.11.4 lib/countly.js:5904-5913 'var appKey = conf.app_key || Countly.app_key; ... Countly.i[appKey] = inst;'), and a queued array may start with the app key of the instance it is meant for (:4856-4860 '// check if it is meant for other tracker ... if (Countly.i[req[arg]]) { inst = Countly.i[req[arg]]; arg++; }'). Such a command is tied only to the init whose written app_key it names; one the scan cannot settle (an app key set as Countly.app_key, a key in a variable) is untied (at most unresolved).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "Countly",
+            "init"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "instanceId": {
+          "argIndex": 0,
+          "property": [
+            "app_key"
+          ]
+        }
+      }
+    },
+    {
+      "id": "countly-queue",
+      "shape": "Countly.q.push(['<method>', args...])",
+      "importFrom": [
+        "global Countly"
+      ],
+      "configArgIndex": null,
+      "notes": "Every method below can be called directly or through Countly.q. Read through KbVendor.commands: Countly.q.push(['<method>', args...]) is the instance's method called with the rest of the array (countly-sdk-web 24.11.4 lib/countly.js:4864-4865: if (typeof inst[req[arg]] === \"function\") { inst[req[arg]].apply(inst, req.slice(arg + 1)); }). An array whose first element names another instance (Countly.i[req[0]]) is not read. The snippet's namespace (var Countly = Countly || {}) is the global Countly."
+    }
+  ],
+  "options": [
+    {
+      "id": "countly.track_forms",
+      "concern": "autocapture.inputs",
+      "where": "Countly.track_forms(parent?, trackHidden?) | Countly.q.push(['track_forms'])",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=19.8.0 <=26.1.3",
+          "value": "on submit, the value of every field except type=password and class cly_user_ignore is sent as segmentation 'input:<name>'",
+          "checkedVersions": [
+            "19.8.0",
+            "23.12.6",
+            "24.11.4",
+            "26.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "23.12.6",
+              "file": "lib/countly.js",
+              "line": 2933,
+              "excerpt": "if (input && input.type !== \"password\" && input.className.indexOf(\"cly_user_ignore\") === -1) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "19.8.0",
+              "file": "lib/countly.js",
+              "line": 1319,
+              "excerpt": "if (input && input.type !== \"password\" && input.className.indexOf(\"cly_user_ignore\") === -1) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "24.11.4",
+              "file": "lib/countly.js",
+              "line": 3109,
+              "excerpt": "if (typeof segmentation[\"input:\" + getInputName(input)] === \"undefined\") {"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.1.3",
+              "file": "lib/countly.js",
+              "line": 4279,
+              "excerpt": "if (typeof segmentation[\"input:\" + getInputName(input)] === \"undefined\") {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.8.0 <=26.1.3"
+          }
+        },
+        {
+          "versions": ">=26.8.0 <=26.8.1",
+          "value": "values still sent, except passwords (also revealed), payment-card / one-time-code autocomplete fields, card numbers, SSN-shaped values and secret/card/bank/identity-named fields unless class cly_form_allow; hidden fields only with trackHidden",
+          "checkedVersions": [
+            "26.8.1",
+            "26.8.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.js",
+              "line": 6996,
+              "excerpt": "segmentation[inputKey] = (segmentation[inputKey] || []).concat(values);"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.js",
+              "line": 6991,
+              "excerpt": "return looksLikeCardNumber(value) || !allowed && looksLikeSsn(value);"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "CHANGELOG.md",
+              "line": 21,
+              "excerpt": "- ! Minor Breaking Change ! Form tracking (`track_forms`) and form data collection (`collect_from_forms`) now leave out sensitive data:"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.0",
+              "file": "lib/countly.js",
+              "line": 6927,
+              "excerpt": "segmentation[inputKey] = (segmentation[inputKey] || []).concat(values);"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.0",
+              "file": "lib/countly.js",
+              "line": 6922,
+              "excerpt": "return looksLikeCardNumber(value) || !allowed && looksLikeSsn(value);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=26.8.0 <=26.8.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any call"
+      ],
+      "effect": "Typed form values (names, emails, messages) are sent as event segmentation.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "First version with the filtering is 26.8.0 by the package CHANGELOG (26.1.3 is the previous entry); 2 tarballs opened. track_forms is the AC-002 case; collect_from_forms is filed under identity.traits as an option of its own. Both rows are findings (AC-002): from 26.8.0 the call still sends the values of the fields it does not skip (names, emails, messages). A call made only through the async queue (Countly.q.push(['track_forms'])) is not read in this release.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "track_forms",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "countly.collect_from_forms",
+      "concern": "identity.traits",
+      "where": "Countly.collect_from_forms(parent?, useCustom?)",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "23.12.6, 26.8.1",
+          "value": "reads form fields into user details: email from email-typed or email-named fields, username, phone, name; cly_user_<key> classes map fields to keys",
+          "checkedVersions": [
+            "23.12.6",
+            "26.8.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.js",
+              "line": 7101,
+              "excerpt": "userdata.email = value;"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "23.12.6",
+              "file": "lib/countly.js",
+              "line": 3018,
+              "excerpt": "if (input && input.type !== \"password\") {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=23.12.6 || =26.8.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any call"
+      ],
+      "effect": "Email, name, phone and username typed into forms are attached to the user profile.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Filed under identity.traits by what it sends. Not located: ID-002 reads profile calls by their field names, and no rule in this version reads a call-presence option of identity.traits, so this call gives no finding.",
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "countly.user_details",
+      "concern": "identity.traits",
+      "where": "Countly.user_details({ name, username, email, organization, phone, picture, gender, byear, custom })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "26.8.1",
+          "value": "none unless called",
+          "checkedVersions": [
+            "26.8.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.d.ts",
+              "line": 320,
+              "excerpt": "function user_details(user: {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=26.8.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "fields with personal-data names (email, name, phone and the like)"
+      ],
+      "effect": "Sent as user profile properties.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ID-001 shapes: Countly.init({ device_id }), Countly.change_id(id), Countly.set_id(id) (names from the API; set_id/change_id seen in CHANGELOG 26.8.0).",
+      "risky": []
+    },
+    {
+      "id": "countly.track_links",
+      "concern": "autocapture.text",
+      "where": "Countly.track_links(parent?)",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "26.8.1",
+          "value": "link click events carry href and innerText",
+          "checkedVersions": [
+            "26.8.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.js",
+              "line": 6778,
+              "excerpt": "text: elem.innerText,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=26.8.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any call"
+      ],
+      "effect": "Link text and full href are sent.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "A written call turns link tracking on, so the link text it then sends is code turning text collection on (AC-001), as Snowplow's enableLinkClickTracking({ trackContent: true }); the inventory header holds only what a default sends. The async queue form (Countly.q.push(['track_links'])) is read as the call (commands).",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "track_links",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "countly.require_consent",
+      "concern": "consent.startup",
+      "where": "Countly.init({ require_consent })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=19.8.0 <=24.11.4",
+          "value": "false",
+          "checkedVersions": [
+            "19.8.0",
+            "23.12.6",
+            "24.11.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "19.8.0",
+              "file": "lib/countly.js",
+              "line": 190,
+              "excerpt": "Countly.require_consent = getConfig(\"require_consent\", ob, false);"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "23.12.6",
+              "file": "lib/countly.js",
+              "line": 906,
+              "excerpt": "this.require_consent = getConfig(\"require_consent\", ob, false);"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "24.11.4",
+              "file": "lib/countly.js",
+              "line": 1060,
+              "excerpt": "_this.require_consent = getConfig(\"require_consent\", ob, false);"
+            }
+          ],
+          "machine": false,
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.8.0 <=24.11.4"
+          }
+        }
+      ],
+      "riskyValues": [
+        false,
+        "absent"
+      ],
+      "effect": "Sessions, views and events are sent without consent calls.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "CN-001 'waits for consent' setting: require_consent: true. From 26.1.x the value lands in a server-configurable field (_SCEnableConsentRequired, 26.1.3 lib/countly.js:7695, 26.8.1 :11942): the server's SDK behaviour settings may change it, which was not read, so no row covers 26.x and the setting is unknown there.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "countly-init",
+          "property": [
+            "require_consent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "countly.storage",
+      "concern": "storage.persistence",
+      "where": "Countly.init({ storage, use_session_cookie })",
+      "type": "'default' | 'localstorage' | 'cookie' | 'none'",
+      "defaults": [
+        {
+          "versions": "26.8.1",
+          "value": "storage 'default'; use_session_cookie true",
+          "checkedVersions": [
+            "26.8.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.js",
+              "line": 2961,
+              "excerpt": "_this.storage = getConfig(\"storage\", ob, \"default\");"
+            },
+            {
+              "kind": "tarball",
+              "package": "countly-sdk-web",
+              "version": "26.8.1",
+              "file": "lib/countly.js",
+              "line": 2924,
+              "excerpt": "getConfig(\"use_session_cookie\", ob, true)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=26.8.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Device id persisted in browser storage.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level default.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "countly-init",
+          "property": [
+            "storage"
+          ]
+        }
+      ],
+      "risky": []
+    }
+  ],
+  "markers": [
+    {
+      "name": "cly_user_ignore",
+      "kind": "class",
+      "effect": "field (and since 26.8.0 any element containing fields) is skipped by track_forms / collect_from_forms",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "23.12.6",
+          "file": "lib/countly.js",
+          "line": 2933,
+          "excerpt": "input.className.indexOf(\"cly_user_ignore\") === -1"
+        }
+      ]
+    },
+    {
+      "name": "cly_form_allow",
+      "kind": "class",
+      "effect": "since 26.8.0: track_forms reads secret/card/bank/identity-named fields and SSN-shaped values it would otherwise skip",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.8.1",
+          "file": "CHANGELOG.md",
+          "line": 23,
+          "excerpt": "fields named or labelled like secrets, payment card, bank or identity data are read only with the new `cly_form_allow` class in `track_forms`"
+        }
+      ]
+    },
+    {
+      "name": "cly_user_<key>",
+      "kind": "class",
+      "effect": "collect_from_forms maps the field to user detail <key> (cly_user_phone etc.)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.8.1",
+          "file": "CHANGELOG.md",
+          "line": 25,
+          "excerpt": "`collect_from_forms` reads hidden fields only with a `cly_user_{key}` class"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "(url passed to Countly.init)",
+      "region": "chosen by the customer (self-hosted or Countly-hosted server)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.8.1",
+          "file": "lib/countly.js",
+          "line": 11980,
+          "excerpt": "this.url = stripTrailingSlash(getConfig(\"url\", _ob, \"\"));"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "app_key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Server-side settings: data retention, IP storage, SDK behaviour settings sent from the server (e.g. dort, bom_ra in 26.8.1 CHANGELOG)."
+  ],
+  "dataCalls": [
+    {
+      "method": "user_details",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.8.1",
+          "file": "lib/countly.d.ts",
+          "line": 320,
+          "excerpt": "function user_details(user: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.1.3",
+          "file": "lib/countly.js",
+          "line": 3304,
+          "excerpt": "user.email = truncateSingleValue(user.email, ..., \"user_details\", ...);"
+        },
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "19.8.0",
+          "file": "lib/countly.js",
+          "line": 692,
+          "excerpt": "Countly.user_details = function (user) {"
+        }
+      ],
+      "notes": "user_details({ name, username, email, organization, phone, picture, gender, byear, custom }): the user's profile fields."
+    },
+    {
+      "method": "change_id",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.8.1",
+          "file": "lib/countly.d.ts",
+          "line": 242,
+          "excerpt": "function change_id(newId: string, merge: boolean): void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "19.8.0",
+          "file": "lib/countly.js",
+          "line": 566,
+          "excerpt": "Countly.change_id = function (newId, merge) {"
+        }
+      ],
+      "notes": "The new device id identifies the user in every later request."
+    },
+    {
+      "method": "set_id",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "versions": ">=26.1.3",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.8.1",
+          "file": "lib/countly.d.ts",
+          "line": 248,
+          "excerpt": "function set_id(newId: string): void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "countly-sdk-web",
+          "version": "26.1.3",
+          "file": "lib/countly.js",
+          "line": 2609,
+          "excerpt": "_defineProperty(this, \"set_id\", function (newId) {"
+        }
+      ],
+      "notes": "Absent in 23.12.6 (not found)."
+    }
+  ],
+  "commands": [
+    {
+      "global": [
+        "Countly"
+      ],
+      "args": [
+        "change_id"
+      ],
+      "queue": {
+        "path": [
+          "Countly",
+          "q"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true,
+      "instanceFirst": true
+    },
+    {
+      "global": [
+        "Countly"
+      ],
+      "args": [
+        "set_id"
+      ],
+      "queue": {
+        "path": [
+          "Countly",
+          "q"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true,
+      "instanceFirst": true
+    },
+    {
+      "global": [
+        "Countly"
+      ],
+      "args": [
+        "track_forms"
+      ],
+      "queue": {
+        "path": [
+          "Countly",
+          "q"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true,
+      "instanceFirst": true
+    },
+    {
+      "global": [
+        "Countly"
+      ],
+      "args": [
+        "user_details"
+      ],
+      "queue": {
+        "path": [
+          "Countly",
+          "q"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true,
+      "instanceFirst": true
+    },
+    {
+      "global": [
+        "Countly"
+      ],
+      "args": [
+        "track_links"
+      ],
+      "queue": {
+        "path": [
+          "Countly",
+          "q"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true,
+      "instanceFirst": true
+    }
+  ]
+}

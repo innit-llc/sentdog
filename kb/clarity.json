@@ -1,0 +1,657 @@
+{
+  "vendor": "clarity",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "@microsoft/clarity",
+      "role": "entry",
+      "latest": "1.0.2",
+      "linesChecked": [
+        "1.0.2"
+      ],
+      "weeklyDownloads": 619227
+    },
+    {
+      "name": "clarity-js",
+      "role": "internal",
+      "latest": "0.8.77",
+      "linesChecked": [
+        "0.8.77"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "clarity-npm-init",
+      "shape": "Clarity.init(projectId)",
+      "importFrom": [
+        "@microsoft/clarity"
+      ],
+      "configArgIndex": null,
+      "notes": "Injects https://www.clarity.ms/tag/<id>?ref=npm. No config object.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "clarity-snippet",
+      "shape": "(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;...})(window, document, \"clarity\", \"script\", \"<projectId>\")",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "HTML snippet; carries only the project id. Read as a setup when the snippet is written inside a string (an HTML string, the inner HTML of a script element): one literal holding both the tag host and the createElement that loads it. The snippet written as code is read through the script element it builds (clarity-tag): that element alone is the setup.",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "clarity.ms/tag/",
+          "createElement"
+        ]
+      }
+    },
+    {
+      "id": "clarity-call",
+      "shape": "clarity('set'|'identify'|'consent'|'consentv2'|'upgrade'|'event', ...) / Clarity.setTag|identify|consent|consentV2|upgrade|event(...)",
+      "importFrom": [
+        "@microsoft/clarity"
+      ],
+      "configArgIndex": 1,
+      "notes": "clarity-js is the open-source tag; the served tag is built from it (inference)."
+    },
+    {
+      "id": "clarity-via-uet",
+      "shape": "new UET({ ti: '<UET tag id>', clarityProjectId: '<Clarity project id>' })",
+      "importFrom": [],
+      "configArgIndex": 0,
+      "notes": "Microsoft UET's bat.js injects the Clarity script when its options carry a non-empty string clarityProjectId. {\"kind\": \"cdn\", \"url\": \"https://bat.bing.com/bat.js\", \"retrieved\": \"2026-11-30\", \"line\": 1, \"excerpt\": \"e.hasOwnProperty(\\\"clarityProjectId\\\")&&e.clarityProjectId&&\\\"string\\\"==typeof e.clarityProjectId)&&((m=document.createElement(\\\"script\\\")).src=\\\"https://clarity.microsoft.com/js/\\\"+encodeURIComponent(e.clarityProjectId)\"} Machine match prepared for Clarity's judged import: {\"kind\":\"new\",\"exportPaths\":[],\"globalPaths\":[[\"UET\"]],\"configArgIndex\":0,\"keyArgIndex\":null,\"whenConfigKeys\":[\"clarityProjectId\"]}; not set now because Clarity's other shapes have no match yet."
+    },
+    {
+      "id": "clarity-tag",
+      "shape": "<script async src=\"https://www.clarity.ms/tag/<projectId>\"></script>, the element the snippet and Clarity.init(projectId) build",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "The tag element is the whole setup: the snippet (clarity-snippet) and the npm init build it from the project id and do nothing else but define the clarity queue. {\"kind\": \"tarball\", \"package\": \"@microsoft/clarity\", \"version\": \"1.0.2\", \"file\": \"src/utils.js\", \"line\": 13, \"excerpt\": \"t.src = \\\"https://www.clarity.ms/tag/\\\" + i + \\\"?ref=npm\\\";\"} {\"kind\": \"tarball\", \"package\": \"@microsoft/clarity\", \"version\": \"1.0.2\", \"file\": \"index.js\", \"line\": 5, \"excerpt\": \"injectScript(projectId, 'clarity-script');\"} The served tag is the project's own and carries no option, so the element alone is the setup (a loader script).",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "*www.clarity.ms/tag/*"
+        ],
+        "delivery": "loader-script"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "dashboard.maskingMode",
+      "concern": "replay.text",
+      "where": "dashboard: Settings > Masking > Masking mode (Strict | Balanced | Relaxed)",
+      "type": "enum",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": "Balanced",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking",
+              "quote": "By default, the masking mode is set to Balanced.",
+              "retrieved": "2026-11-25"
+            },
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/layout/dom.ts",
+              "line": 104,
+              "excerpt": "let privacyId = config.content ? Privacy.Sensitive : Privacy.TextImage"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          },
+          "machine": "Balanced"
+        }
+      ],
+      "riskyValues": [
+        "Relaxed"
+      ],
+      "effect": "Balanced: 'Only sensitive content is masked. We classify numbers and email addresses as sensitive content.' Relaxed: 'No content is masked.' Strict: 'The entire content is masked.'",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard; data-clarity-mask/unmask override it",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking",
+            "quote": "This overrides anything set on the Clarity website.",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      },
+      "notes": "Inputs and drop-downs are masked in all modes (doc; code src/layout/dom.ts:247-250).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": "Relaxed"
+        }
+      ],
+      "exposesOnly": true
+    },
+    {
+      "id": "call.identify.customId",
+      "concern": "identity.userId",
+      "where": "clarity('identify', customId, customSessionId?, customPageId?, friendlyName?)",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "0.8.77",
+          "value": "SHA-256 of customId, hashed client-side",
+          "checkedVersions": [
+            "0.8.77"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 18,
+              "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.8.77"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email-like value"
+      ],
+      "effect": "customId is sent as an unsalted SHA-256 hex digest; a type label 'email' is sent when the id contains '@'.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "inference: an unsalted hash of an email is linkable/guessable. Hashing was checked only in 0.8.77 (served tag version not visible)."
+    },
+    {
+      "id": "call.identify.friendlyName",
+      "concern": "identity.traits",
+      "where": "clarity('identify', id, s, p, friendlyName)",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "0.8.77",
+          "value": "redacted hint: first 2 chars of customId + asterisks",
+          "checkedVersions": [
+            "0.8.77"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 68,
+              "excerpt": "input.substring(0,2) + scrub(input.substring(2), Constant.Asterix, Constant.Asterix)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.8.77"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email or name value"
+      ],
+      "effect": "friendlyName is sent as given (not hashed).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "call.set",
+      "concern": "identity.traits",
+      "where": "clarity('set', key, value) / Clarity.setTag(key, value)",
+      "type": "string|string[]",
+      "defaults": [
+        {
+          "versions": "0.8.77",
+          "value": "sent as given",
+          "checkedVersions": [
+            "0.8.77"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "clarity-js",
+              "version": "0.8.77",
+              "file": "src/data/variable.ts",
+              "line": 12,
+              "excerpt": "export function set(variable: string, value: string | string[]): void {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.8.77"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email-like value"
+      ],
+      "effect": "Custom tags are stored unhashed (values < 255 chars).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "call.consentv2",
+      "concern": "consent.signals",
+      "where": "clarity('consentv2', { ad_Storage, analytics_Storage }) / clarity('consent', bool)",
+      "type": "object|boolean",
+      "defaults": [
+        {
+          "versions": "1.0.2",
+          "value": "{ ad_Storage: 'granted', analytics_Storage: 'granted' } when called with no argument",
+          "checkedVersions": [
+            "1.0.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/clarity",
+              "version": "1.0.2",
+              "file": "index.js",
+              "line": 20,
+              "excerpt": "consentV2(consentOptions = { ad_Storage: 'granted', analytics_Storage: 'granted' }) {"
+            },
+            {
+              "kind": "doc",
+              "url": "https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode",
+              "quote": "Starting October 31, 2025, Clarity begins enforcing consent signal requirements for page visits originating from the European Economic Area (EEA), United Kingdom (UK), and Switzerland (CH).",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.0.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        "call with no argument before the user has chosen"
+      ],
+      "effect": "Governs cookies (_clck/_clsk). Without consent Clarity still executes and sends /collect calls (doc's verification steps).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "Cookies toggle in Settings > Setup; Consent Mode on by default for EEA/UK/CH visitors",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode",
+            "quote": "Consent Mode is enabled by default for all users originating from the European Economic Area (EEA), United Kingdom (UK), and Switzerland (CH).",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      },
+      "notes": "Also maps to storage.persistence. The tag also reads Google Consent Mode (clarity-js src/data/consent.ts:45-46)."
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-clarity-mask",
+      "kind": "attribute",
+      "effect": "Node and children masked (Privacy.TextImage). Presence check: the value is ignored, so data-clarity-mask=\"false\" also masks.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/layout/dom.ts",
+          "line": 252,
+          "excerpt": "case Constant.MaskData in attributes: metadata.privacy = Privacy.TextImage;"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "data-clarity-unmask",
+      "kind": "attribute",
+      "effect": "Node and children unmasked (Privacy.None); overrides the dashboard masking mode except inputs/select (checked earlier in the switch). Presence check: the value is ignored, so data-clarity-unmask=\"false\" also unmasks the element and its subtree; when an element has both attributes, data-clarity-mask wins (checked first).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/layout/dom.ts",
+          "line": 255,
+          "excerpt": "case Constant.UnmaskData in attributes: metadata.privacy = Privacy.None;"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "types/layout.d.ts",
+          "line": 81,
+          "excerpt": "UnmaskData = \"data-clarity-unmask\","
+        }
+      ],
+      "exposes": [
+        {
+          "concern": "replay.unmaskScope"
+        }
+      ],
+      "valueIgnored": true
+    },
+    {
+      "name": "data-clarity-region",
+      "kind": "attribute",
+      "effect": "Labels a region for heatmaps; no privacy effect.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "types/layout.d.ts",
+          "line": 82,
+          "excerpt": "RegionData = \"data-clarity-region\","
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "www.clarity.ms/tag/<id>",
+      "region": "single (no region option found)",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "src/utils.js",
+          "line": 13,
+          "excerpt": "t.src = \"https://www.clarity.ms/tag/\" + i + \"?ref=npm\";"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "projectId",
+      "pattern": "^[a-z0-9]{10}$",
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Masking mode (Strict/Balanced/Relaxed; default Balanced)",
+    "Mask-by-element selectors (mask/unmask) in Settings > Masking",
+    "Cookies toggle (Settings > Setup) and regional Consent Mode",
+    "IP blocking; served tag version"
+  ],
+  "commands": [
+    {
+      "global": [
+        "clarity"
+      ],
+      "args": [
+        "identify"
+      ]
+    },
+    {
+      "global": [
+        "clarity"
+      ],
+      "args": [
+        "set"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "clarity"
+      ],
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [],
+      "sentAs": "sha256",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.js",
+          "line": 13,
+          "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/data/variable.ts",
+          "line": 18,
+          "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+        }
+      ],
+      "notes": "clarity('identify', customId, ...): the tag sends the SHA-256 hash of customId, computed in the browser, not the value."
+    },
+    {
+      "method": "identify",
+      "packages": [
+        "@microsoft/clarity"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "sentAs": "sha256",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.d.ts",
+          "line": 4,
+          "excerpt": "identify : (customId : string, customSessionId?: string, customPageId?: string, friendlyName?: string) => void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.js",
+          "line": 13,
+          "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/data/variable.ts",
+          "line": 18,
+          "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+        }
+      ],
+      "notes": "Clarity.identify(customId, ...) calls clarity('identify', ...) with the same arguments."
+    },
+    {
+      "method": "set",
+      "global": [
+        "clarity"
+      ],
+      "carries": "user-traits",
+      "nameArgIndex": 1,
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.js",
+          "line": 9,
+          "excerpt": "window.clarity('set', key, value);"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/data/variable.ts",
+          "line": 12,
+          "excerpt": "export function set(variable: string, value: string | string[]): void {"
+        }
+      ],
+      "notes": "clarity('set', key, value): a custom tag, stored as given (not hashed)."
+    },
+    {
+      "method": "setTag",
+      "packages": [
+        "@microsoft/clarity"
+      ],
+      "carries": "user-traits",
+      "nameArgIndex": 0,
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.d.ts",
+          "line": 3,
+          "excerpt": "setTag : (key: string, value: string | string[]) => void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.js",
+          "line": 9,
+          "excerpt": "window.clarity('set', key, value);"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/data/variable.ts",
+          "line": 12,
+          "excerpt": "export function set(variable: string, value: string | string[]): void {"
+        }
+      ],
+      "notes": "Clarity.setTag(key, value) calls clarity('set', key, value)."
+    },
+    {
+      "method": "identify",
+      "global": [
+        "clarity"
+      ],
+      "carries": "user-id",
+      "argIndex": 4,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.js",
+          "line": 13,
+          "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/data/variable.ts",
+          "line": 18,
+          "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+        }
+      ],
+      "notes": "clarity('identify', customId, customSessionId, customPageId, friendlyName): the friendly name is the identity's userHint, sent as given (not hashed); only the custom id is hashed."
+    },
+    {
+      "method": "identify",
+      "packages": [
+        "@microsoft/clarity"
+      ],
+      "carries": "user-id",
+      "argIndex": 3,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.d.ts",
+          "line": 4,
+          "excerpt": "identify : (customId : string, customSessionId?: string, customPageId?: string, friendlyName?: string) => void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@microsoft/clarity",
+          "version": "1.0.2",
+          "file": "index.js",
+          "line": 13,
+          "excerpt": "window.clarity('identify', customerId, customSessionId, customPageId, friendlyName);"
+        },
+        {
+          "kind": "tarball",
+          "package": "clarity-js",
+          "version": "0.8.77",
+          "file": "src/data/variable.ts",
+          "line": 18,
+          "excerpt": "let output: IdentityData = { userId: await sha256(userId), userHint: userHint || redact(userId) };"
+        }
+      ],
+      "notes": "Clarity.identify(customId, customSessionId, customPageId, friendlyName) calls clarity('identify', ...) with the same arguments: the friendly name is sent as given (not hashed)."
+    }
+  ]
+}

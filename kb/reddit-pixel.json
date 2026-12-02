@@ -1,0 +1,448 @@
+{
+  "vendor": "reddit-pixel",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "rdt-snippet",
+      "shape": "!function(w,d){...'https://www.redditstatic.com/ads/pixel.js'...}(window,document); rdt('init', '<pixelId>', { optOut, useDecimalCurrencyValues, email, phoneNumber, externalId, aaid, idfa, dpm, dpcc, dprc, disableFirstPartyCookies, partner, integration }); rdt('track', 'PageVisit');",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "The init options read by pixel.js are exactly: aaid, debug, disableFirstPartyCookies, dpcc, dpm, dprc, email, externalId, idfa, integration, optOut, partner, partner_version, phoneNumber, useDecimalCurrencyValues (I.<name> reads, 2026-11-30). Machine match: the command call rdt('init', id, options) on the global the snippet defines; the pixel id is argument 1 (String(e[1])), the options argument 2. The loader snippet itself is not matched.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "rdt",
+            "init"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 1
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "rdt.init.email",
+      "concern": "identity.traits",
+      "where": "rdt('init', id, { email, phoneNumber, externalId })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "normalised and hashed in the browser unless already a hash",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "O=qr(I.email,\"email\"),j=Vr(I.phoneNumber,\"phoneNumber\"),Nu.config={aaid:qr(I.aaid,\"aaid\"),external_id:qr(I.externalId,\"externalId\")"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "function qr(r,n){if(!(r=Jr(r,n))||\"string\"!=typeof r||!Br(n))return\"\";if(Zr(r))return r.toLowerCase();"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "yr().stringify(dr()(t))"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "n.SHA256=o._createHelper(l)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email, phoneNumber or externalId with a value"
+      ],
+      "effect": "Hashed identifiers sent with events; first-party cookies _rdt_em / _rdt_pn exist.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "inference: dr() is the bundled crypto-js SHA256 (helper present; binding not traced). Cookie names: https://www.redditstatic.com/ads/pixel.js line 1 (retrieved 2026-11-30) `a=\"_rdt_cid\",f=\"_rdt_em\",c=\"_rdt_pn\",l=\"_rdt_uuid\"`"
+    },
+    {
+      "id": "served.aam",
+      "concern": "autocapture.inputs",
+      "where": "pixel config https://pixel-config.reddit.com/pixels/<id>/config field aam { email, phone_number }",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "unverified (per-pixel server value)",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "f=\"\".concat(\"https://pixel-config.reddit.com/pixels\",\"/\").concat(u,\"/config\")"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "rdt.aam={email:null!==(n=r.email)&&void 0!==n?n:null,phoneNumber:null!==(t=r.phone_number)&&void 0!==t?t:null}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "Nu.aam=null!==(r=Nu.aam)&&void 0!==r?r:{}"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Automatic advanced matching scans the page for email / phone values.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only: aam is not an init option",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "served.pageMetadata",
+      "concern": "autocapture.attributes",
+      "where": "pixel config field esc.page_metadata",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "unverified (per-pixel server value)",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "rdt.esc={pm:r&&null!==(n=r.page_metadata)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Page metadata collection switched by the server config.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rdt.init.optOut",
+      "concern": "consent.signals",
+      "where": "rdt('init', id, { optOut: true })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "opt_out:I.optOut?1:0"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Sends opt_out=1 with events; server-side effect not documented in an official page found.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "rdt.init.dpm",
+      "concern": "consent.signals",
+      "where": "rdt('init', id, { dpm, dpcc, dprc })",
+      "type": "array",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "not set",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "dpm:x.dpm,dpcc:x.dpcc,dprc:x.dprc"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Data processing (limited data use) parameters forwarded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "rdt.init.disableFirstPartyCookies",
+      "concern": "storage.persistence",
+      "where": "rdt('init', id, { disableFirstPartyCookies: true })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "I.disableFirstPartyCookies?Cu():"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "First-party cookies (_rdt_uuid, _rdt_cid, _rdt_em, _rdt_pn) are used unless disabled.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "alb.reddit.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "https://alb.reddit.com/rp.gif"
+        }
+      ],
+      "hosts": [
+        "alb.reddit.com"
+      ]
+    },
+    {
+      "hostPattern": "pixel-config.reddit.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "f=\"\".concat(\"https://pixel-config.reddit.com/pixels\",\"/\").concat(u,\"/config\")"
+        }
+      ],
+      "notes": "config fetch, not ingestion",
+      "hosts": [
+        "pixel-config.reddit.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Pixel ID",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. Format not confirmed."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "aam (automatic advanced matching) and page_metadata switches in the per-pixel config",
+    "Conversions API sends"
+  ],
+  "commands": [
+    {
+      "global": [
+        "rdt"
+      ],
+      "args": [
+        "init"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "init",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "switch(e[0]){case y:Nu.pixelId=String(e[1]);var I=Ar(e[2]);"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "O=qr(I.email,\"email\"),j=Vr(I.phoneNumber,\"phoneNumber\")"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "return t===H?t:yr().stringify(dr()(t))"
+        }
+      ],
+      "notes": "rdt('init', '<pixel id>', { email, phoneNumber, externalId, ... }): the served pixel.js (gzip, read 2026-11-30, sha1 a6b89778) reads the third argument's email and phoneNumber, normalises them and hashes them (crypto-js SHA256 bundled; the binding of dr() is an inference) unless already a hash."
+    },
+    {
+      "method": "init",
+      "carries": "user-id",
+      "argIndex": 2,
+      "property": [
+        "externalId"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "switch(e[0]){case y:Nu.pixelId=String(e[1]);var I=Ar(e[2]);"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.redditstatic.com/ads/pixel.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "external_id:qr(I.externalId,\"externalId\")"
+        }
+      ],
+      "notes": "externalId is the advertiser's own user id, sent as external_id."
+    }
+  ]
+}

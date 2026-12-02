@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import HyperDX from "@hyperdx/browser";
+      const base = { apiKey: "fixture-key", service: "shop-web" };
+      HyperDX.init({ ...base, disableIntercom: true, maskAllInputs: true }); // expect: SR-001 sdk-default
+    </script>
+  </body>
+</html>

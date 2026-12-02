@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Tracker from "@openreplay/tracker";
+      const tracker = new Tracker({ projectKey: "fixtureProjectKey01", privateMode: true, defaultInputMode: 0 }); // expect: SR-002 unresolved
+      tracker.start();
+    </script>
+  </body>
+</html>

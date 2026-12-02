@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import mux from "mux-embed";
+      mux.monitor("#player", {
+        data: {
+          env_key: "fixture-env-key",
+          viewer_user_id: account.email, // expect: ID-001 code
+        },
+      });
+    </script>
+  </body>
+</html>

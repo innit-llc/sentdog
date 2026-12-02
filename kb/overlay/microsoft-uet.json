@@ -1,0 +1,141 @@
+{
+  "vendor": "microsoft-uet",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "set",
+          "global": [
+            "uetq"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "pid"
+          ],
+          "fields": {
+            "names": {
+              "names": {
+                "em": "email",
+                "email": "email",
+                "ph": "phone",
+                "phone_number": "phone"
+              },
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "cdn",
+                  "url": "https://bat.bing.com/bat.js",
+                  "retrieved": "2026-11-30",
+                  "line": 1,
+                  "excerpt": "\"pid.em\":{type:\"pid\"},\"pid.email\":{type:\"pid\",beacon:\"em\"},\"pid.ph\":{type:\"pid\"},\"pid.phone_number\":{type:\"pid\",beacon:\"ph\"}"
+                }
+              ]
+            }
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://bat.bing.com/bat.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "else if(\"set\"===e[0]){if(\"object\"!=typeof e[1][0])return;for(var n in e[1][0])if(this.knownParams.hasOwnProperty(n)&&(this.pageLevelParams[n]=e[1][0][n]"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://bat.bing.com/bat.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "e=this.sha256(e);break;case\"ph\":case\"phone_number\":"
+            }
+          ],
+          "notes": "window.uetq.push('set', { pid: { em, ph } }): the served bat.js (read 2026-11-30, sha1 2d415493) keeps pid as a page-level parameter, normalises the email and phone number and hashes them with SHA-256 in the browser. The other pushes ('event', 'consent', 'pageLoad') have a string at argument 1, so nothing is read there. Read as the queued command uetq.push('set', {...}) (KbVendor.commands, a queue whose push takes the command's words and arguments): every argument keeps its written index."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@uet-snippet/notes",
+      "value": "Machine match: new UET(o) on the global bat.js defines (globalThis.UET); the options object is argument 0 (its tag id is the ti property, not read as a key). The newer UET_init(name, o) form is not matched."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@uet.clarityProjectId/notes",
+      "value": "Recorded as a way Microsoft Clarity gets started: the Clarity knowledge base lists the init shape clarity-via-uet (new UET with clarityProjectId). Its machine match waits for Clarity's judged import."
+    },
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "uetq"
+          ],
+          "args": [
+            "set"
+          ],
+          "queue": {
+            "path": [
+              "uetq"
+            ],
+            "elements": "arguments"
+          }
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "uet-snippet": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "UET"
+            ]
+          ],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "uet-push": {
+        "match": null,
+        "why": "pushes on the uetq queue: the identifiers of 'set' are read by ID-002 through dataCalls (push on uetq), not as an init"
+      }
+    },
+    "options": {
+      "uetq.set.pid": {
+        "locate": null,
+        "why": "read by ID-002 through dataCalls (push on uetq, property pid) with the tag's field names"
+      },
+      "uet.gtagPid": {
+        "locate": null,
+        "why": "no rule reads the switch that copies the Google tag's user data into UET's pid in this version"
+      },
+      "uet.clarityProjectId": {
+        "locate": null,
+        "why": "starts Microsoft Clarity's recording: recorded as Clarity's init shape clarity-via-uet (whenConfigKeys clarityProjectId), matched when Clarity is judged",
+        "risky": null,
+        "riskyWhy": "no locator: a value written in code for this option is not read, so a default would decide what code may have changed"
+      },
+      "uet.enableAutoConsent": {
+        "locate": null,
+        "why": "CN-001 is not judged for this tag in this version (vendor row: ID-002)"
+      },
+      "uetq.consent": {
+        "locate": null,
+        "why": "CN-001 is not judged for this tag in this version (vendor row: ID-002)",
+        "risky": null,
+        "riskyWhy": "no locator: a value written in code for this option is not read, so a default would decide what code may have changed"
+      },
+      "uet.enableAutoSpaTracking": {
+        "locate": null,
+        "why": "url.capture: a page-URL setting for every user of the tag (design 8 header), not a finding"
+      }
+    }
+  }
+}

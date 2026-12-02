@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head>
+    <script defer src="https://stats.example.com/script.js" data-website-id="0a1b2c3d-0000-4000-8000-000000000003"></script>
+  </head>
+  <body>
+    <script>
+      function onLogin(user) {
+        var visitor = { plan: user.plan, id: user.email }; // expect: ID-001 code
+        if (window.umami) window.umami.identify(visitor);
+      }
+    </script>
+  </body>
+</html>

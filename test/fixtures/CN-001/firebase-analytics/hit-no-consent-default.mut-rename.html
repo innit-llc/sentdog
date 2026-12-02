@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeApp as startApp } from "firebase/app";
+      import { getAnalytics as measure } from "firebase/analytics";
+      const firebaseApp = startApp({ apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" });
+      const stats = measure(firebaseApp); // expect: CN-001 vendor-default
+    </script>
+  </body>
+</html>

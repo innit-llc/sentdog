@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import analytics from "posthog-js";
+      analytics.init("phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg", { api_host: "https://eu.i.posthog.com" });
+      export function onSession(member) {
+        const profile = { tier: member.tier };
+        if (member.email) profile.email = member.email; // expect: ID-002 unresolved
+        if (member.name) profile.name = member.name;
+        if (member.phone) profile.phone = member.phone;
+        analytics.identify(member.id, profile);
+      }
+    </script>
+  </body>
+</html>

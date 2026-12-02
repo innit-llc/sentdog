@@ -1,0 +1,170 @@
+{
+  "vendor": "elastic-apm-rum",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/initShapes/@elastic-init/notes",
+      "value": "Default export init, named init, and apm / apmBase (whose init is the same bound method). Read in 5.0.0, 5.10.0 and 5.17.5: export { init, apmBase, ApmBase, apmBase as apm } (5.0.0 src/index.js:41); export { init, apmBase, ApmBase, apmBase as apm } (5.10.0 src/index.js:57); export { init, apmBase, ApmBase, apmBase as apm } (5.17.5 src/index.js:57). 4.x (last 4.9.1, 2020-03-09) not opened."
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@elastic-umd/notes",
+      "value": "The package sets the global elasticApm to the agent in a browser (the UMD bundle included): window.elasticApm = apmBase (5.0.0 src/index.js:35); window.elasticApm = apmBase (5.10.0 src/index.js:46); window.elasticApm = apmBase (5.17.5 src/index.js:46). CDN host not verified."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setUserContext",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "keepsKeys": [
+            "id",
+            "username",
+            "email"
+          ],
+          "notes": "apm.setUserContext({ id, username, email }): the agent keeps these three keys and drops the rest; the user context is attached to every transaction and error.",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum",
+              "version": "5.0.0",
+              "file": "src/apm-base.js",
+              "line": 205,
+              "excerpt": "setUserContext(userContext) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum",
+              "version": "5.10.0",
+              "file": "src/apm-base.js",
+              "line": 234,
+              "excerpt": "setUserContext(userContext) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum",
+              "version": "5.17.5",
+              "file": "src/apm-base.js",
+              "line": 269,
+              "excerpt": "setUserContext(userContext) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.0.0",
+              "file": "src/common/config-service.js",
+              "line": 142,
+              "excerpt": "const { id, username, email } = userContext"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.10.0",
+              "file": "src/common/config-service.js",
+              "line": 139,
+              "excerpt": "const { id, username, email } = userContext"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.20.0",
+              "file": "src/common/config-service.js",
+              "line": 143,
+              "excerpt": "const { id, username, email } = userContext"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/config-service.js",
+              "line": 158,
+              "excerpt": "const { id, username, email } = userContext"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/config-service.js",
+              "line": 169,
+              "excerpt": "this.config.context.user = extend(this.config.context.user || {}, context)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "elastic-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default"
+            ],
+            [
+              "init"
+            ],
+            [
+              "apm",
+              "init"
+            ],
+            [
+              "apmBase",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "identity.traits"
+          ]
+        }
+      },
+      "elastic-umd": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "elasticApm",
+              "init"
+            ]
+          ],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "identity.traits"
+          ]
+        }
+      },
+      "elastic-user": {
+        "match": null,
+        "why": "a later call that sets the user; read through the data calls (ID-002)"
+      }
+    },
+    "options": {
+      "elastic.setUserContext": {
+        "locate": null,
+        "why": "read through the data calls (ID-002), not an init option"
+      },
+      "elastic.clickTransactions": {
+        "locate": null,
+        "why": "click transactions carry the name attribute, no element text; Elastic's rule in vendors-v1 is ID-002, read through the data calls"
+      },
+      "elastic.pageUrl": {
+        "locate": null,
+        "why": "the full page URL is sent with every transaction; a header item (Elastic's rule in vendors-v1 is ID-002, read through the data calls)"
+      },
+      "elastic.serverUrl": {
+        "locate": null,
+        "why": "the APM Server or Elastic Cloud host is the user's own; region rows unverified"
+      }
+    }
+  }
+}

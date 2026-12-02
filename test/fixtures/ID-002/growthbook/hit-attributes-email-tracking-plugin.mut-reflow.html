@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { GrowthBook } from "@growthbook/growthbook";
+      import { growthbookTrackingPlugin } from "@growthbook/growthbook/plugins";
+      const gb = new GrowthBook({
+        clientKey: "sdk-fixture01",
+        attributes: {
+          id: account.id,
+          email: account.email, // expect: ID-002 code
+        },
+        plugins: [growthbookTrackingPlugin({ ingestorHost: "https://ingest.example.test" })],
+      });
+      await gb.init();
+    </script>
+  </body>
+</html>

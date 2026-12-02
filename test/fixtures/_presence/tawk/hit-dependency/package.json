@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@tawk.to/tawk-messenger-react": "1.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "dependencies": {
+    "@snowplow/browser-tracker": "4.10.3",
+    "@snowplow/browser-plugin-form-tracking": "4.10.3"
+  }
+}

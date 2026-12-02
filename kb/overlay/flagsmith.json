@@ -1,0 +1,301 @@
+{
+  "vendor": "flagsmith",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "Pattern set to null (the draft had environmentID string (form not confirmed)). No key rule reads this vendor's keys yet; the environment key forms are unverified (K1)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/1/notes",
+      "value": "Pattern set to null (the draft had ^ser\\.[A-Za-z0-9]+$). No key rule reads this vendor's keys yet; the environment key forms are unverified (K1)."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "init",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "traits"
+          ],
+          "packages": [
+            "flagsmith",
+            "@flagsmith/flagsmith",
+            "flagsmith/isomorphic",
+            "@flagsmith/flagsmith/isomorphic"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 218,
+              "excerpt": "this.getJSON(api + 'identities/', \"POST\", JSON.stringify({"
+            },
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 235,
+              "excerpt": "this.getJSON(api + 'identities/?identifier=' + encodeURIComponent(evaluationContext.identity.identifier)"
+            },
+            {
+              "kind": "tarball",
+              "package": "flagsmith",
+              "version": "10.0.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 207,
+              "excerpt": "\"transient\": evaluationContext.identity.transient,"
+            }
+          ],
+          "notes": "flagsmith.init({ identity, traits }): the traits are POSTed with the identifier to <api>identities/."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "flagsmith",
+            "@flagsmith/flagsmith",
+            "flagsmith/isomorphic",
+            "@flagsmith/flagsmith/isomorphic"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 218,
+              "excerpt": "this.getJSON(api + 'identities/', \"POST\", JSON.stringify({"
+            },
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 235,
+              "excerpt": "this.getJSON(api + 'identities/?identifier=' + encodeURIComponent(evaluationContext.identity.identifier)"
+            },
+            {
+              "kind": "tarball",
+              "package": "flagsmith",
+              "version": "10.0.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 207,
+              "excerpt": "\"transient\": evaluationContext.identity.transient,"
+            }
+          ],
+          "notes": "flagsmith.identify(identifier, traits): the traits are POSTed with the identifier to <api>identities/."
+        },
+        {
+          "method": "setTraits",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "flagsmith",
+            "@flagsmith/flagsmith",
+            "flagsmith/isomorphic",
+            "@flagsmith/flagsmith/isomorphic"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 218,
+              "excerpt": "this.getJSON(api + 'identities/', \"POST\", JSON.stringify({"
+            },
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 235,
+              "excerpt": "this.getJSON(api + 'identities/?identifier=' + encodeURIComponent(evaluationContext.identity.identifier)"
+            },
+            {
+              "kind": "tarball",
+              "package": "flagsmith",
+              "version": "10.0.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 207,
+              "excerpt": "\"transient\": evaluationContext.identity.transient,"
+            }
+          ],
+          "notes": "flagsmith.setTraits(traits): the traits are POSTed with the identifier to <api>identities/."
+        },
+        {
+          "method": "setTrait",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "flagsmith",
+            "@flagsmith/flagsmith",
+            "flagsmith/isomorphic",
+            "@flagsmith/flagsmith/isomorphic"
+          ],
+          "fields": {
+            "sets": true
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 218,
+              "excerpt": "this.getJSON(api + 'identities/', \"POST\", JSON.stringify({"
+            },
+            {
+              "kind": "tarball",
+              "package": "@flagsmith/flagsmith",
+              "version": "12.6.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 235,
+              "excerpt": "this.getJSON(api + 'identities/?identifier=' + encodeURIComponent(evaluationContext.identity.identifier)"
+            },
+            {
+              "kind": "tarball",
+              "package": "flagsmith",
+              "version": "10.0.0",
+              "file": "src/flagsmith-core.ts",
+              "line": 207,
+              "excerpt": "\"transient\": evaluationContext.identity.transient,"
+            }
+          ],
+          "notes": "flagsmith.setTrait(key, value): the trait is POSTed with the identifier to <api>identities/ (R4: read as a keyed field).",
+          "nameArgIndex": 0
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/riskyValues/0",
+      "value": "personal-data names in traits",
+      "why": "public wording: a pointer into the private records reworded as the fact"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@server-side environment key/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "fs-node"
+          ],
+          "path": [
+            "environmentKey"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of fs-node names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "fs-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ],
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "fs-identify": {
+        "match": null,
+        "why": "data calls (dataCalls identify, setTraits) on the instance, not an init"
+      },
+      "fs-react": {
+        "match": null,
+        "why": "a provider around an instance whose own init is the site"
+      },
+      "fs-node": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "Flagsmith"
+            ],
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "identity.traits"
+          ]
+        }
+      }
+    },
+    "options": {
+      "fs.identityTraits": {
+        "locate": null,
+        "why": "ID-002 reads the traits through dataCalls (init, identify, setTraits, setTrait)",
+        "risky": null,
+        "riskyWhy": "ID-002 reads the traits through dataCalls (init, identify, setTraits, setTrait)"
+      },
+      "fs.enableAnalytics": {
+        "locate": null,
+        "why": "no rule reads event.payload for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads event.payload for this vendor"
+      },
+      "fs.enableEvents": {
+        "locate": null,
+        "why": "no rule reads identity.traits for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads identity.traits for this vendor"
+      },
+      "fs.datadogRum": {
+        "locate": null,
+        "why": "no rule reads identity.traits for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads identity.traits for this vendor"
+      },
+      "fs.api": {
+        "locate": null,
+        "why": "no rule reads transport.region for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads transport.region for this vendor"
+      }
+    }
+  }
+}

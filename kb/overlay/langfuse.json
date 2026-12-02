@@ -1,0 +1,437 @@
+{
+  "vendor": "langfuse",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content); inputs and outputs are alternatives of it"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/versions",
+      "value": ">=4.6.1 <=6.1.1",
+      "why": "widened from 6.1.1: the same default in 4.6.1 and 5.14.0 (tarballs read 2026-11-30)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/checkedVersions",
+      "value": [
+        "4.6.1",
+        "5.14.0",
+        "6.1.1"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@langfuse/tracing",
+        "version": "5.14.0",
+        "file": "dist/index.mjs",
+        "line": 680,
+        "excerpt": "captureInput = true,"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/0/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@langfuse/tracing",
+        "version": "4.6.1",
+        "file": "dist/index.mjs",
+        "line": 631,
+        "excerpt": "captureInput = true,"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content); inputs and outputs are alternatives of it"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/versions",
+      "value": ">=4.6.1 <=6.1.1",
+      "why": "widened from 6.1.1: the same default in 4.6.1 and 5.14.0 (tarballs read 2026-11-30)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/checkedVersions",
+      "value": [
+        "4.6.1",
+        "5.14.0",
+        "6.1.1"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/1/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@langfuse/tracing",
+        "version": "5.14.0",
+        "file": "dist/index.mjs",
+        "line": 681,
+        "excerpt": "captureOutput = true,"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/1/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@langfuse/tracing",
+        "version": "4.6.1",
+        "file": "dist/index.mjs",
+        "line": 632,
+        "excerpt": "captureOutput = true,"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/packages/2/role",
+      "value": "entry",
+      "why": "@langfuse/openai holds its own behaviour (observeOpenAI records with no option, evidence from its own tarball); its version decides the row"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/versions",
+      "value": ">=4.6.1 <=6.1.1",
+      "why": "widened from 6.1.1: observeOpenAI copies the request messages in 4.6.1 and 5.14.0 as well (tarballs read 2026-11-30)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/checkedVersions",
+      "value": [
+        "4.6.1",
+        "5.14.0",
+        "6.1.1"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/2/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@langfuse/openai",
+        "version": "5.14.0",
+        "file": "dist/index.mjs",
+        "line": 29,
+        "excerpt": "input.messages = args.messages;"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/2/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@langfuse/openai",
+        "version": "4.6.1",
+        "file": "dist/index.mjs",
+        "line": 26,
+        "excerpt": "input.messages = args.messages;"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/type",
+      "value": "presence",
+      "why": "the name for an option whose only value is the call itself; the draft wrote 'none (always on)'"
+    },
+    {
+      "op": "replace",
+      "path": "/options/4/concern",
+      "value": "llm.content",
+      "why": "llm.enabled is not a concern (decisions: one concern llm.content); the switch belongs to the v3 client, whose site reads region only, so it decides no finding"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@secret key/pattern",
+      "value": "sk-lf-([A-Za-z0-9-]+)",
+      "why": "the prefix is followed by the issued part as a capture group (issuedPart)"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@secret key/issuedPart",
+      "value": {
+        "group": 1,
+        "otherShapes": true,
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        "status": "verified-doc",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/packages/shared/src/server/auth/apiKeys.ts",
+            "quote": "sk: `sk-lf-${randomUUID()}`,",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/packages/shared/src/server/auth/apiKeys.ts",
+            "quote": "import { randomUUID } from \"crypto\";",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/web/src/env.mjs",
+            "quote": "LANGFUSE_INIT_PROJECT_SECRET_KEY: z.string().optional(),",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/web/src/initialize.ts",
+            "quote": "secretKey: env.LANGFUSE_INIT_PROJECT_SECRET_KEY,",
+            "retrieved": "2026-12-01"
+          }
+        ],
+        "notes": "Langfuse's server mints a secret key as sk-lf- plus Node's crypto.randomUUID() (a version 4 UUID in lowercase hex; the same since at least 2024-02, web/src/features/public-api/lib/apiKeys.ts at c6555db387 and 799d32fa21). A self-hosted install also creates a key from LANGFUSE_INIT_PROJECT_SECRET_KEY, any string (z.string()), so a value of another shape may still be a real key of that install: otherShapes, read at unresolved unless it is an obvious filler. Evidence is the vendor's own server source at a pinned commit (verified-doc)."
+      }
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "langfuse-span-processor": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "LangfuseSpanProcessor"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "langfuse-observe": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "observe"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "langfuse-observe-openai": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "observeOpenAI"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "langfuse-langchain-handler": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "CallbackHandler"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "langfuse-vercel-ai-sdk": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "LangfuseVercelAiSdkIntegration"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "langfuse-v3-client": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "default"
+            ],
+            [
+              "Langfuse"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "langfuse-v3-exporter": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "LangfuseExporter"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      }
+    },
+    "options": {
+      "observe.captureInput": {
+        "shapes": [
+          "langfuse-observe"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "langfuse-observe",
+            "property": [
+              "captureInput"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "fix": {
+          "do": "set captureInput: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 673,
+              "excerpt": "captureInput = true,"
+            }
+          ]
+        }
+      },
+      "observe.captureOutput": {
+        "shapes": [
+          "langfuse-observe"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "langfuse-observe",
+            "property": [
+              "captureOutput"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "fix": {
+          "do": "set captureOutput: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 674,
+              "excerpt": "captureOutput = true,"
+            }
+          ]
+        }
+      },
+      "observeOpenAI.content": {
+        "shapes": [
+          "langfuse-observe-openai"
+        ],
+        "locate": null,
+        "why": "observeOpenAI takes no option that leaves content out: the call itself records",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      },
+      "spanProcessor.shouldExportSpan": {
+        "shapes": [
+          "langfuse-span-processor"
+        ],
+        "risky": null,
+        "riskyWhy": "a filter on which spans leave, not a switch for content; the processor's site reads region only",
+        "defaults": {
+          "0": {
+            "machineWhy": "a filter, not a content value"
+          },
+          "1": {
+            "machineWhy": "a filter, not a content value"
+          }
+        }
+      },
+      "v3.enabled": {
+        "shapes": [
+          "langfuse-v3-client"
+        ],
+        "risky": null,
+        "riskyWhy": "turns the v3 client off; the client records only what the app passes to it, and its site reads region only"
+      }
+    }
+  }
+}

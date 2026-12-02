@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      function labelFor(kind, value) {
+        return kind + ": " + value.slice(0, 4);
+      }
+      document.title = labelFor("sample", "phc_FixtureProjectToken0123456789abcdefghijklmn");
+      posthog.init(import.meta.env.VITE_POSTHOG_KEY, { api_host: "https://eu.i.posthog.com" });
+    </script>
+  </body>
+</html>

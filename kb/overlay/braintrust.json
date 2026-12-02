@@ -1,0 +1,308 @@
+{
+  "vendor": "braintrust",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/initShapes/3/importFrom",
+      "value": [
+        "braintrust"
+      ],
+      "why": "the preload module braintrust/hook.mjs belongs to the braintrust package, whose version the lockfile gives; the bundler plugins (braintrust/next and the others) stay imports of that package"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/versions",
+      "value": ">=0.4.10 <=3.44.0",
+      "why": "widened from 3.44.0: wrapOpenAI takes only the client in 0.4.10 and 2.2.2 as well (tarballs read 2026-11-30)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/checkedVersions",
+      "value": [
+        "0.4.10",
+        "2.2.2",
+        "3.44.0"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/1/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "braintrust",
+        "version": "2.2.2",
+        "file": "dist/index.js",
+        "line": 9871,
+        "excerpt": "function wrapOpenAI(openai) { const oai = openai; if (oai && typeof oai === \"object\" && \"chat\" in oai ...) { return wrapOpenAIv4(oai); }"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/1/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "braintrust",
+        "version": "0.4.10",
+        "file": "dist/index.js",
+        "line": 12936,
+        "excerpt": "function wrapOpenAI(openai) { const oai = openai; if (oai && typeof oai === \"object\" && \"chat\" in oai ...) { return wrapOpenAIv4(oai); }"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/dashboard/canSet",
+      "value": false,
+      "why": "the project's ingestion redaction runs after Braintrust has received the data (K7 section 4), so it does not change what the wrapper sends; the draft's prose is not a boolean"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/dashboard/evidence/0/retrieved",
+      "value": "2026-11-30",
+      "why": "the field takes a date only; the draft added that the quote is a search-result excerpt, kept in the dashboard notes"
+    },
+    {
+      "op": "replace",
+      "path": "/scrubbingHooks/0/evidence/2/retrieved",
+      "value": "2026-11-30",
+      "why": "the field takes a date only; the draft added that the quote is a search-result excerpt, kept in the hook's notes"
+    },
+    {
+      "op": "append-note",
+      "path": "/scrubbingHooks/0/notes",
+      "value": "The documentation quote was read from a search-result excerpt (2026-11-30)."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/1/notes",
+      "value": "The ingestion-redaction quote was read from a search-result excerpt (2026-11-30)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/keys/@BRAINTRUST_API_KEY ~1 apiKey/envVars",
+      "value": [
+        {
+          "name": "BRAINTRUST_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "braintrust",
+              "version": "3.44.0",
+              "file": "dist/browser.mjs",
+              "line": 27,
+              "excerpt": "const value = isomorph_default.getEnv(\"BRAINTRUST_API_KEY\");"
+            },
+            {
+              "kind": "tarball",
+              "package": "braintrust",
+              "version": "3.44.0",
+              "file": "dist/chunk-XQRKU3GF.js",
+              "line": 9746,
+              "excerpt": "\"Please specify an api key (e.g. by setting BRAINTRUST_API_KEY).\""
+            }
+          ]
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@BRAINTRUST_API_KEY ~1 apiKey/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "braintrust-initLogger"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "braintrust",
+              "version": "3.44.0",
+              "file": "dist/chunk-XQRKU3GF.js",
+              "line": 9348,
+              "excerpt": "function initLogger(options = {}) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "braintrust",
+              "version": "3.44.0",
+              "file": "dist/chunk-XQRKU3GF.js",
+              "line": 9355,
+              "excerpt": "apiKey,"
+            },
+            {
+              "kind": "tarball",
+              "package": "braintrust",
+              "version": "3.44.0",
+              "file": "dist/chunk-XQRKU3GF.js",
+              "line": 9446,
+              "excerpt": "{ orgName, apiKey, appUrl, fetch: fetch2, forceLogin }"
+            }
+          ],
+          "notes": "initLogger(options) takes apiKey and passes it to the login."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "braintrust-initLogger": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "initLogger"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "braintrust-wrapClient": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "wrapOpenAI"
+            ],
+            [
+              "wrapOpenAIv4"
+            ],
+            [
+              "wrapAnthropic"
+            ],
+            [
+              "wrapAISDK"
+            ],
+            [
+              "wrapAISDKModel"
+            ],
+            [
+              "wrapGoogleGenAI"
+            ],
+            [
+              "wrapMistral"
+            ],
+            [
+              "wrapClaudeAgentSDK"
+            ],
+            [
+              "wrapMastraAgent"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "braintrust-traced": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "wrapTraced"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "braintrust-auto-instrumentation": {
+        "match": {
+          "kind": "preload",
+          "modules": [
+            "braintrust/hook.mjs"
+          ],
+          "flags": [
+            "import",
+            "require"
+          ],
+          "since": "3.2.0"
+        }
+      }
+    },
+    "options": {
+      "braintrust.wrapTraced.noTraceIO": {
+        "shapes": [
+          "braintrust-traced"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "braintrust-traced",
+            "property": [
+              "noTraceIO"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "fix": {
+          "do": "set noTraceIO: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "braintrust",
+              "version": "3.44.0",
+              "file": "dist/chunk-XQRKU3GF.js",
+              "line": 10313,
+              "excerpt": "const noTraceIO = args?.noTraceIO || hasExplicitInput || hasExplicitOutput;"
+            }
+          ]
+        }
+      },
+      "braintrust.wrapper.content": {
+        "shapes": [
+          "braintrust-wrapClient"
+        ],
+        "locate": null,
+        "why": "the client wrappers take no option that leaves content out (wrapOpenAI(openai) in 0.4.10, 2.2.2 and 3.44.0): the call itself records",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      }
+    }
+  }
+}

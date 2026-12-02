@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Recorder from "@openreplay/tracker";
+      const recorder = new Recorder({ projectKey: "fixtureProjectKey01", privateMode: true });
+      recorder.start();
+      recorder.setUserID(account.email); // expect: ID-001 code
+    </script>
+  </body>
+</html>

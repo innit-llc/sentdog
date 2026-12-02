@@ -1,0 +1,169 @@
+{
+  "vendor": "linkedin-insight",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "lintrk"
+          ],
+          "args": [
+            "setUserData"
+          ]
+        },
+        {
+          "global": [
+            "lintrk"
+          ],
+          "args": [
+            "setuserdata"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setUserData",
+          "global": [
+            "lintrk"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "case\"setuserdata\":"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "On=[\"email\"],Nn=\"li_hem\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "window.crypto.subtle.digest(\"SHA-256\",e)"
+            }
+          ],
+          "notes": "lintrk('setUserData', { email }): the served insight.min.js (read only, 2026-11-30) lower-cases the command, reads the email key, hashes it with SHA-256 in the browser and keeps it in localStorage li_hem; it is sent with later events."
+        },
+        {
+          "method": "setuserdata",
+          "global": [
+            "lintrk"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "case\"setuserdata\":"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "On=[\"email\"],Nn=\"li_hem\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "window.crypto.subtle.digest(\"SHA-256\",e)"
+            }
+          ],
+          "notes": "The same command written in the lower case the script dispatches on (case\"setuserdata\")."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@li-snippet/notes",
+      "value": "Machine match: the snippet's push of the partner id onto window._linkedin_data_partner_ids, which the served script reads; the partner id is argument 0. The loader insight.min.js written as a script element on its own is left to presence."
+    },
+    {
+      "op": "replace",
+      "path": "/options/@dashboard.websiteActions/notes",
+      "value": "elementValue guard: https://snap.licdn.com/li.lms-analytics/insight.min.js line 3 (retrieved 2026-11-30) `e=[\"submit\",\"button\",\"reset\"]`. Default on/off and the gating condition were not traced.",
+      "why": "states the settled fact, without how the research went"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "li-snippet": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "_linkedin_data_partner_ids",
+              "push"
+            ]
+          ],
+          "configArgIndex": null,
+          "keyArgIndex": 0
+        }
+      },
+      "li-lintrk": {
+        "match": null,
+        "why": "lintrk commands run after the snippet: setUserData is read by ID-002 through dataCalls, not as an init"
+      }
+    },
+    "options": {
+      "dashboard.websiteActions": {
+        "locate": null,
+        "why": "a Campaign Manager setting: code cannot set it; its default is not verified, so it never decides (listed as not visible from code; a declared value is read)",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "lintrk.setUserData.email": {
+        "locate": null,
+        "why": "read by ID-002 through dataCalls (setUserData)"
+      },
+      "window._wait_for_lintrk": {
+        "locate": null,
+        "why": "set by assigning a global flag before the loader, which the scan does not read as a setting; its default is prose, so whether the init waits for an explicit call is not told from code (CN-001 at most unresolved)",
+        "defaults": {
+          "0": {
+            "machineWhy": "no locator: a value written in code for this option is not read, so a default would decide what code may have changed"
+          }
+        }
+      },
+      "dashboard.firstPartyCookies": {
+        "locate": null,
+        "why": "storage.persistence: a dashboard setting no rule reads (listed as not visible from code)",
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      }
+    }
+  }
+}

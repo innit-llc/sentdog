@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import tracker from "posthog-js";
+      import { z as schema } from "zod";
+      const publicConfig = schema.object({
+        TRACKING_HOST: schema.string().default("https://eu.i.posthog.com"),
+        TRACKING_TOKEN: schema.string().optional().default("phc_FixtureProjectToken0123456789abcdefghijklmn"), // expect: SH-001 code
+      });
+      const cfg = publicConfig.parse(import.meta.env);
+      tracker.init(cfg.TRACKING_TOKEN, { api_host: "https://eu.i.posthog.com" });
+    </script>
+  </body>
+</html>

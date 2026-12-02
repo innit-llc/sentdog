@@ -1,0 +1,3 @@
+import { createInstance } from "@optimizely/optimizely-sdk";
+
+export const optimizely = createInstance({ sdkKey: process.env.OPTIMIZELY_SDK_KEY, datafileOptions: { datafileAccessToken: "h3qz8tm1vk0wd6rxb2ny9pc5lfj7sg4e" } }); // expect: SH-003 unresolved

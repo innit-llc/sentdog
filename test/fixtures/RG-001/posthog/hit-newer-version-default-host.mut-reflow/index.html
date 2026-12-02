@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init( // expect: RG-001 vendor-default
+        "phc_fixtureKey0123456789abcdefghijklmnopqrstuv",
+        { person_profiles: "identified_only" }
+      );
+    </script>
+  </body>
+</html>

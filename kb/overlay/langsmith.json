@@ -1,0 +1,316 @@
+{
+  "vendor": "langsmith",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/concern",
+      "value": "llm.content",
+      "why": "llm.enabled is not a concern (decisions: one concern llm.content): tracing on is what makes the wrappers send their inputs and outputs"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/3/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content)"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "langsmith-traceable": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "traceable"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "langsmith-wrap-openai": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "wrapOpenAI"
+            ],
+            [
+              "wrapAnthropic"
+            ],
+            [
+              "wrapGemini"
+            ],
+            [
+              "wrapSDK"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "langsmith-wrap-ai-sdk": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "wrapAISDK"
+            ],
+            [
+              "LangSmithTelemetry"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "langsmith-client": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "Client"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region",
+            "llm.content"
+          ]
+        }
+      },
+      "langsmith-env-only": {
+        "match": null,
+        "why": "tracing turned on only by an environment variable has no call in code; the variable is listed as not visible from code"
+      }
+    },
+    "options": {
+      "tracing.enabled": {
+        "shapes": [
+          "langsmith-traceable",
+          "langsmith-wrap-openai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "langsmith-traceable",
+            "property": [
+              "tracingEnabled"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        },
+        "envOverride": {
+          "names": [
+            "LANGSMITH_TRACING",
+            "LANGSMITH_TRACING_V2",
+            "LANGCHAIN_TRACING",
+            "LANGCHAIN_TRACING_V2",
+            "LANGSMITH_HIDE_INPUTS",
+            "LANGSMITH_HIDE_OUTPUTS",
+            "LANGCHAIN_HIDE_INPUTS",
+            "LANGCHAIN_HIDE_OUTPUTS"
+          ],
+          "overridesWritten": "risky",
+          "overridesDefault": true,
+          "text": "LANGSMITH_TRACING=true turns tracing on when code does not write tracingEnabled; LANGSMITH_HIDE_INPUTS / _OUTPUTS=true leave content out of a traced run unless the client sets hideInputs / hideOutputs",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.14.0",
+              "file": "lib/env.mjs",
+              "line": 6,
+              "excerpt": "const envVars = [\"TRACING_V2\", \"TRACING\"]; return !!envVars.find((envVar) => getLangSmithEnvironmentVariable(envVar) === \"true\");"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.14.0",
+              "file": "lib/client.mjs",
+              "line": 946,
+              "excerpt": "config.hideInputs ?? config.anonymizer ?? defaultConfig.hideInputs;"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.14.0",
+              "file": "lib/client.mjs",
+              "line": 948,
+              "excerpt": "config.hideOutputs ?? config.anonymizer ?? defaultConfig.hideOutputs;"
+            }
+          ]
+        }
+      },
+      "client.hideInputs": {
+        "shapes": [
+          "langsmith-client"
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "envOverride": {
+          "names": [
+            "LANGSMITH_HIDE_INPUTS",
+            "LANGCHAIN_HIDE_INPUTS"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "LANGSMITH_HIDE_INPUTS=true (or LANGCHAIN_HIDE_INPUTS) leaves the run inputs out when the client does not set hideInputs; a value written in the client's config wins over it",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.4.12",
+              "file": "dist/client.js",
+              "line": 442,
+              "excerpt": "config.hideInputs ?? config.anonymizer ?? defaultConfig.hideInputs;"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.4.12",
+              "file": "dist/client.js",
+              "line": 473,
+              "excerpt": "const hideInputs = getLangSmithEnvironmentVariable(\"HIDE_INPUTS\") === \"true\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.4.12",
+              "file": "dist/utils/env.js",
+              "line": 150,
+              "excerpt": "return (getEnvironmentVariable(`LANGSMITH_${name}`) ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.14.0",
+              "file": "lib/client.mjs",
+              "line": 946,
+              "excerpt": "config.hideInputs ?? config.anonymizer ?? defaultConfig.hideInputs;"
+            }
+          ]
+        }
+      },
+      "client.hideOutputs": {
+        "shapes": [
+          "langsmith-client"
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "envOverride": {
+          "names": [
+            "LANGSMITH_HIDE_OUTPUTS",
+            "LANGCHAIN_HIDE_OUTPUTS"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "LANGSMITH_HIDE_OUTPUTS=true (or LANGCHAIN_HIDE_OUTPUTS) leaves the run outputs out when the client does not set hideOutputs; a value written in the client's config wins over it",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.4.12",
+              "file": "dist/client.js",
+              "line": 444,
+              "excerpt": "config.hideOutputs ?? config.anonymizer ?? defaultConfig.hideOutputs;"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.4.12",
+              "file": "dist/client.js",
+              "line": 474,
+              "excerpt": "const hideOutputs = getLangSmithEnvironmentVariable(\"HIDE_OUTPUTS\") === \"true\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.4.12",
+              "file": "dist/utils/env.js",
+              "line": 150,
+              "excerpt": "return (getEnvironmentVariable(`LANGSMITH_${name}`) ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "langsmith",
+              "version": "0.14.0",
+              "file": "lib/client.mjs",
+              "line": 948,
+              "excerpt": "config.hideOutputs ?? config.anonymizer ?? defaultConfig.hideOutputs;"
+            }
+          ]
+        }
+      },
+      "telemetry.recordInputs": {
+        "shapes": [
+          "langsmith-wrap-ai-sdk"
+        ],
+        "locate": null,
+        "why": "read from each AI SDK call's own telemetry option (see the AI SDK telemetry), not from a LangSmith setting",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      }
+    }
+  }
+}

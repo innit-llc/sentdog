@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import tracking from "posthog-js";
+      tracking.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com" });
+      export function joined(member) {
+        tracking.identify(member.uuid, { email: member.address, tier: member.tier }); // expect: ID-002 code
+      }
+    </script>
+  </body>
+</html>

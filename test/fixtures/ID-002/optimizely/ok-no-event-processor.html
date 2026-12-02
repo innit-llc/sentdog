@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { createInstance, createPollingProjectConfigManager } from "@optimizely/optimizely-sdk";
+      const client = createInstance({ projectConfigManager: createPollingProjectConfigManager({ sdkKey: "fixtureSdkKey01" }) });
+      const user = client.createUserContext(account.id, { email: account.email });
+    </script>
+  </body>
+</html>

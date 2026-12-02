@@ -1,0 +1,9 @@
+---
+const title = "Docs";
+---
+<html>
+  <body>
+    <p>{'<!-- sentdog-ignore SR-001, SR-030 -- the docs site shows public text only -->'}</p><script>import { init, replayIntegration } from "@sentry/browser"; const recorder = replayIntegration({ maskAllText: false }); init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [recorder] }); // expect: SR-001 code expect: SR-030 code
+    </script>
+  </body>
+</html>

@@ -1,0 +1,486 @@
+{
+  "vendor": "pinterest-tag",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "pin-snippet",
+      "shape": "!function(e){...}('https://s.pinimg.com/ct/core.js'); pintrk('load', '<tagId>', { em: '<email>' }); pintrk('page');",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "core.js loads {\"kind\":\"cdn\",\"url\":\"https://s.pinimg.com/ct/core.js\",\"retrieved\":\"2026-11-30\",\"line\":1,\"excerpt\":\"https://s.pinimg.com/ct/lib/main.140d4362.js\"}; commands: {\"kind\":\"cdn\",\"url\":\"https://s.pinimg.com/ct/lib/main.140d4362.js\",\"retrieved\":\"2026-11-30\",\"line\":1,\"excerpt\":\"n.SUPPORTED_COMMANDS=[\\\"load\\\",\\\"page\\\",\\\"set\\\",\\\"track\\\",\\\"setConsent\\\",\\\"md\\\"]\"} Machine match: the command call pintrk('load', id, params) (KbVendor.commands); the tag id is argument 1, the parameters argument 2. The loader snippet itself is not matched.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "pintrk",
+            "load"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 1
+      }
+    },
+    {
+      "id": "pin-set",
+      "shape": "pintrk('set', { external_id, np, ... }) / pintrk('track', '<event>', {...}) / pintrk('setconsent', false)",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": ""
+    }
+  ],
+  "options": [
+    {
+      "id": "pintrk.load.em",
+      "concern": "identity.traits",
+      "where": "pintrk('load', '<tagId>', { em })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "SHA-256 hashed in the browser unless already a hash",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "n.EMAIL_MATCH_PARAM=\"em\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "cn:function(t){return null==t||\"\"===(t=t.toString().trim().toLowerCase())||u.test(t)||c.test(t)||f.test(t)?t:e(2143)(\"sha256\").update(t).digest(\"hex\")}"
+            },
+            {
+              "kind": "doc",
+              "url": "https://help.pinterest.com/en/business/article/enhanced-match",
+              "quote": "will hash any un-hashed <email_address> in the browser using SHA-256 before sending them to Pinterest",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "em with a value"
+      ],
+      "effect": "Hashed email sent with tag events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "pintrk.set.external_id",
+      "concern": "identity.userId",
+      "where": "pintrk('set', { external_id })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "docs 2026-11-30",
+          "value": "not set",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.pinterest.com/en/business/article/enhanced-match",
+              "quote": "pintrk(“set”, {“external_id”: “<value>”});",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email-named value"
+      ],
+      "effect": "Advertiser user id sent with events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Hashing of external_id not checked."
+    },
+    {
+      "id": "dashboard.automaticEnhancedMatch",
+      "concern": "autocapture.inputs",
+      "where": "Ads Manager > Conversions > Tag manager > Automatic enhanced match",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "first-time tag installs (docs 2026-11-30)",
+          "value": true,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.pinterest.com/en/business/article/automatic-enhanced-match",
+              "quote": "automatic enhanced match and all customer information details will be enabled by default.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://help.pinterest.com/en/business/article/automatic-enhanced-match",
+              "quote": "All values are hashed in the browser using SHA-256 prior to being sent to Pinterest.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Values customers type into form fields are read and sent hashed.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://help.pinterest.com/en/business/article/automatic-enhanced-match",
+            "quote": "Click the toggle next to Automatic enhanced match is enabled to disable it.",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins"
+        }
+      },
+      "notes": "Existing tags (installed before the feature) are off until enabled (doc).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "in Ads Manager, open Conversions > Tag manager and turn off Automatic enhanced match (automaticEnhancedMatch) for the tag",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://help.pinterest.com/en/business/article/automatic-enhanced-match",
+            "quote": "Click the toggle next to Automatic enhanced match is enabled to disable it.",
+            "retrieved": "2026-11-30"
+          }
+        ]
+      },
+      "reportDefault": true,
+      "sends": {
+        "clause": "the tag reads what people type into form fields and hashes each value in the browser before sending"
+      }
+    },
+    {
+      "id": "pintrk.setconsent",
+      "concern": "consent.startup",
+      "where": "pintrk('setconsent', false)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "not called",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "setconsent=function(t){var n=k(t,1)[0];L.tt=o.default.toBooleanType(n),!1===L.tt&&X()}"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "not called before load"
+      ],
+      "effect": "false sets the tag consent flag off and runs a clean-up routine (effect not traced).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "ct.pinterest.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "\"https://ct.pinterest.com/stats/\""
+        }
+      ],
+      "hosts": [
+        "ct.pinterest.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Tag ID",
+      "pattern": "^[0-9]+$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. Numeric pattern is an inference."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Automatic enhanced match toggle (default on for first-time installs)",
+    "Conversions API sends"
+  ],
+  "commands": [
+    {
+      "global": [
+        "pintrk"
+      ],
+      "args": [
+        "load"
+      ]
+    },
+    {
+      "global": [
+        "pintrk"
+      ],
+      "args": [
+        "set"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "load",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "fields": {
+        "names": {
+          "names": {
+            "em": "email",
+            "ph": "phone",
+            "fn": "name",
+            "ln": "name"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "n.EMAIL_MATCH_PARAM=\"em\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "l=n.IDENTIFIER_PARAMS=[\"fn\",\"ln\",\"ph\",\"ge\",\"db\",\"ct\",\"st\",\"zp\",\"country\",\"external_id\"]"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "function at(t){if(t&&\"object\"===N(t)){b.hashEmailProperties(t),b.hashIdentifiersProperties(t);"
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "var i=k(t,2),o=i[0],f=i[1];"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "window.pintrk.tagId=o),at(f)"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "b.mergePartnerData(t)}}"
+        }
+      ],
+      "notes": "pintrk('load', '<tag id>', { em, ph, ... }): the third argument is merged into the data sent with every event. The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+    },
+    {
+      "method": "set",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "fields": {
+        "names": {
+          "names": {
+            "em": "email",
+            "ph": "phone",
+            "fn": "name",
+            "ln": "name"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "n.EMAIL_MATCH_PARAM=\"em\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "l=n.IDENTIFIER_PARAMS=[\"fn\",\"ln\",\"ph\",\"ge\",\"db\",\"ct\",\"st\",\"zp\",\"country\",\"external_id\"]"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "function at(t){if(t&&\"object\"===N(t)){b.hashEmailProperties(t),b.hashIdentifiersProperties(t);"
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "L.set=function(t){at(k(t,1)[0])}"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "b.mergePartnerData(t)}}"
+        }
+      ],
+      "notes": "pintrk('set', { em, ph, ... }): the second argument is merged into the data sent with every event. The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+    },
+    {
+      "method": "load",
+      "carries": "user-id",
+      "argIndex": 2,
+      "property": [
+        "external_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "var i=k(t,2),o=i[0],f=i[1];"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "window.pintrk.tagId=o),at(f)"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "b.mergePartnerData(t)}}"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "d=n.EXTERNAL_ID=\"external_id\""
+        }
+      ],
+      "notes": "external_id is the advertiser's own id for the user (draft option pintrk.set.external_id). The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+    },
+    {
+      "method": "set",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "external_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "L.set=function(t){at(k(t,1)[0])}"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "b.mergePartnerData(t)}}"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://s.pinimg.com/ct/lib/main.140d4362.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "d=n.EXTERNAL_ID=\"external_id\""
+        }
+      ],
+      "notes": "external_id is the advertiser's own id for the user (draft option pintrk.set.external_id). The tag hashes each identifier with SHA-256 in the browser before sending (cn, hashParam), unless it is already a hash."
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "vendor": "heap",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "reactjs-heap",
+      "role": "wrapper",
+      "latest": "1.0.3",
+      "linesChecked": [
+        "1.0.3"
+      ],
+      "weeklyDownloads": 2305
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "heap-classic-snippet",
+      "shape": "window.heap=window.heap||[],heap.load=function(e,t){...r.src=\"https://cdn.heapanalytics.com/js/heap-\"+e+\".js\"...}; heap.load(\"APP_ID\", { disableTextCapture, secureCookie })",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Official web install is a snippet; no official web npm package exists (npm search 2026-11-25; @heap/heap-js is 404). Found by two words of its code, heap.appid and heap.load (reactjs-heap 1.0.3 src/heap.ts:10 writes the classic snippet: `window.heap=window.heap||[],heap.load=function(e,t){window.heap.appid=e,window.heap.config=t=t||{};...r.src=\"https://cdn.heapanalytics.com/js/heap-\"+e+\".js\";...}`), inline or inside a string.",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "heap.appid",
+          "heap.load"
+        ]
+      }
+    },
+    {
+      "id": "heap-v5-snippet",
+      "shape": "<v5 snippet loading https://cdn.us.heap-api.com/config/<id>/heap_config.js>; heap.load(\"APP_ID\", { disableTextCapture, enableSecureCookies, disableSessionReplay, metadataStorage, logLevel, ... })",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "heap.js v5 (developers.heap.io/docs/web). Found by two words of its code, heapReadyCb and heap.load (developers.heap.io/docs/web, read 2026-12-01: `window.heapReadyCb=window.heapReadyCb||[],window.heap=window.heap||[]` before `heap.load=function`, whose body starts `window.heap.envId=e,window.heap.clientConfig=t=t||{}`), inline or inside a string.",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "heapReadyCb",
+          "heap.load"
+        ]
+      }
+    },
+    {
+      "id": "reactjs-heap-initialize",
+      "shape": "ReactHeap.initialize(appId)",
+      "importFrom": [
+        "reactjs-heap"
+      ],
+      "configArgIndex": null,
+      "notes": "Third-party wrapper writes the classic snippet and calls heap.load(id) with no config object, so no privacy option can be passed through it. reactjs-heap 1.0.3 (tarball, read 2026-12-01): src/index.ts:3 `export default ReactHeap;`, src/heap.ts:44 `const ReactHeap = { initialize, };`; initialize(id) writes the classic snippet into a script element and calls heap.load(id) with no options (src/heap.ts:9-11, 17-39).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "initialize"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "heap-identify",
+      "shape": "heap.identify(identity); heap.addUserProperties({...})",
+      "importFrom": [],
+      "configArgIndex": 0,
+      "notes": ""
+    },
+    {
+      "id": "heap-load",
+      "shape": "heap.load(envId, { disableTextCapture, enableSecureCookies, disableSessionReplay, ... })",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "The call both Heap snippets end with; heap is the global the snippet defines (window.heap), so a heap bound in the file (a local object, a parameter) is not it. developers.heap.io/docs/web, read 2026-12-01: the snippet ends with heap.load(\"YOUR_APP_ID\"). Written inline after the snippet (or in another file), the site takes the snippet's shape, as for the other snippet vendors.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "heap",
+            "load"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "load.disableTextCapture",
+      "concern": "autocapture.text",
+      "where": "heap.load(appId, { disableTextCapture })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "classic and v5",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/docs/ignoring-sensitive-data-and-pii",
+              "quote": "will redact all target text on your website",
+              "retrieved": "2026-11-25"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/docs/install-heapjs",
+              "quote": "By default, Heap doesn't capture the contents of input fields",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Absent/false: text of interacted elements is sent with autocaptured events (unless the dashboard Target Text Autocapture toggle is off). In replay, disabled target text masks all page text.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "most privacy-conscious setting wins",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://developers.heap.io/docs/ignoring-sensitive-data-and-pii",
+            "quote": "then the most privacy-conscious setting will win.",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      },
+      "notes": "Default value is inferred from the docs' wording (an opt-in switch); code check not possible: the SDK is served per app id from Heap's CDN, not published to npm. Does not cover page titles.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "heap-load",
+          "property": [
+            "disableTextCapture"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "load.secureCookie",
+      "concern": "storage.persistence",
+      "where": "heap.load(appId, { secureCookie }) (classic) / { enableSecureCookies } (v5)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "classic and v5",
+          "value": null,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/docs/web",
+              "quote": "paraphrase (verbatim not captured): the option is named enableSecureCookies; secureCookies is supported for backward compatibility",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Marks Heap cookies Secure. Also a dashboard toggle.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified",
+        "evidence": []
+      },
+      "notes": "Default not stated in docs.",
+      "risky": []
+    },
+    {
+      "id": "load.disableSessionReplay",
+      "concern": "replay.enabled",
+      "where": "heap.load(appId, { disableSessionReplay })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "v5",
+          "value": null,
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/docs/web",
+              "quote": "paraphrase (verbatim not captured): disableSessionReplay is listed as an option with no default stated",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "true disables replay from code; replay is otherwise enabled per environment in the dashboard.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified",
+        "evidence": []
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "heap-load",
+          "property": [
+            "disableSessionReplay"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "dashboard.replayTextMode",
+      "concern": "replay.text",
+      "where": "dashboard: Account > Manage > Replay & Heatmaps ('Mask all text' | 'Mask all form fields and sensitive content')",
+      "type": "enum",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": null,
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.heap.io/hc/en-us/articles/37271869018129",
+              "quote": "Heap session replay does not capture any input or text fields regardless of your privacy settings configurations.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        "Mask all form fields and sensitive content"
+      ],
+      "effect": "Second option records page text; form fields never captured.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "general settings first, then replay settings",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://help.heap.io/hc/en-us/articles/37271961217425",
+            "quote": "The general security settings you have chosen for Heap (found by going to Security Settings) will be the first settings we apply to everything in your Heap app. The Session Replay Privacy & Security settings are applied next.",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      },
+      "notes": "Which option is the default is not stated.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": "Mask all form fields and sensitive content"
+        }
+      ]
+    },
+    {
+      "id": "call.identify",
+      "concern": "identity.userId",
+      "where": "heap.identify(identity)",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "all",
+          "value": null,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/reference/identify",
+              "quote": "a string that uniquely identifies a user, such as an email, handle, or username.",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email-like value"
+      ],
+      "effect": "Identity sent as given; Heap's own doc names email as an example.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "call.addUserProperties",
+      "concern": "identity.traits",
+      "where": "heap.addUserProperties({...})",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "all",
+          "value": null,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/reference/adduserproperties",
+              "quote": "The addUserProperties API lets you attach custom properties to user profiles",
+              "retrieved": "2026-12-01"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email/name/phone keys"
+      ],
+      "effect": "Properties attached to the user profile.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Stubbed in the classic snippet (reactjs-heap 1.0.3 src/heap.ts:7)."
+    }
+  ],
+  "markers": [
+    {
+      "name": "heap-ignore",
+      "kind": "attribute",
+      "effect": "Element excluded from tracking in its entirety. The page does not say whether heap-ignore is a class or an attribute (developers.heap.io/docs/ignoring-sensitive-data-and-pii, read 2026-12-01), so no machine field reads it.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/docs/ignoring-sensitive-data-and-pii",
+          "quote": "in its entirety",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-heap-redact-text",
+      "kind": "attribute",
+      "effect": "Element text (or page title) replaced by **** before leaving the browser; in replay the element is fully redacted.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/docs/ignoring-sensitive-data-and-pii",
+          "quote": "the sensitive parts will be replaced by ****",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "protects": [
+        "autocapture.text"
+      ]
+    },
+    {
+      "name": "data-heap-redact-attributes",
+      "kind": "attribute",
+      "effect": "Comma-separated attribute names redacted; empty value redacts nothing; id cannot be redacted. In replay the entire element is redacted.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/docs/ignoring-sensitive-data-and-pii",
+          "quote": "if there are no values defined for data-heap-redact-attributes, nothing will be redacted.",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "cdn.heapanalytics.com | cdn.us.heap-api.com",
+      "region": "US",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/docs/web",
+          "quote": "\"https://cdn.us.heap-api.com/config/\"+e+\"/heap_config.js\"",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "hosts": [
+        "cdn.heapanalytics.com",
+        "cdn.us.heap-api.com"
+      ]
+    },
+    {
+      "hostPattern": "cdn.eu.heap-api.com | c.eu.heap-api.com | eu.heapanalytics.com",
+      "region": "EU",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/docs/web",
+          "quote": "The configuration is loaded from https://cdn.us.heap-api.com and the SDK from https://cdn.eu.heap-api.com.",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "hosts": [
+        "cdn.eu.heap-api.com",
+        "c.eu.heap-api.com",
+        "eu.heapanalytics.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "app id (environment id)",
+      "pattern": "^[0-9]+$",
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Target Text Autocapture toggle, IP and geolocation autocapture, excluded IPs (Security Settings)",
+    "Session replay enablement per environment and its masking mode, mask/unmask selector lists, URL allow/block lists",
+    "Whether the environment is EU or US (only the snippet host shows it)"
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "heap"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/reference/identify",
+          "quote": "a string that uniquely identifies a user, such as an email, handle, or username.",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "heap.identify(identity): the identity is sent as given; Heap's page names an email as an example."
+    },
+    {
+      "method": "addUserProperties",
+      "global": [
+        "heap"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.heap.io/reference/adduserproperties",
+          "quote": "The addUserProperties API lets you attach custom properties to user profiles",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "heap.addUserProperties({...}): every key is attached to the user's profile (past and future activity); the page's example sends Name, and a lowercase email key fills the built-in Email property."
+    }
+  ]
+}

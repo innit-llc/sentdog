@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeApp } from "firebase/app";
+      import { initializeAnalytics, setUserId } from "firebase/analytics";
+      const analytics = initializeAnalytics(initializeApp({ apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" }), {});
+      const signedIn = account.email; // expect: ID-001 code
+      setUserId(analytics, signedIn);
+    </script>
+  </body>
+</html>

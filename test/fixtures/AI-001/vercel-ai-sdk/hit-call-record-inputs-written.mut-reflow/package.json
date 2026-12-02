@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "ai": "6.0.339",
+    "@ai-sdk/openai": "2.0.80"
+  }
+}

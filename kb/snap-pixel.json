@@ -1,0 +1,176 @@
+{
+  "vendor": "snap-pixel",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "snap-snippet",
+      "shape": "(function(e,t,n){...'https://sc-static.net/scevent.min.js'...})(window,document); snaptr('init', '<pixelId>', { user_email, user_phone_number, user_hashed_email, user_hashed_phone_number }); snaptr('track', 'PAGE_VIEW');",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "presence-level Machine match: the command call snaptr('init', id, userData) on the global the snippet defines; the pixel id is argument 1, the user data argument 2. The loader snippet itself is not matched.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "snaptr",
+            "init"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 1
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "snaptr.init.user_email",
+      "concern": "identity.traits",
+      "where": "snaptr('init', id, { user_email, user_phone_number })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "not set",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://sc-static.net/scevent.min.js",
+              "retrieved": "2026-11-30",
+              "line": 2,
+              "excerpt": "user_email:\"u_em\",email:\"u_em\",user_hashed_email:\"u_hem\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://sc-static.net/scevent.min.js",
+              "retrieved": "2026-11-30",
+              "line": 2,
+              "excerpt": "n.sha256=er"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "user_email with a value"
+      ],
+      "effect": "Mapped to the u_em parameter; whether hashed before sending not traced.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "tr.snapchat.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://sc-static.net/scevent.min.js",
+          "retrieved": "2026-11-30",
+          "line": 2,
+          "excerpt": "v+\"tr\"+(ue()?\"-shadow\":6===n?\"6\":\"\")+\".\"+l+t"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://sc-static.net/scevent.min.js",
+          "retrieved": "2026-11-30",
+          "line": 2,
+          "excerpt": "var s=\"sc-static.net\",v=\"https://\",l=\"snapchat.com\""
+        }
+      ],
+      "notes": "also tr6.snapchat.com, tr-shadow.snapchat.com",
+      "hosts": [
+        "tr.snapchat.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Pixel ID",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. "
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [],
+  "commands": [
+    {
+      "global": [
+        "snaptr"
+      ],
+      "args": [
+        "init"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "init",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "fields": {
+        "names": {
+          "names": {
+            "user_email": "email",
+            "user_phone_number": "phone"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://sc-static.net/scevent.min.js",
+              "retrieved": "2026-11-30",
+              "line": 2,
+              "excerpt": "user_email:\"u_em\",email:\"u_em\",user_hashed_email:\"u_hem\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://sc-static.net/scevent.min.js",
+              "retrieved": "2026-11-30",
+              "line": 2,
+              "excerpt": "user_phone_number:\"u_pn\",phone_number:\"u_pn\",user_phone:\"u_pn\""
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://sc-static.net/scevent.min.js",
+          "retrieved": "2026-11-30",
+          "line": 2,
+          "excerpt": "else if(\"init\"===n){if(o(r))Sn(f=G(g(r)))?(D(oe[re])&&(Hr[re]=oe[re]=At()),ka(f,c(e)?pa(e,!0):{}"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://sc-static.net/scevent.min.js",
+          "retrieved": "2026-11-30",
+          "line": 2,
+          "excerpt": "ea={u_em:\"u_hem\",u_hem:\"u_hem\",u_hed:\"u_hed\",u_pn:\"u_hpn\""
+        }
+      ],
+      "notes": "snaptr('init', '<pixel id>', { user_email, user_phone_number, ... }): the served scevent.min.js (read 2026-11-30, sha1 81d37e39) maps the third argument's names to its own fields (u_em, u_pn) and to their hashed forms (u_hem, u_hpn); where the hash is computed was not traced."
+    }
+  ]
+}

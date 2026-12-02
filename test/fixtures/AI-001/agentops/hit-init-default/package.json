@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "agentops": "0.1.0",
+    "@openai/agents": "0.1.0"
+  }
+}

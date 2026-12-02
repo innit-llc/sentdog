@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const switches = { enabled: false };
+      const pii = { sendDefaultPii: true }; // expect: ER-001 unresolved
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", ...switches, ...pii });
+    </script>
+  </body>
+</html>

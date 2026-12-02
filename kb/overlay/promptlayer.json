@@ -1,0 +1,315 @@
+{
+  "vendor": "promptlayer",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "promptlayer-register",
+        "shape": "node --import promptlayer/register app.js (or -r / --require, or NODE_OPTIONS)",
+        "importFrom": [
+          "promptlayer"
+        ],
+        "configArgIndex": null,
+        "notes": "2.0.2+: the package exports ./register for both the require and the import condition, so --import and -r both load it; it sets up tracing as configureTracing does, with captureContent left to the environment variable."
+      },
+      "why": "K7 names the preload promptlayer/register beside configureTracing in one shape; a preload is read from scripts and deployment files, so it needs a shape of its own"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "promptlayer.wrapper.content",
+        "concern": "llm.content",
+        "where": "new pl.OpenAI() / new pl.Anthropic() on a PromptLayer client (the wrapped provider classes)",
+        "type": "presence",
+        "defaults": [
+          {
+            "versions": ">=1.3.6 <=2.0.15",
+            "value": "n/a",
+            "checkedVersions": [
+              "1.3.6",
+              "2.0.15"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "promptlayer",
+                "version": "2.0.15",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "await v(`${t}/track-request`,{method:\"POST\",headers:{\"Content-Type\":\"application/json\",...k()},body:JSON.stringify(n)})"
+              },
+              {
+                "kind": "tarball",
+                "package": "promptlayer",
+                "version": "1.3.6",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "yield F(`${n}/track-request`,{method:\"POST\",headers:x({\"Content-Type\":\"application/json\"},z()),body:JSON.stringify(e)})"
+              },
+              {
+                "kind": "tarball",
+                "package": "promptlayer",
+                "version": "2.0.15",
+                "file": "dist/index.js",
+                "line": 19,
+                "excerpt": "get OpenAI(){try{let t=te(\"openai\").default;return Ln(this.apiKey,this.baseURL,t,\"openai\",\"openai\")"
+              },
+              {
+                "kind": "tarball",
+                "package": "promptlayer",
+                "version": "1.3.6",
+                "file": "dist/index.js",
+                "line": 2,
+                "excerpt": "get OpenAI(){try{let n=require(\"openai\").default;return In(this.apiKey,th"
+              }
+            ],
+            "notes": "With no wrapped class used, nothing is sent on this path. A wrapped client posts each call's arguments and the provider's response to <baseURL>/track-request, with no option."
+          }
+        ],
+        "riskyValues": [
+          "present"
+        ],
+        "effect": "Every request made with the wrapped client, and its response, is posted to PromptLayer (/track-request).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "The wrapped clients send in every checked version, with no switch."
+      },
+      "why": "K7 correction 1 records the wrapped-client path (pl.OpenAI, pl.Anthropic) with evidence but the draft has no option for it"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/keys/@PROMPTLAYER_API_KEY ~1 apiKey/envVars",
+      "value": [
+        {
+          "name": "PROMPTLAYER_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 19,
+              "excerpt": "constructor({apiKey:t=xn(\"PROMPTLAYER_API_KEY\")"
+            }
+          ],
+          "notes": "The client's constructor reads the variable as the default of its apiKey."
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@PROMPTLAYER_API_KEY ~1 apiKey/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "promptlayer-client"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 19,
+              "excerpt": "constructor({apiKey:t=xn(\"PROMPTLAYER_API_KEY\")"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "README.md",
+              "line": 62,
+              "excerpt": "apiKey: process.env.PROMPTLAYER_API_KEY,"
+            }
+          ],
+          "notes": "new PromptLayer({ apiKey }): the constructor's apiKey (README example)."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "promptlayer-client": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "PromptLayer"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content",
+            "transport.region"
+          ]
+        }
+      },
+      "promptlayer-wrapped-client": {
+        "match": null,
+        "why": "the wrapped classes are read on the client a new PromptLayer(...) returns, as later calls (option promptlayer.wrapper.content)"
+      },
+      "promptlayer-configureTracing": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "configureTracing"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "promptlayer-run": {
+        "match": null,
+        "why": "a template run sends its input variables by design, not traced field by field (K7); no setting decides it"
+      },
+      "promptlayer-register": {
+        "match": {
+          "kind": "preload",
+          "modules": [
+            "promptlayer/register"
+          ],
+          "flags": [
+            "import",
+            "require"
+          ],
+          "since": "2.0.2"
+        }
+      }
+    },
+    "options": {
+      "promptlayer.captureContent": {
+        "shapes": [
+          "promptlayer-configureTracing",
+          "promptlayer-register"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "promptlayer-configureTracing",
+            "property": [
+              "captureContent"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "envOverride": {
+          "names": [
+            "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "decides content when code does not write captureContent (unset, content is on from 2.0.9 and off before); a written value wins over it",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "let t=process.env.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT; return t===void 0?!0:[\"1\",\"true\",\"yes\",\"on\",\"span\",\"span_and_event\"].includes(t.trim().toLowerCase())"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "return e.captureContent!==void 0&&($.messageContentBridge.setCaptureContent(n),$.instrumentations.openai?.setConfig({captureMessageContent:n}),$.instrumentations.anthropic?.setConfig({traceContent:n})"
+            }
+          ]
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "captureContent does not exist in 2.0.0-2.0.1 and what tracing records there was not checked"
+          }
+        },
+        "fix": {
+          "do": "set captureContent: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "return e.captureContent!==void 0&&($.messageContentBridge.setCaptureContent(n),$.instrumentations.openai?.setConfig({captureMessageContent:n}),$.instrumentations.anthropic?.setConfig({traceContent:n})"
+            }
+          ]
+        }
+      },
+      "promptlayer.wrapper.content": {
+        "shapes": [
+          "promptlayer-client"
+        ],
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "OpenAI",
+            "argIndex": null,
+            "property": [],
+            "onShapes": [
+              "promptlayer-client"
+            ]
+          },
+          {
+            "in": "later-call",
+            "method": "Anthropic",
+            "argIndex": null,
+            "property": [],
+            "onShapes": [
+              "promptlayer-client"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "present"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "no wrapped class used: this path sends nothing, and the client alone decides nothing about content"
+          }
+        }
+      }
+    }
+  }
+}

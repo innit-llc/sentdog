@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <!-- The tag pasted as code runs at load: a function called where it is written is no condition. -->
+    <script>
+      (function (win, doc, name, kind, project, el, first) {
+        win[name] = win[name] || function () { (win[name].q = win[name].q || []).push(arguments); };
+        el = doc.createElement(kind);
+        el.async = 1;
+        el.src = "https://www.clarity.ms/tag/" + project; // expect: CN-001 unresolved
+        first = doc.getElementsByTagName(kind)[0];
+        first.parentNode.insertBefore(el, first);
+      })(window, document, "clarity", "script", "b4n8s1v6qe");
+    </script>
+  </head>
+  <body></body>
+</html>

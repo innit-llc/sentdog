@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      // sentdog-ignore SR-001 -- the recorded pages show no customer text
+
+      const recorder = replayIntegration({ maskAllText: false }); // expect: SR-001 code suppressed expect: SR-030 code
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [recorder] });
+    </script>
+  </body>
+</html>

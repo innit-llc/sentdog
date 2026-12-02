@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body class="frame sentry-unmask"> <!-- expect: SR-004 sdk-default -->
+    <script type="module">
+      import * as Reporter from "@sentry/browser";
+      Reporter.init({ dsn: "https://public@o9.ingest.example.io/2", replaysSessionSampleRate: 0.6, integrations: [new Reporter.Replay({ unmask: [".shown-copy"] })] });
+    </script>
+  </body>
+</html>

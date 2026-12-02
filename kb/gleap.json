@@ -1,0 +1,1146 @@
+{
+  "vendor": "gleap",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "gleap",
+      "role": "entry",
+      "latest": "19.9.1",
+      "linesChecked": [
+        "14.8.14",
+        "18.2.0",
+        "19.9.1"
+      ],
+      "weeklyDownloads": 193837
+    },
+    {
+      "name": "react-native-gleapsdk",
+      "role": "entry",
+      "latest": "19.5.1",
+      "linesChecked": [],
+      "weeklyDownloads": 14949
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "gleap-init",
+      "shape": "Gleap.initialize(projectId[, options]) | Gleap.initialize({ projectId, sessionDuration })",
+      "importFrom": [
+        "gleap"
+      ],
+      "configArgIndex": 1,
+      "notes": "Default export Gleap. Static methods also callable before initialize (setReplayOptions, disableConsoleLogOverwrite, setRegion).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "initialize"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "Gleap",
+            "initialize"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "gleap-identify",
+      "shape": "Gleap.identify(userId, { name, email, phone, value, company, plan, customData, avatar, createdAt }, userHash?) | Gleap.updateContact({...}) | Gleap.setUserJwt(token)",
+      "importFrom": [
+        "gleap"
+      ],
+      "configArgIndex": 1,
+      "notes": "arg 0 user id, arg 1 traits; userHash is the legacy HMAC."
+    }
+  ],
+  "options": [
+    {
+      "id": "gleap.consoleLogs",
+      "concern": "replay.console",
+      "where": "default on; Gleap.disableConsoleLogOverwrite() before initialize turns it off",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": "on",
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "up.getInstance().start(),Ed.getInstance().start()"
+            },
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "{key:\"disableConsoleLogOverwrite\",value:function(){up.getInstance().stop()}}"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.gleap.ai/en/articles/406-javascript-sdk-console-logs",
+              "quote": "The Gleap JavaScript SDK collects console logs by default and attaches the last 500 entries to every ticket",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.9.1 <=19.9.1"
+          },
+          "machine": "on"
+        }
+      ],
+      "riskyValues": [
+        "no disableConsoleLogOverwrite() call"
+      ],
+      "effect": "Last 500 console entries attached to every ticket (bug report / feedback).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read as a header item (listed) on every init of a version whose default is verified: the console log starts when the SDK loads (19.9.1: the constructor calls up.getInstance().start()). A Gleap.disableConsoleLogOverwrite() call is not read: it stops the log only from where it runs, so entries written before it are still kept. No rule reports it. Read as a header item (listed) on every init of a version whose default is verified: the console log starts when the SDK loads (19.9.1: the constructor calls up.getInstance().start()). A Gleap.disableConsoleLogOverwrite() call is not read: it stops the log only from where it runs, so entries written before it are still kept. No rule reports it.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": "on"
+        }
+      ],
+      "listed": true
+    },
+    {
+      "id": "gleap.webReplays",
+      "concern": "replay.enabled",
+      "where": "dashboard project config enableWebReplays",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=14.8.14 <=19.9.1",
+          "value": "dashboard",
+          "checkedVersions": [
+            "14.8.14",
+            "18.2.0",
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "n.enableWebReplays?vs.getInstance().startIfNotRunning():vs.getInstance().stop()"
+            },
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "r.initialized=!0;try{vs.getInstance().startIfNotRunning()}catch(i){}"
+            },
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "18.2.0",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "t.enableWebReplays?Id.getInstance().startIfNotRunning():Id.getInstance().stop()"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Rolling DOM replay buffer attached to tickets. 19.9.1 starts the buffer at initialize and stops it if the downloaded config disables replays.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard decides; code has no on/off switch (setReplayOptions changes only recorder options)",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "gleap.replay.maskTextSelector",
+      "concern": "replay.text",
+      "where": "Gleap.setReplayOptions({ maskTextSelector, maskTextClass, maskTextFn })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": ">=18.2.0 <=19.9.1",
+          "value": "only .rr-mask, .gl-mask",
+          "checkedVersions": [
+            "18.2.0",
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "Za(e,\".rr-mask, .gl-mask\")||Qa(e,t.maskTextClass)||Za(e,t.maskTextSelector)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=18.2.0 <=19.9.1"
+          },
+          "machine": ".rr-mask, .gl-mask"
+        }
+      ],
+      "riskyValues": [
+        "unset"
+      ],
+      "effect": "Page text is recorded unmasked unless under .gl-mask/.rr-mask or a maskTextSelector; there is no maskAllText option.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Gleap.setReplayOptions stores the options and restarts a running recorder with them (19.9.1 setOptions), and the recorder starts with them after the project's configuration arrives, so a call on load holds for the whole run (wholeRun on its locator, as for recordCanvas and recordCrossOriginIframes).",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "setReplayOptions",
+          "argIndex": 0,
+          "property": [
+            "maskTextSelector"
+          ],
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"setReplayOptions\",value:function(e){vs.getInstance().setOptions(e)}}"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"setOptions\",value:function(e){this.customOptions=e,this.stopFunction&&this.start()}}"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "collectFonts:!1,recordCrossOriginIframes:!1};try{this.stopFunction=oa(us(us(us(us({},n),this.customOptions)"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "narrow-selector"
+        }
+      ],
+      "activatedBy": [
+        "gleap.webReplays"
+      ],
+      "fix": {
+        "do": "set maskTextSelector: '*' in Gleap.setReplayOptions",
+        "set": "'*'",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "gleap",
+            "version": "19.9.1",
+            "file": "build/esm/index.mjs",
+            "line": 1,
+            "excerpt": "Za(e,\".rr-mask, .gl-mask\")||Qa(e,t.maskTextClass)||Za(e,t.maskTextSelector)"
+          },
+          {
+            "kind": "tarball",
+            "package": "gleap",
+            "version": "18.2.0",
+            "file": "build/esm/index.mjs",
+            "line": 1,
+            "excerpt": "xo(e,\".rr-mask, .gl-mask\")||So(e,t.maskTextClass)||xo(e,t.maskTextSelector)"
+          },
+          {
+            "kind": "tarball",
+            "package": "gleap",
+            "version": "19.9.1",
+            "file": "index.d.ts",
+            "line": 597,
+            "excerpt": "maskTextSelector?: string;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gleap.replay.maskInputOptions",
+      "concern": "replay.inputs",
+      "where": "Gleap.setReplayOptions({ maskAllInputs, maskInputOptions })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": ">=18.2.0 <=19.9.1",
+          "value": "all text-like input types, textarea, password and hidden masked; select not masked",
+          "checkedVersions": [
+            "18.2.0",
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "Ka=Va($a.filter((function(e){return\"select\"!==e})).concat([\"hidden\"]))"
+            },
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "{maskInputFn:t,maskInputOptions:Ha(Ha({},ns(e)),Ka)}"
+            },
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "18.2.0",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "bo=mo(vo.filter((function(e){return\"select\"!==e})).concat([\"hidden\"]))"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=18.2.0 <=19.9.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "The fixed set is merged into any code value, so options cannot unmask those types; maskAllInputs: true adds select.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "14.8.14 does not contain this input list; first version not bisected.",
+      "risky": []
+    },
+    {
+      "id": "gleap.replay.recordCanvas",
+      "concern": "replay.canvas",
+      "where": "Gleap.setReplayOptions({ recordCanvas })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": false,
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "dataURLOptions:{quality:.7},recordCanvas:!1,checkoutEveryNms:3e5"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.9.1"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Canvas content recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "setReplayOptions",
+          "argIndex": 0,
+          "property": [
+            "recordCanvas"
+          ],
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"setReplayOptions\",value:function(e){vs.getInstance().setOptions(e)}}"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"setOptions\",value:function(e){this.customOptions=e,this.stopFunction&&this.start()}}"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "collectFonts:!1,recordCrossOriginIframes:!1};try{this.stopFunction=oa(us(us(us(us({},n),this.customOptions)"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "gleap.webReplays"
+      ],
+      "fix": {
+        "do": "set recordCanvas: false in Gleap.setReplayOptions",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "gleap",
+            "version": "19.9.1",
+            "file": "build/esm/index.mjs",
+            "line": 1,
+            "excerpt": "dataURLOptions:{quality:.7},recordCanvas:!1,checkoutEveryNms:3e5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gleap.replay.recordCrossOriginIframes",
+      "concern": "replay.iframes",
+      "where": "Gleap.setReplayOptions({ recordCrossOriginIframes })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": false,
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "collectFonts:!1,recordCrossOriginIframes:!1};try{this.stopFunction=oa(us(us(us(us({},n),this.customOptions)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=19.9.1"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Cross-origin iframes recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "setReplayOptions",
+          "argIndex": 0,
+          "property": [
+            "recordCrossOriginIframes"
+          ],
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"setReplayOptions\",value:function(e){vs.getInstance().setOptions(e)}}"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"setOptions\",value:function(e){this.customOptions=e,this.stopFunction&&this.start()}}"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "collectFonts:!1,recordCrossOriginIframes:!1};try{this.stopFunction=oa(us(us(us(us({},n),this.customOptions)"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "gleap.webReplays"
+      ],
+      "fix": {
+        "do": "set recordCrossOriginIframes: false in Gleap.setReplayOptions",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "gleap",
+            "version": "19.9.1",
+            "file": "build/esm/index.mjs",
+            "line": 1,
+            "excerpt": "collectFonts:!1,recordCrossOriginIframes:!1};try{this.stopFunction=oa(us(us(us(us({},n),this.customOptions)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gleap.networkLogs",
+      "concern": "network.bodies",
+      "where": "dashboard Developer options, or Gleap.startNetworkLogger() in code",
+      "type": "switch",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": "dashboard (enableNetworkLogs)",
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "n.enableNetworkLogs&&kh.getInstance().start()"
+            },
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "{key:\"startNetworkLogger\",value:function(){kh.getInstance().start()}}"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.gleap.ai/javascript/network-logs",
+              "quote": "By default Gleap captures the last 30 network requests.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.9.1 <=19.9.1"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "Gleap.startNetworkLogger() called"
+      ],
+      "effect": "Request and response headers and bodies (up to 150 KB) of the last 30 fetch/XHR calls attached to every ticket (doc).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "either the dashboard switch or the code call starts it; code cannot stop a dashboard-enabled logger (inference from code: only start is called)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read in code as the Gleap.startNetworkLogger() call (ER-006, network.bodies): it starts the logger, which then records for the rest of the run. The dashboard's enableNetworkLogs switch (fetched at initialize) is not visible from code and its default was not verified, so an init without the call says nothing about the network log.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "startNetworkLogger",
+          "argIndex": null,
+          "property": [],
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "n.enableNetworkLogs&&kh.getInstance().start()"
+              },
+              {
+                "kind": "tarball",
+                "package": "gleap",
+                "version": "19.9.1",
+                "file": "build/esm/index.mjs",
+                "line": 1,
+                "excerpt": "{key:\"startNetworkLogger\",value:function(){kh.getInstance().start()}}"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "gleap.networkLogs.headers",
+      "concern": "network.bodies",
+      "where": "same switch as gleap.networkLogs",
+      "type": "switch",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": "headers captured; Authorization, Proxy-Authorization, Cookie, Set-Cookie values redacted",
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.gleap.ai/javascript/network-logs",
+              "quote": "Values of the Authorization, Proxy-Authorization, Cookie, and Set-Cookie headers are always replaced with [REDACTED].",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.9.1 <=19.9.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "Gleap.startNetworkLogger() present"
+      ],
+      "effect": "Other headers are captured as sent.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard Ignored keys add to code filters",
+        "evidence": []
+      },
+      "notes": "Redaction list read from the doc page only; not verified in code.",
+      "risky": []
+    },
+    {
+      "id": "gleap.envData",
+      "concern": "url.capture",
+      "where": "Gleap.setDisableEnvData(bool), Gleap.setEnvDataPropsToIgnore([...])",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": "collected",
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "index.d.ts",
+              "line": 391,
+              "excerpt": "Stops (true) or resumes (false) collecting env data. While disabled,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.9.1 <=19.9.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Environment data such as currentUrl and userAgent attached to tickets.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "gleap.captureEnabled",
+      "concern": "feedback.screenshot",
+      "where": "Gleap.setCaptureEnabled(bool)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": true,
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "index.d.ts",
+              "line": 629,
+              "excerpt": "ask the customer for in the widget (default: enabled)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.9.1 <=19.9.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Screenshots and screen recordings that teammates or AI agents request from the customer; the page recording masks all inputs.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Requested-capture recorder uses maskAllInputs:!0 (verified in 19.9.1).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "gleap.useCookies",
+      "concern": "storage.persistence",
+      "where": "Gleap.setUseCookies(bool)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=19.9.1 <=19.9.1",
+          "value": "unverified",
+          "checkedVersions": [
+            "19.9.1"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "gleap",
+              "version": "19.9.1",
+              "file": "build/esm/index.mjs",
+              "line": 1,
+              "excerpt": "{key:\"setUseCookies\",value:function(e){Bm.getInstance().setUseCookies(e)}}"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=19.9.1 <=19.9.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Session grant cookie use; default not read.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [
+    {
+      "name": "gl-mask",
+      "kind": "class",
+      "effect": "Replay: text under it masked (also .rr-mask).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "build/esm/index.mjs",
+          "line": 1,
+          "excerpt": "Za(e,\".rr-mask, .gl-mask\")"
+        }
+      ]
+    },
+    {
+      "name": "gl-block",
+      "kind": "class",
+      "effect": "Replay: element blocked (also .rr-block).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "build/esm/index.mjs",
+          "line": 1,
+          "excerpt": "Za(e,\".rr-block, .gl-block\")"
+        }
+      ]
+    },
+    {
+      "name": "gleap-ignore=\"value\"",
+      "kind": "attribute",
+      "effect": "Replay: input value masked for the element and its descendants.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "build/esm/index.mjs",
+          "line": 1,
+          "excerpt": "Wa='[gleap-ignore=\"value\"]'"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "api.gleap.io, ws.gleap.io, sockets.gleap.io",
+      "region": "EU (default)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 102,
+          "excerpt": "- eu: apiUrl `https://api.gleap.io`, wsApiUrl `wss://ws.gleap.io`, realtimeHost `sockets.gleap.io`"
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 111,
+          "excerpt": "/** Returns the current data region (\"eu\" unless setRegion was called). */"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "api.us.gleap.ai, ws.us.gleap.ai, sockets.us.gleap.ai",
+      "region": "US (Gleap.setRegion('us'))",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 103,
+          "excerpt": "- us: apiUrl `https://api.us.gleap.ai`, wsApiUrl `wss://ws.us.gleap.ai`, realtimeHost `sockets.us.gleap.ai`"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "messenger-app.gleap.io (widget frame)",
+      "region": "global",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "build/esm/index.mjs",
+          "line": 1,
+          "excerpt": "messenger-app.gleap.io"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "Project ID (formerly SDK key / API key)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 21,
+          "excerpt": "Initializes Gleap with your Project ID (formerly called \"SDK key\" or \"API key\";"
+        }
+      ],
+      "notes": "inference: the value is placed in page JavaScript or a script URL, so every visitor receives it; no vendor sentence quoted."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "setNetworkLogPropsToIgnore",
+      "effect": "strips matching headers, JSON keys, form fields and URL parameters from network logs.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.gleap.ai/javascript/network-logs",
+          "quote": "Gleap.setNetworkLogPropsToIgnore([\"x-api-key\", \"password\", \"user.email\"]);",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "setNetworkLogsBlacklist",
+      "effect": "excludes matching domains from network logs.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.gleap.ai/javascript/network-logs",
+          "quote": "Gleap.setNetworkLogsBlacklist([\"analytics.example.com\", \"...\"]);",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "setEnvDataPropsToIgnore",
+      "effect": "env data keys removed before a ticket is sent.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 386,
+          "excerpt": "Env data keys (e.g. \"currentUrl\", \"userAgent\") that are removed before a"
+        }
+      ]
+    },
+    {
+      "name": "setReplayOptions({ maskTextFn, maskInputFn })",
+      "effect": "recorder masking hooks.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 604,
+          "excerpt": "maskTextFn?: (text: string, element: HTMLElement | null) => string;"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Web replays on/off (enableWebReplays), network logging (enableNetworkLogs), static resources, dashboard ignored keys and excluded domains."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 285,
+          "excerpt": "function identify("
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 289,
+          "excerpt": "email?: string | null;"
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "18.2.0",
+          "file": "index.d.ts",
+          "line": 173,
+          "excerpt": "function identify("
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "14.8.14",
+          "file": "index.d.ts",
+          "line": 109,
+          "excerpt": "function identify("
+        }
+      ],
+      "notes": "identify(userId, customerData, userHash?): the first argument is the contact's user id."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 285,
+          "excerpt": "function identify("
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 289,
+          "excerpt": "email?: string | null;"
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "18.2.0",
+          "file": "index.d.ts",
+          "line": 173,
+          "excerpt": "function identify("
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "14.8.14",
+          "file": "index.d.ts",
+          "line": 109,
+          "excerpt": "function identify("
+        }
+      ],
+      "notes": "customerData: name, email, phone, value, company, plan, customData, avatar, createdAt are stored on the contact."
+    },
+    {
+      "method": "updateContact",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 310,
+          "excerpt": "function updateContact("
+        },
+        {
+          "kind": "tarball",
+          "package": "gleap",
+          "version": "19.9.1",
+          "file": "index.d.ts",
+          "line": 313,
+          "excerpt": "email?: string | null;"
+        }
+      ],
+      "notes": "updateContact(customerData) changes the identified contact's fields."
+    }
+  ]
+}

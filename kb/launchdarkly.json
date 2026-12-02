@@ -1,0 +1,2300 @@
+{
+  "vendor": "launchdarkly",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "launchdarkly-js-client-sdk",
+      "role": "entry",
+      "latest": "3.9.7",
+      "linesChecked": [
+        "2.24.2",
+        "3.9.7"
+      ],
+      "weeklyDownloads": 2903709
+    },
+    {
+      "name": "launchdarkly-js-sdk-common",
+      "role": "internal",
+      "latest": "5.8.4",
+      "linesChecked": [
+        "5.8.4"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@launchdarkly/js-client-sdk",
+      "role": "entry",
+      "latest": "4.14.4",
+      "linesChecked": [
+        "4.14.4"
+      ],
+      "weeklyDownloads": 659601
+    },
+    {
+      "name": "@launchdarkly/js-client-sdk-common",
+      "role": "internal",
+      "latest": "1.35.4",
+      "linesChecked": [
+        "1.35.4"
+      ],
+      "weeklyDownloads": 852758
+    },
+    {
+      "name": "@launchdarkly/js-sdk-common",
+      "role": "internal",
+      "latest": "2.32.3",
+      "linesChecked": [
+        "2.32.3"
+      ],
+      "weeklyDownloads": 4494095
+    },
+    {
+      "name": "launchdarkly-react-client-sdk",
+      "role": "wrapper",
+      "latest": "3.9.4",
+      "linesChecked": [
+        "3.9.4"
+      ],
+      "weeklyDownloads": 1745166
+    },
+    {
+      "name": "@launchdarkly/react-sdk",
+      "role": "wrapper",
+      "latest": "4.2.6",
+      "linesChecked": [
+        "4.2.6"
+      ],
+      "weeklyDownloads": 228727
+    },
+    {
+      "name": "@launchdarkly/node-server-sdk",
+      "role": "entry",
+      "latest": "9.17.1",
+      "linesChecked": [
+        "9.17.1 (via @launchdarkly/js-server-sdk-common 2.26.8)"
+      ],
+      "weeklyDownloads": 3586528
+    },
+    {
+      "name": "@launchdarkly/js-server-sdk-common",
+      "role": "internal",
+      "latest": "2.26.8",
+      "linesChecked": [
+        "2.26.8"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "launchdarkly-node-server-sdk",
+      "role": "entry",
+      "latest": "7.0.4",
+      "linesChecked": [
+        "7.0.4"
+      ],
+      "weeklyDownloads": 462336
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "ld-js-initialize",
+      "shape": "initialize(clientSideID, context, options)",
+      "importFrom": [
+        "launchdarkly-js-client-sdk"
+      ],
+      "configArgIndex": 2,
+      "notes": "v2 and v3. The second argument is the context (v3) or user (v2) object whose attributes are sent. v2.x names the option privateAttributeNames; v3 privateAttributes.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "initialize"
+          ],
+          [
+            "default",
+            "initialize"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ld-js-createClient",
+      "shape": "createClient(clientSideId, context, options)",
+      "importFrom": [
+        "@launchdarkly/js-client-sdk",
+        "@launchdarkly/react-sdk"
+      ],
+      "configArgIndex": 2,
+      "notes": "4.14.4 dist/index.d.ts:364 'declare function createClient(clientSideId: string, pristineContext: LDContext, options?: BrowserOptions): LDClient'. @launchdarkly/react-sdk 4.2.6 index.d.ts:2 re-exports it.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "createClient"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ld-identify",
+      "shape": "client.identify(context)",
+      "importFrom": [
+        "launchdarkly-js-client-sdk",
+        "@launchdarkly/js-client-sdk"
+      ],
+      "configArgIndex": 0,
+      "notes": "The argument is the context; identity.userId is context.key, identity.traits the other attributes."
+    },
+    {
+      "id": "ld-react-withLDProvider",
+      "shape": "withLDProvider({ clientSideID, context, options })(App) | asyncWithLDProvider({ clientSideID, context, options }) | <LDProvider clientSideID context options>",
+      "importFrom": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "configArgIndex": 0,
+      "configProp": "options",
+      "notes": "3.9.4 src/types.ts:67 'clientSideID: string', :73 'context?: LDContext', :91 'options?: LDOptions'.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "withLDProvider"
+          ],
+          [
+            "asyncWithLDProvider"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ld-react-v4",
+      "shape": "createLDReactProvider(clientSideID, context, options) | <LDIsomorphicClientProvider clientSideId context bootstrap options>",
+      "importFrom": [
+        "@launchdarkly/react-sdk"
+      ],
+      "configArgIndex": 2,
+      "notes": "4.2.6 dist/index.d.ts:251 and :301.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "createLDReactProvider"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ld-node-init",
+      "shape": "init(sdkKey, options); client.variation(flagKey, context, default)",
+      "importFrom": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "configArgIndex": 1,
+      "notes": "Server side: contexts passed to variation/track/identify are sent in events. The SDK key is secret.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "init"
+          ],
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": 0,
+        "concerns": [
+          "identity.traits",
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "ld-react-LDProvider",
+      "shape": "<LDProvider clientSideID={...} context={...} options={...}>",
+      "importFrom": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "configArgIndex": null,
+      "configProp": "options",
+      "keyProp": "clientSideID",
+      "notes": "The component form of withLDProvider; it calls initialize(clientSideID, context, options) when it mounts (3.9.4 src/provider.tsx:100-101; `context ?? user`, src/utils.ts:9). Split from ld-react-withLDProvider, whose shape text names it.",
+      "match": {
+        "kind": "jsx",
+        "exportNames": [
+          "LDProvider"
+        ],
+        "configProp": "options",
+        "keyProp": "clientSideID"
+      }
+    },
+    {
+      "id": "ld-react-isomorphic",
+      "shape": "<LDIsomorphicClientProvider clientSideId={...} context={...} options={...}>",
+      "importFrom": [
+        "@launchdarkly/react-sdk"
+      ],
+      "configArgIndex": null,
+      "configProp": "options",
+      "keyProp": "clientSideId",
+      "notes": "In the browser it calls createLDReactProvider(clientSideId, context, { ...options, bootstrap, reactContext }) (4.2.6 dist/index.js:2, function sl, exported as LDIsomorphicClientProvider; dist/index.d.ts:258-301); on the server it only renders the bootstrap.",
+      "match": {
+        "kind": "jsx",
+        "exportNames": [
+          "LDIsomorphicClientProvider"
+        ],
+        "configProp": "options",
+        "keyProp": "clientSideId"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "ld.allAttributesPrivate",
+      "concern": "identity.traits",
+      "where": "options.allAttributesPrivate (client and server)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "launchdarkly-js-client-sdk 2.24.2, 3.9.7; @launchdarkly/js-client-sdk 4.14.4; @launchdarkly/js-server-sdk-common 2.26.8; launchdarkly-node-server-sdk 7.0.4",
+          "value": false,
+          "checkedVersions": [
+            "2.24.2",
+            "3.9.7 (common 5.8.4)",
+            "4.14.4 (common 1.35.4)",
+            "server-common 2.26.8",
+            "node-server 7.0.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-client-sdk",
+              "version": "2.24.2",
+              "file": "dist/ldclient.min.js",
+              "line": 1,
+              "excerpt": "allAttributesPrivate:{default:!1}"
+            },
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/configuration.js",
+              "line": 30,
+              "excerpt": "allAttributesPrivate: { default: false },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk-common",
+              "version": "1.35.4",
+              "file": "dist/esm/index.mjs",
+              "line": 555,
+              "excerpt": "this.allAttributesPrivate = false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-server-sdk-common",
+              "version": "2.26.8",
+              "file": "dist/index.js",
+              "line": 4354,
+              "excerpt": "allAttributesPrivate: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-node-server-sdk",
+              "version": "7.0.4",
+              "file": "configuration.js",
+              "line": 20,
+              "excerpt": "allAttributesPrivate: false,"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Every context attribute except key and kind is included in analytics events sent to events.launchdarkly.com. Private attributes are still sent for evaluation; only events omit them (doc: 'the SDK will send the private attribute back to LaunchDarkly for evaluation', 'the SDK won't send the attribute to LaunchDarkly in events data', 'LaunchDarkly won't store the private attribute').",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://launchdarkly.com/docs/sdk/features/private-attributes",
+            "quote": "You cannot set either the context key or the context kind as a private attribute.",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Context filter: launchdarkly-js-sdk-common 5.8.4 src/ContextFilter.js:10 \"const protectedAttributes = ['key', 'kind', '_meta', 'anonymous'];\" so the key is always sent. Per-context privacy: context._meta.privateAttributes (ContextFilter.js:22). Anonymous contexts are not redacted by default in the client (redactAnonymous only for some event kinds, ContextFilter.js:20)."
+    },
+    {
+      "id": "ld.privateAttributes",
+      "concern": "identity.traits",
+      "where": "options.privateAttributes (v3, v4, server) | options.privateAttributeNames (v2) | context._meta.privateAttributes",
+      "type": "string[] (attribute names or JSON-pointer references)",
+      "defaults": [
+        {
+          "versions": "launchdarkly-js-client-sdk 3.9.7; @launchdarkly/js-client-sdk 4.14.4; server-common 2.26.8; node-server 7.0.4",
+          "value": [],
+          "checkedVersions": [
+            "3.9.7",
+            "4.14.4",
+            "server-common 2.26.8",
+            "7.0.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/configuration.js",
+              "line": 31,
+              "excerpt": "privateAttributes: { default: [] },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk-common",
+              "version": "1.35.4",
+              "file": "dist/esm/index.mjs",
+              "line": 563,
+              "excerpt": "this.privateAttributes = [];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-server-sdk-common",
+              "version": "2.26.8",
+              "file": "dist/index.js",
+              "line": 4355,
+              "excerpt": "privateAttributes: [],"
+            },
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-node-server-sdk",
+              "version": "7.0.4",
+              "file": "configuration.js",
+              "line": 21,
+              "excerpt": "privateAttributes: [],"
+            }
+          ]
+        },
+        {
+          "versions": "launchdarkly-js-client-sdk 2.24.2 (option privateAttributeNames)",
+          "value": [],
+          "checkedVersions": [
+            "2.24.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-client-sdk",
+              "version": "2.24.2",
+              "file": "dist/ldclient.min.js",
+              "line": 1,
+              "excerpt": "privateAttributeNames:{default:[]}"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "unset or [] while the context carries email, name, ip or other personal-data names"
+      ],
+      "effect": "Listed attributes are removed from events and reported in _meta.redactedAttributes; they are still sent in the evaluation request.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Rule fit: ID-002 on the context object literal's attribute names minus those named here (or all, when allAttributesPrivate is true)."
+    },
+    {
+      "id": "ld.useReport",
+      "concern": "identity.traits",
+      "where": "options.useReport (client)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "launchdarkly-js-client-sdk 2.24.2, 3.9.7; @launchdarkly/js-client-sdk 4.14.4",
+          "value": false,
+          "checkedVersions": [
+            "2.24.2",
+            "3.9.7",
+            "4.14.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/configuration.js",
+              "line": 24,
+              "excerpt": "useReport: { default: false },"
+            },
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/Requestor.js",
+              "line": 95,
+              "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk-common",
+              "version": "1.35.4",
+              "file": "dist/esm/index.mjs",
+              "line": 3244,
+              "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "With false the whole context, private attributes included, is base64url-encoded into the GET path of the evaluation and stream requests (Requestor.js:94, Stream.js:143), so it can appear in proxy and CDN logs; with true it goes in a REPORT body.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "inference: not a finding on its own; it says private attributes are not withheld from the evaluation request in either mode. No rule reads this; listed for the KB."
+    },
+    {
+      "id": "ld.sendEvents",
+      "concern": "identity.traits",
+      "where": "options.sendEvents (client and server)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "all lines checked",
+          "value": true,
+          "checkedVersions": [
+            "2.24.2",
+            "3.9.7",
+            "4.14.4",
+            "server-common 2.26.8",
+            "7.0.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/configuration.js",
+              "line": 19,
+              "excerpt": "sendEvents: { default: true },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk-common",
+              "version": "1.35.4",
+              "file": "dist/esm/index.mjs",
+              "line": 558,
+              "excerpt": "this.sendEvents = true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-server-sdk-common",
+              "version": "2.26.8",
+              "file": "dist/index.js",
+              "line": 4347,
+              "excerpt": "sendEvents: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-node-server-sdk",
+              "version": "7.0.4",
+              "file": "configuration.js",
+              "line": 13,
+              "excerpt": "sendEvents: true,"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "false stops analytics events (feature, identify, custom, pageview/click); evaluation requests still carry the context.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Gate for ld.allAttributesPrivate and ld.fetchGoals: with sendEvents false neither matters for events."
+    },
+    {
+      "id": "ld.fetchGoals",
+      "concern": "url.capture",
+      "where": "options.fetchGoals (browser client)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "launchdarkly-js-client-sdk >=2.24.2 <=3.9.7",
+          "value": true,
+          "checkedVersions": [
+            "2.24.2",
+            "3.9.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-client-sdk",
+              "version": "3.9.7",
+              "file": "dist/ldclient.cjs.js",
+              "line": 1,
+              "excerpt": "fetchGoals:{default:!0}"
+            },
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-client-sdk",
+              "version": "3.9.7",
+              "file": "dist/ldclient.cjs.js",
+              "line": 1,
+              "excerpt": "getCurrentUrl=function(){return i?i(window.location.href)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.24.2 <=3.9.7",
+            "packages": [
+              "launchdarkly-js-client-sdk"
+            ]
+          },
+          "machine": true
+        },
+        {
+          "versions": "@launchdarkly/js-client-sdk >=4.0.0 <=4.14.4",
+          "value": true,
+          "checkedVersions": [
+            "4.0.0",
+            "4.14.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk",
+              "version": "4.14.4",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "fetchGoals:!0,eventUrlTransformer:n=>n"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk",
+              "version": "4.14.4",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "function ie(){return Lt()?window.location.href:\"\"}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk",
+              "version": "4.0.0",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "fetchGoals:!0,eventUrlTransformer:i=>i"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=4.0.0 <=4.14.4",
+            "packages": [
+              "@launchdarkly/js-client-sdk"
+            ]
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The SDK downloads the environment's click and pageview goals and, on matching pages, sends pageview and click events carrying the full page URL (query string and fragment) unless eventUrlTransformer rewrites it.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "events fire only for click/page-view metrics defined in the dashboard; code can only switch the download off",
+        "evidence": [],
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "notes": "inference: without page-view or click metrics in the environment no such events are sent, so the risky value is 'dashboard'-certain. The rows are per package (they number apart: launchdarkly-js-client-sdk 2.x-3.x, @launchdarkly/js-client-sdk 4.x), each row restricted to its package. Listed in the inventory header (url.capture), never a finding.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ld-js-initialize",
+          "property": [
+            "fetchGoals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-js-createClient",
+          "property": [
+            "fetchGoals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-react-withLDProvider",
+          "property": [
+            "options",
+            "fetchGoals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "ld-react-LDProvider",
+          "property": [
+            "fetchGoals"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "ld.eventsUrl",
+      "concern": "transport.region",
+      "where": "options.eventsUrl/baseUrl/streamUrl (v2, v3) | options.eventsUri/baseUri/streamUri (v4, server) | serviceEndpoints",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "client 2.24.2, 3.9.7, 4.14.4; server-common 2.26.8",
+          "value": "https://events.launchdarkly.com (events); https://app.launchdarkly.com or https://clientsdk.launchdarkly.com (client polling); https://sdk.launchdarkly.com (server polling)",
+          "checkedVersions": [
+            "3.9.7",
+            "4.14.4",
+            "server-common 2.26.8"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/configuration.js",
+              "line": 18,
+              "excerpt": "eventsUrl: { default: 'https://events.launchdarkly.com' },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-client-sdk-common",
+              "version": "1.35.4",
+              "file": "dist/esm/index.mjs",
+              "line": 529,
+              "excerpt": "const DEFAULT_POLLING = \"https://clientsdk.launchdarkly.com\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-server-sdk-common",
+              "version": "2.26.8",
+              "file": "dist/index.js",
+              "line": 4342,
+              "excerpt": "baseUri: \"https://sdk.launchdarkly.com\","
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "US commercial instance unless the URLs point at *.eu.launchdarkly.com or *.launchdarkly.us.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "ld.anonymousKeyStorage",
+      "concern": "storage.persistence",
+      "where": "context { anonymous: true } without key (client)",
+      "type": "behaviour",
+      "defaults": [
+        {
+          "versions": "launchdarkly-js-client-sdk 3.9.7 (common 5.8.4)",
+          "value": "generated UUID stored in localStorage under ld:$contextKey:<kind>",
+          "checkedVersions": [
+            "3.9.7"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-js-sdk-common",
+              "version": "5.8.4",
+              "file": "src/AnonymousContextProcessor.js",
+              "line": 4,
+              "excerpt": "return `ld:$contextKey:${kind}`;"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "A persistent anonymous identifier in browser storage.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "v4 uses namespaceForGeneratedContextKey (js-client-sdk-common 1.35.4 index.mjs:752); its storage key was not read."
+    },
+    {
+      "id": "ld.server.sendEvents",
+      "concern": "identity.traits",
+      "where": "init(sdkKey, { sendEvents }) (server SDK)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=9.17.1 <10.0.0",
+          "value": true,
+          "checkedVersions": [
+            "9.17.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-server-sdk-common",
+              "version": "2.26.8",
+              "file": "dist/index.js",
+              "line": 4347,
+              "excerpt": "sendEvents: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=9.17.1 <10.0.0",
+            "packages": [
+              "@launchdarkly/node-server-sdk"
+            ]
+          },
+          "notes": "@launchdarkly/node-server-sdk 9.17.1 takes its defaults from @launchdarkly/js-server-sdk-common 2.26.8."
+        },
+        {
+          "versions": ">=7.0.4 <8.0.0",
+          "value": true,
+          "checkedVersions": [
+            "7.0.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-node-server-sdk",
+              "version": "7.0.4",
+              "file": "configuration.js",
+              "line": 13,
+              "excerpt": "sendEvents: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.0.4 <8.0.0",
+            "packages": [
+              "launchdarkly-node-server-sdk"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "false: the server SDK sends no analytics events, so no context reaches LaunchDarkly from its evaluations.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The server side of ld.sendEvents, its rows restricted to the server packages.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ld-node-init",
+          "property": [
+            "sendEvents"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "ld.server.allAttributesPrivate",
+      "concern": "identity.traits",
+      "where": "init(sdkKey, { allAttributesPrivate }) (server SDK)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=9.17.1 <10.0.0",
+          "value": false,
+          "checkedVersions": [
+            "9.17.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/js-server-sdk-common",
+              "version": "2.26.8",
+              "file": "dist/index.js",
+              "line": 4354,
+              "excerpt": "allAttributesPrivate: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=9.17.1 <10.0.0",
+            "packages": [
+              "@launchdarkly/node-server-sdk"
+            ]
+          },
+          "notes": "@launchdarkly/node-server-sdk 9.17.1 takes its defaults from @launchdarkly/js-server-sdk-common 2.26.8."
+        },
+        {
+          "versions": ">=7.0.4 <8.0.0",
+          "value": false,
+          "checkedVersions": [
+            "7.0.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "launchdarkly-node-server-sdk",
+              "version": "7.0.4",
+              "file": "configuration.js",
+              "line": 20,
+              "excerpt": "allAttributesPrivate: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.0.4 <8.0.0",
+            "packages": [
+              "launchdarkly-node-server-sdk"
+            ]
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true: every attribute but the key is removed from the contexts in analytics events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The server side of ld.allAttributesPrivate, its rows restricted to the server packages.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ld-node-init",
+          "property": [
+            "allAttributesPrivate"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "events.launchdarkly.com",
+      "region": "US",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/domain-list",
+          "quote": "Events: https://events.launchdarkly.com",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "events.launchdarkly.com"
+      ]
+    },
+    {
+      "hostPattern": "clientsdk.launchdarkly.com|clientstream.launchdarkly.com|app.launchdarkly.com|sdk.launchdarkly.com|stream.launchdarkly.com|mobile.launchdarkly.com",
+      "region": "US",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/domain-list",
+          "quote": "Client-side JavaScript | Polling | https://clientsdk.launchdarkly.com or https://app.launchdarkly.com",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "clientsdk.launchdarkly.com",
+        "clientstream.launchdarkly.com",
+        "app.launchdarkly.com",
+        "sdk.launchdarkly.com",
+        "stream.launchdarkly.com",
+        "mobile.launchdarkly.com"
+      ]
+    },
+    {
+      "hostPattern": "*.eu.launchdarkly.com",
+      "region": "EU",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/domain-list",
+          "quote": "Events | https://events.eu.launchdarkly.com",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "*.eu.launchdarkly.com"
+      ]
+    },
+    {
+      "hostPattern": "*.launchdarkly.us",
+      "region": "US-federal",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/domain-list",
+          "quote": "Events | https://events.launchdarkly.us",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "*.launchdarkly.us"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "client-side ID",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/client-side-server-side",
+          "quote": "The client-side ID does not need to be kept a secret. ... Client-side IDs are alphanumeric, and do not contain dashes.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Pattern set to null (the draft had ^[A-Za-z0-9]+$ (first argument of initialize/createClient; no dashes)). Prose, not a pattern; no key rule reads this vendor's keys yet."
+    },
+    {
+      "name": "mobile key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/client-side-server-side",
+          "quote": "The mobile key does not need to be kept a secret. ... Mobile keys always start with the prefix mob-.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Pattern set to null (the draft had ^mob-[A-Za-z0-9-]+$). Prose, not a pattern; no key rule reads this vendor's keys yet."
+    },
+    {
+      "name": "SDK key",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://launchdarkly.com/docs/sdk/concepts/client-side-server-side",
+          "quote": "The SDK key should be kept a secret. ... SDK keys always start with the prefix sdk-.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Pattern set to null (the draft had ^sdk-[A-Za-z0-9-]+$). Prose, not a pattern; no key rule reads this vendor's keys yet.",
+      "initOptions": [
+        {
+          "shapes": [
+            "ld-node-init"
+          ],
+          "path": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/node-server-sdk",
+              "version": "9.17.1",
+              "file": "dist/src/index.js",
+              "line": 54,
+              "excerpt": "function init(sdkKey, options = {}) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@launchdarkly/node-server-sdk",
+              "version": "9.17.1",
+              "file": "dist/src/index.js",
+              "line": 55,
+              "excerpt": "return new LDClientNode_1.default(sdkKey, options);"
+            }
+          ],
+          "notes": "The server SDK's init(sdkKey, options) takes the SDK key as its first argument; the package reads no environment variable (no process.env in its dist/src)."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "eventUrlTransformer",
+      "effect": "Rewrites the page URL put on pageview/click events (browser client).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-client-sdk",
+          "version": "3.9.7",
+          "file": "dist/ldclient.cjs.js",
+          "line": 1,
+          "excerpt": "getCurrentUrl=function(){return i?i(window.location.href)"
+        }
+      ]
+    },
+    {
+      "name": "context._meta.privateAttributes",
+      "effect": "Per-context private attribute list, merged with the global list for events.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 22,
+          "excerpt": ": [...privateAttributes, ...((context._meta && context._meta.privateAttributes) || [])]"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Which click and page-view metrics exist in the environment (they decide whether URL-carrying events are sent).",
+    "Data Export destinations and integrations that forward events and contexts to third parties.",
+    "Whether the account is on the EU or federal instance when the code sets no service endpoints (the code then always uses the US hosts).",
+    "Session replay and observability plugins (@launchdarkly/session-replay, @launchdarkly/observability) are covered by highlight.json."
+  ],
+  "dataCalls": [
+    {
+      "method": "initialize",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "launchdarkly-js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "initialize(clientSideID, context, options): the context's attributes (v2: the user object) are sent to LaunchDarkly in every evaluation request; privateAttributes keep them out of analytics events only. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "createClient",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/js-client-sdk",
+        "@launchdarkly/react-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "createClient(clientSideId, context, options) (4.x; re-exported by @launchdarkly/react-sdk): the context is sent in every evaluation request. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "createLDReactProvider",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/react-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "createLDReactProvider(clientSideID, context, options) (4.2.6 dist/index.d.ts:251): the context of the client it creates. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "launchdarkly-js-client-sdk",
+        "@launchdarkly/js-client-sdk",
+        "@launchdarkly/react-sdk",
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.identify(context): the new context is sent in the evaluation request that follows. The React wrapper's useLDClient() returns the client its provider made with the client SDK's initialize (U-LDHOOK), so identify on it is the same call. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "variation",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.variation(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "variationDetail",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.variationDetail(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "boolVariation",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.boolVariation(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "stringVariation",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.stringVariation(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "numberVariation",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.numberVariation(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "jsonVariation",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.jsonVariation(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "allFlagsState",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.allFlagsState(context) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.identify(context) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "track",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@launchdarkly/node-server-sdk",
+        "launchdarkly-node-server-sdk"
+      ],
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "client.track(flagKey, context, ...) (server SDK): the context is put in the analytics events sent to LaunchDarkly (index and feature events), minus private attributes. Unverified here: no excerpt was copied; the references are @launchdarkly/js-server-sdk-common 2.26.8 dist/index.d.ts:2227 and @launchdarkly/js-sdk-common 2.32.3 dist/esm/index.mjs:2305-2314, :618 (U-LDVARIATION). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "activatedBy": [
+        "ld.server.sendEvents",
+        "ld.server.allAttributesPrivate"
+      ],
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "withLDProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "context"
+      ],
+      "packages": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "withLDProvider({ clientSideID, context, options }) (3.9.4 src/types.ts:73): the context of the client it initializes. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "asyncWithLDProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "context"
+      ],
+      "packages": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "asyncWithLDProvider({ clientSideID, context, options }): the context of the client it initializes. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "LDProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "context"
+      ],
+      "packages": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-react-client-sdk",
+          "version": "3.9.4",
+          "file": "src/provider.tsx",
+          "line": 101,
+          "excerpt": "ldClient = initialize(clientSideID, context, { ...wrapperOptions, ...options });"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "<LDProvider context={...}> (3.9.4 src/provider.tsx:100-101): the context of the client it initializes; a JSX element is read as a call with its props as argument 0. A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    },
+    {
+      "method": "LDProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user"
+      ],
+      "packages": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-react-client-sdk",
+          "version": "3.9.4",
+          "file": "src/utils.ts",
+          "line": 9,
+          "excerpt": "export const getContextOrUser = (config: ProviderConfig): LDContext | undefined => config.context ?? config.user;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-react-client-sdk",
+          "version": "2.29.2",
+          "file": "src/provider.tsx",
+          "line": 85,
+          "excerpt": "const initialisedOutput = await initLDClient(clientSideID, user, options, flags);"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        }
+      ],
+      "notes": "<LDProvider user={...}>: the 2.x prop, still read in 3.x when no context is given (`context ?? user`, 3.9.4 src/utils.ts:9; 2.29.2 src/provider.tsx:85)."
+    },
+    {
+      "method": "withLDProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user"
+      ],
+      "packages": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-react-client-sdk",
+          "version": "3.9.4",
+          "file": "src/utils.ts",
+          "line": 9,
+          "excerpt": "export const getContextOrUser = (config: ProviderConfig): LDContext | undefined => config.context ?? config.user;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-react-client-sdk",
+          "version": "2.29.2",
+          "file": "src/provider.tsx",
+          "line": 85,
+          "excerpt": "const initialisedOutput = await initLDClient(clientSideID, user, options, flags);"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        }
+      ],
+      "notes": "withLDProvider({ clientSideID, user }): the 2.x name of the context, still read in 3.x (`context ?? user`, 3.9.4 src/utils.ts:9)."
+    },
+    {
+      "method": "asyncWithLDProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user"
+      ],
+      "packages": [
+        "launchdarkly-react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-react-client-sdk",
+          "version": "3.9.4",
+          "file": "src/utils.ts",
+          "line": 9,
+          "excerpt": "export const getContextOrUser = (config: ProviderConfig): LDContext | undefined => config.context ?? config.user;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/Requestor.js",
+          "line": 95,
+          "excerpt": "endpoint = [baseUrl, '/sdk/evalx/', environment, '/contexts/', data].join('');"
+        }
+      ],
+      "notes": "asyncWithLDProvider({ clientSideID, user }): as withLDProvider (`context ?? user`, 3.9.4 src/utils.ts:9)."
+    },
+    {
+      "method": "LDIsomorphicClientProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "context"
+      ],
+      "packages": [
+        "@launchdarkly/react-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/react-sdk",
+          "version": "4.2.6",
+          "file": "dist/index.js",
+          "line": 2,
+          "excerpt": "typeof window==\"undefined\"?s.current=Zt(_t(r),i):s.current=Ve(t,e,st(Y({},n),{bootstrap:r,reactContext:i}))"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-client-sdk-common",
+          "version": "1.35.4",
+          "file": "dist/esm/index.mjs",
+          "line": 3244,
+          "excerpt": "return `/sdk/evalx/${clientSideId}/contexts/${base64UrlEncode(plainContextString, encoding)}`;"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 132,
+          "excerpt": "} else if (context.kind === 'multi') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "launchdarkly-js-sdk-common",
+          "version": "5.8.4",
+          "file": "src/ContextFilter.js",
+          "line": 75,
+          "excerpt": "if (contextKey !== 'kind') {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 252,
+          "excerpt": "return TypeValidators.String.is(context.kind) && context.kind === \"multi\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@launchdarkly/js-sdk-common",
+          "version": "2.32.3",
+          "file": "dist/esm/index.mjs",
+          "line": 386,
+          "excerpt": "const kinds = Object.keys(context).filter(key => key !== \"kind\");"
+        }
+      ],
+      "notes": "<LDIsomorphicClientProvider context={...}> (4.2.6 dist/index.d.ts:258-301): in the browser, the context of the client createLDReactProvider makes (dist/index.js:2). A context written with kind 'multi' holds one context per kind under its other keys; only the user kind describes the user (launchdarkly-js-sdk-common 5.8.4 ContextFilter.filterMultiKind, @launchdarkly/js-sdk-common 2.32.3 Context._fromMultiKindContext).",
+      "multiKind": {
+        "key": "kind",
+        "value": "multi",
+        "userKey": "user"
+      }
+    }
+  ]
+}

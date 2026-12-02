@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { H } from "highlight.run";
+      H.init("fixture-project", {
+        privacySetting: "strict",
+        disableConsoleRecording: true,
+        inlineImages: true, // expect: SR-003 sdk-default
+      });
+    </script>
+  </body>
+</html>

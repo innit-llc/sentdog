@@ -1,0 +1,87 @@
+{
+  "vendor": "otel-openai",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/0/role",
+      "value": "entry",
+      "why": "the standalone instrumentation holds its own defaults (evidence from its own tarball); it is not an add-on of another package"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "otel-openai-instrumentation": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OpenAIInstrumentation"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      }
+    },
+    "options": {
+      "otel-openai.captureMessageContent": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "otel-openai-instrumentation",
+            "property": [
+              "captureMessageContent"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "envOverride": {
+          "names": [
+            "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+          ],
+          "overridesWritten": "any",
+          "overridesDefault": true,
+          "text": "set to true or false in the environment, it replaces the value written in code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@opentelemetry/instrumentation-openai",
+              "version": "0.23.0",
+              "file": "dist/instrumentation.cjs",
+              "line": 16,
+              "excerpt": "const envCC = require_utils.getEnvBool(\"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", this._diag); if (envCC !== void 0) cfg.captureMessageContent = envCC;"
+            }
+          ]
+        },
+        "sends": {
+          "clause": "the instrumentation emits the text as OpenTelemetry log events, so it goes out only if the app sets up a log exporter"
+        },
+        "fix": {
+          "do": "set captureMessageContent: false and leave OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT unset in the deployed environment",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@opentelemetry/instrumentation-openai",
+              "version": "0.23.0",
+              "file": "dist/types.d.cts",
+              "line": 5,
+              "excerpt": "Set to true to enable capture of content data, such as prompt and completion content, tool call function arguments, etc. By default, this is `false` to avoid possible exposure of sensitive data."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

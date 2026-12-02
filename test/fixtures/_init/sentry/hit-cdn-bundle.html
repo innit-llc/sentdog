@@ -1,0 +1,9 @@
+<!doctype html>
+<html>
+  <head>
+    <script src="https://browser.sentry-cdn.com/10.1.0/bundle.replay.min.js" crossorigin="anonymous"></script>
+    <script>
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 1.0 }); // expect-init: sentry sentry-cdn-bundle
+    </script>
+  </head>
+</html>

@@ -1,0 +1,356 @@
+{
+  "vendor": "dub",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@dub/analytics",
+      "role": "entry",
+      "latest": "0.0.33",
+      "linesChecked": [
+        "0.0.33"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "dub",
+      "role": "entry",
+      "latest": "0.75.0",
+      "linesChecked": [
+        "0.75.0"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "dub-inject",
+      "shape": "inject({ apiHost?, publishableKey?, domainsConfig?: { refer, site, outbound }, attributionModel?, cookieOptions?, queryParams?, trackIdentityPaths?, scriptProps? })",
+      "importFrom": [
+        "@dub/analytics"
+      ],
+      "configArgIndex": 0,
+      "notes": "@dub/analytics@0.0.33 dist/index.js:11 'function inject(props) {'. Loads https://www.dubcdn.com/analytics/script[.<features>].js (:27-37) with options as data-* attributes on the script tag."
+    },
+    {
+      "id": "dub-react",
+      "shape": "<Analytics {...AnalyticsProps} />; const { trackLead, trackSale, trackClick } = useAnalytics()",
+      "importFrom": [
+        "@dub/analytics/react"
+      ],
+      "configArgIndex": null,
+      "notes": "dist/react/index.d.ts:250 'declare function Analytics(props: AnalyticsProps): null;', :225 useAnalytics."
+    },
+    {
+      "id": "dub-script-tag",
+      "shape": "<script src=\"https://www.dubcdn.com/analytics/script.js\" data-domains='{...}' data-publishable-key=... defer>",
+      "importFrom": [
+        "https://www.dubcdn.com/analytics/script.js",
+        "https://www.dubcdn.com/analytics/script.<features>.js"
+      ],
+      "configArgIndex": null,
+      "notes": "Feature variants from dist/index.js:29-36: site-visit, outbound-domains, conversion-tracking (publishableKey), identity (trackIdentityPaths)."
+    },
+    {
+      "id": "dub-server-track",
+      "shape": "const dub = new Dub({ token }); dub.track.lead({ clickId, eventName, customerExternalId, customerName, customerEmail, customerAvatar }); dub.track.sale({...})",
+      "importFrom": [
+        "dub"
+      ],
+      "configArgIndex": 0,
+      "notes": "dub@0.75.0 dist/esm/models/operations/tracklead.d.ts:33 customerName, :37 customerEmail. Server-side SDK; the token is a secret API key (format not verified).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "Dub"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.traits"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "dub.trackLead.customerFields",
+      "concern": "identity.traits",
+      "where": "dub.track.lead({ customerName, customerEmail, customerAvatar }) | useAnalytics().trackLead({ customerName, customerEmail, ... })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "@dub/analytics 0.0.33; dub 0.75.0",
+          "value": "none unless passed",
+          "checkedVersions": [
+            "0.0.33",
+            "0.75.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@dub/analytics",
+              "version": "0.0.33",
+              "file": "dist/react/index.d.ts",
+              "line": 164,
+              "excerpt": "customerEmail?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "dub",
+              "version": "0.75.0",
+              "file": "dist/esm/models/operations/tracklead.d.ts",
+              "line": 37,
+              "excerpt": "customerEmail?: string | null | undefined;"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "customerEmail / customerName set"
+      ],
+      "effect": "Customer name and email are sent to Dub with lead and sale events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ID-002 call shapes. customerExternalId (required, :162) is the ID-001 shape when it is an email-named expression."
+    },
+    {
+      "id": "dub.trackIdentityPaths",
+      "concern": "pii.defaults",
+      "where": "inject({ trackIdentityPaths }) | <Analytics trackIdentityPaths />",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": "0.0.33",
+          "value": "absent (identity variant not loaded)",
+          "checkedVersions": [
+            "0.0.33"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@dub/analytics",
+              "version": "0.0.33",
+              "file": "dist/index.js",
+              "line": 35,
+              "excerpt": "if (props.trackIdentityPaths)"
+            },
+            {
+              "kind": "tarball",
+              "package": "@dub/analytics",
+              "version": "0.0.33",
+              "file": "dist/react/index.d.ts",
+              "line": 143,
+              "excerpt": "Identify the visitor's device on these paths and link it to their Dub click, for partner"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.0.33"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any array"
+      ],
+      "effect": "The visitor's device is identified on the listed paths (what is collected is in the CDN script, not read).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "No concern of the taxonomy fits exactly (device identification / fingerprinting); mapped to pii.defaults provisionally.",
+      "risky": []
+    },
+    {
+      "id": "dub.cookie",
+      "concern": "storage.persistence",
+      "where": "inject({ cookieOptions, domainsConfig.outbound })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "0.0.33",
+          "value": "first-party dub_id cookie holds the click id; outbound domains get it appended to links",
+          "checkedVersions": [
+            "0.0.33"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@dub/analytics",
+              "version": "0.0.33",
+              "file": "dist/index.d.ts",
+              "line": 17,
+              "excerpt": "`outbound`: An array of domains for cross-domain tracking. When configured, the existing `dub_id` cookie will be automatically appended to all outbound links"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.0.33"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Click attribution id stored and propagated across domains.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level.",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.dub.co (default apiHost)",
+      "region": "unverified",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@dub/analytics",
+          "version": "0.0.33",
+          "file": "dist/index.d.ts",
+          "line": 4,
+          "excerpt": "@default 'https://api.dub.co'"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "www.dubcdn.com (script)",
+      "region": "CDN",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@dub/analytics",
+          "version": "0.0.33",
+          "file": "dist/index.js",
+          "line": 27,
+          "excerpt": "const baseUrl = \"https://www.dubcdn.com/analytics/script\";"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "publishableKey",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@dub/analytics",
+          "version": "0.0.33",
+          "file": "dist/react/index.d.ts",
+          "line": 9,
+          "excerpt": "@example 'dub_pk_BgyBCEJCPCGN3RN7oieLVHRs'"
+        }
+      ]
+    },
+    {
+      "name": "Dub API token (server SDK)",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [],
+      "initOptions": [
+        {
+          "shapes": [
+            "dub-server-track"
+          ],
+          "path": [
+            "token"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of dub-server-track names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "What the dubcdn.com script reads and sends (served script, not in the npm package)."
+  ],
+  "dataCalls": [
+    {
+      "method": "Dub.track.lead",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "dub"
+      ],
+      "fields": {
+        "names": {
+          "names": {
+            "customerEmail": "email",
+            "customerName": "name"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "dub",
+              "version": "0.75.0",
+              "file": "dist/esm/models/operations/tracklead.d.ts",
+              "line": 33,
+              "excerpt": "customerName?: string | null | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "dub",
+              "version": "0.75.0",
+              "file": "dist/esm/models/operations/tracklead.d.ts",
+              "line": 37,
+              "excerpt": "customerEmail?: string | null | undefined;"
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "dub",
+          "version": "0.75.0",
+          "file": "dist/esm/models/operations/tracklead.d.ts",
+          "line": 33,
+          "excerpt": "customerName?: string | null | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "dub",
+          "version": "0.75.0",
+          "file": "dist/esm/models/operations/tracklead.d.ts",
+          "line": 37,
+          "excerpt": "customerEmail?: string | null | undefined;"
+        }
+      ],
+      "notes": "track.lead({ clickId, eventName, customerExternalId, customerName, customerEmail, customerAvatar }) stores the customer with these fields (server SDK)."
+    }
+  ]
+}

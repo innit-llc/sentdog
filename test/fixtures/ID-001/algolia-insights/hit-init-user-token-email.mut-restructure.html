@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import aa from "search-insights";
+      const options = { appId: "FIXTUREAPP", apiKey: "fixture-search-key" };
+      aa("init", options);
+      aa("setAuthenticatedUserToken", account.email); // expect: ID-001 code
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initialize as startToggles } from "launchdarkly-js-client-sdk";
+      const toggles = startToggles("0a1b2c3d4e5f60718293a4b5", { kind: "user", key: "visitor", anonymous: true });
+      toggles.identify({ kind: "user", key: member.id, name: member.fullName }); // expect: ID-002 code
+    </script>
+  </body>
+</html>

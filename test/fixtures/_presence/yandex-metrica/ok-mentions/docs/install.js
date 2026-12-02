@@ -1,0 +1,1 @@
+import "@artginzburg/next-ym";

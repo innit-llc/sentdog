@@ -1,0 +1,167 @@
+{
+  "vendor": "mux-data",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "monitor",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "data",
+            "viewer_user_id"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/types/mux-embed.d.ts",
+              "line": 484,
+              "excerpt": "viewer_user_id?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/mux.cjs.js",
+              "line": 1,
+              "excerpt": "n.user_id&&(n.viewer_user_id=n.user_id,delete n.user_id)"
+            }
+          ],
+          "notes": "monitor(player, { data: { viewer_user_id } }): the viewer's user id sent with every view."
+        },
+        {
+          "method": "monitor",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "data",
+            "user_id"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/types/mux-embed.d.ts",
+              "line": 484,
+              "excerpt": "viewer_user_id?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/mux.cjs.js",
+              "line": 1,
+              "excerpt": "n.user_id&&(n.viewer_user_id=n.user_id,delete n.user_id)"
+            }
+          ],
+          "notes": "data.user_id is renamed to viewer_user_id before sending (mux.cjs.js)."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@mux.disableCookies/notes",
+      "value": "Read as a header item (listed): with no value written the SDK keeps its viewer identifiers in cookies; a written value is the code's choice and is not listed. No rule reports it."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@mux.respectDoNotTrack/notes",
+      "value": "Read as a header item (listed): with no value written the browser's Do Not Track signal is ignored; a written value is the code's choice and is not listed. No rule reports it."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "mux-monitor": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "monitor"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "mux",
+              "monitor"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": null
+        }
+      }
+    },
+    "options": {
+      "mux.viewer_user_id": {
+        "locate": null,
+        "why": "a data call (dataCalls monitor data.viewer_user_id), read by ID-001"
+      },
+      "mux.disableCookies": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "mux-monitor",
+            "property": [
+              "disableCookies"
+            ]
+          }
+        ],
+        "listed": true,
+        "risky": [
+          {
+            "op": "unset"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "mux.respectDoNotTrack": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "mux-monitor",
+            "property": [
+              "respectDoNotTrack"
+            ]
+          }
+        ],
+        "listed": true,
+        "risky": [
+          {
+            "op": "unset"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "mux.beaconCollectionDomain": {
+        "locate": null,
+        "why": "a proxy host; not read in this version"
+      }
+    }
+  }
+}

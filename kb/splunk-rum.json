@@ -1,0 +1,462 @@
+{
+  "checked": "2026-11-30",
+  "vendor": "splunk-rum",
+  "packages": [
+    {
+      "name": "@splunk/otel-web",
+      "role": "entry",
+      "latest": "3.2.0",
+      "linesChecked": [
+        "3.2.0"
+      ],
+      "weeklyDownloads": 55028
+    },
+    {
+      "name": "@splunk/otel-web-session-recorder",
+      "role": "integration",
+      "latest": "3.2.0",
+      "linesChecked": [
+        "3.2.0"
+      ],
+      "weeklyDownloads": 5465
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "splunk-rum-init",
+      "shape": "SplunkRum.init({ realm, rumAccessToken, applicationName, deploymentEnvironment, privacy, ... })",
+      "importFrom": [
+        "@splunk/otel-web"
+      ],
+      "configArgIndex": 0,
+      "notes": "README; option names in dist/esm/types/config.d.ts. CDN loader URL not verified.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "autocapture.text"
+        ]
+      }
+    },
+    {
+      "id": "splunk-recorder-init",
+      "shape": "SplunkSessionRecorder.init({ ... })",
+      "importFrom": [
+        "@splunk/otel-web-session-recorder"
+      ],
+      "configArgIndex": 0,
+      "notes": "Default export SplunkRumRecorder with init(config); recording starts with init (README). 0.x (rrweb, options handed to rrweb's record with maskTextSelector '*' and maskAllInputs true first: inited = record(Object.assign(Object.assign({ maskAllInputs: true, maskTextSelector: '*' }, rrwebConf), { emit(event) {) is outside the rows. Export: cording session due to internal error.\",{error:e})}vr=!0}}};export{Sr as default};",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "replay.enabled",
+          "replay.text",
+          "replay.inputs"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "splunk.privacy.maskAllText",
+      "concern": "autocapture.text",
+      "where": "SplunkRum.init({ privacy: { maskAllText, sensitivityRules } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "3.2.0",
+          "value": true,
+          "checkedVersions": [
+            "3.2.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web",
+              "version": "3.2.0",
+              "file": "dist/esm/index.js",
+              "line": null,
+              "excerpt": "shouldMaskTextNode\",(t,e)=>{const r={maskAllText:!0,sensitivityRules:[],...e}"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web",
+              "version": "3.2.0",
+              "file": "dist/esm/types/config.d.ts",
+              "line": 278,
+              "excerpt": "'maskAllText' (default: true): Masks all text from text nodes, unless unmask rule applies."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.2.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Text collected from clicks masked unless an unmask rule applies.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "splunk.recorder.maskAllText",
+      "concern": "replay.text",
+      "where": "SplunkSessionRecorder.init({ maskAllText })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=3.2.0",
+          "value": true,
+          "checkedVersions": [
+            "1.0.0",
+            "2.0.0",
+            "3.2.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "1.0.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "ew He({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivityRules:null!=(r=this.config.sensitivityRules)?r:["
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "2.0.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "ew qe({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivityRules:null!=(r=this.config.sensitivityRules)?r:["
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "3.2.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "ew Ke({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivityRules:null!=(r=this.config.sensitivityRules)?r:["
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=3.2.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Replay text masked unless false.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "splunk-recorder-init",
+          "property": [
+            "maskAllText"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "fix": {
+        "do": "set maskAllText: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@splunk/otel-web-session-recorder",
+            "version": "3.2.0",
+            "file": "dist/esm/index.js",
+            "line": 2,
+            "excerpt": "ew Ke({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivityRules:null!=(r=this.config.sensitivityRules)?r:["
+          }
+        ]
+      }
+    },
+    {
+      "id": "splunk.recorder.maskAllInputs",
+      "concern": "replay.inputs",
+      "where": "SplunkSessionRecorder.init({ maskAllInputs })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=3.2.0",
+          "value": true,
+          "checkedVersions": [
+            "1.0.0",
+            "2.0.0",
+            "3.2.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "1.0.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "ntextCreator.setWindowScopedContext({privacyManager:new He({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivit"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "2.0.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "ntextCreator.setWindowScopedContext({privacyManager:new qe({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivit"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "3.2.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "ntextCreator.setWindowScopedContext({privacyManager:new Ke({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivit"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=3.2.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Replay inputs masked unless false.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "splunk-recorder-init",
+          "property": [
+            "maskAllInputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "fix": {
+        "do": "set maskAllInputs: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@splunk/otel-web-session-recorder",
+            "version": "3.2.0",
+            "file": "dist/esm/index.js",
+            "line": 2,
+            "excerpt": "ntextCreator.setWindowScopedContext({privacyManager:new Ke({maskAllInputs:null==(e=this.config.maskAllInputs)||e,maskAllText:null==(t=this.config.maskAllText)||t,sensitivit"
+          }
+        ]
+      }
+    },
+    {
+      "id": "splunk.dataAttributesToCapture",
+      "concern": "autocapture.attributes",
+      "where": "SplunkRum.init({ dataAttributesToCapture })",
+      "type": "array",
+      "defaults": [
+        {
+          "versions": "3.2.0",
+          "value": "not checked",
+          "checkedVersions": [
+            "3.2.0"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web",
+              "version": "3.2.0",
+              "file": "dist/esm/types/config.d.ts",
+              "line": 194,
+              "excerpt": "dataAttributesToCapture?: string[];"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.2.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any list"
+      ],
+      "effect": "Listed data attributes captured into span attributes.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "splunk.recorder.recording",
+      "concern": "replay.enabled",
+      "where": "SplunkSessionRecorder.init({ ... })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=2.0.0 <=3.2.0",
+          "value": true,
+          "checkedVersions": [
+            "2.0.0",
+            "3.2.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "2.0.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "t=e.persistFailedReplayData)||void 0===t||t,sessionId:d})}),Yt.start()),Zt=!0}catch(e){ne.error(\"[Splunk]: SplunkSessionRecorder.init() -"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "3.2.0",
+              "file": "dist/esm/index.js",
+              "line": 2,
+              "excerpt": "onfig:d,persistSegments:f,sessionId:v,useBinarySegments:f}),hr.start(),f&&!yr&&(yr=!0,br(hr,v))),pr=!0}catch(e){ee.error(\"[Splunk]: SplunkSessionRecorder.init() -"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "3.2.0",
+              "file": "README.md",
+              "line": 65,
+              "excerpt": "// Then initialize session recorder"
+            },
+            {
+              "kind": "tarball",
+              "package": "@splunk/otel-web-session-recorder",
+              "version": "3.2.0",
+              "file": "README.md",
+              "line": 66,
+              "excerpt": "SplunkSessionRecorder.init({"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0 <=3.2.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The recorder's init starts the recorder for the current session (2.0.0, 3.2.0); the config has no switch that turns recording off. 1.0.0 starts it in a session callback (not traced): outside the row.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "rum-ingest.<realm>.observability.splunkcloud.com",
+      "region": "realm (us0, us1, eu0, jp0 … — realm list not checked)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@splunk/otel-web",
+          "version": "3.2.0",
+          "file": "dist/esm/index.js",
+          "line": null,
+          "excerpt": "\"https://rum-ingest.\".concat(p.realm,\".observability.splunkcloud.com/v1/rum\")"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "rumAccessToken",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "Pattern set to null (the draft had the word `unverified`, a status, in the pattern field). The row's status is unverified, so it was never used."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": []
+}

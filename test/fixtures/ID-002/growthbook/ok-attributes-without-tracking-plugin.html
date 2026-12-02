@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { GrowthBook } from "@growthbook/growthbook";
+      const gb = new GrowthBook({ clientKey: "sdk-fixture01", attributes: { id: account.id, email: account.email } });
+      await gb.init();
+      await gb.setAttributes({ id: account.id, fullName: account.fullName });
+    </script>
+  </body>
+</html>

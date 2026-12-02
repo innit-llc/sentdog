@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Reporter from "rollbar";
+      const reporter = new Reporter({ accessToken: "post_client_item_token", replay: { maskAllInputs: true } }); // expect: AC-002 sdk-default
+      export default reporter;
+    </script>
+  </body>
+</html>

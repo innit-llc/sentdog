@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeApp } from "firebase/app";
+      import * as measurement from "firebase/analytics";
+      const tracker = measurement.getAnalytics(initializeApp({ apiKey: "fixture-key", appId: "fixture-app", measurementId: "G-FIXTURE" }));
+      measurement.setUserId(tracker, member.email); // expect: ID-001 code
+    </script>
+  </body>
+</html>

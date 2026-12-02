@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      twq("config", "m4n8t");
+      twq("set", "autoAdvancedMatching", "false", "m4n8t");
+    </script>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <script>
+      function bookingFields(booking) {
+        return { phone_number: booking.mobile }; // expect: ID-002 code
+      }
+      function onBooking(booking) {
+        const fields = bookingFields(booking);
+        twq("event", "tw-m4n8t-b00k1", fields);
+      }
+      window.onBooking = onBooking;
+    </script>
+  </body>
+</html>

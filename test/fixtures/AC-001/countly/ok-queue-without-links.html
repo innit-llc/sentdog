@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><script>
+var Countly = Countly || {};
+Countly.q = Countly.q || [];
+Countly.app_key = "1111111111111111111111111111111111111111";
+Countly.url = "https://metrics.example.com";
+Countly.q.push(["track_sessions"]);
+Countly.q.push(["track_pageview"]);
+(function () {
+  var cly = document.createElement("script"); cly.async = true;
+  cly.src = "https://metrics.example.com/sdk/web/countly.min.js";
+  cly.onload = function () { Countly.init(); };
+  document.head.appendChild(cly);
+})();
+</script></head><body></body></html>

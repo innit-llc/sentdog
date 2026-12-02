@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import metrics from "posthog-js";
+      metrics.init("phc_otherKey9876543210zyxwvutsrqponmlkjihgfed", {
+        api_host: "https://us.i.posthog.com",
+        session_recording: { maskAllElementAttributes: false }, // expect: SR-030 dashboard
+      });
+    </script>
+  </body>
+</html>

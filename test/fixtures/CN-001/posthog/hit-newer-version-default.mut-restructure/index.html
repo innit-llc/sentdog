@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const cfg = { api_host: "https://eu.i.posthog.com" };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", cfg); // expect: CN-001 vendor-default
+    </script>
+  </body>
+</html>

@@ -1,0 +1,275 @@
+{
+  "vendor": "branch",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "react-native-branch",
+      "role": "entry",
+      "latest": "7.0.0",
+      "linesChecked": [
+        "7.0.0"
+      ],
+      "weeklyDownloads": 265365
+    },
+    {
+      "name": "branch-sdk",
+      "role": "entry",
+      "latest": "2.90.2",
+      "linesChecked": [
+        "2.90.2"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "branch-web-init",
+      "shape": "branch.init('key_live_...', options?, callback)",
+      "importFrom": [
+        "branch-sdk"
+      ],
+      "configArgIndex": 1,
+      "notes": "{\"kind\":\"tarball\",\"package\":\"branch-sdk\",\"version\":\"2.90.2\",\"file\":\"README.md\",\"line\":49,\"excerpt\":\"branch.init('key_live_YOUR_KEY', function (err, data) {});\"} 2.90.2 dist/build.min.js line 131: the public methods are wrapped by I(...), which takes a trailing callback off and passes the done function first, so init(key, options, callback) reaches Mr(done, key, options) ('function Mr(n,r,i){... h(r)?a.branch_key=r:a.app_id=r,i=i&&b(i,`object`)?i:{},a.init_options=i'): the key is argument 0 and the options argument 1. The loader snippet (README.md line 32) defines the global branch and queues init and setIdentity on it.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "branch",
+            "init"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0,
+        "concerns": [
+          "identity.userId"
+        ]
+      }
+    },
+    {
+      "id": "branch-rn",
+      "shape": "import branch from \"react-native-branch\"; branch.subscribe(...); branch.setIdentity(id)",
+      "importFrom": [
+        "react-native-branch"
+      ],
+      "configArgIndex": null,
+      "notes": "Key is in native config (branch.json / Info.plist / AndroidManifest), not JS. 7.0.0 src/index.js line 236 'export default new Branch();': the default export is the instance; the SDK starts in native code, so its calls are read as data calls tied to no init."
+    }
+  ],
+  "options": [
+    {
+      "id": "branch.setIdentity",
+      "concern": "identity.userId",
+      "where": "branch.setIdentity(identity)",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "RN 7.0.0",
+          "value": "not set",
+          "checkedVersions": [
+            "7.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "react-native-branch",
+              "version": "7.0.0",
+              "file": "src/index.js",
+              "line": 65,
+              "excerpt": "setIdentity = (identity) => RNBranch.setIdentity(identity);"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email-named value"
+      ],
+      "effect": "Developer user id attached to Branch sessions.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "branch.disableTracking",
+      "concern": "consent.startup",
+      "where": "branch.disableTracking(true) / web init option tracking_disabled",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "RN 7.0.0",
+          "value": false,
+          "checkedVersions": [
+            "7.0.0"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "react-native-branch",
+              "version": "7.0.0",
+              "file": "src/index.js",
+              "line": 56,
+              "excerpt": "disableTracking = (disable) => RNBranch.disableTracking(disable);"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Tracking-disabled mode.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default not read (native).",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api2.branch.io",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "branch-sdk",
+          "version": "2.90.2",
+          "file": "dist/build.min.js",
+          "line": 1,
+          "excerpt": "api2.branch.io"
+        }
+      ],
+      "hosts": [
+        "api2.branch.io"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Branch key",
+      "pattern": "^key_(live|test)_[A-Za-z0-9]+$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: the web README places it in browser code; character class not confirmed."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [],
+  "dataCalls": [
+    {
+      "method": "setIdentity",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "react-native-branch"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-native-branch",
+          "version": "7.0.0",
+          "file": "src/index.js",
+          "line": 65,
+          "excerpt": "setIdentity = (identity) => RNBranch.setIdentity(identity);"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-native-branch",
+          "version": "7.0.0",
+          "file": "src/index.js",
+          "line": 236,
+          "excerpt": "export default new Branch();"
+        }
+      ],
+      "notes": "React Native: branch.setIdentity(identity) on the default export. The identity (the app's own user id) is stored as the developer identity of the session and sent with its events."
+    },
+    {
+      "method": "setIdentity",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "branch-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "branch-sdk",
+          "version": "2.90.2",
+          "file": "dist/build.min.js",
+          "line": 131,
+          "excerpt": "function Lr(e,t){let n=this;if(t){let r={identity_id:n.identity_id,session_id:n.session_id,link:n.sessionLink,developer_identity:t};"
+        },
+        {
+          "kind": "tarball",
+          "package": "branch-sdk",
+          "version": "2.90.2",
+          "file": "dist/build.min.js",
+          "line": 131,
+          "excerpt": "setIdentity:I(N.CALLBACK_ERR_DATA,Lr)"
+        }
+      ],
+      "notes": "Web SDK from npm: setIdentity(identity, callback); the wrapper passes the done function first, so the identity is argument 0. The identity (the app's own user id) is stored as the developer identity of the session and sent with its events."
+    },
+    {
+      "method": "setIdentity",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "global": [
+        "branch"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "branch-sdk",
+          "version": "2.90.2",
+          "file": "README.md",
+          "line": 32,
+          "excerpt": "(window,document,\"script\",\"branch\",function(b,r){b[r]=function(){b._q.push([r,arguments])}},{_q:[],_v:1},\"addListener banner closeBanner closeJourney data deepview deepviewCta first init link logout removeListener setBranchViewData setIdentity"
+        },
+        {
+          "kind": "tarball",
+          "package": "branch-sdk",
+          "version": "2.90.2",
+          "file": "dist/build.min.js",
+          "line": 131,
+          "excerpt": "function Lr(e,t){let n=this;if(t){let r={identity_id:n.identity_id,session_id:n.session_id,link:n.sessionLink,developer_identity:t};"
+        },
+        {
+          "kind": "tarball",
+          "package": "branch-sdk",
+          "version": "2.90.2",
+          "file": "dist/build.min.js",
+          "line": 131,
+          "excerpt": "setIdentity:I(N.CALLBACK_ERR_DATA,Lr)"
+        }
+      ],
+      "notes": "Web SDK from the loader snippet: branch.setIdentity(identity, callback) on the global the snippet defines. The identity (the app's own user id) is stored as the developer identity of the session and sent with its events."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { StatsigClient as Flags } from "@statsig/js-client";
+      const flags = new Flags("client-0a1b2c3d4e5f6a7b8c9d", { userID: member.id, email: member.email }); // expect: ID-002 code
+      await flags.initializeAsync();
+    </script>
+  </body>
+</html>

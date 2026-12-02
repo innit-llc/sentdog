@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setUser } from "@sentry/browser";
+      const off = { enabled: false };
+      init({ dsn: "https://public@o1.ingest.example.io/1", ...off });
+      export function onSession(user) {
+        const profile = { id: user.id, email: user.email }; // expect: ID-002 unresolved
+        setUser(profile);
+      }
+    </script>
+  </body>
+</html>

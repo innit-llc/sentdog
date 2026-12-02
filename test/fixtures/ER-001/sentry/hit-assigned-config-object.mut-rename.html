@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Faults from "@sentry/browser";
+      const runtime = { faultsKey: "" };
+      export async function start() {
+        Object.assign(runtime, await (await fetch("/runtime.json")).json());
+        if (runtime.faultsKey) {
+          Faults.init({ dsn: runtime.faultsKey, sendDefaultPii: true }); // expect: ER-001 code
+        }
+      }
+      start();
+    </script>
+  </body>
+</html>

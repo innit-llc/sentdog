@@ -1,0 +1,608 @@
+{
+  "vendor": "rudderstack",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@write key/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/options/@rs.preConsent.enabled/defaults",
+      "value": [
+        {
+          "versions": ">=3.0.3 <=3.36.1",
+          "value": "false: the pre-consent phase is off unless preConsent.enabled is true and consentManagement.enabled is true (and no consent is stored yet); events are sent from load",
+          "checkedVersions": [
+            "3.0.3",
+            "3.7.9",
+            "3.11.15",
+            "3.26.0",
+            "3.36.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 729,
+              "excerpt": "preConsent:y({enabled:false})"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1453,
+              "excerpt": "enabled:((_state$loadOptions$va=state.loadOptions.value.preConsent)===null||_state$loadOptions$va===void 0?void 0:_state$loadOptions$va.enabled)===true&&initialized===false&&enabled===true"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.26.0",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1288,
+              "excerpt": "enabled:state.loadOptions.value.preConsent?.enabled===true&&initialized===false&&enabled===true"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.11.15",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1171,
+              "excerpt": "enabled:state.loadOptions.value.preConsent?.enabled===true&&initialized===false&&enabled===true"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.7.9",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1099,
+              "excerpt": "enabled:state.loadOptions.value.preConsent?.enabled===true&&initialized===false&&enabled===true"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.0.3",
+              "file": "dist/npm/modern/esm/index.js",
+              "line": 1132,
+              "excerpt": "enabled:state.loadOptions.value.preConsent?.enabled===true&&initialized===false&&enabled===true"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.0.3",
+              "file": "dist/npm/modern/esm/index.js",
+              "line": 570,
+              "excerpt": "preConsent:a({enabled:false})"
+            }
+          ],
+          "machine": false
+        },
+        {
+          "versions": ">=1.0.16 <=2.53.4",
+          "value": "no such option in the deprecated rudder-sdk-js: events are sent from load",
+          "checkedVersions": [
+            "1.0.16",
+            "2.21.0",
+            "2.53.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rudder-sdk-js",
+              "version": "2.53.4",
+              "file": "dist/npm/index.js",
+              "line": null,
+              "excerpt": "preConsent"
+            },
+            {
+              "kind": "tarball",
+              "package": "rudder-sdk-js",
+              "version": "2.21.0",
+              "file": "index.js",
+              "line": null,
+              "excerpt": "preConsent"
+            },
+            {
+              "kind": "tarball",
+              "package": "rudder-sdk-js",
+              "version": "1.0.16",
+              "file": "index.js",
+              "line": null,
+              "excerpt": "preConsent"
+            }
+          ],
+          "machine": false,
+          "absent": true
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@rs.preConsent.enabled/notes",
+      "value": "The pre-consent phase is on only when preConsent.enabled and consentManagement.enabled are both true (the line quoted at each version), and it holds events back only with preConsent.events.delivery 'buffer' (rs.preConsent.events.delivery); the default delivery 'immediate' sends events to the data plane before consent, without storage. As with the Google tag's denied consent default, sending without cookies before consent does not count as waiting, so the three options are alternatives of consent.startup and the init waits only when all three are written to their waiting values. In 3.0.3-3.11.15 'buffer' also needs storage.strategy 'none' or 'session' (the default 'none'); a written 'anonymousId' there is not read (a miss, never a false alarm)."
+    },
+    {
+      "op": "replace",
+      "path": "/options/@rs.consentManagement/concern",
+      "value": "consent.startup"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@rs.consentManagement/defaults",
+      "value": [
+        {
+          "versions": ">=3.0.3 <=3.36.1",
+          "value": "consentManagement.enabled false unless written true (absent from the default load options)",
+          "checkedVersions": [
+            "3.0.3",
+            "3.7.9",
+            "3.11.15",
+            "3.26.0",
+            "3.36.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1392,
+              "excerpt": "let enabled=(consentManagementOpts===null||consentManagementOpts===void 0?void 0:consentManagementOpts.enabled)===true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.26.0",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1252,
+              "excerpt": "let enabled=consentManagementOpts?.enabled===true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.11.15",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1140,
+              "excerpt": "let enabled=consentManagementOpts?.enabled===true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.7.9",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1068,
+              "excerpt": "let enabled=consentManagementOpts?.enabled===true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.0.3",
+              "file": "dist/npm/modern/esm/index.js",
+              "line": 1113,
+              "excerpt": "let enabled=consentManagementOpts?.enabled===true;"
+            }
+          ],
+          "machine": false
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@rs.consentManagement/notes",
+      "value": "Moved from consent.signals to consent.startup and located at consentManagement.enabled. It is not the browser's opt-out signal (CN-003); the pre-consent phase acts only while it is true (see rs.preConsent.enabled). With it on and no pre-consent phase, events still reach the data plane from load; only destinations are filtered by consent."
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "rs.preConsent.events.delivery",
+        "concern": "consent.startup",
+        "where": "load(key, url, { preConsent: { enabled: true, events: { delivery: 'immediate' | 'buffer' } } })",
+        "type": "'immediate' | 'buffer'",
+        "defaults": [
+          {
+            "versions": ">=3.0.3 <=3.36.1",
+            "value": "immediate",
+            "checkedVersions": [
+              "3.0.3",
+              "3.7.9",
+              "3.11.15",
+              "3.26.0",
+              "3.36.1"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.36.1",
+                "file": "dist/npm/modern/esm/index.mjs",
+                "line": 1366,
+                "excerpt": "const DEFAULT_PRE_CONSENT_EVENTS_DELIVERY_TYPE='immediate';"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.36.1",
+                "file": "dist/npm/modern/esm/index.mjs",
+                "line": 1996,
+                "excerpt": "const shouldBufferEventsForPreConsent=state=>{var _state$consents$preCo;return state.consents.preConsent.value.enabled&&((_state$consents$preCo=state.consents.preConsent.value.events)===null||_state$consents$preCo===void 0?void 0:_state$consents$preCo.delivery)==='buffer';};"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.26.0",
+                "file": "dist/npm/modern/esm/index.mjs",
+                "line": 1228,
+                "excerpt": "DEFAULT_PRE_CONSENT_EVENTS_DELIVERY_TYPE='immediate'"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.26.0",
+                "file": "dist/npm/modern/esm/index.mjs",
+                "line": 1766,
+                "excerpt": "shouldBufferEventsForPreConsent=state=>state.consents.preConsent.value.enabled&&state.consents.preConsent.value.events?.delivery==='buffer';"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.11.15",
+                "file": "dist/npm/modern/esm/index.mjs",
+                "line": 1116,
+                "excerpt": "DEFAULT_PRE_CONSENT_EVENTS_DELIVERY_TYPE='immediate'"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.7.9",
+                "file": "dist/npm/modern/esm/index.mjs",
+                "line": 1042,
+                "excerpt": "DEFAULT_PRE_CONSENT_EVENTS_DELIVERY_TYPE='immediate'"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.0.3",
+                "file": "dist/npm/modern/esm/index.js",
+                "line": 1087,
+                "excerpt": "DEFAULT_PRE_CONSENT_EVENTS_DELIVERY_TYPE='immediate'"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rudderstack/analytics-js",
+                "version": "3.0.3",
+                "file": "dist/npm/modern/esm/index.js",
+                "line": 1513,
+                "excerpt": "shouldBufferEventsForPreConsent=state=>state.consents.preConsent.value.enabled&&state.consents.preConsent.value.events?.delivery==='buffer'&&(state.consents.preConsent.value.storage?.strategy==='session'||state.consents.preConsent.value.storage?.strategy==='none');"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          "unset",
+          "immediate"
+        ],
+        "effect": "With 'immediate' (the default), events tracked during the pre-consent phase are sent to the data plane at once, without storage; only 'buffer' holds them until consent.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Read in the package tarballs (see rs.preConsent.enabled's note)."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@rs.uaChTrackLevel/notes",
+      "value": "Proposed concern mapping only; no rule reads this."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@rs.uaChTrackLevel/notes",
+      "value": "An inventory-header item with no rule ('full' sends the device's and browser's detailed User-Agent Client Hints, not another product's identifier); no risky value, so no rule reads it."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@rs.queryStringApi/notes",
+      "value": "An inventory-header item (the identification from the URL's ajs_uid and ajs_trait_* runs with no switch); never a finding (no risky value). Also at 3.0.3 index.js:409, 3.26.0 index.mjs:511 (QUERY_PARAM_USER_ID_KEY='ajs_uid')."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/index.d.mts",
+              "line": 1506,
+              "excerpt": "identify(userId: string, traits?: Nullable<IdentifyTraits>, options?: Nullable<ApiOptions>, callback?: ApiCallback): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 444,
+              "excerpt": "const identifyArgumentsToCallOptions=(userId,traits,options,callback)=>{const payload={userId:userId,traits:traits,options:options,callback:undefined};"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.0.3",
+              "file": "dist/npm/modern/esm/index.js",
+              "line": 384,
+              "excerpt": "const identifyArgumentsToCallOptions=(userId,traits,options,callback)=>{const payload={userId:userId,traits:traits,options:options};"
+            },
+            {
+              "kind": "tarball",
+              "package": "rudder-sdk-js",
+              "version": "2.21.0",
+              "file": "index.d.ts",
+              "line": 272,
+              "excerpt": "function identify(userId: string, traits: apiObject, callback: apiCallback): void;"
+            }
+          ],
+          "notes": "identify(userId?, traits?, options?, callback?): a string first argument is the user id; an object (or null) first argument is read as the traits (identifyArgumentsToCallOptions, 3.0.3 and 3.36.1; rudder-sdk-js index.d.ts:259-294 in 2.21.0)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/index.d.mts",
+              "line": 1509,
+              "excerpt": "identify(traits: Nullable<IdentifyTraits>, options?: Nullable<ApiOptions>, callback?: ApiCallback): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "rudder-sdk-js",
+              "version": "2.21.0",
+              "file": "index.d.ts",
+              "line": 287,
+              "excerpt": "function identify(traits: apiObject, options: apiOptions, callback?: apiCallback): void;"
+            }
+          ],
+          "notes": "The object form identify(traits, options?, callback?)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/index.d.mts",
+              "line": 1506,
+              "excerpt": "identify(userId: string, traits?: Nullable<IdentifyTraits>, options?: Nullable<ApiOptions>, callback?: ApiCallback): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "rudder-sdk-js",
+              "version": "2.21.0",
+              "file": "index.d.ts",
+              "line": 272,
+              "excerpt": "function identify(userId: string, traits: apiObject, callback: apiCallback): void;"
+            }
+          ],
+          "notes": "identify(userId, traits, ...)."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@rudderstack-npm/notes",
+      "value": "Machine match: load called on an instance of the exported class (const analytics = new RudderAnalytics(); analytics.load(...), README.md:54-75 in 3.36.1), which the resolver reads as RudderAnalytics.load; and the global rudderanalytics.load(...) of the CDN snippet (the SDK sets window.rudderanalytics, index.mjs:2166 in 3.36.1)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@rudderstack-v1.1/notes",
+      "value": "Machine match: the module's own load (import * as rudderanalytics from 'rudder-sdk-js'; rudderanalytics.load(...), README.md:25-31 in 2.21.0)."
+    },
+    {
+      "op": "replace",
+      "path": "/options/5/notes",
+      "value": "An inventory-header item with no rule ('full' sends the device's and browser's detailed User-Agent Client Hints, not another product's identifier); no risky value, so no rule reads it.",
+      "why": "public wording: no public text states a plan or a proposal; the fact is kept"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "rudderstack-npm": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "RudderAnalytics",
+              "load"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "rudderanalytics",
+              "load"
+            ]
+          ],
+          "configArgIndex": 2,
+          "keyArgIndex": null
+        }
+      },
+      "rudderstack-snippet": {
+        "match": null,
+        "why": "the snippet text is generated in the dashboard and was not read; the global rudderanalytics.load(...) call after it is matched by rudderstack-npm"
+      },
+      "rudderstack-v1.1": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "load"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 2,
+          "keyArgIndex": null
+        }
+      }
+    },
+    "options": {
+      "rs.context.page": {
+        "locate": null,
+        "why": "automatic on every event (no option)"
+      },
+      "rs.queryStringApi": {
+        "locate": null,
+        "why": "automatic at load (no option): an inventory-header item"
+      },
+      "rs.preConsent.enabled": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-npm",
+            "property": [
+              "preConsent",
+              "enabled"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-v1.1",
+            "property": [
+              "preConsent",
+              "enabled"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ]
+      },
+      "rs.preConsent.events.delivery": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-npm",
+            "property": [
+              "preConsent",
+              "events",
+              "delivery"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": "immediate"
+          }
+        ],
+        "fix": {
+          "do": "set preConsent.events.delivery: 'buffer'",
+          "set": "'buffer'",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rudderstack/analytics-js",
+              "version": "3.36.1",
+              "file": "dist/npm/modern/esm/index.mjs",
+              "line": 1996,
+              "excerpt": "return state.consents.preConsent.value.enabled&&(...events...).delivery==='buffer';"
+            }
+          ]
+        }
+      },
+      "rs.consentManagement": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-npm",
+            "property": [
+              "consentManagement",
+              "enabled"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ]
+      },
+      "rs.storage.type": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-npm",
+            "property": [
+              "storage",
+              "type"
+            ]
+          }
+        ]
+      },
+      "rs.uaChTrackLevel": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-npm",
+            "property": [
+              "uaChTrackLevel"
+            ]
+          }
+        ],
+        "risky": []
+      },
+      "rs.dataPlaneUrl": {
+        "locate": null,
+        "why": "argument 1 of load, not a config property; the region of the data plane is not verified (regions)"
+      },
+      "rs.configUrl": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "rudderstack-npm",
+            "property": [
+              "configUrl"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

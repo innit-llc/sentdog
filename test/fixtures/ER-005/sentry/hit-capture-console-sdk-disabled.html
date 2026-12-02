@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({
+        dsn: "",
+        integrations: [Sentry.captureConsoleIntegration()], // expect: ER-005 unresolved
+      });
+    </script>
+  </body>
+</html>

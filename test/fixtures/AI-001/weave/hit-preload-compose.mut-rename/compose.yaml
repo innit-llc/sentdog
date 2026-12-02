@@ -1,0 +1,4 @@
+services:
+  worker:
+    image: example/worker
+    command: node --import=weave/instrument src/worker.js # expect: AI-001 unresolved

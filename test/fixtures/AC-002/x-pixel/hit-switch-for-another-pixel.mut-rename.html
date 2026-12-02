@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      twq("config", "zq4m1"); // expect: AC-002 vendor-default
+      // Matching is switched off for the old campaign pixel only.
+      twq("set", "autoAdvancedMatching", "false", "oldcampaign");
+    </script>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <form><input type="tel" name="phone" /></form>
+  </body>
+</html>

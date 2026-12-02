@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head>
+    <script
+      id="chat-loader"
+      async
+      defer
+    ></script>
+    <script>
+      var portal =
+        window.CHAT_PORTAL;
+      document // expect: CN-001 unresolved
+        .getElementById("chat-loader")
+        .src =
+          "//js.hs-scripts.com/" + portal + ".js";
+    </script>
+  </head>
+  <body></body>
+</html>

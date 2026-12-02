@@ -1,0 +1,98 @@
+{
+  "vendor": "brevo",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": [
+            "Brevo"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "identifiers"
+          ],
+          "fields": {
+            "names": {
+              "names": {
+                "email_id": "email"
+              },
+              "status": "verified-doc",
+              "evidence": [
+                {
+                  "kind": "doc",
+                  "url": "https://developers.brevo.com/docs/identify-users-js.md",
+                  "quote": "email_id: \"jane@example.com\"",
+                  "retrieved": "2026-11-30"
+                }
+              ]
+            }
+          },
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.brevo.com/docs/identify-users-js.md",
+              "quote": "email_id: \"jane@example.com\"",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "Brevo.identify({ identifiers: { email_id }, attributes }): the email is the contact's identifier."
+        },
+        {
+          "method": "identify",
+          "global": [
+            "Brevo"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "attributes"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.brevo.com/docs/identify-users-js.md",
+              "quote": "email_id: \"jane@example.com\"",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "The attributes (FIRSTNAME, LASTNAME, ...) are contact fields."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@brevo-loader/notes",
+      "value": "Machine match: the loader script element cdn.brevo.com/js/sdk-loader.js. Brevo.push(['init', { client_key }]) is read only where the command reader takes queued arrays."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "brevo-loader": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "*cdn.brevo.com/js/sdk-loader.js*"
+          ],
+          "delivery": "loader-script"
+        }
+      }
+    },
+    "options": {
+      "brevo.identify": {
+        "locate": null,
+        "why": "read by ID-002 through dataCalls (identify)"
+      }
+    }
+  }
+}

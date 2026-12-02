@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { SplitFactory } from "@splitsoftware/splitio-browserjs";
+      const settings = { core: { authorizationKey: "fixture-browser-key", key: visitor.id }, userConsent: "GRANTED" }; // expect: CN-001 code
+      const factory = SplitFactory(settings);
+    </script>
+  </body>
+</html>

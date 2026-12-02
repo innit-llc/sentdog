@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <!-- The same tag, built only once the visitor has agreed. -->
+    <script>
+      function loadStats(project) {
+        var el = document.createElement("script");
+        el.async = true;
+        el.src = "https://www.clarity.ms/tag/" + project;
+        document.head.appendChild(el);
+      }
+      document.addEventListener("consent-given", function () {
+        loadStats("w7p3k9d2mx");
+      });
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "api",
+  "private": true,
+  "keywords": ["newrelic"],
+  "dependencies": {
+    "newrelic": "12.0.0"
+  }
+}

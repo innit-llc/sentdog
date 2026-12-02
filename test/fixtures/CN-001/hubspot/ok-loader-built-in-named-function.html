@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <!-- The loader built in a named function that the page calls only from a button. -->
+    <script>
+      function openChat() {
+        var loader = document.createElement("script");
+        loader.async = true;
+        loader.src = "//js.hs-scripts.com/3141592.js";
+        document.head.appendChild(loader);
+      }
+      document.getElementById("chat").addEventListener("click", openChat);
+    </script>
+  </head>
+  <body><button id="chat">Chat</button></body>
+</html>

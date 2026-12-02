@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import flagsmith from "flagsmith";
+      flagsmith.init({ environmentID: "fixtureEnv01" });
+      flagsmith.setTrait(
+        "fullName", // expect: ID-002 code
+        account.fullName,
+      );
+    </script>
+  </body>
+</html>

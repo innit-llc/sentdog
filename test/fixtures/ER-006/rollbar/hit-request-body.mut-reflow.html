@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Rollbar from "rollbar";
+      const rollbar = new Rollbar({ // expect: AC-002 sdk-default
+        accessToken: "post_client_item_token",
+        autoInstrument: { networkRequestBody: true }, // expect: ER-006 sdk-default
+      });
+      export default rollbar;
+    </script>
+  </body>
+</html>

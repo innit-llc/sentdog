@@ -1,0 +1,467 @@
+{
+  "vendor": "promptlayer",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "promptlayer",
+      "role": "entry",
+      "latest": "2.0.15",
+      "linesChecked": [
+        "1.3.6",
+        "2.0.0",
+        "2.0.1",
+        "2.0.2",
+        "2.0.3",
+        "2.0.4",
+        "2.0.8",
+        "2.0.9",
+        "2.0.10",
+        "2.0.11",
+        "2.0.13",
+        "2.0.14",
+        "2.0.15"
+      ],
+      "weeklyDownloads": 8782
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "promptlayer-client",
+      "shape": "new PromptLayer({ apiKey, enableTracing, baseURL, throwOnError, cacheTtlSeconds })",
+      "importFrom": [
+        "promptlayer"
+      ],
+      "configArgIndex": 0,
+      "notes": "enableTracing defaults to false (2.0.15 dist/index.js:19 `enableTracing:r=!1`; 1.3.6 dist/index.js:2 `enableTracing:o=!1`).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "PromptLayer"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content",
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "promptlayer-wrapped-client",
+      "shape": "const OpenAI = pl.OpenAI; new OpenAI() / pl.Anthropic",
+      "importFrom": [
+        "promptlayer"
+      ],
+      "configArgIndex": null,
+      "notes": "A Proxy around the provider SDK; each call's arguments (kwargs) and response (request_response) are POSTed to <baseURL>/track-request (2.0.15 dist/index.js:1; 1.3.6 dist/index.js:1). No option excludes content on this path."
+    },
+    {
+      "id": "promptlayer-configureTracing",
+      "shape": "configureTracing({ captureContent, providers, tracerProvider, apiKey, baseURL }); import \"promptlayer/register\"",
+      "importFrom": [
+        "promptlayer",
+        "promptlayer/register"
+      ],
+      "configArgIndex": 0,
+      "notes": "2.0.2+ (no captureContent in 2.0.0/2.0.1). Registers upstream OpenTelemetry provider instrumentations (OpenAI, Anthropic, Google GenAI, Bedrock) exporting to PromptLayer's OTLP endpoint.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "configureTracing"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "promptlayer-run",
+      "shape": "pl.run({ promptName, inputVariables, ... }); pl.templates.get(name, { input_variables })",
+      "importFrom": [
+        "promptlayer"
+      ],
+      "configArgIndex": 0,
+      "notes": "Template variables are sent to PromptLayer by design (inference from the API shape; not traced field by field)."
+    },
+    {
+      "id": "promptlayer-register",
+      "shape": "node --import promptlayer/register app.js (or -r / --require, or NODE_OPTIONS)",
+      "importFrom": [
+        "promptlayer"
+      ],
+      "configArgIndex": null,
+      "notes": "2.0.2+: the package exports ./register for both the require and the import condition, so --import and -r both load it; it sets up tracing as configureTracing does, with captureContent left to the environment variable.",
+      "match": {
+        "kind": "preload",
+        "modules": [
+          "promptlayer/register"
+        ],
+        "flags": [
+          "import",
+          "require"
+        ],
+        "since": "2.0.2"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "promptlayer.captureContent",
+      "concern": "llm.content",
+      "where": "configureTracing({ captureContent }); env OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.0.0 <=2.0.1",
+          "value": "option absent",
+          "checkedVersions": [
+            "2.0.0",
+            "2.0.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.1",
+              "file": "dist/index.js",
+              "line": null,
+              "excerpt": "no occurrence of OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT or captureContent"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0 <=2.0.1"
+          }
+        },
+        {
+          "versions": ">=2.0.2 <=2.0.8",
+          "value": false,
+          "checkedVersions": [
+            "2.0.2",
+            "2.0.3",
+            "2.0.4",
+            "2.0.8"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.8",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "let t=process.env.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT;return t===void 0?!1:[\"1\",\"true\",\"yes\",\"on\",\"span\",\"span_and_event\"].includes("
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.2 <=2.0.8"
+          }
+        },
+        {
+          "versions": ">=2.0.9 <=2.0.15",
+          "value": true,
+          "checkedVersions": [
+            "2.0.9",
+            "2.0.10",
+            "2.0.11",
+            "2.0.13",
+            "2.0.14",
+            "2.0.15"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "zl=e=>{if(e!==void 0)return e;let t=process.env.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT;return t===void 0?!0:[\"1\",\"true\",\"yes\",\"on\",\"span\",\"span_and_event\"].includes(t.trim().toLowerCase())}"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "README.md",
+              "line": 136,
+              "excerpt": "Message content is captured by default. Set `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` or pass `captureContent: false` to `configureTracing` to exclude it."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.9 <=2.0.15"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Provider prompts, responses and tool arguments are added to the exported spans. Precedence: an explicit captureContent wins; otherwise the environment variable (only 1/true/yes/on/span/span_and_event count as on); otherwise the version default.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code value > environment variable > version default",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default flipped from false (2.0.2–2.0.8, published up to 2026-08-05) to true (2.0.9, 2026-08-05). 2.0.5 and 2.0.12 do not exist. Environment-variable default: code cannot see the variable. Applies only to the tracing path; the wrapped-client path always sends content.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "promptlayer-configureTracing",
+          "property": [
+            "captureContent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set captureContent: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "promptlayer",
+            "version": "2.0.15",
+            "file": "dist/index.js",
+            "line": 1,
+            "excerpt": "return e.captureContent!==void 0&&($.messageContentBridge.setCaptureContent(n),$.instrumentations.openai?.setConfig({captureMessageContent:n}),$.instrumentations.anthropic?.setConfig({traceContent:n})"
+          }
+        ]
+      },
+      "shapes": [
+        "promptlayer-configureTracing",
+        "promptlayer-register"
+      ],
+      "envOverride": {
+        "names": [
+          "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+        ],
+        "overridesWritten": "none",
+        "overridesDefault": true,
+        "text": "decides content when code does not write captureContent (unset, content is on from 2.0.9 and off before); a written value wins over it",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "promptlayer",
+            "version": "2.0.15",
+            "file": "dist/index.js",
+            "line": 1,
+            "excerpt": "let t=process.env.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT; return t===void 0?!0:[\"1\",\"true\",\"yes\",\"on\",\"span\",\"span_and_event\"].includes(t.trim().toLowerCase())"
+          },
+          {
+            "kind": "tarball",
+            "package": "promptlayer",
+            "version": "2.0.15",
+            "file": "dist/index.js",
+            "line": 1,
+            "excerpt": "return e.captureContent!==void 0&&($.messageContentBridge.setCaptureContent(n),$.instrumentations.openai?.setConfig({captureMessageContent:n}),$.instrumentations.anthropic?.setConfig({traceContent:n})"
+          }
+        ]
+      }
+    },
+    {
+      "id": "promptlayer.wrapper.content",
+      "concern": "llm.content",
+      "where": "new pl.OpenAI() / new pl.Anthropic() on a PromptLayer client (the wrapped provider classes)",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": ">=1.3.6 <=2.0.15",
+          "value": "n/a",
+          "checkedVersions": [
+            "1.3.6",
+            "2.0.15"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "await v(`${t}/track-request`,{method:\"POST\",headers:{\"Content-Type\":\"application/json\",...k()},body:JSON.stringify(n)})"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "1.3.6",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "yield F(`${n}/track-request`,{method:\"POST\",headers:x({\"Content-Type\":\"application/json\"},z()),body:JSON.stringify(e)})"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 19,
+              "excerpt": "get OpenAI(){try{let t=te(\"openai\").default;return Ln(this.apiKey,this.baseURL,t,\"openai\",\"openai\")"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "1.3.6",
+              "file": "dist/index.js",
+              "line": 2,
+              "excerpt": "get OpenAI(){try{let n=require(\"openai\").default;return In(this.apiKey,th"
+            }
+          ],
+          "notes": "With no wrapped class used, nothing is sent on this path. A wrapped client posts each call's arguments and the provider's response to <baseURL>/track-request, with no option.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.3.6 <=2.0.15"
+          }
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Every request made with the wrapped client, and its response, is posted to PromptLayer (/track-request).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The wrapped clients send in every checked version, with no switch.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "OpenAI",
+          "argIndex": null,
+          "property": [],
+          "onShapes": [
+            "promptlayer-client"
+          ]
+        },
+        {
+          "in": "later-call",
+          "method": "Anthropic",
+          "argIndex": null,
+          "property": [],
+          "onShapes": [
+            "promptlayer-client"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ],
+      "shapes": [
+        "promptlayer-client"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.promptlayer.com",
+      "region": "default (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "promptlayer",
+          "version": "2.0.15",
+          "file": "dist/index.js",
+          "line": 19,
+          "excerpt": "this.baseURL=n||\"https://api.promptlayer.com\""
+        }
+      ],
+      "hosts": [
+        "api.promptlayer.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "PROMPTLAYER_API_KEY / apiKey",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "promptlayer",
+          "version": "2.0.15",
+          "file": "README.md",
+          "line": 158,
+          "excerpt": "| `PROMPTLAYER_API_KEY` | Yes, unless passed as `apiKey` | API key used to authenticate requests to PromptLayer. |"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "PROMPTLAYER_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 19,
+              "excerpt": "constructor({apiKey:t=xn(\"PROMPTLAYER_API_KEY\")"
+            }
+          ],
+          "notes": "The client's constructor reads the variable as the default of its apiKey."
+        }
+      ],
+      "initOptions": [
+        {
+          "shapes": [
+            "promptlayer-client"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "dist/index.js",
+              "line": 19,
+              "excerpt": "constructor({apiKey:t=xn(\"PROMPTLAYER_API_KEY\")"
+            },
+            {
+              "kind": "tarball",
+              "package": "promptlayer",
+              "version": "2.0.15",
+              "file": "README.md",
+              "line": 62,
+              "excerpt": "apiKey: process.env.PROMPTLAYER_API_KEY,"
+            }
+          ],
+          "notes": "new PromptLayer({ apiKey }): the constructor's apiKey (README example)."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT, PROMPTLAYER_BASE_URL and PROMPTLAYER_OTLP_TRACES_ENDPOINT in the deployed environment."
+  ]
+}

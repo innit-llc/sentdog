@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head>
+    <script src="https://cdn.brevo.com/js/sdk-loader.js" async></script>
+    <script>
+      window.Brevo = window.Brevo || [];
+      Brevo.push(function () {
+        Brevo.identify({ identifiers: { ext_id: (window.shopperProfile || {}).id } });
+      });
+    </script>
+  </head>
+  <body></body>
+</html>

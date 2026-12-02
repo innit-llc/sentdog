@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      const more = window.recorderOptions;
+      Monitor.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.1,
+        integrations: [Monitor.replayIntegration({ // expect: SR-005 unresolved
+          networkDetailAllowUrls: window.backendHosts(),
+          ...more,
+        })],
+      });
+    </script>
+  </body>
+</html>

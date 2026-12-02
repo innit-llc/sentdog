@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const network = { networkRequestHeaders: ["Authorization"] }; // expect: SR-006 unresolved
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [replayIntegration(network)] });
+    </script>
+  </body>
+</html>

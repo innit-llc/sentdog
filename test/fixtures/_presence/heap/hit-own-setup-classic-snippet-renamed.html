@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.heap = window.heap || [];
+      heap.load = function (appId, options) {
+        window.heap.appid = appId; window.heap.config = options = options || {};
+        var tag = document.createElement("script");
+        tag.type = "text/javascript"; tag.async = true;
+        tag.src = "https://cdn.heapanalytics.com/js/heap-" + appId + ".js";
+        var first = document.getElementsByTagName("script")[0];
+        first.parentNode.insertBefore(tag, first);
+      };
+      heap.load("9876543210");
+    </script>
+  </head>
+</html>

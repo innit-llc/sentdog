@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { BrowserAgent } from "@newrelic/browser-agent/loaders/browser-agent";
+      const agentSettings = {
+        session_replay: { mask_text_selector: "", block_selector: "img, video" }, // expect: SR-001 unresolved
+      };
+      const monitor = new BrowserAgent({ init: agentSettings, info: { applicationID: "100200300", beacon: "bam.eu01.nr-data.net" } });
+      export default monitor;
+    </script>
+  </body>
+</html>

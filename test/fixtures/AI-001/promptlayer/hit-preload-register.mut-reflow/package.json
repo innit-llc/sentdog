@@ -1,0 +1,13 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node --import=promptlayer/register src/main.js", "//": "expect: AI-001 unresolved"
+  },
+  "dependencies": {
+    "promptlayer": "2.0.15",
+    "openai": "4.104.0"
+  }
+}

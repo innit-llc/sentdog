@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/generation.ts",
+  "dependencies": {
+    "@posthog/ai": "8.23.0",
+    "posthog-node": "6.2.0"
+  }
+}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import HyperDX from "@hyperdx/browser";
+      HyperDX.init( // expect: ID-003 unresolved
+        {
+          apiKey: "fixture-key",
+          service: "shop-web",
+          disableReplay: true,
+        }
+      );
+    </script>
+  </body>
+</html>

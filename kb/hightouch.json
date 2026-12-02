@@ -1,0 +1,471 @@
+{
+  "vendor": "hightouch",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@ht-sdks/events-sdk-js-browser",
+      "role": "entry",
+      "latest": "1.7.1",
+      "linesChecked": [
+        "1.7.1"
+      ],
+      "weeklyDownloads": 22043
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "hightouch-load",
+      "shape": "HtEventsBrowser.load({ writeKey }, { apiHost?, useQueryString?, initialPageview?, ... })",
+      "importFrom": [
+        "@ht-sdks/events-sdk-js-browser"
+      ],
+      "configArgIndex": 1,
+      "notes": "README.md:35-37. Fork of Segment analytics-next: same InitOptions plus apiHost, protocol, batching, httpCookieServiceOptions, destinations, plugins (src/core/analytics/index.ts:92+). Machine match: the npm call HtEventsBrowser.load(settings, options) (static load at src/browser/index.ts:553 in 1.7.1, :473 in 1.0.4) and the snippet's global htevents.load(writeKey, options) (README.md:9-10 in 1.0.4 and 1.7.1: window.htevents with load(t, n) keeping n as the load options).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "HtEventsBrowser",
+            "load"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "htevents",
+            "load"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "hightouch-snippet",
+      "shape": "window.htevents snippet loading https://cdn.hightouch-events.com/browser/release/v1-latest/events.min.js; e.load(WRITE_KEY, { apiHost }); e.page()",
+      "importFrom": [
+        "https://cdn.hightouch-events.com/browser/release/v1-latest/events.min.js"
+      ],
+      "configArgIndex": 1,
+      "notes": "README.md:9-11; the snippet calls page(). Machine match: the needles are code in the snippet (README.md:9 in 1.0.4 and 1.7.1): window.htevents and SNIPPET_VERSION.",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "window.htevents",
+          "SNIPPET_VERSION"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "ht.context.page",
+      "concern": "url.capture",
+      "where": "automatic",
+      "type": "automatic",
+      "defaults": [
+        {
+          "versions": "1.7.1",
+          "value": "url = location.href without hash (or canonical + search); search kept",
+          "checkedVersions": [
+            "1.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/page/get-page-context.ts",
+              "line": 111,
+              "excerpt": ": removeHash(url)"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/page/get-page-context.ts",
+              "line": 127,
+              "excerpt": "location.href,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.7.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Same as Segment context.page.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "ht.useQueryString",
+      "concern": "identity.userId",
+      "where": "load(settings, { useQueryString })",
+      "type": "boolean | { aid, uid }",
+      "defaults": [
+        {
+          "versions": "1.7.1",
+          "value": "enabled (undefined): ajs_uid in the URL identifies",
+          "checkedVersions": [
+            "1.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/browser/index.ts",
+              "line": 473,
+              "excerpt": "await analytics.queryString(term).catch(console.error)"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 569,
+              "excerpt": "if (this.options.useQueryString === false) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.7.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        true
+      ],
+      "effect": "Same as Segment.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hightouch-load",
+          "property": [
+            "useQueryString"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ht.apiHost",
+      "concern": "transport.region",
+      "where": "load(settings, { apiHost }) or snippet e.load(KEY, { apiHost })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "1.7.1",
+          "value": "us-east-1.hightouch-events.com",
+          "checkedVersions": [
+            "1.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/constants/index.ts",
+              "line": 1,
+              "excerpt": "export const HIGHTOUCH_API_HOST = 'us-east-1.hightouch-events.com'"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.7.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Ingestion host.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "ht.initialPageview",
+      "concern": "url.capture",
+      "where": "load(settings, { initialPageview })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "1.7.1",
+          "value": "absent (falsy) for npm load; the CDN snippet calls page()",
+          "checkedVersions": [
+            "1.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/browser/index.ts",
+              "line": 479,
+              "excerpt": "if (options.initialPageview) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.7.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Same as Segment.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "hightouch-load",
+          "property": [
+            "initialPageview"
+          ]
+        }
+      ],
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "us-east-1.hightouch-events.com",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/constants/index.ts",
+          "line": 1,
+          "excerpt": "export const HIGHTOUCH_API_HOST = 'us-east-1.hightouch-events.com'"
+        }
+      ],
+      "hosts": [
+        "us-east-1.hightouch-events.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "write key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "plugins / destination middleware (Segment fork)",
+      "effect": "Can modify or drop events.",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "Destinations and CDN settings (cdn.hightouch-events.com).",
+    "Other regions' hosts (not found)."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 330,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 132,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 299,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 132,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-160 in 1.0.4 and 1.7.1)."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 330,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 132,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 299,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 132,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-160 in 1.0.4 and 1.7.1)."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 330,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 132,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 299,
+          "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/arguments-resolver/index.ts",
+          "line": 132,
+          "excerpt": "if (isString(arg) || isNumber(arg)) {"
+        }
+      ],
+      "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-160 in 1.0.4 and 1.7.1)."
+    },
+    {
+      "method": "track",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "properties",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.7.1",
+          "file": "src/core/analytics/index.ts",
+          "line": 292,
+          "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@ht-sdks/events-sdk-js-browser",
+          "version": "1.0.4",
+          "file": "src/core/analytics/index.ts",
+          "line": 261,
+          "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+        }
+      ],
+      "notes": "track(event, properties?, options?, callback?)."
+    }
+  ]
+}

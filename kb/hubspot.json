@@ -1,0 +1,231 @@
+{
+  "vendor": "hubspot",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "hubspot-script",
+      "shape": "<script id=\"hs-script-loader\" async defer src=\"//js.hs-scripts.com/{hubId}.js\"></script>; window._hsq = window._hsq || []",
+      "importFrom": [
+        "//js.hs-scripts.com/{hubId}.js"
+      ],
+      "configArgIndex": null,
+      "notes": "Calls are queued with _hsq.push([\"method\", \"arg1\"]). The loader then loads js.hs-analytics.net (knowledge base). Machine match: the loader script element js.hs-scripts.com/{hubId}.js. The EU loader host is not evidenced (open question) and is not matched.",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "js.hs-scripts.com/*.js",
+          "*js.hs-scripts.com*"
+        ],
+        "delivery": "loader-script"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "hs.identify",
+      "concern": "identity.userId",
+      "where": "_hsq.push(['identify', { email: ... }])",
+      "type": "call shape",
+      "defaults": [],
+      "riskyValues": [],
+      "effect": "Ties the visitor to a contact by email; sent with the next trackPageView or trackCustomBehavioralEvent.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "verified-doc: \"identify: identify a visitor by email.\" and \"The identities do not get passed to HubSpot until you make a separate `trackPageView` or `trackCustomBehavioralEvent` call.\" The exact object keys (email, id, other properties) were not shown on the fetched pages (code samples not rendered): unverified.",
+      "risky": []
+    },
+    {
+      "id": "hs.doNotTrack",
+      "concern": "consent.startup",
+      "where": "_hsq.push(['doNotTrack'])",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "page as of 2026-11-30",
+          "value": "not called",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.hubspot.com/docs/api-reference/latest/account/settings/tracking-code/overview.md",
+              "quote": "`doNotTrack`: prevent all tracking.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Stops tracking.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "inference: push shape follows the generic _hsq.push([\"method\", \"arg1\"]) pattern.",
+      "risky": []
+    },
+    {
+      "id": "hs.nonHubspotForms",
+      "concern": "autocapture.inputs",
+      "where": "dashboard: Marketing > Forms > Non-HubSpot Forms > \"Collect data from website forms\"",
+      "type": "dashboard",
+      "defaults": [
+        {
+          "versions": "dashboard",
+          "value": "default not stated in docs",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://knowledge.hubspot.com/forms/use-non-hubspot-forms",
+              "quote": "Click to toggle the Collect data from website forms switch on/off to enable/disable non-HubSpot forms.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Submissions of non-HubSpot forms create or update contacts; needs an <input type=\"email\">; hidden fields and forms with a sensitive field are not captured.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://knowledge.hubspot.com/forms/non-hubspot-forms-faq",
+            "quote": "If someone submits a non-HubSpot form, HubSpot will associate the tracked visitor with their email address and create a contact record.",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "hs.addPrivacyConsentListener",
+      "concern": "consent.signals",
+      "where": "_hsp.push(['addPrivacyConsentListener', fn])",
+      "type": "call",
+      "defaults": [],
+      "riskyValues": [],
+      "effect": "Reads consent status.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "verified-doc for the method name (\"check privacy consent status\"); the _hsp queue name is unverified.",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "js.hs-scripts.com, js.hs-analytics.net",
+      "region": "unknown",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.hubspot.com/docs/api-reference/latest/account/settings/tracking-code/overview.md",
+          "quote": "src=\"//js.hs-scripts.com/{hubId}.js\"",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "js-eu1.hs-scripts.com",
+      "region": "EU",
+      "status": "unverified",
+      "evidence": [],
+      "hosts": [
+        "js-eu1.hs-scripts.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Hub ID (portal id) in the loader URL",
+      "pattern": "^[0-9]+$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "\"Collect data from website forms\" (non-HubSpot form capture).",
+    "Cookie banner and consent settings.",
+    "Account data center (US / EU)."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "_hsq"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.hubspot.com/docs/api-reference/latest/account/settings/tracking-code/overview.md",
+          "quote": "identify: identify a visitor by email.",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "doc",
+          "url": "https://developers.hubspot.com/docs/api-reference/latest/account/settings/tracking-code/overview.md",
+          "quote": "The identities do not get passed to HubSpot until you make a separate `trackPageView` or `trackCustomBehavioralEvent` call.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "_hsq.push(['identify', { email, ... }]): the command is pushed onto the _hsq queue as one array; the object is the command's argument 0 once the command word is taken off. Read only where the command reader takes queued arrays (asMethod)."
+    }
+  ],
+  "commands": [
+    {
+      "global": [
+        "_hsq"
+      ],
+      "args": [
+        "identify"
+      ],
+      "queue": {
+        "path": [
+          "_hsq"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    }
+  ]
+}

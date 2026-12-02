@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      var settings = { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } };
+      (function (d) {
+        var el;
+        el = d.createElement("script");
+        el.onload = el.onreadystatechange = function () {
+          window.LogRocket.init("fixture-org/fixture-app", settings);
+        };
+        el.src = "https://cdn.lr-ingest.com/LogRocket.min.js";
+        d.head.appendChild(el);
+      })(document);
+      var traits = { email: account.email, plan: "pro" }; // expect: ID-002 code
+      window.LogRocket.identify(account.id, traits);
+    </script>
+  </head>
+  <body></body>
+</html>

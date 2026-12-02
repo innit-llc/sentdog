@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      Monitor.init({
+        dsn: "https://public@o2.ingest.example.io/7",
+        replaysSessionSampleRate: 0.5,
+        integrations: [Monitor.replayIntegration({ maskAllInputs: false })], // expect: SR-002 code
+      });
+    </script>
+  </body>
+</html>

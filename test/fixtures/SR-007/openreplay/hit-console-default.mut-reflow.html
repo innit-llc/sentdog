@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Tracker from "@openreplay/tracker";
+      const tracker = new Tracker({ // expect: SR-001 sdk-default expect: SR-007 sdk-default
+        projectKey: "fixtureProjectKey01",
+      });
+      tracker.start();
+    </script>
+  </body>
+</html>

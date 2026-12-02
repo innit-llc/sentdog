@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script>
+      var errorSettings = {
+        accessToken: "post_client_item_token",
+        replay: { maskTextSelector: "*", maskAllInputs: true, blockSelector: "img, video" },
+        autoInstrument: { networkResponseBody: true }, // expect: ER-006 vendor-default
+      };
+      var _rollbarConfig = errorSettings;
+    </script>
+  </body>
+</html>

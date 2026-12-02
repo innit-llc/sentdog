@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      function readSetting(name, fallback) {
+        return import.meta.env[name] ?? fallback;
+      }
+      posthog.init(import.meta.env.VITE_POSTHOG_KEY, { api_host: readSetting("VITE_POSTHOG_HOST", "https://eu.i.posthog.com") });
+    </script>
+  </body>
+</html>

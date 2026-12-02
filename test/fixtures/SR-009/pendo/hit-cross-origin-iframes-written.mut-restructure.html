@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      const recording = { recordCrossOriginIframes: true }; // expect: SR-009 dashboard
+      pendo.initialize({ visitor: { id: account.id }, recording });
+    </script>
+  </body>
+</html>

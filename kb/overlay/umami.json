@@ -1,0 +1,339 @@
+{
+  "vendor": "umami",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/0/latest",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/packages/0/linesChecked",
+      "value": [
+        "3.5.0"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/versions",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/checkedVersions",
+      "value": [
+        "3.5.0"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/versions",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/checkedVersions",
+      "value": [
+        "3.5.0"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/evidence/1/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/versions",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/checkedVersions",
+      "value": [
+        "3.5.0"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/markers/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/regions/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/scrubbingHooks/0/evidence/0/version",
+      "value": "3.5.0"
+    },
+    {
+      "op": "replace",
+      "path": "/packages/0/name",
+      "value": "umami tracker script (src/tracker/index.ts, served as script.js)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/defaults/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/defaults/0/evidence/1/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/markers/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/regions/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/scrubbingHooks/0/evidence/0/package",
+      "value": "umami tracker source, src/tracker/index.ts at the release tag"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/0/notes",
+      "value": "Read as a Loader Script known by its data-website-id attribute (index.ts:302 'const website = config('website-id');'): the tracker is served from the Umami server's own host (index.ts:317-320), so no host identifies it; a script.js source carrying data-website-id does, and its data-* attributes are the settings the tracker reads (index.ts:285-292). A tracker served under another file name, and settings given through window.umamiConfig, are not read in this version. A script element whose source is written as an expression (a framework's <Script src={url}>) is read by the same attribute, as the URL is not in the code. Two other products' tags carry data-website-id too, each with a setting this tracker does not read (its settings, index.ts:302-315, have data-domains, not data-domain): DataFast's (https://datafa.st/docs/nextjs-app-router, retrieved 2026-12-01: '<Script data-website-id=\"dfid_******\" data-domain=\"your_domain.com\" src=\"https://datafa.st/js/script.js\"') and kapa.ai's widget (https://docs.kapa.ai/integrations/website-widget/installation/nextjs, retrieved 2026-12-01: '<Script src=\"https://widget.kapa.ai/kapa-widget.bundle.js\" data-website-id=\"XXX-XXX-XXX\" data-project-name=\"PROJECT_NAME\"'); an element with data-domain or data-project-name is not read as this tracker (unlessConfigKeys). Such a tag that leaves both out, with its source written as an expression, cannot be told from this tracker's."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/1/notes",
+      "value": "Read as data calls on the global umami the tracker defines (dataCalls), optional calls (window.umami?.identify(...)) included. The object form umami.identify({ id, ...data }) is read as the tracker serves it: the object's id is the session's distinct id and the whole object is the identify data (https://cloud.umami.is/script.js, retrieved 2026-12-01)."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "global": [
+            "umami"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 517,
+              "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+            }
+          ],
+          "notes": "umami.identify(id, data): the id is stored as the session's distinct id."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "global": [
+            "umami"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 517,
+              "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+            }
+          ],
+          "notes": "umami.identify(id, data): every key of data is stored with the session."
+        },
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [
+            "id"
+          ],
+          "global": [
+            "umami"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 517,
+              "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://cloud.umami.is/script.js",
+              "retrieved": "2026-12-01",
+              "line": 1,
+              "excerpt": "ne=(e,t)=>{const n=\"string\"==typeof e?e:e.id;return void 0!==n&&(de=n),Z({...F(),data:\"object\"==typeof e?e:t},\"identify\")}"
+            }
+          ],
+          "notes": "umami.identify({ id, ...data }): the object's id is stored as the session's distinct id."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "global": [
+            "umami"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 517,
+              "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://cloud.umami.is/script.js",
+              "retrieved": "2026-12-01",
+              "line": 1,
+              "excerpt": "ne=(e,t)=>{const n=\"string\"==typeof e?e:e.id;return void 0!==n&&(de=n),Z({...F(),data:\"object\"==typeof e?e:t},\"identify\")}"
+            }
+          ],
+          "notes": "umami.identify({ id, ...data }): the whole object is sent as the identify data and stored with the session."
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "umami-script-tag": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "*/script.js"
+          ],
+          "attributes": [
+            "data-website-id"
+          ],
+          "delivery": "loader-script",
+          "concerns": [
+            "consent.signals",
+            "url.capture",
+            "identity.userId",
+            "identity.traits"
+          ],
+          "unlessConfigKeys": [
+            "domain",
+            "project-name"
+          ]
+        }
+      },
+      "umami-identify": {
+        "match": null,
+        "why": "calls on the global the tracker defines: data calls (dataCalls identify), tied to the tracker's script tag"
+      }
+    },
+    "options": {
+      "umami.doNotTrack": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "umami-script-tag",
+            "property": [
+              "do-not-track"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": "true"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": "false"
+          }
+        }
+      },
+      "umami.excludeSearch": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "umami-script-tag",
+            "property": [
+              "exclude-search"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": "true"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": "false"
+          }
+        }
+      },
+      "umami.identify": {
+        "locate": null,
+        "why": "a data call (dataCalls identify), read by ID-001 and ID-002; data-distinct-id is not read in this version"
+      }
+    }
+  }
+}

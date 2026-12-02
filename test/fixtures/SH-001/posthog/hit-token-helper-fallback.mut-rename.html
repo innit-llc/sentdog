@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import product from "posthog-js";
+      function settingNamed(label) {
+        return window.siteSettings?.[label];
+      }
+      product.init(settingNamed("PRODUCT_TOKEN") ?? "phc_FixtureProjectToken0123456789abcdefghijklmn", { api_host: "https://eu.i.posthog.com" }); // expect: SH-001 code
+    </script>
+  </body>
+</html>

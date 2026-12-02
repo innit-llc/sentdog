@@ -1,0 +1,6 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      PORTKEY_API_KEY: ${PORTKEY_API_KEY}
+      OTHER_PORTKEY_API_KEY: ""

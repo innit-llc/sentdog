@@ -1,0 +1,1525 @@
+{
+  "vendor": "grafana-faro",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@grafana/faro-instrumentation-replay",
+      "role": "integration",
+      "latest": "2.15.0",
+      "linesChecked": [
+        "2.1.0",
+        "2.2.0",
+        "2.2.4",
+        "2.3.1",
+        "2.4.0",
+        "2.5.0",
+        "2.6.0",
+        "2.7.0",
+        "2.8.0",
+        "2.9.0",
+        "2.10.0",
+        "2.11.0",
+        "2.12.0",
+        "2.13.0",
+        "2.14.0",
+        "2.15.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@grafana/faro-web-sdk",
+      "role": "entry",
+      "latest": "2.15.0",
+      "linesChecked": [
+        "2.15.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@grafana/faro-react",
+      "role": "wrapper",
+      "latest": "2.15.0",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "faro-init",
+      "shape": "initializeFaro({ url, app, instrumentations: [...getWebInstrumentations(), new ReplayInstrumentation({ ... })] })",
+      "importFrom": [
+        "@grafana/faro-web-sdk",
+        "@grafana/faro-react"
+      ],
+      "configArgIndex": 0,
+      "notes": "Replay exists only when ReplayInstrumentation is in instrumentations. The replay package has no 1.x line (versions 0.0.0 then 2.1.0..2.15.0). Example import from the vendor doc: \"import { ReplayInstrumentation } from '@grafana/faro-instrumentation-replay';\".",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "initializeFaro"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "integrationsAt": [
+          "instrumentations"
+        ]
+      }
+    },
+    {
+      "id": "faro-replay-instrumentation",
+      "shape": "new ReplayInstrumentation({ ... })",
+      "importFrom": [
+        "@grafana/faro-instrumentation-replay"
+      ],
+      "configArgIndex": 0,
+      "notes": "Options are spread over defaultReplayInstrumentationOptions (_objectSpread2), so an explicit undefined value replaces the default (inference from the spread; not run). IIFE bundle global: GrafanaFaroInstrumentationReplay (dist/bundle/faro-instrumentation-replay.iife.js, 2.15.0).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "ReplayInstrumentation"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "integration"
+      }
+    },
+    {
+      "id": "faro-web-instrumentations",
+      "shape": "initializeFaro({ ..., instrumentations: [...getWebInstrumentations({ captureConsole, ... })] })",
+      "importFrom": [
+        "@grafana/faro-web-sdk",
+        "@grafana/faro-react"
+      ],
+      "configArgIndex": 0,
+      "notes": "The web SDK's list of default instrumentations, spread into initializeFaro's instrumentations: getWebInstrumentations(options) adds the console instrumentation unless options.captureConsole is false (@grafana/faro-web-sdk 2.15.0 dist/esm/config/getWebInstrumentations.js:12, :24).",
+      "match": {
+        "kind": "call",
+        "role": "integration",
+        "exportPaths": [
+          [
+            "getWebInstrumentations"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "event.payload"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "faro.replay.maskTextSelector",
+      "concern": "replay.text",
+      "where": "new ReplayInstrumentation({ maskTextSelector })",
+      "type": "string (CSS selector)",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.2.4",
+          "value": "undefined (text recorded)",
+          "checkedVersions": [
+            "2.1.0",
+            "2.2.0",
+            "2.2.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.2.4",
+              "file": "dist/esm/const.js",
+              "line": 8,
+              "excerpt": "maskTextSelector: undefined,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.1.0",
+              "file": "dist/esm/const.js",
+              "line": 7,
+              "excerpt": "maskTextSelector: undefined,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.2.4"
+          },
+          "machine": null
+        },
+        {
+          "versions": ">=2.3.1 <=2.15.0",
+          "value": "*",
+          "checkedVersions": [
+            "2.3.1",
+            "2.4.0",
+            "2.8.0",
+            "2.12.0",
+            "2.13.0",
+            "2.14.0",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.3.1",
+              "file": "dist/esm/const.js",
+              "line": 8,
+              "excerpt": "maskTextSelector: '*',"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 8,
+              "excerpt": "maskTextSelector: \"*\","
+            },
+            {
+              "kind": "doc",
+              "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+              "quote": "The default value is '*', which means it'll match and mask all elements on a page, regardless of other options.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.3.1 <=2.15.0"
+          },
+          "machine": "*"
+        }
+      ],
+      "riskyValues": [
+        null,
+        "",
+        "a selector narrower than *"
+      ],
+      "effect": "Text of matching elements is masked; without it page text is recorded as-is.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "No 2.3.0 was published; the change is between 2.2.4 and 2.3.1 (bisect: 16 tarballs opened). Elements with class grafana-mask (>=2.12.0) are masked regardless.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "maskTextSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "equals",
+          "value": ""
+        },
+        {
+          "op": "narrow-selector"
+        }
+      ],
+      "fix": {
+        "do": "set maskTextSelector: '*' in ReplayInstrumentation's options",
+        "set": "'*'",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@grafana/faro-instrumentation-replay",
+            "version": "2.15.0",
+            "file": "dist/esm/const.js",
+            "line": 8,
+            "excerpt": "maskTextSelector: \"*\","
+          }
+        ]
+      }
+    },
+    {
+      "id": "faro.replay.maskAllInputs",
+      "concern": "replay.inputs",
+      "where": "new ReplayInstrumentation({ maskAllInputs, maskInputOptions })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.2.4",
+          "value": "false (maskInputOptions { password: true })",
+          "checkedVersions": [
+            "2.1.0",
+            "2.2.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.2.4",
+              "file": "dist/esm/const.js",
+              "line": 3,
+              "excerpt": "maskAllInputs: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.1.0",
+              "file": "dist/esm/const.js",
+              "line": 3,
+              "excerpt": "maskAllInputs: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.2.4"
+          },
+          "machine": false
+        },
+        {
+          "versions": ">=2.3.1 <=2.15.0",
+          "value": true,
+          "checkedVersions": [
+            "2.3.1",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.3.1",
+              "file": "dist/esm/const.js",
+              "line": 3,
+              "excerpt": "maskAllInputs: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 5,
+              "excerpt": "maskAllInputs: true,"
+            },
+            {
+              "kind": "doc",
+              "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+              "quote": "Checkbox and radio button values and checked state can still be recorded.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.3.1 <=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "With false only password inputs are masked; other input values are recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "2.15.0 also defaults maskInputFn to a fixed \"******\" (const.js line 3).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "maskAllInputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true,
+      "fix": {
+        "do": "set maskAllInputs: true in ReplayInstrumentation's options",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@grafana/faro-instrumentation-replay",
+            "version": "2.15.0",
+            "file": "dist/esm/const.js",
+            "line": 5,
+            "excerpt": "maskAllInputs: true,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faro.replay.blockSelector",
+      "concern": "replay.media",
+      "where": "new ReplayInstrumentation({ blockSelector })",
+      "type": "string (CSS selector)",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.15.0",
+          "value": "undefined (nothing blocked)",
+          "checkedVersions": [
+            "2.1.0",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 9,
+              "excerpt": "blockSelector: void 0,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.1.0",
+              "file": "dist/esm/const.js",
+              "line": 8,
+              "excerpt": "blockSelector: undefined,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.15.0"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        null,
+        ""
+      ],
+      "effect": "No element is replaced by a placeholder unless it matches blockSelector or has class grafana-block (>=2.12.0).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Images stay in the DOM snapshot as references (src) unless inlineImages is true; see faro.replay.inlineImages.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "blockSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "equals",
+          "value": ""
+        },
+        {
+          "op": "misses-images"
+        }
+      ],
+      "protects": {
+        "concerns": [
+          "replay.text"
+        ],
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@grafana/faro-instrumentation-replay",
+            "version": "2.15.0",
+            "file": "dist/esm/instrumentation.js",
+            "line": 234,
+            "excerpt": "blockSelector: this.options.blockSelector,"
+          },
+          {
+            "kind": "tarball",
+            "package": "@grafana/rrweb",
+            "version": "2.0.0-grafana.3",
+            "file": "dist/rrweb.js",
+            "line": 976,
+            "excerpt": "const needBlock = _isBlockedElement(n2, blockClass, blockSelector);"
+          },
+          {
+            "kind": "tarball",
+            "package": "@grafana/rrweb",
+            "version": "2.0.0-grafana.3",
+            "file": "dist/rrweb.js",
+            "line": 1312,
+            "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faro.replay.inlineImages",
+      "concern": "replay.media",
+      "where": "new ReplayInstrumentation({ inlineImages })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.15.0",
+          "value": false,
+          "checkedVersions": [
+            "2.1.0",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 12,
+              "excerpt": "inlineImages: false,"
+            },
+            {
+              "kind": "doc",
+              "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+              "quote": "Whether to record image content",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true embeds image pixel data in the recording.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "inlineImages"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set inlineImages: false in ReplayInstrumentation's options",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@grafana/faro-instrumentation-replay",
+            "version": "2.15.0",
+            "file": "dist/esm/const.js",
+            "line": 12,
+            "excerpt": "inlineImages: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faro.replay.recordCanvas",
+      "concern": "replay.canvas",
+      "where": "new ReplayInstrumentation({ recordCanvas })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.12.0",
+          "value": false,
+          "checkedVersions": [
+            "2.1.0",
+            "2.12.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.1.0",
+              "file": "dist/esm/const.js",
+              "line": 13,
+              "excerpt": "recordCanvas: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.12.0",
+              "file": "dist/esm/instrumentation.js",
+              "line": 225,
+              "excerpt": "recordCanvas: this.options.recordCanvas,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.12.0"
+          }
+        },
+        {
+          "versions": ">=2.13.0 <=2.15.0",
+          "value": "false (fixed; option ignored)",
+          "checkedVersions": [
+            "2.13.0",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.13.0",
+              "file": "dist/esm/instrumentation.js",
+              "line": 235,
+              "excerpt": "recordCanvas: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/instrumentation.js",
+              "line": 236,
+              "excerpt": "recordCanvas: false,"
+            },
+            {
+              "kind": "doc",
+              "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+              "quote": "Session Replay doesn't support Canvas or WebGL.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/instrumentation.js",
+              "line": 236,
+              "excerpt": "recordCanvas: false,"
+            }
+          ],
+          "absent": true,
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.13.0 <=2.15.0"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true (<=2.12.0 only) records canvas content.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "recordCanvas"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "faro.replay.recordCrossOriginIframes",
+      "concern": "replay.iframes",
+      "where": "new ReplayInstrumentation({ recordCrossOriginIframes })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.15.0",
+          "value": false,
+          "checkedVersions": [
+            "2.1.0",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 14,
+              "excerpt": "recordCrossOriginIframes: false,"
+            },
+            {
+              "kind": "doc",
+              "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+              "quote": "Each child iframe must also be instrumented for this to work",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Records cross-origin iframes that are themselves instrumented.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "recordCrossOriginIframes"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set recordCrossOriginIframes: false in ReplayInstrumentation's options",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@grafana/faro-instrumentation-replay",
+            "version": "2.15.0",
+            "file": "dist/esm/const.js",
+            "line": 14,
+            "excerpt": "recordCrossOriginIframes: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faro.replay.samplingRate",
+      "concern": "replay.enabled",
+      "where": "new ReplayInstrumentation({ samplingRate })",
+      "type": "number 0..1",
+      "defaults": [
+        {
+          "versions": ">=2.3.1 <=2.15.0",
+          "value": 1,
+          "checkedVersions": [
+            "2.3.1",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 18,
+              "excerpt": "samplingRate: 1,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/instrumentation.js",
+              "line": 195,
+              "excerpt": "if (sessionId === null || !isSampled || !this.shouldReplaySample(sessionId)) return null;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.3.1 <=2.15.0"
+          }
+        },
+        {
+          "versions": ">=2.2.4 <=2.2.4",
+          "value": 1,
+          "checkedVersions": [
+            "2.2.4"
+          ],
+          "status": "verified-code",
+          "absent": true,
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.2.4",
+              "file": "dist/esm/instrumentation.js",
+              "line": 26,
+              "excerpt": "const isSampled = ((_a = session === null || session === void 0 ? void 0 : session.attributes) === null || _a === void 0 ? void 0 : _a['isSampled']) === 'true';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.2.4",
+              "file": "dist/esm/instrumentation.js",
+              "line": 27,
+              "excerpt": "if (isSampled && !this.isRecording) {"
+            }
+          ],
+          "notes": "No samplingRate option in 2.2.4 (const.js has none); recording starts for every sampled session (instrumentation.js:27). The row's value is what the plugin does; a samplingRate written here has no effect. The range starts at the first checked version: @grafana/faro-instrumentation-replay 2.1.0 starts recording with no session sampling check (no isSampled; dist/esm/instrumentation.js:44 record(opts)), unlike 2.2.4.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.2.4 <=2.2.4"
+          },
+          "machine": 1
+        }
+      ],
+      "riskyValues": [
+        ">0"
+      ],
+      "effect": "Fraction of Faro-sampled sessions that are recorded. A session must also be sampled by sessionTracking.samplingRate (default 1).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not present in 2.2.4 const.js; adding ReplayInstrumentation is the on switch.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "samplingRate"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "greater-than",
+          "value": 0
+        }
+      ],
+      "activatedBy": [
+        "faro.web.sessionTracking.samplingRate"
+      ]
+    },
+    {
+      "id": "faro.web.sessionTracking.samplingRate",
+      "concern": "replay.enabled",
+      "where": "initializeFaro({ sessionTracking: { samplingRate, sampler } })",
+      "type": "number 0..1 or sampler function",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.15.0",
+          "value": 1,
+          "checkedVersions": [
+            "2.1.0",
+            "2.2.4",
+            "2.3.1",
+            "2.8.0",
+            "2.12.0",
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.15.0",
+              "file": "dist/esm/instrumentations/session/sessionManager/sampling.js",
+              "line": 5,
+              "excerpt": "const sendAllSignals = 1;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.1.0",
+              "file": "dist/esm/instrumentations/session/sessionManager/sampling.js",
+              "line": 4,
+              "excerpt": "const sendAllSignals = 1;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.3.1",
+              "file": "dist/esm/instrumentations/session/sessionManager/sampling.js",
+              "line": 4,
+              "excerpt": "const sendAllSignals = 1;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.3.1",
+              "file": "dist/esm/instrumentations/session/sessionManager/sampling.js",
+              "line": 6,
+              "excerpt": "const rawSamplingRate = (_c = (_b = (_a = sessionTracking === null || sessionTracking === void 0 ? void 0 : sessionTracking.sampler) === null || _a === void 0 ? void 0 : _a.call(sessionTracking, { metas: faro.metas.value })) !== null && _b "
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.12.0",
+              "file": "dist/esm/instrumentations/session/sessionManager/sampling.js",
+              "line": 7,
+              "excerpt": "const rawSamplingRate = (_ref = (_sessionTracking$samp = sessionTracking === null || sessionTracking === void 0 || (_sessionTracking$samp2 = sessionTracking.sampler) === null || _sessionTracking$samp2 === void 0 ? void 0 : _sessionTracking$"
+            }
+          ],
+          "notes": "Widened: faro-web-sdk 2.1.0, 2.2.4, 2.3.1, 2.8.0, 2.12.0 and 2.15.0 opened, read only; each keeps every session when neither sampler nor samplingRate is written (sendAllSignals = 1). A session the sampler drops records no replay (instrumentation.js:195 of the replay package).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        ">0"
+      ],
+      "effect": "Every session is sampled unless a lower rate or a sampler is given.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-init",
+          "property": [
+            "sessionTracking",
+            "samplingRate"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "greater-than",
+          "value": 0
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "faro.replay.sanitizeMetaHref",
+      "concern": "url.capture",
+      "where": "new ReplayInstrumentation({ sanitizeMetaHref })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.15.0",
+          "value": true,
+          "checkedVersions": [
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 16,
+              "excerpt": "sanitizeMetaHref: true,"
+            },
+            {
+              "kind": "doc",
+              "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+              "quote": "Remove credentials, the query string, and the fragment from page URLs in replay metadata events",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "false keeps query string and fragment in replay meta events. The doc adds: \"Full URLs can also appear in Faro transport metadata and DOM snapshots\".",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "First version with this option not bisected.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "sanitizeMetaHref"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "faro.web.captureConsole",
+      "concern": "event.payload",
+      "where": "getWebInstrumentations({ captureConsole }) / new ConsoleInstrumentation({ disabledLevels })",
+      "type": "boolean; disabledLevels array",
+      "defaults": [
+        {
+          "versions": "2.15.0",
+          "value": "console instrumentation on; levels debug, trace, log disabled (info, warn, error sent)",
+          "checkedVersions": [
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.15.0",
+              "file": "dist/esm/config/getWebInstrumentations.js",
+              "line": 24,
+              "excerpt": "if (options.captureConsole !== false) instrumentations.push(new ConsoleInstrumentation());"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.15.0",
+              "file": "dist/esm/instrumentations/console/instrumentation.js",
+              "line": 54,
+              "excerpt": "ConsoleInstrumentation.defaultDisabledLevels = ["
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "disabledLevels: []"
+      ],
+      "effect": "console.info/warn/error output is sent as Faro logs (ER-005 shape).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "1.x line not opened.",
+      "payloadKind": "console-output",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-web-instrumentations",
+          "property": [
+            "captureConsole"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "faro.web.trackGeolocation",
+      "concern": "pii.ip",
+      "where": "initializeFaro({ trackGeolocation })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.15.0",
+          "value": "unset (no override; server-side setting applies)",
+          "checkedVersions": [
+            "2.15.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-web-sdk",
+              "version": "2.15.0",
+              "file": "dist/esm/config/makeCoreConfig.js",
+              "line": 100,
+              "excerpt": "if (isBoolean(trackGeolocation)) overrides.geoLocationTrackingEnabled = trackGeolocation;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.15.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "A boolean is sent as the session override geoLocationTrackingEnabled; when unset the collector side decides.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified: code sends an override only when set",
+        "evidence": []
+      },
+      "notes": "What the Grafana Cloud default for geolocation is was not checked.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "faro.replay.maskInputOptions",
+      "concern": "replay.inputs",
+      "where": "new ReplayInstrumentation({ maskAllInputs, maskInputOptions })",
+      "type": "object (input type -> boolean)",
+      "defaults": [
+        {
+          "versions": ">=2.1.0 <=2.15.0",
+          "value": "{ password: true }",
+          "checkedVersions": [
+            "2.2.4",
+            "2.3.1",
+            "2.15.0",
+            "2.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.2.4",
+              "file": "dist/esm/const.js",
+              "line": 4,
+              "excerpt": "maskInputOptions: {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.2.4",
+              "file": "dist/esm/const.js",
+              "line": 5,
+              "excerpt": "password: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/const.js",
+              "line": 6,
+              "excerpt": "maskInputOptions: { password: true },"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.15.0",
+              "file": "dist/esm/instrumentation.js",
+              "line": 227,
+              "excerpt": "maskInputOptions: this.options.maskInputOptions,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@grafana/faro-instrumentation-replay",
+              "version": "2.1.0",
+              "file": "dist/esm/const.js",
+              "line": 5,
+              "excerpt": "password: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.1.0 <=2.15.0"
+          },
+          "machine": "password-only"
+        }
+      ],
+      "riskyValues": [
+        "unset ({ password: true }: every other input type recorded)",
+        "an object with text: false"
+      ],
+      "effect": "Unless maskAllInputs is true, the input types set true here are masked and every other input value is recorded; unset, only passwords are masked (rrweb's record() reads both).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read beside faro.replay.maskAllInputs, as rrweb.maskInputOptions: the plugin spreads its options over defaultReplayInstrumentationOptions and passes both to rrweb's record() (instrumentation.js:226-227 in 2.15.0).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "faro-replay-instrumentation",
+          "property": [
+            "maskInputOptions"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "password-only"
+        },
+        {
+          "op": "member-equals",
+          "path": [
+            "text"
+          ],
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "faro.replay.maskAllInputs"
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "grafana-mask",
+      "kind": "class",
+      "effect": "Text of the element is masked (rrweb maskTextClass).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-instrumentation-replay",
+          "version": "2.15.0",
+          "file": "dist/esm/instrumentation.js",
+          "line": 229,
+          "excerpt": "maskTextClass: \"grafana-mask\","
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-instrumentation-replay",
+          "version": "2.12.0",
+          "file": "dist/esm/instrumentation.js",
+          "line": 219,
+          "excerpt": "maskTextClass: \"grafana-mask\","
+        }
+      ]
+    },
+    {
+      "name": "grafana-block",
+      "kind": "class",
+      "effect": "Element subtree replaced by a same-size placeholder.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-instrumentation-replay",
+          "version": "2.15.0",
+          "file": "dist/esm/instrumentation.js",
+          "line": 230,
+          "excerpt": "blockClass: \"grafana-block\","
+        },
+        {
+          "kind": "doc",
+          "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+          "quote": "grafana-block replaces the entire subtree with a placeholder of the same dimensions.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "grafana-ignore",
+      "kind": "class",
+      "effect": "Input events of the element are not recorded (rrweb ignoreClass).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-instrumentation-replay",
+          "version": "2.15.0",
+          "file": "dist/esm/instrumentation.js",
+          "line": 231,
+          "excerpt": "ignoreClass: \"grafana-ignore\","
+        }
+      ]
+    },
+    {
+      "name": "data-faro-user-action-name",
+      "kind": "attribute",
+      "effect": "Names a user action; the value is sent as the action name (not a privacy marker).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-web-sdk",
+          "version": "2.15.0",
+          "file": "dist/esm/instrumentations/userActions/const.js",
+          "line": 4,
+          "excerpt": "const userActionDataAttribute = \"data-faro-user-action-name\";"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "faro-collector-prod-eu-west-*.grafana.net",
+      "region": "EU (inference from the host name)",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/frontend-observability/configure/process-faro-telemetry.md",
+          "quote": "https://faro-collector-prod-eu-west-0.grafana.net/collect/{app-key}",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "faro-collector-prod-eu-west-*.grafana.net"
+      ]
+    },
+    {
+      "hostPattern": "faro-collector-*us-central-*.grafana.net",
+      "region": "US (inference from the host name)",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+          "quote": "url: 'http://faro-collector-us-central-0.grafana.net/collect/{app-key}',",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "faro-collector-*us-central-*.grafana.net"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Faro app key (collector URL path)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/session-replay/instrument/",
+          "quote": "url: 'http://faro-collector-us-central-0.grafana.net/collect/{app-key}',",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "inference: the key is part of a URL the browser calls, so it is visible to every visitor; no vendor sentence calling it public was found."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "ReplayInstrumentation beforeSend",
+      "effect": "Called on each replay event before it is sent; may return a changed event.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-instrumentation-replay",
+          "version": "2.15.0",
+          "file": "dist/esm/instrumentation.js",
+          "line": 510,
+          "excerpt": "processedEvent = this.options.beforeSend(event);"
+        }
+      ]
+    },
+    {
+      "name": "ReplayInstrumentation maskTextFn / maskInputFn",
+      "effect": "Replace masked text / input values; maskInputFn defaults to a fixed ******.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-instrumentation-replay",
+          "version": "2.15.0",
+          "file": "dist/esm/const.js",
+          "line": 3,
+          "excerpt": "const defaultMaskInputFn = (text) => text.length > 0 ? FIXED_LENGTH_MASK : \"\";"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Grafana Cloud geolocation setting for the app",
+    "Collector region when url comes from an environment variable"
+  ],
+  "dataCalls": [
+    {
+      "method": "api.setUser",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "id"
+      ],
+      "notes": "faro.api.setUser(user): the user object (id, email, username, fullName, attributes) becomes the user meta that every exception, event, log, measurement and trace item carries afterwards. Read in @grafana/faro-core 2.9.0 and 2.15.0 (the web SDK re-exports faro and api).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 8,
+          "excerpt": "const setUser = (user) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 13,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/exceptions/initialize.js",
+          "line": 27,
+          "excerpt": "meta: metas.value,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/events/initialize.js",
+          "line": 11,
+          "excerpt": "meta: metas.value,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.15.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 11,
+          "excerpt": "const setUser = (user) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.15.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 13,
+          "excerpt": "metaUser = { user };"
+        }
+      ]
+    },
+    {
+      "method": "api.setUser",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "notes": "faro.api.setUser(user): the user object (id, email, username, fullName, attributes) becomes the user meta that every exception, event, log, measurement and trace item carries afterwards. Read in @grafana/faro-core 2.9.0 and 2.15.0 (the web SDK re-exports faro and api).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 8,
+          "excerpt": "const setUser = (user) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 13,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/exceptions/initialize.js",
+          "line": 27,
+          "excerpt": "meta: metas.value,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.9.0",
+          "file": "dist/esm/api/events/initialize.js",
+          "line": 11,
+          "excerpt": "meta: metas.value,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.15.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 11,
+          "excerpt": "const setUser = (user) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@grafana/faro-core",
+          "version": "2.15.0",
+          "file": "dist/esm/api/meta/initialize.js",
+          "line": 13,
+          "excerpt": "metaUser = { user };"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+replicaCount: 2
+
+analytics:
+
+  posthogKey: "phc_FixtureDeployToken0123456789abcdefghijklmno"   # expect: SH-002 code
+
+  posthogHost: "https://eu.i.posthog.com"

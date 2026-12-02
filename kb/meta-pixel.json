@@ -1,0 +1,738 @@
+{
+  "vendor": "meta-pixel",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "react-facebook-pixel",
+      "role": "wrapper",
+      "latest": "1.0.4",
+      "linesChecked": [
+        "1.0.4"
+      ],
+      "weeklyDownloads": 220592
+    },
+    {
+      "name": "@bettercart/react-facebook-pixel",
+      "role": "wrapper",
+      "latest": "2.0.1",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "meta-snippet",
+      "shape": "!function(f,b,e,v,n,t,s){...}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '<pixelId>', {em, ...}); fbq('track', 'PageView');",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "Base code. fbevents.js 2.9.441 then loads per-pixel config from connect.facebook.net/signals/config/<pixelId> and plugins from signals/plugins/<name>.js (cdn evidence in options). Machine match: the command call fbq('init', id, advancedMatching) on the global the base code defines (KbVendor.commands); the pixel id is argument 1, the advanced matching object argument 2. The base code itself is not matched.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "fbq",
+            "init"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 1
+      }
+    },
+    {
+      "id": "meta-react-facebook-pixel",
+      "shape": "ReactPixel.init(pixelId, advancedMatching = {}, options = { autoConfig: true, debug: false })",
+      "importFrom": [
+        "react-facebook-pixel"
+      ],
+      "configArgIndex": 1,
+      "notes": "Third-party wrapper. options.autoConfig === false makes it call fbq('set','autoConfig',false,pixelId) before fbq('init', pixelId, advancedMatching). grantConsent()/revokeConsent() call fbq('consent', ...). Machine match: the default export's init(pixelId, advancedMatching, options); tarballs 0.1.0, 1.0.0, 1.0.3, 1.0.4 read (0.1.x init takes the pixel id only).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "meta-fbq-call",
+      "shape": "fbq('set'|'consent'|'dataProcessingOptions'|'track'|'trackCustom', ...)",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": ""
+    }
+  ],
+  "options": [
+    {
+      "id": "fbq.set.autoConfig",
+      "concern": "autocapture.text",
+      "where": "fbq('set', 'autoConfig', false, '<pixelId>') before fbq('init')",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "fbevents 2.9.441 (cdn 2026-11-30)",
+          "value": true,
+          "checkedVersions": [
+            "2.9.441"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 20,
+              "excerpt": "fbq.version=\"2.9.441\";"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 142,
+              "excerpt": "S(this,\"disableAutoConfig\",!1)"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 479,
+              "excerpt": "case\"autoConfig\":{var p=a[0],_=a[1],f=p===!0||p===\"true\"?\"optIn\":\"optOut\";typeof _==\"string\"?Oe.callMethod([f,_,\"AutomaticSetup\"]):_===void 0?Oe.disableAutoConfig=f===\"optOut\":Ue(\"pixel_id\",_,\"set\",l);break}"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.facebook.com/docs/meta-pixel/advanced/",
+              "quote": "The Meta Pixel will send button click and page metadata",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true,
+        "unset",
+        "pixel id passed as a number"
+      ],
+      "effect": "On: the inferredevents plugin sends SubscribedButtonClick events carrying buttonText and buttonFeatures, plus page metadata (Open Graph / Schema.org). Any value other than true/'true' opts out; with a string pixel id it opts out that pixel, with no id it disables globally, with a non-string id (e.g. a number) it only logs a 'pixel_id' error and nothing is disabled.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified: whether Events Manager can switch automatic events off independently of code was not confirmed",
+        "evidence": []
+      },
+      "notes": "Plugin evidence: https://connect.facebook.net/signals/plugins/inferredevents.js?v=2.9.441 line 67 (retrieved 2026-11-30) `eventName:\"SubscribedButtonClick\"`; https://connect.facebook.net/signals/plugins/inferredevents.js?v=2.9.441 line 39 (retrieved 2026-11-30) `b={buttonFeatures:a,buttonText:l,formFeatures`. Doc places the call 'above the init call'. react-facebook-pixel 1.0.4 default autoConfig: true (react-facebook-pixel@1.0.4 src/index.js:51 `autoConfig: true,`). Not verified: whether Events Manager can switch automatic events off; the dashboard is read as able to set it, the reading that never raises a certainty (precedence stays 'unverified'). No rule reads this option (header item)."
+    },
+    {
+      "id": "fbq.init.advancedMatching",
+      "concern": "identity.traits",
+      "where": "fbq('init', '<pixelId>', { em, fn, ln, ph, external_id, ge, db, ct, st, zp, country })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "docs 2026-11-30; fbevents 2.9.441",
+          "value": "SHA-256 hashed by the pixel before sending",
+          "checkedVersions": [
+            "2.9.441"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.facebook.com/docs/meta-pixel/advanced/advanced-matching",
+              "quote": "Values will be hashed automatically by the pixel using SHA-256.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/signals/plugins/identity.js?v=2.9.441",
+              "retrieved": "2026-11-30",
+              "line": 33,
+              "excerpt": "g=_.getNormalizedPIIValue,y=a.getFbeventsModules(\"sha256"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "any listed key with a value"
+      ],
+      "effect": "User data passed at init is normalised and sent hashed with each event.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Wrapper shape: ReactPixel.init(pixelId, advancedMatching) -> react-facebook-pixel@1.0.4 src/index.js:92 `fbq('init', pixelId, advancedMatching);`. Hash done in the identity plugin (cdn); status verified-doc because the plugin call path was not traced end to end."
+    },
+    {
+      "id": "dashboard.automaticAdvancedMatching",
+      "concern": "autocapture.inputs",
+      "where": "Events Manager: automatic advanced matching",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": "unverified",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.facebook.com/docs/meta-pixel/advanced/advanced-matching",
+              "quote": "To automatically implement advanced matching use the Events Manager.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Form field values (email, phone, name ...) are read from the page and sent hashed.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "fbevents 2.9.441 maps the feature to plugins: https://connect.facebook.net/en_US/fbevents.js line 142 (retrieved 2026-11-30) `AutomaticMatching:[\"inferredevents\",\"identity\"]`. Default for new pixels not stated in the docs read.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "fbq.consent",
+      "concern": "consent.startup",
+      "where": "fbq('consent', 'revoke') before init; fbq('consent', 'grant') after consent",
+      "type": "enum",
+      "defaults": [
+        {
+          "versions": "fbevents 2.9.441 (cdn 2026-11-30)",
+          "value": "not revoked (events send at init)",
+          "checkedVersions": [
+            "2.9.441"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 142,
+              "excerpt": "{key:\"consent\",value:function(t){return t===\"revoke\"?this.locks.lockConsent():t===\"grant\"?this.locks.unlockConsent()"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "no revoke call before init"
+      ],
+      "effect": "'revoke' locks sending until 'grant'.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Wrapper: ReactPixel.revokeConsent() -> react-facebook-pixel@1.0.4 src/index.js:192 `fbq('consent', 'revoke');`"
+    },
+    {
+      "id": "fbq.dataProcessingOptions",
+      "concern": "consent.signals",
+      "where": "fbq('dataProcessingOptions', ['LDU'], country, state)",
+      "type": "array",
+      "defaults": [
+        {
+          "versions": "fbevents 2.9.441 (cdn 2026-11-30)",
+          "value": "not set",
+          "checkedVersions": [
+            "2.9.441"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 479,
+              "excerpt": "case\"dataProcessingOptions\":switch(a.length)"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Limited Data Use flag; only 'LDU' passes the validator.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "fbq.set.firstPartyCookies",
+      "concern": "storage.persistence",
+      "where": "fbq('set', 'firstPartyCookies', false, '<pixelId>')",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "fbevents 2.9.441 (cdn 2026-11-30)",
+          "value": true,
+          "checkedVersions": [
+            "2.9.441"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 142,
+              "excerpt": "\"disableFirstPartyCookies\",!1)"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 479,
+              "excerpt": "case\"firstPartyCookies\":{var v=a[0],S=a[1],R=v===!0||v===\"true\"?\"optIn\":\"optOut\";typeof S==\"string\"?Oe.callMethod([R,S,\"FirstPartyCookies\"])"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 392,
+              "excerpt": "E=\"_fbp\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "First-party _fbp / _fbc cookies are set on the site domain.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Same argument rules as autoConfig.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "fbq.disablePushState",
+      "concern": "url.capture",
+      "where": "fbq.disablePushState = true (before the base code runs)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "fbevents 2.9.441 (cdn 2026-11-30)",
+          "value": false,
+          "checkedVersions": [
+            "2.9.441"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 340,
+              "excerpt": "t.fbq.disablePushState!==!0"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 146,
+              "excerpt": "S.append(\"dl\",C),S.append(\"rl\",b)"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "History pushState/replaceState trigger automatic PageView events; every event carries dl (document location) and rl (referrer).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "unverified: whether dl keeps query string and fragment (a URLParamSchematization plugin exists).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "www.facebook.com/tr",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 230,
+          "excerpt": "ENDPOINT:\"https://www.facebook.com/tr/\""
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "connect.facebook.net",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 142,
+          "excerpt": "\"signals/config/\").concat(e,\"?\")"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 268,
+          "excerpt": "\"signals/plugins/\").concat(t,\".js?v=\")"
+        }
+      ],
+      "notes": "loader, per-pixel config and plugins",
+      "hosts": [
+        "connect.facebook.net"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Pixel ID",
+      "pattern": "^[0-9]{15,16}$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.facebook.com/docs/meta-pixel/advanced/advanced-matching",
+          "quote": "fbq('init', '283859598862258', {",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. Pattern is an inference from the doc example (15 digits)."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Automatic advanced matching toggle and its field list (Events Manager)",
+    "Per-pixel config served from signals/config/<pixelId>: which plugins load (inferredevents, identity, ...)",
+    "Conversions API (server) and CAPI Gateway sends"
+  ],
+  "commands": [
+    {
+      "global": [
+        "fbq"
+      ],
+      "args": [
+        "init"
+      ]
+    },
+    {
+      "global": [
+        "fbq"
+      ],
+      "args": [
+        "set",
+        "userData"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "init",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "fields": {
+        "names": {
+          "names": {
+            "em": "email",
+            "ph": "phone",
+            "fn": "name",
+            "ln": "name"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 258,
+              "excerpt": "ph:{type:\"phone_number\"},em:{type:\"email\"},fn:{type:\"string\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 394,
+              "excerpt": "email:\"em\",fn:\"fn\",f_name:\"fn\",gen:\"ge\",ln:\"ln\",l_name:\"ln\",phone:\"ph\""
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 479,
+          "excerpt": "case\"init\":Me=!0,Ke.apply(this,a);break;"
+        },
+        {
+          "kind": "doc",
+          "url": "https://developers.facebook.com/docs/meta-pixel/advanced/advanced-matching",
+          "quote": "Values will be hashed automatically by the pixel using SHA-256.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "fbq('init', '<pixel id>', { em, ph, fn, ln, ... }): the advanced matching object, attached to the pixel's events. The pixel hashes these values with SHA-256 before sending (the advanced matching documentation; the identity plugin imports sha256)."
+    },
+    {
+      "method": "set.userData",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "fields": {
+        "names": {
+          "names": {
+            "em": "email",
+            "ph": "phone",
+            "fn": "name",
+            "ln": "name"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 258,
+              "excerpt": "ph:{type:\"phone_number\"},em:{type:\"email\"},fn:{type:\"string\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 394,
+              "excerpt": "email:\"em\",fn:\"fn\",f_name:\"fn\",gen:\"ge\",ln:\"ln\",l_name:\"ln\",phone:\"ph\""
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 479,
+          "excerpt": "case\"userData\":{var ne=a[0],re=ne==null||J(ne);if(!re){Ue(\"user_data\",ne,\"set\",l);return}"
+        }
+      ],
+      "notes": "fbq('set', 'userData', { em, ph, ... }): the same fields set after init, for every pixel on the page. The pixel hashes these values with SHA-256 before sending (the advanced matching documentation; the identity plugin imports sha256)."
+    },
+    {
+      "method": "init",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "fields": {
+        "names": {
+          "names": {
+            "em": "email",
+            "ph": "phone",
+            "fn": "name",
+            "ln": "name"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 258,
+              "excerpt": "ph:{type:\"phone_number\"},em:{type:\"email\"},fn:{type:\"string\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://connect.facebook.net/en_US/fbevents.js",
+              "retrieved": "2026-11-30",
+              "line": 394,
+              "excerpt": "email:\"em\",fn:\"fn\",f_name:\"fn\",gen:\"ge\",ln:\"ln\",l_name:\"ln\",phone:\"ph\""
+            }
+          ]
+        }
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-facebook-pixel",
+          "version": "1.0.0",
+          "file": "src/index.js",
+          "line": 91,
+          "excerpt": "fbq('init', pixelId, advancedMatching); // eslint-disable-line no-undef"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-facebook-pixel",
+          "version": "1.0.4",
+          "file": "src/index.js",
+          "line": 92,
+          "excerpt": "fbq('init', pixelId, advancedMatching); // eslint-disable-line no-undef"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-facebook-pixel",
+          "version": "1.0.4",
+          "file": "dist/fb-pixel.js",
+          "line": 1,
+          "excerpt": "fbq(\"init\",t,d)"
+        }
+      ],
+      "notes": "The wrapper's init(pixelId, advancedMatching, options) passes its second argument to fbq('init') (from 1.0.0; 0.1.x init takes only the pixel id).",
+      "packages": [
+        "react-facebook-pixel"
+      ],
+      "versions": ">=1.0.0"
+    },
+    {
+      "method": "init",
+      "carries": "user-id",
+      "argIndex": 2,
+      "property": [
+        "external_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 324,
+          "excerpt": "[\"external_id\",l(u.external_id)]"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 394,
+          "excerpt": "extern_id:\"external_id\",external_id:\"external_id\""
+        }
+      ],
+      "notes": "external_id in the advanced matching object is the advertiser's own user id."
+    },
+    {
+      "method": "set.userData",
+      "carries": "user-id",
+      "argIndex": 2,
+      "property": [
+        "external_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 324,
+          "excerpt": "[\"external_id\",l(u.external_id)]"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 394,
+          "excerpt": "extern_id:\"external_id\",external_id:\"external_id\""
+        }
+      ],
+      "notes": "external_id in userData is the advertiser's own user id."
+    },
+    {
+      "method": "init",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "external_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 324,
+          "excerpt": "[\"external_id\",l(u.external_id)]"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://connect.facebook.net/en_US/fbevents.js",
+          "retrieved": "2026-11-30",
+          "line": 394,
+          "excerpt": "extern_id:\"external_id\",external_id:\"external_id\""
+        },
+        {
+          "kind": "tarball",
+          "package": "react-facebook-pixel",
+          "version": "1.0.4",
+          "file": "src/index.js",
+          "line": 92,
+          "excerpt": "fbq('init', pixelId, advancedMatching); // eslint-disable-line no-undef"
+        }
+      ],
+      "notes": "The wrapper forwards the advanced matching object, external_id included.",
+      "packages": [
+        "react-facebook-pixel"
+      ],
+      "versions": ">=1.0.0"
+    }
+  ]
+}

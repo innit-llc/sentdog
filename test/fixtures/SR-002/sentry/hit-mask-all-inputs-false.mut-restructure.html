@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const inputs = { maskAllInputs: false }; // expect: SR-002 code
+      const recorder = replayIntegration({ ...inputs });
+      const settings = { dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.1, integrations: [recorder] };
+      init(settings);
+    </script>
+  </body>
+</html>

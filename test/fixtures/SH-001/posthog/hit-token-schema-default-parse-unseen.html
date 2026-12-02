@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      import { z } from "zod";
+      export const settingsSchema = z.object({
+        ANALYTICS_KEY: z.string().default("phc_FixtureProjectToken0123456789abcdefghijklmn"), // expect: SH-001 unresolved
+      });
+      posthog.init(import.meta.env.VITE_POSTHOG_KEY, { api_host: "https://eu.i.posthog.com" });
+    </script>
+  </body>
+</html>

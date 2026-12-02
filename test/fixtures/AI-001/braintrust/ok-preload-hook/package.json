@@ -1,0 +1,13 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node --import braintrust/hook.mjs src/main.js"
+  },
+  "dependencies": {
+    "braintrust": "3.44.0",
+    "openai": "4.104.0"
+  }
+}

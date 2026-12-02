@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initialize, changeUser } from "@braze/web-sdk";
+      initialize("fixture-api-key", { baseUrl: "sdk.fra-01.braze.eu" });
+      const externalId = account.email; // expect: ID-001 code
+      changeUser(externalId);
+    </script>
+  </body>
+</html>

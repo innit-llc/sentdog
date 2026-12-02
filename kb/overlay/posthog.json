@@ -1,0 +1,2556 @@
+{
+  "vendor": "posthog",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/notVisibleFromCode/-",
+      "value": "Whether a consent tool outside the repository (a consent banner or a tag manager) calls opt_in_capturing: with opt_out_capturing_by_default and no such call in the code, the scan treats PostHog as appearing off and still reports what it finds, at \"could not resolve\""
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/@posthog-next-provider/importFrom/-",
+      "value": "@posthog/next/pages"
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@posthog-next-provider/notes",
+      "value": "Pages Router: the same provider is imported from @posthog/next/pages (package exports ., ./pages, ./otel; @posthog/next@0.11.1 dist/pages/PostHogProvider.js:23)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@posthog-next-instrumentation-client/notes",
+      "value": "File convention resolved: frameworkInitFiles nextjs (instrumentation-client at the root or under src/, run by Next.js from 15.3)."
+    },
+    {
+      "op": "add",
+      "path": "/frameworkInitFiles",
+      "value": [
+        {
+          "framework": "nextjs",
+          "files": [
+            "instrumentation-client.ts",
+            "instrumentation-client.js",
+            "src/instrumentation-client.ts",
+            "src/instrumentation-client.js"
+          ],
+          "side": "client",
+          "condition": "Run by Next.js itself from 15.3, before React hydration.",
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation-client",
+              "quote": "place the file in the **root** of your application or inside a `src` folder",
+              "retrieved": "2026-11-25"
+            },
+            {
+              "kind": "doc",
+              "url": "https://posthog.com/docs/libraries/next-js",
+              "quote": "Add it to the root of your Next.js app (for both app and pages router) and initialize PostHog in it",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "loadedBy": "framework",
+          "requires": [
+            {
+              "kind": "package",
+              "name": "next",
+              "range": ">=15.3.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "consent_persistence_name",
+        "concern": "consent.startup",
+        "where": "posthog.init(key, { consent_persistence_name })",
+        "type": "string",
+        "defaults": [],
+        "riskyValues": [],
+        "effect": "Lets the consent state be read from another system's cookie, so a stored opt-in can come from outside the scanned code.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Named in the evidence of the opt-out gate; its reading was not opened, so it carries no default row. Its presence makes opt_out_capturing_by_default a condition, not a gate."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/sdkGates",
+      "value": [
+        {
+          "id": "posthog.empty-token",
+          "scope": "sdk",
+          "target": {
+            "shapeIds": [
+              "posthog-init"
+            ],
+            "argument": "key"
+          },
+          "when": [
+            {
+              "op": "equals",
+              "value": ""
+            }
+          ],
+          "versions": ">=1.111.3 <=1.454.5",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/posthog-core.js",
+              "line": 645,
+              "excerpt": "var normalizedToken = (0, core_1.isString)(token) ? token.trim() : '';"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.111.3",
+              "file": "lib/src/posthog-core.js",
+              "line": 277,
+              "excerpt": "if (_isUndefined(token) || _isEmptyString(token)) {"
+            }
+          ],
+          "notes": "init logs that it was initialised without a token and returns before any setup. 1.454.5 also treats a non-string or whitespace-only token as empty. Before 1.111.3 there is no such check (bisected over 8 tarballs)."
+        },
+        {
+          "id": "posthog.provider-empty-apikey",
+          "scope": "sdk",
+          "target": {
+            "shapeIds": [
+              "posthog-react-provider-apikey"
+            ],
+            "argument": "key"
+          },
+          "when": [
+            {
+              "op": "equals",
+              "value": ""
+            },
+            {
+              "op": "unset"
+            }
+          ],
+          "versions": "=1.11.3",
+          "onlyPackages": [
+            "@posthog/react"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@posthog/react",
+              "version": "1.11.3",
+              "file": "dist/esm/index.js",
+              "line": 119,
+              "excerpt": "if (client || !apiKey) return;"
+            }
+          ],
+          "notes": "Without a client prop and with an empty apiKey the provider does not call init, so its options are not a config."
+        },
+        {
+          "id": "posthog.provider-empty-apikey-bundled",
+          "scope": "sdk",
+          "target": {
+            "shapeIds": [
+              "posthog-react-provider-apikey"
+            ],
+            "argument": "key"
+          },
+          "when": [
+            {
+              "op": "equals",
+              "value": ""
+            },
+            {
+              "op": "unset"
+            }
+          ],
+          "versions": "=1.454.5",
+          "onlyPackages": [
+            "posthog-js"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "react/dist/esm/index.js",
+              "line": 119,
+              "excerpt": "if (client || !apiKey) return;"
+            }
+          ],
+          "notes": "The provider imported from posthog-js/react. @posthog/next is not gated: it falls back to process.env.NEXT_PUBLIC_POSTHOG_KEY (a condition)."
+        },
+        {
+          "id": "posthog.opt-out-by-default",
+          "scope": "sdk",
+          "target": {
+            "shapeIds": [
+              "posthog-init",
+              "posthog-react-provider-apikey",
+              "posthog-next-provider"
+            ],
+            "option": "opt_out_capturing_by_default"
+          },
+          "when": [
+            {
+              "op": "equals",
+              "value": true
+            }
+          ],
+          "versions": ">=1.100.0 <=1.454.5",
+          "liftedBy": [
+            {
+              "laterCall": "opt_in_capturing"
+            },
+            {
+              "option": "cookieless_mode",
+              "predicate": {
+                "op": "present"
+              }
+            },
+            {
+              "option": "consent_persistence_name",
+              "predicate": {
+                "op": "present"
+              }
+            }
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/posthog-core.js",
+              "line": 1553,
+              "excerpt": "if (!this.is_capturing()) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 153,
+              "excerpt": "var isDisabled = this._config.disable_session_recording || this._instance.consent.isOptedOut();"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.297.4",
+              "file": "lib/src/consent.js",
+              "line": 49,
+              "excerpt": "(this._config.opt_out_capturing_by_default || this._config.cookieless_mode === 'on_reject')"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 768,
+              "excerpt": "if (userOptedOut(this)) {"
+            }
+          ],
+          "notes": "Events and replay stay off until opt_in_capturing() stores consent. With cookieless_mode 'always' or 'on_reject' events are still captured without storage (replay stays off). Inference: stored consent from an earlier visit is written through opt_in_capturing(); other writers were not traced."
+        },
+        {
+          "id": "posthog.replay-disabled",
+          "scope": "replay",
+          "target": {
+            "shapeIds": [
+              "posthog-init",
+              "posthog-react-provider-apikey",
+              "posthog-next-provider"
+            ],
+            "option": "disable_session_recording"
+          },
+          "when": [
+            {
+              "op": "equals",
+              "value": true
+            }
+          ],
+          "versions": ">=1.100.0 <=1.454.5",
+          "liftedBy": [
+            {
+              "laterCall": "startSessionRecording"
+            },
+            {
+              "laterCall": "set_config"
+            }
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/posthog-core.js",
+              "line": 3979,
+              "excerpt": "this.set_config({ disable_session_recording: false });"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 153,
+              "excerpt": "var isDisabled = this._config.disable_session_recording"
+            }
+          ],
+          "notes": "startSessionRecording() (any argument) and set_config({ disable_session_recording: false }) lift it; any set_config call is treated as lifting, which never hides a finding. Recording still needs the project's dashboard toggle."
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/ingestionHosts",
+      "value": [
+        {
+          "host": "us.i.posthog.com",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/utils/request-router.js",
+              "line": 15,
+              "excerpt": "var ingestionDomain = 'i.posthog.com';"
+            },
+            {
+              "kind": "doc",
+              "url": "https://posthog.com/docs/api/capture",
+              "quote": "for US Cloud",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        },
+        {
+          "host": "eu.i.posthog.com",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.5",
+              "file": "lib/src/utils/request-router.js",
+              "line": 15,
+              "excerpt": "var ingestionDomain = 'i.posthog.com';"
+            },
+            {
+              "kind": "doc",
+              "url": "https://posthog.com/docs/api/capture",
+              "quote": "for EU Cloud",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "notes": "Not ingestion: us-assets.i.posthog.com, eu-assets.i.posthog.com, us.posthog.com, eu.posthog.com. app.posthog.com as a host for the app's own call is unverified. A self-hosted or proxy api_host is the app's own host."
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/keys/@project token (project API key)/evidence/-",
+      "value": {
+        "kind": "doc",
+        "url": "https://posthog.com/docs/api/capture",
+        "quote": "Every event request must contain an",
+        "retrieved": "2026-11-25"
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@project token (project API key)/notes",
+      "value": "The lengths in the pattern are inferences and stay unverified: match the prefix with a loose length."
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@personal API key/notes",
+      "value": "The lengths in the pattern are inferences and stay unverified: match the prefix with a loose length."
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@project secret API key ~1 team secret token/notes",
+      "value": "The lengths in the pattern are inferences and stay unverified: match the prefix with a loose length."
+    },
+    {
+      "op": "replace",
+      "path": "/options/@startSessionRecording/defaults/0/evidence/0/excerpt",
+      "value": "PostHog.prototype.startSessionRecording = function (override) {"
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 2975,
+              "excerpt": "PostHog.prototype.identify = function (new_distinct_id, userPropertiesToSet, userPropertiesToSetOnce) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 1157,
+              "excerpt": "PostHog.prototype.identify = function (new_distinct_id, userPropertiesToSet, userPropertiesToSetOnce) {"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 2975,
+              "excerpt": "PostHog.prototype.identify = function (new_distinct_id, userPropertiesToSet, userPropertiesToSetOnce) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 1157,
+              "excerpt": "PostHog.prototype.identify = function (new_distinct_id, userPropertiesToSet, userPropertiesToSetOnce) {"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 2975,
+              "excerpt": "PostHog.prototype.identify = function (new_distinct_id, userPropertiesToSet, userPropertiesToSetOnce) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 1157,
+              "excerpt": "PostHog.prototype.identify = function (new_distinct_id, userPropertiesToSet, userPropertiesToSetOnce) {"
+            }
+          ]
+        },
+        {
+          "method": "setPersonProperties",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 3127,
+              "excerpt": "PostHog.prototype.setPersonProperties = function (userPropertiesToSet, userPropertiesToSetOnce) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 1220,
+              "excerpt": "PostHog.prototype.setPersonProperties = function (userPropertiesToSet, userPropertiesToSetOnce) {"
+            }
+          ]
+        },
+        {
+          "method": "setPersonProperties",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 3127,
+              "excerpt": "PostHog.prototype.setPersonProperties = function (userPropertiesToSet, userPropertiesToSetOnce) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 1220,
+              "excerpt": "PostHog.prototype.setPersonProperties = function (userPropertiesToSet, userPropertiesToSetOnce) {"
+            }
+          ]
+        },
+        {
+          "method": "people.set",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 384,
+              "excerpt": "set: function (prop, to, callback) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 387,
+              "excerpt": "_this.setPersonProperties(setProps);"
+            }
+          ]
+        },
+        {
+          "method": "people.set_once",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 390,
+              "excerpt": "set_once: function (prop, to, callback) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 393,
+              "excerpt": "_this.setPersonProperties(undefined, setProps);"
+            }
+          ]
+        },
+        {
+          "method": "init",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "bootstrap",
+            "distinctID"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 776,
+              "excerpt": "var initialDistinctId = (_c = config.bootstrap) === null || _c === void 0 ? void 0 : _c.distinctID;"
+            }
+          ]
+        },
+        {
+          "method": "capture",
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [
+            "$set"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 1543,
+              "excerpt": "PostHog.prototype.capture = function (event_name, properties, options) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 761,
+              "excerpt": "PostHog.prototype.capture = function (event_name, properties, options) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 1657,
+              "excerpt": "data.$set = options === null || options === void 0 ? void 0 : options.$set;"
+            }
+          ]
+        },
+        {
+          "method": "capture",
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [
+            "$set_once"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 1543,
+              "excerpt": "PostHog.prototype.capture = function (event_name, properties, options) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 761,
+              "excerpt": "PostHog.prototype.capture = function (event_name, properties, options) {"
+            }
+          ]
+        },
+        {
+          "method": "capture",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "$set"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "Properties named $set inside the event properties: not read in the SDK source."
+        },
+        {
+          "method": "capture",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "$set_once"
+          ],
+          "status": "unverified",
+          "evidence": []
+        },
+        {
+          "method": "capture",
+          "carries": "event-data",
+          "argIndex": 1,
+          "property": [],
+          "eventField": "properties",
+          "errorReport": false,
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 1543,
+              "excerpt": "PostHog.prototype.capture = function (event_name, properties, options) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 761,
+              "excerpt": "PostHog.prototype.capture = function (event_name, properties, options) {"
+            }
+          ]
+        },
+        {
+          "method": "register",
+          "carries": "event-data",
+          "argIndex": 0,
+          "property": [],
+          "eventField": "properties",
+          "errorReport": false,
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 2145,
+              "excerpt": "PostHog.prototype.register = function (properties, days) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 930,
+              "excerpt": "PostHog.prototype.register = function (properties, days) {"
+            }
+          ]
+        },
+        {
+          "method": "captureException",
+          "carries": "event-data",
+          "argIndex": 1,
+          "property": [],
+          "eventField": "properties",
+          "errorReport": true,
+          "versions": ">=1.160.0",
+          "notes": "Absent before 1.160.0 (bisect). In 1.160.0 argument 1 is dropped when window.parseErrorAsProperties is loaded.",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.455.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 4071,
+              "excerpt": "PostHog.prototype.captureException = function (error, additionalProperties) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.160.0",
+              "file": "lib/src/posthog-core.js",
+              "line": 1573,
+              "excerpt": "PostHog.prototype.captureException = function (error, additionalProperties) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "autocapture.capture_copied_text",
+        "concern": "autocapture.text",
+        "where": "autocapture.capture_copied_text",
+        "type": "boolean",
+        "defaults": [],
+        "riskyValues": [
+          true
+        ],
+        "effect": "Adds $selected_content (the copied or cut text) with $copy_autocapture events.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "No default row: the default is not recorded (read in @posthog/browser-common 0.13.1 dist/autocapture.js 522-531)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@capture_performance/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.455.1",
+        "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+        "line": 137,
+        "excerpt": "function networkTimingFromConfig(config) {"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@capture_performance/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.100.0",
+        "file": "lib/src/extensions/replay/sessionrecording.js",
+        "line": 195,
+        "excerpt": "var performanceEnabled = this.instance.config.capture_performance ||"
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@capture_performance/notes",
+      "value": "Object form: { network_timing: true } turns network timing on from 1.100.0; from 1.141.1 an object without network_timing: true leaves it to the project, and up to 1.141.0 any object turns it on. Only the first is read as risky; any other object is not decided."
+    },
+    {
+      "op": "add",
+      "path": "/options/@replay.maskAllElementAttributes/defaults/1/absent",
+      "value": true
+    },
+    {
+      "op": "add",
+      "path": "/options/@replay.maskAllElementAttributes/defaults/1/notes",
+      "value": "No switch: the recorder copies every attribute value as written (URL-bearing attributes only made absolute); input values stay under maskAllInputs."
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-sensitive/noEffectOn",
+      "value": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media",
+        "replay.attributes"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-sensitive/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.455.1",
+        "file": "lib/src/extensions/replay",
+        "line": null,
+        "excerpt": "no occurrence of ph-sensitive or ph-no-autocapture under extensions/replay (also 1.100.0, 1.160.0, 1.412.2)"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-sensitive/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.455.1",
+        "file": "dist/lazy-recorder.js",
+        "line": null,
+        "excerpt": "no occurrence of ph-sensitive or ph-no-autocapture in the recorder bundle (also recorder.js, posthog-recorder.js)"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-no-autocapture ~1 data-ph-no-autocapture/noEffectOn",
+      "value": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media",
+        "replay.attributes"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-no-autocapture ~1 data-ph-no-autocapture/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.455.1",
+        "file": "lib/src/extensions/replay",
+        "line": null,
+        "excerpt": "no occurrence of ph-sensitive or ph-no-autocapture under extensions/replay (also 1.100.0, 1.160.0, 1.412.2)"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-no-autocapture ~1 data-ph-no-autocapture/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.455.1",
+        "file": "dist/lazy-recorder.js",
+        "line": null,
+        "excerpt": "no occurrence of ph-sensitive or ph-no-autocapture in the recorder bundle (also recorder.js, posthog-recorder.js)"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/markers/@data-ph-capture-value/exposes",
+      "value": [
+        {
+          "concern": "autocapture.inputs",
+          "versions": ">=1.441.0"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/markers/@ph-include/exposes",
+      "value": [
+        {
+          "concern": "autocapture.inputs"
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@startSessionRecording/defaults/0",
+      "value": {
+        "versions": ">=1.100.0 <=1.455.1",
+        "value": "n/a",
+        "checkedVersions": [
+          "1.100.0",
+          "1.160.0",
+          "1.412.2",
+          "1.454.4",
+          "1.455.1"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.454.4",
+            "file": "lib/src/posthog-core.js",
+            "line": 3954,
+            "excerpt": "PostHog.prototype.startSessionRecording = function (override) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.455.1",
+            "file": "lib/src/posthog-core.js",
+            "line": 3974,
+            "excerpt": "PostHog.prototype.startSessionRecording = function (override) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.412.2",
+            "file": "lib/src/posthog-core.js",
+            "line": 3057,
+            "excerpt": "PostHog.prototype.startSessionRecording = function (override) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.160.0",
+            "file": "lib/src/posthog-core.js",
+            "line": 1538,
+            "excerpt": "PostHog.prototype.startSessionRecording = function (override) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.100.0",
+            "file": "lib/src/posthog-core.js",
+            "line": 1594,
+            "excerpt": "PostHog.prototype.startSessionRecording = function () {"
+          }
+        ]
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@autocapture/notes",
+      "value": "activatesOnly (verified-code): automatic capture is on for any truthy value (an object of settings included) and sends element text only while a text option allows it; it adds no text by itself. posthog-js@1.454.4 lib/src/browser-autocapture.js:30 `target.enabled = !!config.autocapture;`; @posthog/browser-common@0.13.1 dist/autocapture.js:437-438 (handlers added only while isEnabled), :488 (`_captureEvent` returns while not enabled), :208 (`$el_text` only when `!maskAllText`); posthog-js@1.100.0 lib/src/autocapture.js:23 `var enabled_client_side = !!instance.config.autocapture;`. The predicate not-equals false reads the literals null, 0 and \"\" (which turn capture off) as on."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@mask_all_text/notes",
+      "value": "activatedBy autocapture (verified-code): it decides $el_text only inside automatic capture, which runs only while autocapture is on (posthog-js@1.454.4 lib/src/browser-autocapture.js:30, :33 `target.maskAllText = config.mask_all_text;`; @posthog/browser-common@0.13.1 dist/autocapture.js:208, :488; posthog-js@1.100.0 lib/src/autocapture.js:23, :205). Dead-click capture also reads it (posthog-js@1.454.4 lib/src/entrypoints/dead-clicks-autocapture.js:785) under its own setting, so with autocapture off a written false is still reported, at most unresolved."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@autocapture.capture_copied_text/notes",
+      "value": "activatedBy autocapture (verified-code): the copy and cut handlers are added in _addDomEventHandlers (@posthog/browser-common@0.13.1 dist/autocapture.js:386), which runs only while automatic capture is enabled (:437-438), and _captureEvent returns while it is not (:488); posthog-js@1.454.4 lib/src/browser-autocapture.js:44 `target.capture_copied_text = autocapture === null || autocapture === void 0 ? void 0 : autocapture.capture_copied_text;`. Absent from posthog-js@1.100.0."
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "advanced_disable_flags",
+        "concern": "replay.enabled",
+        "where": "posthog.init(key, { advanced_disable_flags })",
+        "type": "boolean",
+        "defaults": [],
+        "riskyValues": [],
+        "effect": "A literal true stops the SDK fetching the project's remote settings unless the page preloaded them; recording then starts only from a preloaded or persisted project config. A condition on replay findings, never an off switch.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Never risky by itself (it is shown as a condition: sdkGates posthog.remote-config-not-fetched). The newer name of advanced_disable_decide (posthog-js@1.454.4 lib/src/posthog-core.js:4726-4743)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "advanced_disable_decide",
+        "concern": "replay.enabled",
+        "where": "posthog.init(key, { advanced_disable_decide })",
+        "type": "boolean",
+        "defaults": [],
+        "riskyValues": [],
+        "effect": "A literal true stops the SDK fetching the project's remote settings unless the page preloaded them; recording then starts only from a preloaded or persisted project config. A condition on replay findings, never an off switch.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Never risky by itself (it is shown as a condition: sdkGates posthog.decide-disabled). Deprecated name of advanced_disable_flags from its introduction; read as it by _shouldDisableFlags (posthog-js@1.454.4 lib/src/posthog-core.js:4737)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/sdkGates/-",
+      "value": {
+        "id": "posthog.remote-config-not-fetched",
+        "scope": "replay",
+        "target": {
+          "shapeIds": [
+            "posthog-init",
+            "posthog-react-provider-apikey",
+            "posthog-next-provider"
+          ],
+          "option": "advanced_disable_flags"
+        },
+        "when": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "versions": ">=1.454.4 <=1.455.1",
+        "condition": "the project's remote settings are not fetched, so recording starts only from a project config the page preloaded or a visit persisted; a first visit to a page that loads the npm build is not recorded",
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.454.4",
+            "file": "lib/src/posthog-core.js",
+            "line": 4729,
+            "excerpt": "if ('advanced_disable_flags' in originalConfig) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.454.4",
+            "file": "lib/src/remote-config.js",
+            "line": 70,
+            "excerpt": "if (this._instance._shouldDisableFlags()) {"
+          }
+        ],
+        "notes": "Shown as a condition, never a gate. 1.455.1: lib/src/remote-config.js:70-73 skips the fetch unless the config was preloaded (:65-67); recording needs the persisted project flag (extensions/replay/session-recording.js:151) and starts on a persisted config younger than one hour (:430, :389). First version of the option not bisected."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/sdkGates/-",
+      "value": {
+        "id": "posthog.decide-disabled",
+        "scope": "replay",
+        "target": {
+          "shapeIds": [
+            "posthog-init",
+            "posthog-react-provider-apikey",
+            "posthog-next-provider"
+          ],
+          "option": "advanced_disable_decide"
+        },
+        "when": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "versions": ">=1.100.0 <=1.455.1",
+        "condition": "the project's remote settings are not fetched, so recording starts only from a project config the page preloaded or a visit persisted; a first visit to a page that loads the npm build is not recorded",
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.100.0",
+            "file": "lib/src/posthog-core.js",
+            "line": 501,
+            "excerpt": "var disableDecide = this.config.advanced_disable_decide;"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-js",
+            "version": "1.454.4",
+            "file": "lib/src/posthog-core.js",
+            "line": 4737,
+            "excerpt": "if (this.config.advanced_disable_decide === true) {"
+          }
+        ],
+        "notes": "Shown as a condition, never a gate. 1.100.0 and 1.160.0: the /decide call is skipped (\"feature flags, toolbar, session recording, autocapture, and compression will not be available\", 1.160.0 lib/src/posthog-core.js:455-459) and recording reads the persisted SESSION_RECORDING_ENABLED_SERVER_SIDE; from 1.454.4 it is read as advanced_disable_flags."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@replay.blockSelector/riskyValues/-",
+      "value": "a selector that selects no image (no comma-separated part is img, * or a broad selector)"
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@replay.blockSelector/notes",
+      "value": "A selector written in code replaces the project's (code wins per field: posthog-js@1.454.4 lib/src/extensions/replay/external/lazy-loaded-session-recorder.js:708, the dashboard evidence above), and only matching elements are blocked (the effect above): a code selector that selects no image leaves every image recorded."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@posthog-init/notes",
+      "value": "The named export posthog is the same instance as the default export (posthog-js@1.454.4 lib/src/entrypoints/module.no-external.es.js:40-41: exports.posthog = (0, posthog_core_1.init_as_module)(); exports.default = exports.posthog;), so posthog.init on the named export is this call."
+    },
+    {
+      "op": "add",
+      "path": "/packages/-",
+      "value": {
+        "name": "posthog-node",
+        "role": "entry",
+        "latest": "6.2.0",
+        "linesChecked": [
+          "4.1.0",
+          "5.28.11",
+          "6.2.0"
+        ],
+        "weeklyDownloads": null,
+        "notes": "PostHog's server SDK (2026-11-30): new PostHog(apiKey, options) from the package's main export (dist/entrypoints/index.node.*; 4.x lib/). Three tarballs read (src/), never run. It records no session and has no autocapture: only the key, the identify and capture calls and the host apply."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "posthog-node-client",
+        "shape": "new PostHog(apiKey, options?)",
+        "importFrom": [
+          "posthog-node"
+        ],
+        "configArgIndex": 1,
+        "notes": "Server-side client (posthog-node). Evidence posthog-node@6.2.0 src/client.ts:524, @5.28.11 src/client.ts:104, @4.1.0 src/posthog-node.ts:41 (constructor(apiKey, options = {}))."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identify",
+        "carries": "user-id",
+        "argIndex": 0,
+        "property": [
+          "distinctId"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/client.ts",
+            "line": 1849,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip, options }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 560,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/posthog-node.ts",
+            "line": 176,
+            "excerpt": "identify({ distinctId, properties, disableGeoip }: IdentifyMessage): void {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identify",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/client.ts",
+            "line": 1849,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip, options }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 560,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/posthog-node.ts",
+            "line": 176,
+            "excerpt": "identify({ distinctId, properties, disableGeoip }: IdentifyMessage): void {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identify",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/client.ts",
+            "line": 1849,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip, options }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 560,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/posthog-node.ts",
+            "line": 176,
+            "excerpt": "identify({ distinctId, properties, disableGeoip }: IdentifyMessage): void {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identify",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set_once"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/client.ts",
+            "line": 1849,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip, options }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 560,
+            "excerpt": "identify({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): void {"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/posthog-node.ts",
+            "line": 176,
+            "excerpt": "identify({ distinctId, properties, disableGeoip }: IdentifyMessage): void {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identifyImmediate",
+        "carries": "user-id",
+        "argIndex": 0,
+        "property": [
+          "distinctId"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 864,
+            "excerpt": "identifyImmediate({ distinctId, properties }: IdentifyMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 594,
+            "excerpt": "async identifyImmediate({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): Promise<void> {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identifyImmediate",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 864,
+            "excerpt": "identifyImmediate({ distinctId, properties }: IdentifyMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 594,
+            "excerpt": "async identifyImmediate({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): Promise<void> {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identifyImmediate",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 864,
+            "excerpt": "identifyImmediate({ distinctId, properties }: IdentifyMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 594,
+            "excerpt": "async identifyImmediate({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): Promise<void> {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "identifyImmediate",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set_once"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 864,
+            "excerpt": "identifyImmediate({ distinctId, properties }: IdentifyMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/client.ts",
+            "line": 594,
+            "excerpt": "async identifyImmediate({ distinctId, properties = {}, disableGeoip }: IdentifyMessage): Promise<void> {"
+          }
+        ],
+        "notes": "posthog-node: the call takes one object; identify sends properties as $set unless properties.$set is given (4.1.0 src/posthog-node.ts:177-184, 5.28.11 src/client.ts:561-571)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "capture",
+        "carries": "user-id",
+        "argIndex": 0,
+        "property": [
+          "distinctId"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 790,
+            "excerpt": "capture({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 316,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/types.ts",
+            "line": 79,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "capture",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 790,
+            "excerpt": "capture({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 316,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/types.ts",
+            "line": 79,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "capture",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set_once"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 790,
+            "excerpt": "capture({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 316,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/types.ts",
+            "line": 79,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "capture",
+        "carries": "event-data",
+        "argIndex": 0,
+        "property": [
+          "properties"
+        ],
+        "eventField": "properties",
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 790,
+            "excerpt": "capture({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 316,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "4.1.0",
+            "file": "src/types.ts",
+            "line": 79,
+            "excerpt": "capture({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): void"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "captureImmediate",
+        "carries": "user-id",
+        "argIndex": 0,
+        "property": [
+          "distinctId"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 801,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 326,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): Promise<void>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "captureImmediate",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 801,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 326,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): Promise<void>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "captureImmediate",
+        "carries": "user-traits",
+        "argIndex": 0,
+        "property": [
+          "properties",
+          "$set_once"
+        ],
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 801,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 326,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): Promise<void>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls/-",
+      "value": {
+        "method": "captureImmediate",
+        "carries": "event-data",
+        "argIndex": 0,
+        "property": [
+          "properties"
+        ],
+        "eventField": "properties",
+        "packages": [
+          "posthog-node"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "6.2.0",
+            "file": "src/types.ts",
+            "line": 801,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, flags, sendFeatureFlags }: EventMessage): Promise<void>"
+          },
+          {
+            "kind": "tarball",
+            "package": "posthog-node",
+            "version": "5.28.11",
+            "file": "src/types.ts",
+            "line": 326,
+            "excerpt": "captureImmediate({ distinctId, event, properties, groups, sendFeatureFlags }: EventMessage): Promise<void>"
+          }
+        ]
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@capture_performance/notes",
+      "value": "Concern replay.network.timing (request URLs in replay). Object form: { network_timing: true } turns network timing on from 1.100.0; from 1.141.1 an object without network_timing: true leaves it to the project, and up to 1.141.0 any object turns it on. Only the first is read as risky; any other object is not decided."
+    },
+    {
+      "op": "replace",
+      "path": "/options/@replay.captureJsonLd/notes",
+      "value": "Concern fit is approximate: read under replay.text; a concern for page scripts may fit better."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@personal API key/pattern",
+      "value": "phx_([A-Za-z0-9]{40,49})",
+      "why": "the prefix is followed by the issued part as a capture group (issuedPart); keys minted before 2026-03-30 can be shorter than 47 characters (base 62 without a fixed top bit), so the lower bound is 40"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@personal API key/issuedPart",
+      "value": {
+        "group": 1,
+        "pattern": "^[0-9A-Za-z]{40,49}$",
+        "status": "verified-doc",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "value = secrets.randbits(bits) | (1 << (bits - 1))",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "return int_to_base(value, 57, alphabet=BASE57)",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "BASE57 = \"\".join(c for c in BASE62 if c not in AMBIGUOUS_CHARS)  # Base62 minus visually ambiguous characters",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "return PERSONAL_API_KEY_PREFIX + generate_random_token(35)",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/a0af9e1bc8584894e36ec76b4c1fc16c3f01d05e/posthog/models/utils.py",
+            "quote": "return int_to_base(secrets.randbits(nbytes * 8), 62)",
+            "retrieved": "2026-12-01"
+          }
+        ],
+        "notes": "PostHog's server mints the key as the prefix plus generate_random_token(35): 35 random bytes as one number. Since PostHog commit 22eca9a45c (2026-03-30, 'remove ambiguous characters from PostHog API keys/tokens') the number has its top bit set and is written in base 57 (base 62 without 0, 1, O, I, l): always 48 or 49 characters. Keys minted before it (still valid) are the number in base 62 without the top bit set: at most 48 characters, fewer when the number is small (46 or fewer for about 1.4 % of keys, 40 or fewer for about 3e-13). The part's shape takes both: 40 to 49 letters and digits; a key of 39 or fewer characters (odds below 1e-14) is read as a placeholder (a recall gap, never a false alarm). Lengths computed from the generator's arithmetic (inference: arithmetic only, the bounds of the code are verified). Evidence is the vendor's own server source at a pinned commit (not a published package, so verified-doc)."
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@personal API key/notes",
+      "value": "Superseded (2026-12-01): the issued part's shape is verified from PostHog's key generator (issuedPart)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@project secret API key ~1 team secret token/pattern",
+      "value": "phs_([A-Za-z0-9]{40,49})",
+      "why": "the prefix is followed by the issued part as a capture group (issuedPart); keys minted before 2026-03-30 can be shorter than 47 characters (base 62 without a fixed top bit), so the lower bound is 40"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@project secret API key ~1 team secret token/issuedPart",
+      "value": {
+        "group": 1,
+        "pattern": "^[0-9A-Za-z]{40,49}$",
+        "status": "verified-doc",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "value = secrets.randbits(bits) | (1 << (bits - 1))",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "return int_to_base(value, 57, alphabet=BASE57)",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "BASE57 = \"\".join(c for c in BASE62 if c not in AMBIGUOUS_CHARS)  # Base62 minus visually ambiguous characters",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/4e0218958e70a90b94b083cb6e3d3319551d956a/posthog/models/utils.py",
+            "quote": "return SECRET_API_TOKEN_PREFIX + generate_random_token(35)",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/PostHog/posthog/blob/a0af9e1bc8584894e36ec76b4c1fc16c3f01d05e/posthog/models/utils.py",
+            "quote": "return int_to_base(secrets.randbits(nbytes * 8), 62)",
+            "retrieved": "2026-12-01"
+          }
+        ],
+        "notes": "PostHog's server mints the key as the prefix plus generate_random_token(35): 35 random bytes as one number. Since PostHog commit 22eca9a45c (2026-03-30, 'remove ambiguous characters from PostHog API keys/tokens') the number has its top bit set and is written in base 57 (base 62 without 0, 1, O, I, l): always 48 or 49 characters. Keys minted before it (still valid) are the number in base 62 without the top bit set: at most 48 characters, fewer when the number is small (46 or fewer for about 1.4 % of keys, 40 or fewer for about 3e-13). The part's shape takes both: 40 to 49 letters and digits; a key of 39 or fewer characters (odds below 1e-14) is read as a placeholder (a recall gap, never a false alarm). Lengths computed from the generator's arithmetic (inference: arithmetic only, the bounds of the code are verified). Evidence is the vendor's own server source at a pinned commit (not a published package, so verified-doc)."
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@project secret API key ~1 team secret token/notes",
+      "value": "Superseded (2026-12-01): the issued part's shape is verified from PostHog's key generator (issuedPart)."
+    },
+    {
+      "op": "add",
+      "path": "/options/@replay.maskAllElementAttributes/defaults/1/checkedVersions/-",
+      "value": "1.0.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@replay.maskAllElementAttributes/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.0.0",
+        "file": "src",
+        "line": null,
+        "excerpt": "no maskAllElementAttributes in the package (grep count 0); 1.0.0 is the first published version"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@replay.maskAllElementAttributes/defaults/1/versions",
+      "value": ">=1.0.0 <=1.412.2"
+    },
+    {
+      "op": "add",
+      "path": "/options/@person_profiles/defaults/1/checkedVersions/-",
+      "value": "1.123.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@person_profiles/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "posthog-js",
+        "version": "1.123.0",
+        "file": "lib/src/posthog-core.js",
+        "line": 143,
+        "excerpt": "person_profiles: 'always',"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@capture_performance/defaults/0/checkedVersions/-",
+      "value": "1.100.0"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@api_host/defaults/1/versions",
+      "value": ">=1.100.0 <=1.119.0"
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@api_host/defaults/1/notes",
+      "value": "The range starts at the first checked version: posthog-js 1.0.0's default api_host is 'https://t.posthog.com' (src/posthog-core.js:67), not this value."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@mask_all_element_attributes/notes",
+      "value": "Not refiled: with the switch off (its default) autocapture sends every attribute of each element of the clicked chain as attr__<name>, not a fixed set (@posthog/browser-common 0.13.1 dist/autocapture.js:135-146: each((isAutocapturePrivacyBlocked(elem) ? [] : elem.attributes), ...) ... if (!maskAllAttributes && shouldCaptureValue(attr.value) && !isAngularStyleAttr(attr.name)) props['attr__' + attr.name] = ...; a sensitive element keeps only name, id, class and aria-label). Read only by autocapture and dead clicks (posthog-js 1.200.2 lib/src/autocapture.js:299, off when config.autocapture is false, :264; entrypoints/dead-clicks-autocapture.js:234, off when capture_dead_clicks is false): activatedBy autocapture. Dead clicks are not in the knowledge base, so with autocapture written off a written false is kept at most unresolved (written values are never dropped), not removed."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "posthog-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ],
+            [
+              "posthog",
+              "init"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "posthog",
+              "init"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      },
+      "posthog-next-instrumentation-client": {
+        "match": null,
+        "why": "the same call as posthog-init; the file convention is in frameworkInitFiles"
+      },
+      "posthog-html-snippet": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "__SV",
+            "window.posthog"
+          ]
+        }
+      },
+      "posthog-set-config": {
+        "match": null,
+        "why": "a later call, not an init; its config is located by later-call locators"
+      },
+      "posthog-loaded-callback": {
+        "match": null,
+        "why": "calls inside loaded are later calls on the instance passed to the callback"
+      },
+      "posthog-node-client": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "PostHog"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": 0,
+          "concerns": [
+            "key.embedded",
+            "identity.userId",
+            "identity.traits",
+            "event.payload"
+          ]
+        }
+      }
+    },
+    "options": {
+      "replay.maskAllInputs": {
+        "rule": {
+          "kind": "code-wins"
+        },
+        "fix": {
+          "do": "set session_recording.maskAllInputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 2504,
+              "excerpt": "maskAllInputs: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 451,
+              "excerpt": "maskAllInputs: true,"
+            }
+          ]
+        }
+      },
+      "replay.maskTextSelector": {
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": null
+          },
+          {
+            "op": "narrow-selector"
+          }
+        ],
+        "rule": {
+          "kind": "code-wins"
+        },
+        "fix": {
+          "do": "set session_recording.maskTextSelector: '*'",
+          "set": "'*'",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://github.com/PostHog/posthog/blob/master/frontend/src/scenes/session-recordings/utils.ts",
+              "quote": "if (level === 'total-privacy') { return { maskTextSelector: '*', maskAllInputs: true, blockSelector: 'img' } }",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      },
+      "replay.blockSelector": {
+        "risky": [
+          {
+            "op": "equals",
+            "value": null
+          },
+          {
+            "op": "misses-images"
+          }
+        ],
+        "rule": {
+          "kind": "code-wins"
+        },
+        "fix": {
+          "do": "add img, video to session_recording.blockSelector",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://github.com/PostHog/posthog/blob/master/frontend/src/scenes/session-recordings/utils.ts",
+              "quote": "if (level === 'total-privacy') { return { maskTextSelector: '*', maskAllInputs: true, blockSelector: 'img' } }",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        },
+        "protects": {
+          "concerns": [
+            "replay.text"
+          ],
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 703,
+              "excerpt": "blockSelector: (_d = this._instance.config.session_recording) === null || _d === void 0 ? void 0 : _d.blockSelector,"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 2608,
+              "excerpt": "sessionRecordingOptions.blockSelector = (_d = this._masking.blockSelector) !== null && _d !== void 0 ? _d : undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 2699,
+              "excerpt": "} }, sessionRecordingOptions), {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "dist/recorder.js",
+              "line": 1,
+              "excerpt": "B=B&&!P.needBlock,delete P.needBlock"
+            }
+          ]
+        }
+      },
+      "replay.maskAllElementAttributes": {
+        "rule": {
+          "kind": "code-wins"
+        },
+        "defaults": {
+          "1": {
+            "machine": false,
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.0.0 <=1.412.2"
+            }
+          }
+        },
+        "fix": {
+          "do": "set session_recording.maskAllElementAttributes: true (posthog-js 1.413.0 and later)",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 2508,
+              "excerpt": "maskAllElementAttributes: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 709,
+              "excerpt": "var maskAllElementAttributes = (_j = masking_client_side ...) !== null && _j !== void 0 ? _j : masking_server_side ...maskAllElementAttributes;"
+            }
+          ]
+        }
+      },
+      "replay.maskInputOptions": {
+        "risky": null,
+        "riskyWhy": "{ password: false } is a nested value: decided by the vendor code",
+        "activatedBy": [
+          "replay.maskAllInputs"
+        ]
+      },
+      "replay.captureCanvas": {
+        "rule": {
+          "kind": "code-wins"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        },
+        "fix": {
+          "do": "set session_recording.captureCanvas.recordCanvas: false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 784,
+              "excerpt": "var enabled = (_c = (_b = canvasRecording_client_side ...recordCanvas) !== null && _b !== void 0 ? _b : canvasRecording_server_side ..."
+            }
+          ]
+        }
+      },
+      "replay.recordHeaders": {
+        "rule": {
+          "kind": "either-enables"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        },
+        "fix": {
+          "do": "set session_recording.recordHeaders: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 822,
+              "excerpt": "var headersEnabled = networkPayloadCapture_client_side.recordHeaders !== false && (networkPayloadCapture_client_side.recordHeaders || (networkPayloadCapture_server_side ...recordHeaders));"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/config.js",
+              "line": 276,
+              "excerpt": "var canRecordHeaders = instanceConfig.session_recording.recordHeaders === false ? false : remoteNetworkOptions.recordHeaders;"
+            }
+          ]
+        }
+      },
+      "replay.recordBody": {
+        "rule": {
+          "kind": "either-enables"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        },
+        "fix": {
+          "do": "set session_recording.recordBody: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 824,
+              "excerpt": "var bodyEnabled = networkPayloadCapture_client_side.recordBody !== false && (networkPayloadCapture_client_side.recordBody || (networkPayloadCapture_server_side ...recordBody));"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/config.js",
+              "line": 277,
+              "excerpt": "var canRecordBody = instanceConfig.session_recording.recordBody === false ? false : remoteNetworkOptions.recordBody;"
+            }
+          ]
+        }
+      },
+      "capture_performance": {
+        "rule": {
+          "kind": "code-wins"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        },
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          },
+          {
+            "op": "member-equals",
+            "path": [
+              "network_timing"
+            ],
+            "value": true
+          }
+        ],
+        "fix": {
+          "do": "set capture_performance: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/posthog-core.js",
+              "line": 225,
+              "excerpt": "capture_performance: undefined,"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 195,
+              "excerpt": "var performanceEnabled = this.instance.config.capture_performance ||"
+            }
+          ]
+        }
+      },
+      "enable_recording_console_log": {
+        "rule": {
+          "kind": "code-wins"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        }
+      },
+      "disable_session_recording": {
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "startSessionRecording": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "startSessionRecording",
+            "argIndex": null,
+            "property": []
+          }
+        ],
+        "risky": [
+          {
+            "op": "present"
+          }
+        ],
+        "rule": {
+          "kind": "both-must-allow"
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "a call, not a value"
+          }
+        }
+      },
+      "replay.sampleRate": {
+        "rule": {
+          "kind": "code-wins"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        }
+      },
+      "replay.captureJsonLd": {
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "defaults": {
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        }
+      },
+      "disable_capture_url_hashes": {
+        "defaults": {
+          "0": {
+            "machine": false
+          },
+          "1": {
+            "machine": false
+          }
+        }
+      },
+      "capture_pageview": {
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      },
+      "autocapture": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "posthog-init",
+            "property": [
+              "autocapture"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "posthog-react-provider-apikey",
+            "property": [
+              "autocapture"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "posthog-next-provider",
+            "property": [
+              "autocapture"
+            ]
+          },
+          {
+            "in": "later-call",
+            "method": "set_config",
+            "argIndex": 0,
+            "property": [
+              "autocapture"
+            ]
+          }
+        ],
+        "rule": {
+          "kind": "both-must-allow"
+        },
+        "activatesOnly": true,
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": false
+          }
+        ]
+      },
+      "autocapture.capture_value_css_selector_allowlist": {
+        "risky": [
+          {
+            "op": "non-empty"
+          }
+        ],
+        "riskyWhy": "the default list is the data-ph-capture-value marker; AC-002 reads the marker"
+      },
+      "person_profiles": {
+        "defaults": {
+          "2": {
+            "machine": null
+          }
+        }
+      },
+      "cookieless_mode": {
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "autocapture.capture_copied_text": {
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "posthog-init",
+            "property": [
+              "autocapture",
+              "capture_copied_text"
+            ]
+          },
+          {
+            "in": "later-call",
+            "method": "set_config",
+            "argIndex": 0,
+            "property": [
+              "autocapture",
+              "capture_copied_text"
+            ]
+          }
+        ],
+        "activatedBy": [
+          "autocapture"
+        ]
+      },
+      "mask_all_text": {
+        "activatedBy": [
+          "autocapture"
+        ]
+      },
+      "advanced_disable_flags": {
+        "risky": [],
+        "riskyWhy": "a condition on replay, never risky by itself (sdkGates condition)"
+      },
+      "advanced_disable_decide": {
+        "risky": [],
+        "riskyWhy": "a condition on replay, never risky by itself (sdkGates condition)"
+      },
+      "replay.recordCrossOriginIframes": {
+        "fix": {
+          "do": "set session_recording.recordCrossOriginIframes: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.454.4",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 2522,
+              "excerpt": "recordCrossOriginIframes: false,"
+            }
+          ]
+        }
+      },
+      "api_host": {
+        "defaults": {
+          "1": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.100.0 <=1.119.0"
+            }
+          }
+        }
+      },
+      "mask_all_element_attributes": {
+        "activatedBy": [
+          "autocapture"
+        ]
+      }
+    },
+    "keys": {
+      "project token (project API key)": {
+        "payloadFields": [
+          "api_key",
+          "token"
+        ]
+      }
+    },
+    "markers": {
+      "ph-mask": {
+        "protects": [
+          "replay.text"
+        ]
+      },
+      "ph-no-capture": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      }
+    }
+  }
+}

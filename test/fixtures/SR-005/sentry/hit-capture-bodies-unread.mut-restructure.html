@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const flags = window.appFlags;
+      const network = { networkDetailAllowUrls: [""], networkCaptureBodies: flags.captureBodies }; // expect: SR-005 unresolved
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [replayIntegration(network)] });
+    </script>
+  </body>
+</html>

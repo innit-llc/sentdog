@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window["_fs_org"] = "o-7QX4K2-na1";
+      window["_fs_namespace"] = "FS";
+    </script>
+  </head>
+  <body>
+    <script>
+      function afterLogin(person) {
+        FS("setIdentity", { uid: person.email }); // expect: ID-001 code
+      }
+      window.afterLogin = afterLogin;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { BrowserAgent as Monitor } from "@newrelic/browser-agent";
+      new Monitor({ init: { session_replay: { block_selector: "img, video" }, ajax: { capture_payloads: "all" } }, info: { applicationID: "100200300", beacon: "bam.eu01.nr-data.net" } }); // expect: ER-006 sdk-default
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      !function (doc, ph) { if (ph.__SV) return; window.posthog = ph; ph._i = []; ph.__SV = 1; }(document, window.posthog || []);
+      posthog.init("key", { disable_session_recording: true }); // expect-init: posthog posthog-html-snippet
+    </script>
+    <script>
+      window.posthog.startSessionRecording(); // expect-later: startSessionRecording
+    </script>
+  </head>
+</html>

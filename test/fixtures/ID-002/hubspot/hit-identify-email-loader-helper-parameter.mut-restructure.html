@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      var portal = "3141592";
+      var insert = function (src) {
+        return document.head.appendChild(Object.assign(document.createElement("script"), { async: true, src }));
+      };
+      insert(`//js.hs-scripts.com/${portal}.js`);
+      var _hsq = (window._hsq = window._hsq || []);
+      var traits = { email: (window.accountInfo || {}).email }; // expect: ID-002 code
+      _hsq.push(["identify", traits]);
+    </script>
+  </head>
+  <body></body>
+</html>

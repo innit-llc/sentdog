@@ -1,0 +1,298 @@
+{
+  "vendor": "braze",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "changeUser",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 2276,
+              "excerpt": "export function changeUser(userId: string, signature?: string): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1864,
+              "excerpt": "export function changeUser(userId: string, signature?: string): void;"
+            }
+          ],
+          "notes": "changeUser(userId, signature?): the first argument is the external user id."
+        },
+        {
+          "method": "getUser.setEmail",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "fields": {
+            "sets": "email"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 2321,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 1341,
+              "excerpt": "setEmail(email: string | null): boolean;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1916,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1342,
+              "excerpt": "setEmail(email: string | null): boolean;"
+            }
+          ],
+          "notes": "getUser() returns the current User; User#setEmail(value) sets the profile's email."
+        },
+        {
+          "method": "getUser.setFirstName",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "fields": {
+            "sets": "firstName"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 2321,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 1362,
+              "excerpt": "setFirstName(firstName: string | null): boolean;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1916,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1363,
+              "excerpt": "setFirstName(firstName: string | null): boolean;"
+            }
+          ],
+          "notes": "getUser() returns the current User; User#setFirstName(value) sets the profile's firstName."
+        },
+        {
+          "method": "getUser.setLastName",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "fields": {
+            "sets": "lastName"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 2321,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 1422,
+              "excerpt": "setLastName(lastName: string | null): boolean;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1916,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1423,
+              "excerpt": "setLastName(lastName: string | null): boolean;"
+            }
+          ],
+          "notes": "getUser() returns the current User; User#setLastName(value) sets the profile's lastName."
+        },
+        {
+          "method": "getUser.setPhoneNumber",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "fields": {
+            "sets": "phone"
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 2321,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 1433,
+              "excerpt": "setPhoneNumber(phoneNumber: string | null): boolean;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1916,
+              "excerpt": "export function getUser(): User | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "5.9.1",
+              "file": "index.d.ts",
+              "line": 1434,
+              "excerpt": "setPhoneNumber(phoneNumber: string | null): boolean;"
+            }
+          ],
+          "notes": "getUser() returns the current User; User#setPhoneNumber(value) sets the profile's phone."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@braze.devicePropertyAllowlist/notes",
+      "value": "Read as a header item (listed): with no list written the SDK collects every device property (machine default null, no list); a written list is the code's choice and is not listed. No rule reports it."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "braze-initialize": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "initialize"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "braze",
+              "initialize"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      }
+    },
+    "options": {
+      "braze.devicePropertyAllowlist": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "braze-initialize",
+            "property": [
+              "devicePropertyAllowlist"
+            ]
+          }
+        ],
+        "listed": true,
+        "risky": [
+          {
+            "op": "unset"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": null
+          }
+        }
+      },
+      "braze.noCookies": {
+        "locate": null,
+        "risky": [],
+        "why": "true moves the user and session ids from cookies to localStorage; they are stored either way"
+      },
+      "braze.changeUser": {
+        "locate": null,
+        "why": "a data call (dataCalls changeUser), read by ID-001"
+      },
+      "braze.user.setters": {
+        "locate": null,
+        "why": "data calls (dataCalls getUser.setEmail and the like), read by ID-002"
+      },
+      "braze.disableSDK": {
+        "locate": null,
+        "risky": [],
+        "why": "a later call that stops the SDK; not read as waiting for consent in this version"
+      },
+      "braze.baseUrl": {
+        "locate": null,
+        "why": "the cluster host is read from regions; no default (required)"
+      }
+    }
+  }
+}

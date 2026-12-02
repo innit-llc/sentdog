@@ -1,0 +1,10 @@
+{
+  "declared": {
+    "dashboard": {
+      "posthog": {
+        "replay.maskTextSelector": "*",
+        "replay.maskAllElementAttributes": "true"
+      }
+    }
+  }
+}

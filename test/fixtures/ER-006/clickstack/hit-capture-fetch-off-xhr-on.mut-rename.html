@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Observe from "@hyperdx/browser";
+      Observe.init({ apiKey: "fixture-key", service: "billing", advancedNetworkCapture: true, instrumentations: { fetch: false, document: false }, disableReplay: true, disableIntercom: true }); // expect: ER-006 sdk-default
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitoring from "@sentry/browser";
+      const settings = JSON.parse(document.body.dataset.settings || "{}");
+      Monitoring.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.2,
+        integrations: [Monitoring.replayIntegration({ maskAllText: settings.hideText })], // expect: SR-001 unresolved expect: SR-030 unresolved
+      });
+    </script>
+  </body>
+</html>

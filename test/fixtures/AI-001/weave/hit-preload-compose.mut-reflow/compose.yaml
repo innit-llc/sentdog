@@ -1,0 +1,4 @@
+services:
+  api:
+    image: example/api
+    command: ["node", "--import", "weave/instrument", "src/main.js"] # expect: AI-001 unresolved

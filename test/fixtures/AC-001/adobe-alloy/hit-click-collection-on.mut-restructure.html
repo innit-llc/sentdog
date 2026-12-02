@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head>
+    <script src="https://cdn1.adoberesources.net/alloy/2.37.1/alloy.min.js" async></script>
+  </head>
+  <body>
+    <script>
+      var collectClicks = true; // expect: AC-001 code
+      var edge = { datastreamId: "00000000-0000-4000-8000-000000000000", orgId: "FIXTUREORG@AdobeOrg", defaultConsent: "pending" };
+      alloy("configure", { ...edge, clickCollectionEnabled: collectClicks });
+    </script>
+  </body>
+</html>

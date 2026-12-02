@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      const textOptions = { excludeAllText: false }; // expect: AC-001 dashboard
+      pendo.initialize({ visitor: { id: account.id }, recording: { recordCrossOriginIframes: false }, ...textOptions });
+    </script>
+  </body>
+</html>

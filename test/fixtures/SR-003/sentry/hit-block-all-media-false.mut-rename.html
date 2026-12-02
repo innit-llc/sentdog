@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Telemetry from "@sentry/browser";
+      Telemetry.init({
+        dsn: "https://public@o5.ingest.example.io/9",
+        replaysOnErrorSampleRate: 0.5,
+        integrations: [Telemetry.replayIntegration({ blockAllMedia: false })], // expect: SR-003 code
+      });
+    </script>
+  </body>
+</html>

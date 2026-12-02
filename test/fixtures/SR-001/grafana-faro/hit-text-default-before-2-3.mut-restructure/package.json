@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/monitoring.ts",
+  "dependencies": {
+    "@grafana/faro-web-sdk": "2.2.4",
+    "@grafana/faro-instrumentation-replay": "2.2.4"
+  }
+}

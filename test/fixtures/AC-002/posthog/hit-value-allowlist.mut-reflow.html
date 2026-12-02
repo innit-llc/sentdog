@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com", autocapture: { capture_value_css_selector_allowlist: ["input.amount"] } }); // expect: AC-002 code
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      pendo.initialize({
+        visitor: {
+          id: account.id,
+          email: account.contact, // expect: ID-002 code
+        },
+        recording: { recordCrossOriginIframes: false },
+      });
+    </script>
+  </body>
+</html>

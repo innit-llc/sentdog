@@ -1,0 +1,1164 @@
+{
+  "checked": "2026-11-30",
+  "vendor": "azure-appinsights",
+  "packages": [
+    {
+      "name": "@microsoft/applicationinsights-web",
+      "role": "entry",
+      "latest": "3.4.6",
+      "linesChecked": [
+        "2.8.18",
+        "3.4.6"
+      ],
+      "weeklyDownloads": 1669535
+    },
+    {
+      "name": "@microsoft/applicationinsights-clickanalytics-js",
+      "role": "integration",
+      "latest": "3.4.6",
+      "linesChecked": [
+        "2.8.18",
+        "3.4.6"
+      ],
+      "weeklyDownloads": 85529
+    },
+    {
+      "name": "applicationinsights",
+      "role": "entry",
+      "latest": "3.17.1",
+      "linesChecked": [],
+      "weeklyDownloads": 2504661
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "ai-web",
+      "shape": "new ApplicationInsights({ config: { connectionString, extensions, extensionConfig } }); appInsights.loadAppInsights()",
+      "importFrom": [
+        "@microsoft/applicationinsights-web"
+      ],
+      "configArgIndex": 0,
+      "notes": "Options are at arg0.config (doc sample).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "ApplicationInsights"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "ai-loader-script",
+      "shape": "!(function (cfg){ ... })({ src: \"https://js.monitor.azure.com/scripts/b/ai.3.gbl.min.js\", crossOrigin, cfg: configObj })",
+      "importFrom": [
+        "https://js.monitor.azure.com/scripts/b/ai.3.gbl.min.js"
+      ],
+      "configArgIndex": 0,
+      "notes": "Options at arg0.cfg. Fallback CDN hosts in the loader: js.cdn.applicationinsights.io, js.cdn.monitor.azure.com, js0/js2.cdn.*, az416426.vo.msecnd.net (doc sample)."
+    },
+    {
+      "id": "ai-click-plugin",
+      "shape": "new ClickAnalyticsPlugin(); extensionConfig: { [clickPluginInstance.identifier]: { autoCapture, dataTags, ... } }",
+      "importFrom": [
+        "@microsoft/applicationinsights-clickanalytics-js",
+        "https://js.monitor.azure.com/scripts/b/ext/ai.clck.2.min.js"
+      ],
+      "configArgIndex": null,
+      "notes": "CDN global Microsoft.ApplicationInsights.ClickAnalyticsPlugin (doc)."
+    },
+    {
+      "id": "ai-auth-user",
+      "shape": "appInsights.setAuthenticatedUserContext(authenticatedUserId, accountId, storeInCookie)",
+      "importFrom": [
+        "@microsoft/applicationinsights-web"
+      ],
+      "configArgIndex": null,
+      "notes": "3.4.6 dist/es5/applicationinsights-web.js:17503."
+    }
+  ],
+  "options": [
+    {
+      "id": "ai.click.autoCapture",
+      "concern": "autocapture.attributes",
+      "where": "extensionConfig[click].autoCapture",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": true,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-clickanalytics-js",
+              "version": "3.4.6",
+              "file": "dist-es5/ClickAnalyticsPlugin.js",
+              "line": 20,
+              "excerpt": "autoCapture: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-clickanalytics-js",
+              "version": "2.8.18",
+              "file": "dist-esm/common/Utils.js",
+              "line": 258,
+              "excerpt": "autoCapture: true,"
+            },
+            {
+              "kind": "doc",
+              "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/javascript-feature-extensions",
+              "quote": "| autoCapture | Boolean | True | Automatic capture configuration. |",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Every click sends a customEvent whose 'content' holds every attribute of the clicked element whose name starts with customDataPrefix (default 'data-'), prefix stripped (3.4.6 dist-es5/handlers/DomContentHandler.js:76-84; with parentDataTag it walks up ancestors, :86-113). Elements with data-ai-dnt are skipped.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default prefix 'data-' (dist-es5/common/Utils.js:13). Doc: content is a \"Placeholder to store extra data-* attributes and values.\"",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "extensionConfig",
+            "ClickAnalyticsPlugin",
+            "autoCapture"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ai.click.dataTags.useDefaultContentNameOrId",
+      "concern": "autocapture.text",
+      "where": "extensionConfig[click].dataTags.useDefaultContentNameOrId",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-clickanalytics-js",
+              "version": "3.4.6",
+              "file": "dist-es5/ClickAnalyticsPlugin.js",
+              "line": 34,
+              "excerpt": "_b[_DYN_USE_DEFAULT_CONTENT_0 /* @min:useDefaultContentNameOrId */] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-clickanalytics-js",
+              "version": "2.8.18",
+              "file": "dist-esm/common/Utils.js",
+              "line": 271,
+              "excerpt": "useDefaultContentNameOrId */] = false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true sets contentName to element.value || name || alt || innerText || id (A: innerText/innerHTML; IMG/AREA: alt; INPUT: value only for button/checkbox/radio/reset/submit), and is the only path on which callback.contentName is called (3.4.6 DomContentHandler.js:211-233, 262-269).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The official loader-script sample sets useDefaultContentNameOrId: true and the doc says \"We recommend setting useDefaultContentNameOrId to true for generating meaningful data.\" The doc row understates it (\"collects standard HTML attribute id for contentName\").",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "extensionConfig",
+            "ClickAnalyticsPlugin",
+            "dataTags",
+            "useDefaultContentNameOrId"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set dataTags.useDefaultContentNameOrId: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@microsoft/applicationinsights-clickanalytics-js",
+            "version": "3.4.6",
+            "file": "dist-es5/ClickAnalyticsPlugin.js",
+            "line": 34,
+            "excerpt": "_b[_DYN_USE_DEFAULT_CONTENT_0 /* @min:useDefaultContentNameOrId */] = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai.click.dataTags.captureAllMetaDataContent",
+      "concern": "autocapture.attributes",
+      "where": "dataTags.captureAllMetaDataContent / metaDataPrefix",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-clickanalytics-js",
+              "version": "3.4.6",
+              "file": "dist-es5/ClickAnalyticsPlugin.js",
+              "line": 37,
+              "excerpt": "captureAllMetaDataContent */] = false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "All <head> meta names and contents attached to click events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "extensionConfig",
+            "ClickAnalyticsPlugin",
+            "dataTags",
+            "captureAllMetaDataContent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ai.click.urlCollectQuery",
+      "concern": "url.capture",
+      "where": "extensionConfig[click].urlCollectQuery / urlCollectHash",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-clickanalytics-js",
+              "version": "3.4.6",
+              "file": "dist-es5/ClickAnalyticsPlugin.js",
+              "line": 46,
+              "excerpt": "_a.urlCollectHash = false, _a.urlCollectQuery = false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Query string / fragment kept in the click event URI.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "extensionConfig",
+            "ClickAnalyticsPlugin",
+            "urlCollectQuery"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ai.enableRequestHeaderTracking",
+      "concern": "network.bodies",
+      "where": "new ApplicationInsights({ config: { enableRequestHeaderTracking } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16378,
+              "excerpt": "_a$2[_DYN_ENABLE_REQUEST_HEADE2 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16379,
+              "excerpt": "_a$2[_DYN_ENABLE_RESPONSE_HEAD10 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8748,
+              "excerpt": "enableRequestHeaderTracking: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Request/response headers attached to dependency telemetry, minus ignoreHeaders (default 'Authorization', 'X-API-Key', 'WWW-Authenticate', 3.4.6:16384-16388).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Cookie headers are not readable by page JS (Fetch standard).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "enableRequestHeaderTracking"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "ai.disableAjaxTracking"
+      ],
+      "fix": {
+        "do": "set enableRequestHeaderTracking: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@microsoft/applicationinsights-web",
+            "version": "3.4.6",
+            "file": "dist/es5/applicationinsights-web.js",
+            "line": 16378,
+            "excerpt": "_a$2[_DYN_ENABLE_REQUEST_HEADE2 ] = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai.disableCookiesUsage",
+      "concern": "storage.persistence",
+      "where": "config.disableCookiesUsage",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "3.4.6",
+          "value": "undefined (cookies used)",
+          "checkedVersions": [
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 4557,
+              "excerpt": "_a$8[strDisableCookiesUsage] = UNDEFINED_VALUE$2,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.4.6"
+          }
+        }
+      ],
+      "riskyValues": [
+        false,
+        "absent"
+      ],
+      "effect": "ai_user / ai_session cookies set unless true. inference: cookie names from SDK conventions, not read.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "ai.disableAjaxTracking",
+      "concern": "network.bodies",
+      "where": "new ApplicationInsights({ config: { disableAjaxTracking } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 15911,
+              "excerpt": "var _DYN_DISABLE_AJAX_TRACKIN7 = \"disableAjaxTracking\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16368,
+              "excerpt": "_a$2[_DYN_DISABLE_AJAX_TRACKIN7 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8738,
+              "excerpt": "disableAjaxTracking: false,"
+            }
+          ],
+          "notes": "XHR calls are tracked as dependencies unless disableAjaxTracking is true.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        "unset"
+      ],
+      "effect": "Turns XHR dependency tracking off when true; the header options attach headers only to the dependencies that are tracked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the packages read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "For ER-006: the network recording switch the header options sit under. It exposes nothing by itself (activatesOnly).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "disableAjaxTracking"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        },
+        {
+          "op": "unset"
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "ai.disableFetchTracking",
+      "concern": "network.bodies",
+      "where": "new ApplicationInsights({ config: { disableFetchTracking } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 15913,
+              "excerpt": "var _DYN_DISABLE_FETCH_TRACKI9 = \"disableFetchTracking\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16369,
+              "excerpt": "_a$2[_DYN_DISABLE_FETCH_TRACKI9 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8739,
+              "excerpt": "disableFetchTracking: false,"
+            }
+          ],
+          "notes": "fetch calls are tracked as dependencies unless disableFetchTracking is true.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        "unset"
+      ],
+      "effect": "Turns fetch dependency tracking off when true; the header options attach headers only to the dependencies that are tracked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the packages read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "For ER-006: the network recording switch the header options sit under. It exposes nothing by itself (activatesOnly).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "disableFetchTracking"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        },
+        {
+          "op": "unset"
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "ai.fetch.enableRequestHeaderTracking",
+      "concern": "network.bodies",
+      "where": "new ApplicationInsights({ config: { enableRequestHeaderTracking } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 15906,
+              "excerpt": "var _DYN_ENABLE_REQUEST_HEADE2 = \"enableRequestHeaderTracking\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16378,
+              "excerpt": "_a$2[_DYN_ENABLE_REQUEST_HEADE2 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8748,
+              "excerpt": "enableRequestHeaderTracking: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16104,
+              "excerpt": "if (objKeys(ajaxRecord.requestHeaders)[_DYN_LENGTH ] > 0) {"
+            }
+          ],
+          "notes": "Read for fetch dependencies, under disableFetchTracking.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "When true, request headers of tracked fetch calls are attached to dependency telemetry (headers named in ignoreHeaders, by default Authorization, X-API-Key and WWW-Authenticate, are left out).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the packages read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The option enableRequestHeaderTracking on fetch dependencies (see ai.enableRequestHeaderTracking).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "enableRequestHeaderTracking"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "ai.disableFetchTracking"
+      ],
+      "fix": {
+        "do": "set enableRequestHeaderTracking: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@microsoft/applicationinsights-web",
+            "version": "3.4.6",
+            "file": "dist/es5/applicationinsights-web.js",
+            "line": 16378,
+            "excerpt": "_a$2[_DYN_ENABLE_REQUEST_HEADE2 ] = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai.xhr.enableResponseHeaderTracking",
+      "concern": "network.bodies",
+      "where": "new ApplicationInsights({ config: { enableResponseHeaderTracking } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 15914,
+              "excerpt": "var _DYN_ENABLE_RESPONSE_HEAD10 = \"enableResponseHeaderTracking\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16379,
+              "excerpt": "_a$2[_DYN_ENABLE_RESPONSE_HEAD10 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8749,
+              "excerpt": "enableResponseHeaderTracking: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16117,
+              "excerpt": "props.responseHeaders = response[_DYN_HEADER_MAP ];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8496,
+              "excerpt": "props.responseHeaders = response[_DYN_HEADER_MAP ];"
+            }
+          ],
+          "notes": "Read for XHR dependencies, under disableAjaxTracking.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "When true, response headers of tracked XHR calls are attached to dependency telemetry (headers named in ignoreHeaders, by default Authorization, X-API-Key and WWW-Authenticate, are left out).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the packages read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The option enableResponseHeaderTracking on XHR dependencies (see ai.enableRequestHeaderTracking).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "enableResponseHeaderTracking"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "ai.disableAjaxTracking"
+      ],
+      "fix": {
+        "do": "set enableResponseHeaderTracking: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@microsoft/applicationinsights-web",
+            "version": "3.4.6",
+            "file": "dist/es5/applicationinsights-web.js",
+            "line": 16379,
+            "excerpt": "_a$2[_DYN_ENABLE_RESPONSE_HEAD10 ] = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai.fetch.enableResponseHeaderTracking",
+      "concern": "network.bodies",
+      "where": "new ApplicationInsights({ config: { enableResponseHeaderTracking } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.8.18 <=3.4.6",
+          "value": false,
+          "checkedVersions": [
+            "2.8.18",
+            "3.4.6"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 15914,
+              "excerpt": "var _DYN_ENABLE_RESPONSE_HEAD10 = \"enableResponseHeaderTracking\";"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16379,
+              "excerpt": "_a$2[_DYN_ENABLE_RESPONSE_HEAD10 ] = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8749,
+              "excerpt": "enableResponseHeaderTracking: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "3.4.6",
+              "file": "dist/es5/applicationinsights-web.js",
+              "line": 16117,
+              "excerpt": "props.responseHeaders = response[_DYN_HEADER_MAP ];"
+            },
+            {
+              "kind": "tarball",
+              "package": "@microsoft/applicationinsights-web",
+              "version": "2.8.18",
+              "file": "dist/applicationinsights-web.js",
+              "line": 8496,
+              "excerpt": "props.responseHeaders = response[_DYN_HEADER_MAP ];"
+            }
+          ],
+          "notes": "Read for fetch dependencies, under disableFetchTracking.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.8.18 <=3.4.6"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "When true, response headers of tracked fetch calls are attached to dependency telemetry (headers named in ignoreHeaders, by default Authorization, X-API-Key and WWW-Authenticate, are left out).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the packages read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The option enableResponseHeaderTracking on fetch dependencies (see ai.enableRequestHeaderTracking).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-web",
+          "property": [
+            "config",
+            "enableResponseHeaderTracking"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "ai.disableFetchTracking"
+      ],
+      "fix": {
+        "do": "set enableResponseHeaderTracking: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@microsoft/applicationinsights-web",
+            "version": "3.4.6",
+            "file": "dist/es5/applicationinsights-web.js",
+            "line": 16379,
+            "excerpt": "_a$2[_DYN_ENABLE_RESPONSE_HEAD10 ] = false,"
+          }
+        ]
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-ai-dnt",
+      "kind": "attribute",
+      "effect": "Click Analytics ignores the element.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/applicationinsights-clickanalytics-js",
+          "version": "3.4.6",
+          "file": "dist-es5/common/Utils.js",
+          "line": 11,
+          "excerpt": "export var DEFAULT_DONOT_TRACK_TAG = \"ai-dnt\";"
+        },
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/javascript-feature-extensions",
+          "quote": "The plug-in for capturing telemetry data ignores HTML elements with this attribute.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "data-* (customDataPrefix)",
+      "kind": "attribute",
+      "effect": "Every attribute with the prefix is SENT as click content (not a privacy marker).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/applicationinsights-clickanalytics-js",
+          "version": "3.4.6",
+          "file": "dist-es5/handlers/DomContentHandler.js",
+          "line": 83,
+          "excerpt": "elementContent[attribName] = attrib.value;"
+        }
+      ]
+    },
+    {
+      "name": "data-ai-blob",
+      "kind": "attribute",
+      "effect": "JSON blob attribute sent as content.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/javascript-feature-extensions",
+          "quote": "Plug-in supports a JSON blob attribute instead of individual data-* attributes.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "dc.services.visualstudio.com",
+      "region": "global default (no connection-string endpoint)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/applicationinsights-web",
+          "version": "3.4.6",
+          "file": "dist/es5/applicationinsights-web.js",
+          "line": 3875,
+          "excerpt": "var DEFAULT_BREEZE_ENDPOINT = \"https://dc.services.visualstudio.com\";"
+        }
+      ],
+      "hosts": [
+        "dc.services.visualstudio.com"
+      ]
+    },
+    {
+      "hostPattern": "<region>.in.applicationinsights.azure.com",
+      "region": "named Azure region from IngestionEndpoint",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/connection-strings",
+          "quote": "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=https://southcentralus.in.applicationinsights.azure.com/",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "dc.applicationinsights.azure.cn | dc.applicationinsights.us",
+      "region": "China / US Government (EndpointSuffix)",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/connection-strings",
+          "quote": "applicationinsights.azure.cn",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/connection-strings",
+          "quote": "applicationinsights.us",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "dc.applicationinsights.azure.cn",
+        "dc.applicationinsights.us"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "connectionString / InstrumentationKey",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/connection-strings",
+          "quote": "Ikey unique identifiers aren't security tokens or security keys.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "addTelemetryInitializer",
+      "effect": "Callback per telemetry item; can modify or drop.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/javascript-feature-extensions",
+          "quote": "\"addTelemetryInitializer\" (method list of the loader-script sample)",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "callback.contentName (click)",
+      "effect": "Custom contentName; only called when useDefaultContentNameOrId is true.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@microsoft/applicationinsights-clickanalytics-js",
+          "version": "3.4.6",
+          "file": "dist-es5/handlers/DomContentHandler.js",
+          "line": 264,
+          "excerpt": "var customizedContentName = contentNameFn ? contentNameFn(element, ...) : \"\";"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "IP masking at ingestion and geolocation (resource setting; not checked).",
+    "Sampling set in the portal."
+  ]
+}

@@ -1,0 +1,2334 @@
+{
+  "vendor": "amplitude",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "@amplitude/analytics-browser",
+      "role": "entry",
+      "latest": "2.50.0",
+      "linesChecked": [
+        "1.14.0",
+        "2.0.0",
+        "2.9.3",
+        "2.10.0",
+        "2.11.13",
+        "2.12.1",
+        "2.12.2",
+        "2.13.0",
+        "2.14.0",
+        "2.17.5",
+        "2.23.0",
+        "2.23.3",
+        "2.25.0",
+        "2.25.4",
+        "2.26.0",
+        "2.26.1",
+        "2.27.1",
+        "2.33.2",
+        "2.33.4",
+        "2.50.0"
+      ],
+      "weeklyDownloads": 3856897
+    },
+    {
+      "name": "@amplitude/unified",
+      "role": "wrapper",
+      "latest": "1.2.6",
+      "linesChecked": [
+        "1.2.6"
+      ],
+      "weeklyDownloads": 311371
+    },
+    {
+      "name": "@amplitude/plugin-session-replay-browser",
+      "role": "integration",
+      "latest": "1.37.3",
+      "linesChecked": [
+        "1.37.3"
+      ],
+      "weeklyDownloads": 1572697
+    },
+    {
+      "name": "@amplitude/session-replay-browser",
+      "role": "entry",
+      "latest": "1.53.2",
+      "linesChecked": [
+        "1.5.0",
+        "1.10.0",
+        "1.20.0",
+        "1.30.0",
+        "1.40.0",
+        "1.53.2"
+      ],
+      "weeklyDownloads": 1845387
+    },
+    {
+      "name": "@amplitude/session-replay-dom-privacy",
+      "role": "internal",
+      "latest": "0.2.0",
+      "linesChecked": [
+        "0.2.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@amplitude/plugin-autocapture-browser",
+      "role": "internal",
+      "latest": "1.31.5",
+      "linesChecked": [
+        "1.31.5"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@amplitude/plugin-network-capture-browser",
+      "role": "internal",
+      "latest": "1.11.3",
+      "linesChecked": [
+        "1.11.3"
+      ],
+      "weeklyDownloads": 3364896
+    },
+    {
+      "name": "@amplitude/plugin-page-view-tracking-browser",
+      "role": "internal",
+      "latest": "2.12.3",
+      "linesChecked": [
+        "2.12.3"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@amplitude/analytics-client-common",
+      "role": "internal",
+      "latest": "2.4.60",
+      "linesChecked": [
+        "1.2.6",
+        "2.0.0",
+        "2.4.60"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@amplitude/analytics-core",
+      "role": "internal",
+      "latest": "2.63.0",
+      "linesChecked": [
+        "2.63.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "amplitude-js",
+      "role": "entry",
+      "latest": "8.21.12",
+      "linesChecked": [
+        "8.21.12"
+      ],
+      "weeklyDownloads": 352955
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "amplitude-init",
+      "shape": "amplitude.init(apiKey, options?) | amplitude.init(apiKey, userId?, options?)",
+      "importFrom": [
+        "@amplitude/analytics-browser",
+        "window.amplitude (cdn.amplitude.com/script/<API_KEY>.js or cdn.amplitude.com/libs/analytics-browser-*-min.js.gz)"
+      ],
+      "configArgIndex": "1 when arg 1 is an object, else 2",
+      "notes": "Signature: analytics-core@2.63.0 lib/esm/types/client/browser-client.d.ts:15-16. createInstance() returns a separate client with the same init.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "init"
+          ],
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "amplitude",
+            "init"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "amplitude-add-replay-plugin",
+      "shape": "amplitude.add(sessionReplayPlugin({ sampleRate, privacyConfig, ... }))",
+      "importFrom": [
+        "@amplitude/plugin-session-replay-browser",
+        "window.sessionReplay.plugin"
+      ],
+      "configArgIndex": 0,
+      "notes": "Plugin forwards sampleRate and privacyConfig.{blockSelector,maskAttributes,maskSelector,unmaskSelector,defaultMaskLevel} (plugin-session-replay-browser@1.37.3 lib/esm/session-replay.js:70-82); urlMaskLevels is not forwarded.",
+      "match": {
+        "kind": "call",
+        "role": "integration",
+        "exportPaths": [
+          [
+            "sessionReplayPlugin"
+          ],
+          [
+            "plugin"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "sessionReplay",
+            "plugin"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "amplitude-replay-standalone",
+      "shape": "sessionReplay.init(apiKey, { deviceId, sessionId, sampleRate, privacyConfig, ... })",
+      "importFrom": [
+        "@amplitude/session-replay-browser"
+      ],
+      "configArgIndex": 1,
+      "notes": "Used with amplitude-js or other analytics.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "init"
+          ],
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "sessionReplay",
+            "init"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "amplitude-unified-initAll",
+      "shape": "initAll(apiKey, { analytics, sessionReplay, experiment, serverZone, instanceName })",
+      "importFrom": [
+        "@amplitude/unified"
+      ],
+      "configArgIndex": 1,
+      "notes": "Always adds the session replay plugin (unified.js:64); options.analytics go to init, options.sessionReplay to the plugin.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "initAll"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "amplitude-js-init",
+      "shape": "amplitude.getInstance(name?).init(apiKey, userId?, options?)",
+      "importFrom": [
+        "amplitude-js",
+        "cdn.amplitude.com/libs/amplitude-8.21.11-min.gz.js"
+      ],
+      "configArgIndex": 2,
+      "notes": "Legacy SDK; no autocapture, no replay."
+    },
+    {
+      "id": "amplitude-add",
+      "shape": "amplitude.add(plugin)",
+      "importFrom": [
+        "@amplitude/analytics-browser",
+        "@amplitude/unified"
+      ],
+      "configArgIndex": 0,
+      "notes": "The call that installs a plugin on the default instance (analytics-browser 2.50.0 lib/esm/index.js:4 exports add = client.add; unified 1.2.6 lib/esm/index.js:4 too). A later call, so a sessionReplayPlugin(...) passed to it belongs to the init.",
+      "match": {
+        "kind": "call",
+        "role": "later",
+        "exportPaths": [
+          [
+            "add"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "amplitude",
+            "add"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "autocapture",
+      "concern": "autocapture.attributes",
+      "where": "amplitude.init(key, { autocapture }) (alias defaultTracking)",
+      "type": "boolean | object",
+      "defaults": [
+        {
+          "versions": ">=2.0.0 <=2.50.0",
+          "value": "undefined: pageViews, sessions, attribution, formInteractions, fileDownloads, pageUrlEnrichment on; elementInteractions, frustrationInteractions, networkTracking, webVitals off",
+          "checkedVersions": [
+            "2.0.0",
+            "2.11.13",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/default-tracking.js",
+              "line": 7,
+              "excerpt": "var isTrackingEnabled = function (autocapture, event) { if (typeof autocapture === 'boolean') { return autocapture; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-client-common",
+              "version": "2.0.0",
+              "file": "lib/esm/default-tracking.js",
+              "line": 13,
+              "excerpt": "return true;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0 <=2.50.0"
+          }
+        },
+        {
+          "versions": ">=1.14.0 <=1.14.0",
+          "value": "all default tracking off unless set (defaultTracking only)",
+          "checkedVersions": [
+            "1.14.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-client-common",
+              "version": "1.2.6",
+              "file": "lib/esm/default-tracking.js",
+              "line": 27,
+              "excerpt": "return false;"
+            }
+          ],
+          "notes": "The range starts at the first checked version: @amplitude/analytics-browser 1.0.0 has no defaultTracking option (grep count 0).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.14.0 <=1.14.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true also enables elementInteractions (>=2.10.0), networkTracking (>=2.26.0), frustrationInteractions and webVitals.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins per field; remote boolean replaces code; applies even over autocapture: false. Code opt-out: fetchRemoteConfig: false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@amplitude/analytics-browser",
+            "version": "2.50.0",
+            "file": "lib/esm/config/joined-config.js",
+            "line": 23,
+            "excerpt": "// if a field is in remoteConfig.autocapture, use that value"
+          },
+          {
+            "kind": "doc",
+            "url": "https://amplitude.com/docs/sdks/analytics/browser/browser-sdk-2",
+            "quote": "Remote configuration in Amplitude can override these settings per feature.",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      },
+      "notes": "The vendor examples use autocapture: true.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "autocapture.elementInteractions",
+      "concern": "autocapture.text",
+      "where": "amplitude.init(key, { autocapture: { elementInteractions } })",
+      "type": "boolean | object",
+      "defaults": [
+        {
+          "versions": ">=2.10.0 <=2.50.0",
+          "value": false,
+          "checkedVersions": [
+            "2.10.0",
+            "2.11.13",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/default-tracking.js",
+              "line": 60,
+              "excerpt": "export var isElementInteractionsEnabled = function (autocapture) { if (typeof autocapture === 'boolean') { return autocapture; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/plugin-autocapture-browser",
+              "version": "1.31.5",
+              "file": "lib/esm/data-extractor.js",
+              "line": 379,
+              "excerpt": "output = element.innerText || '';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-core",
+              "version": "2.63.0",
+              "file": "lib/esm/plugins/helpers.js",
+              "line": 5,
+              "excerpt": "export var CC_REGEX = /\\b(?:\\d[ -]*?){13,16}\\b/;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.10.0 <=2.50.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "object"
+      ],
+      "effect": "Click/change events carry [Amplitude] Element Text (innerText, max 255 chars, card/SSN/email patterns and data-amp-mask subtrees replaced by *****), tag, hierarchy, data-amp-track-* attributes, page title, page URL without query. No input values.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins per field (fetchRemoteConfig default true >=2.13.0)",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "fetchRemoteConfig",
+          "ifExposed": true
+        }
+      },
+      "notes": "Also maps to autocapture.attributes (data-amp-track-* prefix, hierarchy attrs).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "autocapture"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "autocapture",
+            "elementInteractions"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "analytics",
+            "autocapture"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "analytics",
+            "autocapture",
+            "elementInteractions"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "autocapture.pageViews",
+      "concern": "url.capture",
+      "where": "amplitude.init(key, { autocapture: { pageViews } })",
+      "type": "boolean | object",
+      "defaults": [
+        {
+          "versions": ">=2.0.0 <=2.50.0",
+          "value": true,
+          "checkedVersions": [
+            "2.0.0",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/plugin-page-view-tracking-browser",
+              "version": "2.12.3",
+              "file": "lib/esm/page-view-tracking.js",
+              "line": 34,
+              "excerpt": "locationHREF = getDecodeURI((typeof location !== 'undefined' && location.href) || '');"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0 <=2.50.0"
+          }
+        },
+        {
+          "versions": ">=1.14.0 <=1.14.0",
+          "value": false,
+          "checkedVersions": [
+            "1.14.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-client-common",
+              "version": "1.2.6",
+              "file": "lib/esm/default-tracking.js",
+              "line": 19,
+              "excerpt": "export var isPageViewTrackingEnabled = function (defaultTracking) {"
+            }
+          ],
+          "notes": "The range starts at the first checked version: @amplitude/analytics-browser 1.0.0 has no defaultTracking or pageViews option (grep count 0).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.14.0 <=1.14.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "[Amplitude] Page Location = full location.href (query and fragment).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins per field",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "fetchRemoteConfig",
+          "ifExposed": true
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "autocapture",
+            "pageViews"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "autocapture.networkTracking",
+      "concern": "url.capture",
+      "where": "amplitude.init(key, { autocapture: { networkTracking: { captureRules, ignoreHosts } } })",
+      "type": "boolean | object",
+      "defaults": [
+        {
+          "versions": ">=2.26.0 <=2.50.0",
+          "value": "false; true when autocapture === true",
+          "checkedVersions": [
+            "2.26.0",
+            "2.26.1",
+            "2.27.1",
+            "2.33.4",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.26.0",
+              "file": "lib/esm/default-tracking.js",
+              "line": 37,
+              "excerpt": "if (typeof autocapture === 'boolean') { return autocapture; }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.0 <=2.50.0"
+          }
+        },
+        {
+          "versions": ">=2.23.3 <=2.25.4",
+          "value": "false; only an explicit networkTracking key enables it",
+          "checkedVersions": [
+            "2.23.3",
+            "2.25.0",
+            "2.25.4"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.25.4",
+              "file": "lib/esm/default-tracking.js",
+              "line": 37,
+              "excerpt": "if (typeof autocapture === 'object' && (autocapture.networkTracking === true || typeof autocapture.networkTracking === 'object')) {"
+            }
+          ],
+          "notes": "The range starts at the first checked version: @amplitude/analytics-browser 0.1.0, the first published version, has no networkTracking (grep count 0).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.23.3 <=2.25.4"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "captureRules with requestBody/responseBody/requestHeaders/responseHeaders"
+      ],
+      "effect": "[Amplitude] Network Request events for status 500-599 by default, with [Amplitude] URL Query and URL Fragment; headers and bodies only when a capture rule names them.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins per field (transformNetworkTrackingRemoteConfig)",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@amplitude/plugin-network-capture-browser",
+            "version": "1.11.3",
+            "file": "lib/esm/track-network-event.js",
+            "line": 5,
+            "excerpt": "var DEFAULT_STATUS_CODE_RANGE = '500-599';"
+          }
+        ]
+      },
+      "notes": "Read under url.capture; network request events have no concern of their own. Bisect: 7 tarballs.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "autocapture",
+            "networkTracking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fetchRemoteConfig",
+      "concern": "config.remote",
+      "where": "amplitude.init(key, { fetchRemoteConfig } | { remoteConfig: { fetchRemoteConfig } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.13.0 <=2.50.0",
+          "value": true,
+          "checkedVersions": [
+            "2.13.0",
+            "2.14.0",
+            "2.17.5",
+            "2.23.0",
+            "2.33.2",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/config.js",
+              "line": 42,
+              "excerpt": "if (fetchRemoteConfig === void 0) { fetchRemoteConfig = true; }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.13.0 <=2.50.0"
+          }
+        },
+        {
+          "versions": ">=2.11.13 <=2.12.2",
+          "value": false,
+          "checkedVersions": [
+            "2.11.13",
+            "2.12.1",
+            "2.12.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.11.13",
+              "file": "lib/esm/config.js",
+              "line": 42,
+              "excerpt": "if (fetchRemoteConfig === void 0) { fetchRemoteConfig = false; }"
+            }
+          ],
+          "notes": "The range starts at the first checked version: @amplitude/analytics-browser 0.1.0, the first published version, has no fetchRemoteConfig (grep count 0).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.11.13 <=2.12.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Dashboard autocapture settings are fetched and merged over code.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (this switch decides whether the dashboard can override analytics settings)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Session replay fetches its own remote config regardless (session-replay-browser config/joined-config.js).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "fetchRemoteConfig"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "analytics",
+            "fetchRemoteConfig"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "opens": [
+        "autocapture.text",
+        "autocapture.attributes",
+        "url.capture"
+      ]
+    },
+    {
+      "id": "trackingOptions.ipAddress",
+      "concern": "pii.ip",
+      "where": "amplitude.init(key, { trackingOptions: { ipAddress, language, platform } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.14.0 <=2.50.0",
+          "value": true,
+          "checkedVersions": [
+            "1.14.0",
+            "2.11.13",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/config.js",
+              "line": 316,
+              "excerpt": "ipAddress: (_x = (_w = options.trackingOptions) === null || _w === void 0 ? void 0 : _w.ipAddress) !== null && _x !== void 0 ? _x : true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/plugins/context.js",
+              "line": 33,
+              "excerpt": "(this.config.trackingOptions.ipAddress && { ip: IP_ADDRESS })"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.14.0 <=2.50.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Events carry ip: '$remote'; the server records the request IP.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "amplitude-js: trackingOptions.ip_address default true (amplitude.esm.js:2001).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "trackingOptions",
+            "ipAddress"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "serverZone",
+      "concern": "transport.region",
+      "where": "amplitude.init(key, { serverZone, serverUrl })",
+      "type": "enum('US','EU') + string",
+      "defaults": [
+        {
+          "versions": ">=2.11.13 <=2.50.0",
+          "value": "US",
+          "checkedVersions": [
+            "2.11.13",
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/config.js",
+              "line": 32,
+              "excerpt": "if (serverZone === void 0) { serverZone = DEFAULT_SERVER_ZONE; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-core",
+              "version": "2.63.0",
+              "file": "lib/esm/types/constants.js",
+              "line": 6,
+              "excerpt": "export var EU_AMPLITUDE_SERVER_URL = 'https://api.eu.amplitude.com/2/httpapi';"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.11.13 <=2.50.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "serverZone 'EU' sends to api.eu.amplitude.com; serverUrl replaces the host (proxy).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "serverUrl maps to transport.proxy.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "serverZone"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "identityStorage",
+      "concern": "storage.persistence",
+      "where": "amplitude.init(key, { identityStorage, cookieOptions })",
+      "type": "enum('cookie','localStorage','sessionStorage','none')",
+      "defaults": [
+        {
+          "versions": "2.50.0",
+          "value": "cookie",
+          "checkedVersions": [
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/constants.js",
+              "line": 16,
+              "excerpt": "export var DEFAULT_IDENTITY_STORAGE = 'cookie';"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.50.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Device id, user id and session stored in a first-party cookie (365 days).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-init",
+          "property": [
+            "identityStorage"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "optOut",
+      "concern": "consent.startup",
+      "where": "amplitude.init(key, { optOut }) / amplitude.setOptOut(bool)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.50.0",
+          "value": false,
+          "checkedVersions": [
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/analytics-browser",
+              "version": "2.50.0",
+              "file": "lib/esm/config.js",
+              "line": 30,
+              "excerpt": "if (optOut === void 0) { optOut = false; }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.50.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Tracking starts at init. No Do Not Track or Global Privacy Control handling exists in the code (grep: 0 files in analytics-browser 2.50.0, analytics-core 2.63.0, session-replay-browser 1.53.2, amplitude-js 8.21.12).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "consent.signals: not supported.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "replay.sampleRate",
+      "concern": "replay.enabled",
+      "where": "sessionReplayPlugin({ sampleRate }) / sessionReplay.init(key, { sampleRate }) / initAll(key, { sessionReplay: { sampleRate } })",
+      "type": "number 0-1",
+      "defaults": [
+        {
+          "versions": ">=1.5.0 <=1.53.2",
+          "value": 0,
+          "checkedVersions": [
+            "1.5.0",
+            "1.10.0",
+            "1.20.0",
+            "1.30.0",
+            "1.40.0",
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.53.2",
+              "file": "lib/esm/constants.js",
+              "line": 6,
+              "excerpt": "export var DEFAULT_SAMPLE_RATE = 0;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.5.0 <=1.53.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        ">0"
+      ],
+      "effect": "Fraction of sessions recorded.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins: sr_sampling_config.capture_enabled and sample_rate replace code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@amplitude/session-replay-browser",
+            "version": "1.53.2",
+            "file": "lib/esm/config/joined-config.js",
+            "line": 129,
+            "excerpt": "config.sampleRate = samplingConfig.sample_rate;"
+          },
+          {
+            "kind": "doc",
+            "url": "https://amplitude.com/docs/sdks/session-replay/browser/instrument-and-configure",
+            "quote": "That rate replaces `sampleRate` in your code.",
+            "retrieved": "2026-11-25"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins"
+        }
+      },
+      "notes": "Versions are of @amplitude/session-replay-browser. With @amplitude/unified initAll the plugin is always installed, so the dashboard rate alone can start recording.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-add-replay-plugin",
+          "property": [
+            "sampleRate"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-replay-standalone",
+          "property": [
+            "sampleRate"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "sessionReplay",
+            "sampleRate"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "greater-than",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "replay.privacyConfig.defaultMaskLevel",
+      "concern": "replay.text",
+      "where": "sessionReplayPlugin({ privacyConfig: { defaultMaskLevel } })",
+      "type": "enum('light','medium','conservative')",
+      "defaults": [
+        {
+          "versions": ">=1.10.0 <=1.53.2",
+          "value": "medium",
+          "checkedVersions": [
+            "1.10.0",
+            "1.20.0",
+            "1.30.0",
+            "1.40.0",
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-dom-privacy",
+              "version": "0.2.0",
+              "file": "lib/esm/types.js",
+              "line": 1,
+              "excerpt": "export var DEFAULT_MASK_LEVEL = 'medium';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-dom-privacy",
+              "version": "0.2.0",
+              "file": "lib/esm/policy.js",
+              "line": 30,
+              "excerpt": "return elementType === 'input';"
+            },
+            {
+              "kind": "doc",
+              "url": "https://amplitude.com/docs/sdks/session-replay/browser/instrument-and-configure",
+              "quote": "Every input value. The SDK records other page text.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.10.0 <=1.53.2"
+          }
+        },
+        {
+          "versions": "1.5.0",
+          "value": "no level; inputs masked, text masked only by amp-mask",
+          "checkedVersions": [
+            "1.5.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.5.0",
+              "file": "lib/esm/session-replay.js",
+              "line": 225,
+              "excerpt": "maskTextClass: MASK_TEXT_CLASS,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.5.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "medium",
+        "light"
+      ],
+      "effect": "Default 'medium' records all page text unmasked; 'light' also records input values except password/hidden/email/tel and cc-* autocomplete; only 'conservative' masks text.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins: remote defaultMaskLevel replaces code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@amplitude/session-replay-browser",
+            "version": "1.53.2",
+            "file": "lib/esm/config/joined-config.js",
+            "line": 158,
+            "excerpt": "defaultMaskLevel: (_d = (_c = remotePrivacyConfig.defaultMaskLevel) !== null && _c !== void 0 ? _c : localPrivacyConfig.defaultMaskLevel) !== null && _d !== void 0 ? _d : 'medium',"
+          },
+          {
+            "kind": "doc",
+            "url": "https://amplitude.com/docs/sdks/session-replay/browser/instrument-and-configure",
+            "quote": "The project's mask level replaces `defaultMaskLevel`, and when a selector appears in both, the project's rule wins.",
+            "retrieved": "2026-11-25"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins"
+        }
+      },
+      "notes": "Versions are of @amplitude/session-replay-browser; the default is held in @amplitude/session-replay-dom-privacy in 1.53.2. 'light' maps to replay.inputs.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-add-replay-plugin",
+          "property": [
+            "privacyConfig",
+            "defaultMaskLevel"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-replay-standalone",
+          "property": [
+            "privacyConfig",
+            "defaultMaskLevel"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "sessionReplay",
+            "privacyConfig",
+            "defaultMaskLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "medium"
+        },
+        {
+          "op": "equals",
+          "value": "light"
+        }
+      ]
+    },
+    {
+      "id": "replay.privacyConfig.unmaskSelector",
+      "concern": "replay.unmaskScope",
+      "where": "sessionReplayPlugin({ privacyConfig: { unmaskSelector } })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": "1.53.2",
+          "value": [
+            ".amp-unmask"
+          ],
+          "checkedVersions": [
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.53.2",
+              "file": "lib/esm/config/local-config.js",
+              "line": 59,
+              "excerpt": "unmaskSelector: Array.from(new Set(__spreadArray([\".\".concat(UNMASK_TEXT_CLASS)], ..."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.53.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any selector beyond .amp-unmask"
+      ],
+      "effect": "Matching subtrees are recorded unmasked (loses to amp-mask and maskSelector).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote rule wins per selector; non-conflicting rules from both are kept",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@amplitude/session-replay-browser",
+            "version": "1.53.2",
+            "file": "lib/esm/config/joined-config.js",
+            "line": 142,
+            "excerpt": "// Remote config join acts somewhat like a left join between the remote and the local"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "replay.privacyConfig.blockSelector",
+      "concern": "replay.media",
+      "where": "sessionReplayPlugin({ privacyConfig: { blockSelector } })",
+      "type": "string | string[]",
+      "defaults": [
+        {
+          "versions": ">=1.51.6 <=1.53.2",
+          "value": "[data-amp-block] only (plus class amp-block)",
+          "checkedVersions": [
+            "1.51.6",
+            "1.51.7",
+            "1.51.8",
+            "1.52.0",
+            "1.53.0",
+            "1.53.1",
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-dom-privacy",
+              "version": "0.2.0",
+              "file": "lib/esm/recorder-options.js",
+              "line": 6,
+              "excerpt": "return __spreadArray(__spreadArray([], __read(selectors), false), ['[data-amp-block]'], false).join(',');"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "package.json",
+              "line": 28,
+              "excerpt": "\"@amplitude/session-replay-dom-privacy\": \"0.2.0\","
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "lib/esm/session-replay.js",
+              "line": 2,
+              "excerpt": "import { createPrivacyRecorderOptions, getBlockSelectors, getMaskTextSelectors, } from '@amplitude/session-replay-dom-privacy';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "lib/esm/session-replay.js",
+              "line": 779,
+              "excerpt": "return getBlockSelectors((_a = this.config) === null || _a === void 0 ? void 0 : _a.privacyConfig);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "lib/esm/session-replay.js",
+              "line": 1035,
+              "excerpt": "createPrivacyRecorderOptions(privacyConfig, function () { return _this.currentPageUrl; })"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.51.6 <=1.53.2"
+          },
+          "machine": "[data-amp-block]"
+        }
+      ],
+      "riskyValues": [
+        "unset (default)"
+      ],
+      "effect": "inference: no default block for img/video, so images and video are recorded.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote rule wins per selector",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-wins"
+        }
+      },
+      "notes": "Every stable @amplitude/session-replay-browser release from 1.51.6 to 1.53.2 (1.51.6, 1.51.7, 1.51.8, 1.52.0, 1.53.0, 1.53.1, 1.53.2; tarballs opened read only, never run) pins @amplitude/session-replay-dom-privacy 0.2.0 (package.json:28), the version this row cites, and builds the recorder's privacy options with it (1.51.6 lib/esm/session-replay.js:2, :779, :1035; 1.53.2 :4, :965, :1296); its local config sets no default for this option (lib/esm/config/local-config.js). 1.47.4 does not depend on dom-privacy and stays outside.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-add-replay-plugin",
+          "property": [
+            "privacyConfig",
+            "blockSelector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-replay-standalone",
+          "property": [
+            "privacyConfig",
+            "blockSelector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "sessionReplay",
+            "privacyConfig",
+            "blockSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "misses-images"
+        }
+      ]
+    },
+    {
+      "id": "replay.privacyConfig.maskAttributes",
+      "concern": "replay.attributes",
+      "where": "sessionReplayPlugin({ privacyConfig: { maskAttributes } })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": ">=1.51.6 <=1.53.2",
+          "value": [],
+          "checkedVersions": [
+            "1.51.6",
+            "1.51.7",
+            "1.51.8",
+            "1.52.0",
+            "1.53.0",
+            "1.53.1",
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-dom-privacy",
+              "version": "0.2.0",
+              "file": "lib/esm/policy.js",
+              "line": 109,
+              "excerpt": "if (!((_a = config === null || config === void 0 ? void 0 : config.maskAttributes) !== null && _a !== void 0 ? _a : []).includes(key)) return value;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "package.json",
+              "line": 28,
+              "excerpt": "\"@amplitude/session-replay-dom-privacy\": \"0.2.0\","
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "lib/esm/session-replay.js",
+              "line": 2,
+              "excerpt": "import { createPrivacyRecorderOptions, getBlockSelectors, getMaskTextSelectors, } from '@amplitude/session-replay-dom-privacy';"
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.51.6",
+              "file": "lib/esm/session-replay.js",
+              "line": 1035,
+              "excerpt": "createPrivacyRecorderOptions(privacyConfig, function () { return _this.currentPageUrl; })"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.51.6 <=1.53.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset (default)"
+      ],
+      "effect": "Attribute values (title, placeholder, aria-label, value…) are recorded unless listed.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "union of remote and code lists",
+        "evidence": [],
+        "rule": {
+          "kind": "code-wins"
+        }
+      },
+      "notes": "Every stable @amplitude/session-replay-browser release from 1.51.6 to 1.53.2 (1.51.6, 1.51.7, 1.51.8, 1.52.0, 1.53.0, 1.53.1, 1.53.2; tarballs opened read only, never run) pins @amplitude/session-replay-dom-privacy 0.2.0 (package.json:28), the version this row cites, and builds the recorder's privacy options with it (1.51.6 lib/esm/session-replay.js:2, :779, :1035; 1.53.2 :4, :965, :1296); its local config sets no default for this option (lib/esm/config/local-config.js). 1.47.4 does not depend on dom-privacy and stays outside.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-add-replay-plugin",
+          "property": [
+            "privacyConfig",
+            "maskAttributes"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-replay-standalone",
+          "property": [
+            "privacyConfig",
+            "maskAttributes"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "amplitude-unified-initAll",
+          "property": [
+            "sessionReplay",
+            "privacyConfig",
+            "maskAttributes"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ]
+    },
+    {
+      "id": "replay.inlineImages",
+      "concern": "replay.media",
+      "where": "sessionReplayPlugin({ inlineImages })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "1.53.2",
+          "value": null,
+          "checkedVersions": [
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.53.2",
+              "file": "lib/esm/config/local-config.js",
+              "line": 31,
+              "excerpt": "_this.inlineImages = options.inlineImages;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.53.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Image bytes embedded in the recording.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "replay.crossOriginIframes",
+      "concern": "replay.iframes",
+      "where": "sessionReplayPlugin({ crossOriginIframes })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "1.53.2",
+          "value": null,
+          "checkedVersions": [
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.53.2",
+              "file": "lib/esm/config/local-config.js",
+              "line": 82,
+              "excerpt": "_this.crossOriginIframes = options.crossOriginIframes;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.53.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        "set"
+      ],
+      "effect": "Cross-origin iframes recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Shape not inspected."
+    },
+    {
+      "id": "replay.loggingConfig",
+      "concern": "replay.network.headers",
+      "where": "dashboard only (sr_logging_config)",
+      "type": "object { console: { enabled, levels }, network: { enabled, body } }",
+      "defaults": [
+        {
+          "versions": "1.53.2",
+          "value": "not settable from code",
+          "checkedVersions": [
+            "1.53.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.53.2",
+              "file": "lib/esm/config/joined-config.js",
+              "line": 71,
+              "excerpt": "// This is intentionally forced to only be set through the remote config."
+            },
+            {
+              "kind": "tarball",
+              "package": "@amplitude/session-replay-browser",
+              "version": "1.53.2",
+              "file": "lib/esm/observers.js",
+              "line": 73,
+              "excerpt": "requestHeaders: init === null || init === void 0 ? void 0 : init.headers,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.53.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        "remote network.enabled",
+        "remote console.enabled",
+        "remote network.body"
+      ],
+      "effect": "When enabled remotely: console output recorded; fetch requests recorded with all request headers passed in init.headers and all response headers; bodies only when body capture is enabled.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote only",
+        "evidence": []
+      },
+      "notes": "Also replay.console and replay.network.bodies."
+    }
+  ],
+  "markers": [
+    {
+      "name": "amp-mask / data-amp-mask",
+      "kind": "class | attribute",
+      "effect": "Replay: text masked (wins over unmask). Autocapture: Element Text becomes *****.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-dom-privacy",
+          "version": "0.2.0",
+          "file": "lib/esm/policy.js",
+          "line": 75,
+          "excerpt": "if (element.closest('.amp-mask, [data-amp-mask]')) { return true; }"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/plugins/helpers.js",
+          "line": 2,
+          "excerpt": "export var TEXT_MASK_ATTRIBUTE = 'data-amp-mask';"
+        }
+      ]
+    },
+    {
+      "name": "amp-unmask / data-amp-unmask",
+      "kind": "class | attribute",
+      "effect": "Replay: record text/inputs the mask level would mask (loses to amp-mask and maskSelector).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-dom-privacy",
+          "version": "0.2.0",
+          "file": "lib/esm/policy.js",
+          "line": 84,
+          "excerpt": "if (element.closest('.amp-unmask, [data-amp-unmask]')) { return false; }"
+        }
+      ]
+    },
+    {
+      "name": "amp-block / data-amp-block",
+      "kind": "class | attribute",
+      "effect": "Replay: element replaced by a placeholder.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-dom-privacy",
+          "version": "0.2.0",
+          "file": "lib/esm/recorder-options.js",
+          "line": 26,
+          "excerpt": "blockClass: 'amp-block',"
+        }
+      ]
+    },
+    {
+      "name": "data-amp-mask-attributes",
+      "kind": "attribute",
+      "effect": "Autocapture: listed attributes redacted.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/plugin-autocapture-browser",
+          "version": "1.31.5",
+          "file": "lib/esm/constants.js",
+          "line": 40,
+          "excerpt": "export var DATA_AMP_MASK_ATTRIBUTES = 'data-amp-mask-attributes';"
+        }
+      ]
+    },
+    {
+      "name": "data-amp-track-*",
+      "kind": "attribute",
+      "effect": "Autocapture: attribute values sent as event properties.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/types/element-interactions.js",
+          "line": 26,
+          "excerpt": "export var DEFAULT_DATA_ATTRIBUTE_PREFIX = 'data-amp-track-';"
+        }
+      ]
+    },
+    {
+      "name": "amp-default-track / data-amp-default-track",
+      "kind": "class | attribute",
+      "effect": "Autocapture: element added to the tracked set.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/types/element-interactions.js",
+          "line": 20,
+          "excerpt": "'[data-amp-default-track]',"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "api2.amplitude.com",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/types/constants.js",
+          "line": 5,
+          "excerpt": "export var AMPLITUDE_SERVER_URL = 'https://api2.amplitude.com/2/httpapi';"
+        }
+      ],
+      "hosts": [
+        "api2.amplitude.com"
+      ]
+    },
+    {
+      "hostPattern": "api.eu.amplitude.com",
+      "region": "EU",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/types/constants.js",
+          "line": 6,
+          "excerpt": "export var EU_AMPLITUDE_SERVER_URL = 'https://api.eu.amplitude.com/2/httpapi';"
+        }
+      ],
+      "hosts": [
+        "api.eu.amplitude.com"
+      ]
+    },
+    {
+      "hostPattern": "api-sr.amplitude.com",
+      "region": "US (replay)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-browser",
+          "version": "1.53.2",
+          "file": "lib/esm/constants.js",
+          "line": 14,
+          "excerpt": "export var SESSION_REPLAY_SERVER_URL = 'https://api-sr.amplitude.com/sessions/v2/track';"
+        }
+      ],
+      "hosts": [
+        "api-sr.amplitude.com"
+      ]
+    },
+    {
+      "hostPattern": "api-sr.eu.amplitude.com",
+      "region": "EU (replay)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-browser",
+          "version": "1.53.2",
+          "file": "lib/esm/constants.js",
+          "line": 15,
+          "excerpt": "export var SESSION_REPLAY_EU_URL = 'https://api-sr.eu.amplitude.com/sessions/v2/track';"
+        }
+      ],
+      "hosts": [
+        "api-sr.eu.amplitude.com"
+      ]
+    },
+    {
+      "hostPattern": "api.amplitude.com",
+      "region": "US (amplitude-js)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "amplitude-js",
+          "version": "8.21.12",
+          "file": "amplitude.esm.js",
+          "line": 189,
+          "excerpt": "EVENT_LOG_URL: 'api.amplitude.com',"
+        }
+      ],
+      "hosts": [
+        "api.amplitude.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "project API key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://amplitude.com/docs/apis/keys-and-tokens",
+          "quote": "API Keys are public. If an API Key is abused, revoke or rotate the key.",
+          "retrieved": "2026-11-25"
+        },
+        {
+          "kind": "doc",
+          "url": "https://amplitude.com/docs/sdks/analytics/browser",
+          "quote": "<script src=\"https://cdn.amplitude.com/script/AMPLITUDE_API_KEY.js\"></script>",
+          "retrieved": "2026-11-25"
+        },
+        {
+          "kind": "doc",
+          "url": "https://amplitude.com/docs/apis/analytics/http-v2",
+          "quote": "Amplitude project API key.",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "payloadFields": [
+        "api_key"
+      ]
+    },
+    {
+      "name": "secret key",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://amplitude.com/docs/apis/keys-and-tokens",
+          "quote": "Because the API Key is public, its scope is limited to the minimum needed to ingest data into Amplitude.",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "autocapture.elementInteractions.maskTextRegex",
+      "effect": "Extra patterns (max 25) masked in Element Text.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/plugin-autocapture-browser",
+          "version": "1.31.5",
+          "file": "lib/esm/data-extractor.js",
+          "line": 405,
+          "excerpt": "var rawPatterns = (_b = options.maskTextRegex) !== null && _b !== void 0 ? _b : [];"
+        }
+      ]
+    },
+    {
+      "name": "replay privacyConfig.maskSelector / blockSelector",
+      "effect": "Mask or block matching subtrees.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-dom-privacy",
+          "version": "0.2.0",
+          "file": "lib/esm/policy.js",
+          "line": 79,
+          "excerpt": "var shouldMask = ((_a = config.maskSelector) !== null && _a !== void 0 ? _a : []).some(function (selector) { return element.closest(selector); });"
+        }
+      ]
+    },
+    {
+      "name": "replay interactionConfig.ugcFilterRules",
+      "effect": "Rewrites page URLs in replay metadata by glob.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/session-replay-browser",
+          "version": "1.53.2",
+          "file": "lib/esm/helpers.js",
+          "line": 31,
+          "excerpt": "export var getPageUrl = function (pageUrl, ugcFilterRules) {"
+        }
+      ]
+    },
+    {
+      "name": "enrichment plugin amplitude.add({ type: 'enrichment', execute })",
+      "effect": "Can modify or drop events before sending.",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "Remote autocapture settings (fetched by default since 2.13.0) that override code fields, including over autocapture: false.",
+    "Replay sample rate, capture_enabled, defaultMaskLevel and mask/unmask/block selectors set in project Session Replay settings (remote wins).",
+    "Replay console and network logging (remote only).",
+    "Data center of the project when serverZone is omitted (US default)."
+  ],
+  "dataCalls": [
+    {
+      "method": "setUserId",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "packages": [
+        "@amplitude/analytics-browser",
+        "@amplitude/unified"
+      ],
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.50.0",
+          "file": "lib/esm/browser-client-lite.js",
+          "line": 176,
+          "excerpt": "AmplitudeBrowserLite.prototype.setUserId = function (userId) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.50.0",
+          "file": "lib/esm/index.js",
+          "line": 4,
+          "excerpt": "setUserId = client.setUserId"
+        }
+      ],
+      "notes": "setUserId(userId): the user id sent with every later event."
+    },
+    {
+      "method": "track",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "event_properties",
+      "status": "verified-code",
+      "packages": [
+        "@amplitude/analytics-browser",
+        "@amplitude/unified"
+      ],
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 92,
+          "excerpt": "AmplitudeCore.prototype.track = function (eventInput, eventProperties, eventOptions) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 6,
+          "excerpt": "(eventProperties && { event_properties: eventProperties })"
+        }
+      ],
+      "notes": "track(eventInput, eventProperties?, eventOptions?): argument 1 is sent as event_properties."
+    },
+    {
+      "method": "Identify.set",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "nameArgIndex": 0,
+      "sentBy": [
+        {
+          "method": "identify",
+          "argIndex": 0,
+          "as": "user"
+        },
+        {
+          "method": "groupIdentify",
+          "argIndex": 2,
+          "as": "group"
+        }
+      ],
+      "status": "verified-code",
+      "packages": [
+        "@amplitude/analytics-browser",
+        "@amplitude/unified"
+      ],
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/identify.js",
+          "line": 12,
+          "excerpt": "Identify.prototype.set = function (property, value) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/identify.js",
+          "line": 94,
+          "excerpt": "IdentifyOperation[\"SET\"] = \"$set\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/identify.js",
+          "line": 12,
+          "excerpt": "Identify.prototype.set = function (property, value) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 9,
+          "excerpt": "user_properties: identify.getUserProperties()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 9,
+          "excerpt": "user_properties: identify.getUserProperties()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.33.1",
+          "file": "lib/esm/index.js",
+          "line": 7,
+          "excerpt": "export { Revenue, Identify } from '@amplitude/analytics-core';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.50.0",
+          "file": "lib/esm/index.js",
+          "line": 7,
+          "excerpt": "export { Revenue, Identify, createNetworkRequestEvent, } from '@amplitude/analytics-core';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/unified",
+          "version": "1.2.6",
+          "file": "lib/esm/index.js",
+          "line": 5,
+          "excerpt": "export { Types, Revenue, Identify } from '@amplitude/analytics-browser';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/core-client.js",
+          "line": 94,
+          "excerpt": "var event = createIdentifyEvent(identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/core-client.js",
+          "line": 97,
+          "excerpt": "AmplitudeCore.prototype.groupIdentify = function (groupType, groupName, identify, eventOptions) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/core-client.js",
+          "line": 98,
+          "excerpt": "var event = createGroupIdentifyEvent(groupType, groupName, identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 14,
+          "excerpt": "var groupIdentify = __assign(__assign({}, eventOptions), { event_type: SpecialEventType.GROUP_IDENTIFY, group_properties: identify.getUserProperties(), groups: (_a = {},"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 99,
+          "excerpt": "var event = createIdentifyEvent(identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 104,
+          "excerpt": "AmplitudeCore.prototype.groupIdentify = function (groupType, groupName, identify, eventOptions) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 105,
+          "excerpt": "var event = createGroupIdentifyEvent(groupType, groupName, identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 14,
+          "excerpt": "var groupIdentify = __assign(__assign({}, eventOptions), { event_type: SpecialEventType.GROUP_IDENTIFY, group_properties: identify.getUserProperties(), groups: (_a = {},"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.33.1",
+          "file": "lib/esm/browser-client.js",
+          "line": 381,
+          "excerpt": "return _super.prototype.identify.call(this, identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.33.1",
+          "file": "lib/esm/browser-client.js",
+          "line": 389,
+          "excerpt": "return _super.prototype.groupIdentify.call(this, groupType, groupName, identify, eventOptions);"
+        }
+      ],
+      "notes": "Identify#set(property, value) puts the property under $set in the object's user properties (@amplitude/analytics-core 2.35.0 and 2.63.0 lib/esm/identify.js:12, :94), which identify(identifyObject) sends as user_properties (utils/event-builder.js:9). The same object passed to groupIdentify sets a group's properties instead (event-builder.js:14, group_properties), which the call alone does not tell: ID-002 reports these calls at most unresolved. sentBy: identify takes the object as its first argument and groupIdentify as its third (core-client.js:93-98 at 2.35.0, :98-105 at 2.63.0; analytics-browser 2.33.1 browser-client.js:381 and :389 pass it on unchanged); an object only sent with groupIdentify describes a group and never feeds the user's profile. Identify is exported by @amplitude/analytics-browser 2.33.1 and 2.50.0 (lib/esm/index.js:7) and @amplitude/unified 1.2.6 (lib/esm/index.js:5). Tarballs opened read only, never run."
+    },
+    {
+      "method": "Identify.setOnce",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "nameArgIndex": 0,
+      "sentBy": [
+        {
+          "method": "identify",
+          "argIndex": 0,
+          "as": "user"
+        },
+        {
+          "method": "groupIdentify",
+          "argIndex": 2,
+          "as": "group"
+        }
+      ],
+      "status": "verified-code",
+      "packages": [
+        "@amplitude/analytics-browser",
+        "@amplitude/unified"
+      ],
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/identify.js",
+          "line": 16,
+          "excerpt": "Identify.prototype.setOnce = function (property, value) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/identify.js",
+          "line": 95,
+          "excerpt": "IdentifyOperation[\"SET_ONCE\"] = \"$setOnce\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/identify.js",
+          "line": 16,
+          "excerpt": "Identify.prototype.setOnce = function (property, value) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 9,
+          "excerpt": "user_properties: identify.getUserProperties()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 9,
+          "excerpt": "user_properties: identify.getUserProperties()"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.33.1",
+          "file": "lib/esm/index.js",
+          "line": 7,
+          "excerpt": "export { Revenue, Identify } from '@amplitude/analytics-core';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.50.0",
+          "file": "lib/esm/index.js",
+          "line": 7,
+          "excerpt": "export { Revenue, Identify, createNetworkRequestEvent, } from '@amplitude/analytics-core';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/unified",
+          "version": "1.2.6",
+          "file": "lib/esm/index.js",
+          "line": 5,
+          "excerpt": "export { Types, Revenue, Identify } from '@amplitude/analytics-browser';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/core-client.js",
+          "line": 94,
+          "excerpt": "var event = createIdentifyEvent(identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/core-client.js",
+          "line": 97,
+          "excerpt": "AmplitudeCore.prototype.groupIdentify = function (groupType, groupName, identify, eventOptions) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/core-client.js",
+          "line": 98,
+          "excerpt": "var event = createGroupIdentifyEvent(groupType, groupName, identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.35.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 14,
+          "excerpt": "var groupIdentify = __assign(__assign({}, eventOptions), { event_type: SpecialEventType.GROUP_IDENTIFY, group_properties: identify.getUserProperties(), groups: (_a = {},"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 99,
+          "excerpt": "var event = createIdentifyEvent(identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 104,
+          "excerpt": "AmplitudeCore.prototype.groupIdentify = function (groupType, groupName, identify, eventOptions) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/core-client.js",
+          "line": 105,
+          "excerpt": "var event = createGroupIdentifyEvent(groupType, groupName, identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-core",
+          "version": "2.63.0",
+          "file": "lib/esm/utils/event-builder.js",
+          "line": 14,
+          "excerpt": "var groupIdentify = __assign(__assign({}, eventOptions), { event_type: SpecialEventType.GROUP_IDENTIFY, group_properties: identify.getUserProperties(), groups: (_a = {},"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.33.1",
+          "file": "lib/esm/browser-client.js",
+          "line": 381,
+          "excerpt": "return _super.prototype.identify.call(this, identify, eventOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@amplitude/analytics-browser",
+          "version": "2.33.1",
+          "file": "lib/esm/browser-client.js",
+          "line": 389,
+          "excerpt": "return _super.prototype.groupIdentify.call(this, groupType, groupName, identify, eventOptions);"
+        }
+      ],
+      "notes": "Identify#setOnce(property, value) puts the property under $setOnce in the object's user properties (@amplitude/analytics-core 2.35.0 and 2.63.0 lib/esm/identify.js:16, :95), which identify(identifyObject) sends as user_properties (utils/event-builder.js:9). The same object passed to groupIdentify sets a group's properties instead (event-builder.js:14, group_properties), which the call alone does not tell: ID-002 reports these calls at most unresolved. sentBy: identify takes the object as its first argument and groupIdentify as its third (core-client.js:93-98 at 2.35.0, :98-105 at 2.63.0; analytics-browser 2.33.1 browser-client.js:381 and :389 pass it on unchanged); an object only sent with groupIdentify describes a group and never feeds the user's profile. Identify is exported by @amplitude/analytics-browser 2.33.1 and 2.50.0 (lib/esm/index.js:7) and @amplitude/unified 1.2.6 (lib/esm/index.js:5). Tarballs opened read only, never run."
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "checked": "2026-11-30",
+  "vendor": "elastic-apm-rum",
+  "packages": [
+    {
+      "name": "@elastic/apm-rum",
+      "role": "entry",
+      "latest": "5.17.5",
+      "linesChecked": [
+        "5.17.5"
+      ],
+      "weeklyDownloads": 351766
+    },
+    {
+      "name": "@elastic/apm-rum-core",
+      "role": "internal",
+      "latest": "5.25.3",
+      "linesChecked": [
+        "5.25.3"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "elastic-init",
+      "shape": "init({ serviceName, serverUrl, ... }) | apm.init({ ... })",
+      "importFrom": [
+        "@elastic/apm-rum"
+      ],
+      "configArgIndex": 0,
+      "notes": "Default export init, named init, and apm / apmBase (whose init is the same bound method). Read in 5.0.0, 5.10.0 and 5.17.5: export { init, apmBase, ApmBase, apmBase as apm } (5.0.0 src/index.js:41); export { init, apmBase, ApmBase, apmBase as apm } (5.10.0 src/index.js:57); export { init, apmBase, ApmBase, apmBase as apm } (5.17.5 src/index.js:57). 4.x (last 4.9.1, 2020-03-09) not opened.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default"
+          ],
+          [
+            "init"
+          ],
+          [
+            "apm",
+            "init"
+          ],
+          [
+            "apmBase",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.traits"
+        ]
+      }
+    },
+    {
+      "id": "elastic-umd",
+      "shape": "elasticApm.init({ ... })",
+      "importFrom": [
+        "dist/bundles/elastic-apm-rum.umd.min.js"
+      ],
+      "configArgIndex": 0,
+      "notes": "The package sets the global elasticApm to the agent in a browser (the UMD bundle included): window.elasticApm = apmBase (5.0.0 src/index.js:35); window.elasticApm = apmBase (5.10.0 src/index.js:46); window.elasticApm = apmBase (5.17.5 src/index.js:46). CDN host not verified.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "elasticApm",
+            "init"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.traits"
+        ]
+      }
+    },
+    {
+      "id": "elastic-user",
+      "shape": "apm.setUserContext({ id, username, email })",
+      "importFrom": [
+        "@elastic/apm-rum"
+      ],
+      "configArgIndex": 0,
+      "notes": "Only id, username, email are kept (rum-core 5.25.3 src/common/config-service.js:156-168)."
+    }
+  ],
+  "options": [
+    {
+      "id": "elastic.setUserContext",
+      "concern": "identity.traits",
+      "where": "apm.setUserContext({ id, username, email })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "5.25.3",
+          "value": "not set",
+          "checkedVersions": [
+            "5.25.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/config-service.js",
+              "line": 158,
+              "excerpt": "const { id, username, email } = userContext"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/config-service.js",
+              "line": 166,
+              "excerpt": "if (typeof email === 'string') { context.email = email"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.25.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email or username set"
+      ],
+      "effect": "User context attached to transactions and errors.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ID-002 reader target."
+    },
+    {
+      "id": "elastic.clickTransactions",
+      "concern": "autocapture.attributes",
+      "where": "init({ disableInstrumentations }) — 'click' not listed",
+      "type": "array",
+      "defaults": [
+        {
+          "versions": "5.25.3",
+          "value": [],
+          "checkedVersions": [
+            "5.25.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/config-service.js",
+              "line": 76,
+              "excerpt": "disableInstrumentations: [],"
+            },
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/observers/page-clicks.js",
+              "line": 101,
+              "excerpt": "const name = target.getAttribute('name')"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.25.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Click transactions named 'Click - <tag>[\"<name attribute>\"]' or data-transaction-name; no element text (page-clicks.js:29, 60, 91-104).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Low risk; recorded for the inventory.",
+      "risky": []
+    },
+    {
+      "id": "elastic.pageUrl",
+      "concern": "url.capture",
+      "where": "automatic (context.page.url)",
+      "type": "n/a",
+      "defaults": [
+        {
+          "versions": "5.25.3",
+          "value": "location.href",
+          "checkedVersions": [
+            "5.25.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/context.js",
+              "line": 157,
+              "excerpt": "url: location.href"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.25.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Full page URL including query string and fragment sent.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only addFilter can strip it (inference).",
+      "risky": []
+    },
+    {
+      "id": "elastic.serverUrl",
+      "concern": "transport.region",
+      "where": "init({ serverUrl })",
+      "type": "URL",
+      "defaults": [
+        {
+          "versions": "5.25.3",
+          "value": "http://localhost:8200",
+          "checkedVersions": [
+            "5.25.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@elastic/apm-rum-core",
+              "version": "5.25.3",
+              "file": "src/common/config-service.js",
+              "line": 72,
+              "excerpt": "serverUrl: 'http://localhost:8200',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=5.25.3"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "APM Server or Elastic Cloud endpoint; region follows the host.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-transaction-name",
+      "kind": "attribute",
+      "effect": "Names the click transaction (a/button only).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.25.3",
+          "file": "src/common/observers/page-clicks.js",
+          "line": 29,
+          "excerpt": "'a[data-transaction-name], button[data-transaction-name]'"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "<user-configured serverUrl>",
+      "region": "unverified (self-hosted APM Server or Elastic Cloud; Cloud host pattern not checked)",
+      "status": "unverified",
+      "evidence": [],
+      "hosts": []
+    }
+  ],
+  "keys": [],
+  "scrubbingHooks": [
+    {
+      "name": "addFilter",
+      "effect": "Filter function over payloads before sending.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum",
+          "version": "5.17.5",
+          "file": "src/apm-base.js",
+          "line": 326,
+          "excerpt": "addFilter(fn) {"
+        }
+      ]
+    },
+    {
+      "name": "apmRequest",
+      "effect": "Hook on the outgoing request.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.25.3",
+          "file": "src/common/config-service.js",
+          "line": 98,
+          "excerpt": "apmRequest: null,"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Central (Kibana) agent configuration, fetched only when centralConfig: true (default false, rum-core 5.25.3 src/common/config-service.js:93; apm-base.js:143 fetchCentralConfig); keys it can change not traced."
+  ],
+  "dataCalls": [
+    {
+      "method": "setUserContext",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "keepsKeys": [
+        "id",
+        "username",
+        "email"
+      ],
+      "notes": "apm.setUserContext({ id, username, email }): the agent keeps these three keys and drops the rest; the user context is attached to every transaction and error.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum",
+          "version": "5.0.0",
+          "file": "src/apm-base.js",
+          "line": 205,
+          "excerpt": "setUserContext(userContext) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum",
+          "version": "5.10.0",
+          "file": "src/apm-base.js",
+          "line": 234,
+          "excerpt": "setUserContext(userContext) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum",
+          "version": "5.17.5",
+          "file": "src/apm-base.js",
+          "line": 269,
+          "excerpt": "setUserContext(userContext) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.0.0",
+          "file": "src/common/config-service.js",
+          "line": 142,
+          "excerpt": "const { id, username, email } = userContext"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.10.0",
+          "file": "src/common/config-service.js",
+          "line": 139,
+          "excerpt": "const { id, username, email } = userContext"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.20.0",
+          "file": "src/common/config-service.js",
+          "line": 143,
+          "excerpt": "const { id, username, email } = userContext"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.25.3",
+          "file": "src/common/config-service.js",
+          "line": 158,
+          "excerpt": "const { id, username, email } = userContext"
+        },
+        {
+          "kind": "tarball",
+          "package": "@elastic/apm-rum-core",
+          "version": "5.25.3",
+          "file": "src/common/config-service.js",
+          "line": 169,
+          "excerpt": "this.config.context.user = extend(this.config.context.user || {}, context)"
+        }
+      ]
+    }
+  ]
+}

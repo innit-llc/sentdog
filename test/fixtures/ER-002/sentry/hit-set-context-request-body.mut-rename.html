@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Tracker from "@sentry/browser";
+      Tracker.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function handle(req) {
+        Tracker.setContext("payload", { sent: req.body }); // expect: ER-002 code
+      }
+    </script>
+  </body>
+</html>

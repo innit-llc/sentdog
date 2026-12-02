@@ -1,0 +1,318 @@
+{
+  "vendor": "lunary",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "lunary",
+      "role": "entry",
+      "latest": "1.0.18",
+      "linesChecked": [
+        "0.7.15",
+        "1.0.18"
+      ],
+      "weeklyDownloads": 11454
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "lunary-monitorOpenAI",
+      "shape": "monitorOpenAI(new OpenAI())",
+      "importFrom": [
+        "lunary/openai"
+      ],
+      "configArgIndex": null,
+      "notes": "Wraps chat.completions.create; inputParser sends request.messages, outputParser the response message (1.0.18 dist/openai.js:125, :137; 0.7.15 dist/openai.js:137).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "monitorOpenAI"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "lunary-anthropic",
+      "shape": "monitorAnthropic(new Anthropic())",
+      "importFrom": [
+        "lunary/anthropic"
+      ],
+      "configArgIndex": null,
+      "notes": "",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "monitorAnthropic"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "lunary-init",
+      "shape": "lunary.init({ appId, publicKey, privateKey, apiUrl, verbose })",
+      "importFrom": [
+        "lunary",
+        "lunary/browser",
+        "lunary/react"
+      ],
+      "configArgIndex": 0,
+      "notes": "Optional: the constructor already reads LUNARY_PRIVATE_KEY / LUNARY_PUBLIC_KEY / LUNARY_APP_ID / LLMONITOR_APP_ID and LUNARY_API_URL (1.0.18 dist/chunk-AX3726TK.js:255-260). Without a key nothing is reported (:292-296).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "lunary-wrap",
+      "shape": "lunary.wrapModel(fn, { inputParser, outputParser }) / wrapAgent / wrapTool; LangChain callback from lunary/langchain",
+      "importFrom": [
+        "lunary",
+        "lunary/langchain"
+      ],
+      "configArgIndex": 1,
+      "notes": "Without inputParser the wrapped function's arguments are sent (getFunctionInput, 0.7.15 dist/chunk-SD2JLWNB.js:121).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "wrapModel"
+          ],
+          [
+            "default",
+            "wrapAgent"
+          ],
+          [
+            "default",
+            "wrapTool"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "lunary.content",
+      "concern": "llm.content",
+      "where": "monitorOpenAI / wrapModel / wrapAgent / wrapTool",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": ">=0.7.15 <=1.0.18",
+          "value": "content sent; no option to leave it out",
+          "checkedVersions": [
+            "0.7.15",
+            "1.0.18"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/openai.js",
+              "line": 125,
+              "excerpt": "inputParser: (request) => request.messages.map(parseOpenaiMessage),"
+            },
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "0.7.15",
+              "file": "dist/openai.js",
+              "line": 137,
+              "excerpt": "inputParser: (request) => request.messages.map(parseOpenaiMessage),"
+            },
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/anthropic.js",
+              "line": 256,
+              "excerpt": "const messages = normalizeAnthropicConversation(request.messages || []);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.7.15 <=1.0.18"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Prompts and completions of every wrapped call are sent to the Lunary API. No privacy, mask or redact option was found in the core chunk of 1.0.18 (grep for privacy|mask|redact).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "unverified",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "A custom inputParser / outputParser passed to wrapModel is the only code-side way to change what is sent (scrubbing hook).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "lunary-monitorOpenAI",
+        "lunary-anthropic",
+        "lunary-wrap"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.lunary.ai",
+      "region": "default (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "lunary",
+          "version": "1.0.18",
+          "file": "dist/chunk-AX3726TK.js",
+          "line": 258,
+          "excerpt": "apiUrl: checkEnv(\"LUNARY_API_URL\") || checkEnv(\"LLMONITOR_API_URL\") || \"https://api.lunary.ai\","
+        }
+      ],
+      "hosts": [
+        "api.lunary.ai"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "LUNARY_PUBLIC_KEY / appId / publicKey (project id)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "lunary",
+          "version": "1.0.18",
+          "file": "dist/chunk-AX3726TK.js",
+          "line": 256,
+          "excerpt": "publicKey: checkEnv(\"LUNARY_PRIVATE_KEY\") || checkEnv(\"LUNARY_PUBLIC_KEY\") || checkEnv(\"LUNARY_APP_ID\") || checkEnv(\"LLMONITOR_APP_ID\"),"
+        }
+      ]
+    },
+    {
+      "name": "LUNARY_PRIVATE_KEY",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [],
+      "envVars": [
+        {
+          "name": "LUNARY_PRIVATE_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 257,
+              "excerpt": "privateKey: checkEnv(\"LUNARY_PRIVATE_KEY\"),"
+            }
+          ]
+        }
+      ],
+      "initOptions": [
+        {
+          "shapes": [
+            "lunary-init"
+          ],
+          "path": [
+            "privateKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 264,
+              "excerpt": "init({"
+            },
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 267,
+              "excerpt": "privateKey,"
+            },
+            {
+              "kind": "tarball",
+              "package": "lunary",
+              "version": "1.0.18",
+              "file": "dist/chunk-AX3726TK.js",
+              "line": 277,
+              "excerpt": "this.privateKey = privateKey;"
+            }
+          ],
+          "notes": "init({ privateKey }) keeps it as the bearer token of API calls."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "inputParser / outputParser (wrapModel, wrapAgent, wrapTool)",
+      "effect": "Decides what input / output is sent for a wrapped function.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "lunary",
+          "version": "0.7.15",
+          "file": "dist/chunk-SD2JLWNB.js",
+          "line": 121,
+          "excerpt": "const input = inputParser ? inputParser(...args) : getFunctionInput(func, args);"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "LUNARY_* keys and LUNARY_API_URL (self-hosted Lunary) in the environment.",
+    "Any server-side masking (not verified)."
+  ]
+}

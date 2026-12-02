@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const settings = {
+        sentryDsn: "",
+      };
+      export async function boot() {
+        const loaded = await (await fetch("/settings.json")).json();
+        Object.assign(settings, loaded);
+        if (settings.sentryDsn) {
+          Sentry.init({
+            dsn: settings.sentryDsn,
+            sendDefaultPii: true, // expect: ER-001 code
+          });
+        }
+      }
+      boot();
+    </script>
+  </body>
+</html>

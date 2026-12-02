@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import stats from "posthog-js";
+      stats.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", {
+        api_host: "https://eu.i.posthog.com",
+        opt_out_capturing_by_default: true,
+        cookieless_mode: "always", // expect: CN-001 unresolved
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import tracker from "posthog-js";
+      import { setting as readValue } from "settings-reader";
+      tracker.init(readValue("VITE_TRACKING_TOKEN", "phc_FixtureProjectToken0123456789abcdefghijklmn"), { api_host: "https://eu.i.posthog.com" }); // expect: SH-001 unresolved
+    </script>
+  </body>
+</html>

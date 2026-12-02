@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Gleap from "gleap";
+      Gleap.initialize("fixture-project"); // expect: SR-001 dashboard
+      const contact = { email: account.contact }; // expect: ID-002 code
+      Gleap.identify(account.id, contact);
+    </script>
+  </body>
+</html>

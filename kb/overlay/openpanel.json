@@ -1,0 +1,638 @@
+{
+  "vendor": "openpanel",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "OpenPanel.identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/sdk",
+              "version": "1.3.4",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "identify(e){if(this.log(\"identify user\",e),e.profileId&&(this.profileId=e.profileId,this.flush()),e.profileId&&Object.keys(e).length>1)return this.send({type:\"identify\",payload:{...e,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openpanel/sdk",
+              "version": "1.3.4",
+              "file": "dist/index.d.ts",
+              "line": 42,
+              "excerpt": "interface IdentifyPayload { profileId: ProfileId; firstName?: string; lastName?: string; email?: string; avatar?: string; properties?: Record<string, unknown>; }"
+            }
+          ],
+          "notes": "identify({ profileId, firstName, lastName, email, avatar, properties }) sends every field with the profile id (sent only when a field beside profileId is written)."
+        },
+        {
+          "method": "OpenPanel.identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [
+            "profileId"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/sdk",
+              "version": "1.3.4",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "identify(e){if(this.log(\"identify user\",e),e.profileId&&(this.profileId=e.profileId,this.flush()),e.profileId&&Object.keys(e).length>1)return this.send({type:\"identify\",payload:{...e,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openpanel/sdk",
+              "version": "1.3.4",
+              "file": "dist/index.d.ts",
+              "line": 42,
+              "excerpt": "interface IdentifyPayload { profileId: ProfileId; firstName?: string; lastName?: string; email?: string; avatar?: string; properties?: Record<string, unknown>; }"
+            }
+          ],
+          "notes": "profileId is the profile's id, kept and sent with every later event."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@openpanel.sessionReplay.enabled/notes",
+      "value": "Recorder is rrweb (replay-5OFCPCEL.js: 'import{record as E}from\"rrweb\"')."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@clientSecret/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@clientSecret/notes",
+      "value": "Pattern set to null (the draft had the word `unverified`, a status, in the pattern field). The row's status is unverified, so it was never used."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@openpanel-nextjs/notes",
+      "value": "Read with its props as the config: OpenPanelComponent passes every prop other than profileId, cdnUrl, scriptUrl, globalProperties and strategy to op('init', ...) of the script it loads from https://openpanel.dev/op1.js (@openpanel/nextjs 1.5.4 dist/index.js line 1: \"function C({profileId:n,cdnUrl:e,scriptUrl:i,globalProperties:c,strategy:a=\\\"afterInteractive\\\",...d}){let s=[{name:\\\"init\\\",source:l({...d,sdk:\\\"nextjs\\\",sdkVersion:\\\"1.5.4\\\"})}]\")."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.sessionReplay.enabled/defaults/0/checkedVersions/-",
+      "value": "1.4.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.sessionReplay.enabled/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@openpanel/web",
+        "version": "1.4.0",
+        "file": "dist/index.js",
+        "line": 1,
+        "excerpt": "this.options.sessionReplay?.enabled){let e=this.options.sessionReplay.sampleRate??1;"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.sessionReplay.maskAllText/defaults/0/checkedVersions/-",
+      "value": "1.4.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.sessionReplay.maskAllText/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@openpanel/web",
+        "version": "1.4.0",
+        "file": "dist/replay-ORGSGLY5.cjs",
+        "line": 1,
+        "excerpt": "let c=o.maskAllText!==!1,u=o.unmaskTextSelector,"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.sessionReplay.maskAllInputs/defaults/0/checkedVersions/-",
+      "value": "1.4.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.sessionReplay.maskAllInputs/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@openpanel/web",
+        "version": "1.4.0",
+        "file": "dist/replay-ORGSGLY5.cjs",
+        "line": 1,
+        "excerpt": "maskAllInputs:_nullishCoalesce(o.maskAllInputs, () => (!0)),"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.trackOutgoingLinks/defaults/0/checkedVersions/-",
+      "value": "1.0.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@openpanel.trackOutgoingLinks/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@openpanel/web",
+        "version": "1.0.0",
+        "file": "dist/index.js",
+        "line": 1,
+        "excerpt": "this.options.trackOutgoingLinks&&this.trackOutgoingLinks()"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/markers/-",
+      "value": {
+        "name": "data-track",
+        "kind": "attribute",
+        "effect": "With trackAttributes on, a click whose closest button or link carries a non-empty data-track sends an event named by its value with every other data-* attribute of that element as a property. Without the marker the switch sends nothing.",
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@openpanel/web",
+            "version": "1.4.4",
+            "file": "dist/index.js",
+            "line": 1,
+            "excerpt": "n=e.closest(\"button\"),r=e.closest(\"a\"),s=n?.getAttribute(\"data-track\")?n:r?.getAttribute(\"data-track\")?r:null;if(s){let i={};for(let a of s.attributes)a.name.startsWith(\"data-\")&&a.name!==\"data-track\"&&(i[h(a.name.replace(/^data-/,\"\"))]=a.value);let c=s.getAttribute(\"data-track\");c&&this.track(c,i)}"
+          },
+          {
+            "kind": "tarball",
+            "package": "@openpanel/web",
+            "version": "1.4.4",
+            "file": "dist/index.js",
+            "line": 1,
+            "excerpt": "s.options.trackAttributes&&this.trackAttributes()"
+          }
+        ],
+        "exposes": [
+          {
+            "concern": "autocapture.attributes"
+          }
+        ],
+        "activatedBy": [
+          "openpanel.trackAttributes"
+        ],
+        "onElements": [
+          "button",
+          "a"
+        ]
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@openpanel.trackAttributes/notes",
+      "value": "activatesOnly (verified-code): the switch only installs the click listener; what is sent is the data-* attributes of a clicked button or link marked data-track (marker data-track), so a finding sits at each marked element, never at the switch."
+    },
+    {
+      "op": "add",
+      "path": "/keys/@clientSecret/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "openpanel-web",
+            "openpanel-nextjs"
+          ],
+          "path": [
+            "clientSecret"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/sdk",
+              "version": "1.3.4",
+              "file": "dist/index.d.ts",
+              "line": 170,
+              "excerpt": "clientSecret?: string;"
+            }
+          ],
+          "notes": "The option the shape description of openpanel-web, openpanel-nextjs names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "openpanel-web": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OpenPanel"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "openpanel-nextjs": {
+        "match": {
+          "kind": "jsx",
+          "exportNames": [
+            "OpenPanelComponent"
+          ],
+          "configProp": null,
+          "keyProp": "clientId",
+          "configFromProps": true,
+          "loadsScript": {
+            "url": "https://openpanel.dev/op1.js",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@openpanel/nextjs",
+                "version": "1.0.0",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "var I=\"https://openpanel.dev/op1.js\""
+              },
+              {
+                "kind": "tarball",
+                "package": "@openpanel/nextjs",
+                "version": "1.0.0",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "function N({profileId:n,cdnUrl:e,...o}){let i=[{name:\"init\",value:{...o,sdk:\"nextjs\",sdkVersion:\"1.0.0\"}}];"
+              },
+              {
+                "kind": "tarball",
+                "package": "@openpanel/nextjs",
+                "version": "1.5.1",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "var u=\"https://openpanel.dev/op1.js\""
+              }
+            ]
+          }
+        }
+      },
+      "openpanel-script": {
+        "match": null,
+        "why": "options sit in calls of a global function named by a string (op('init', ...)), which the scan does not read"
+      }
+    },
+    "options": {
+      "openpanel.sessionReplay.enabled": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "sessionReplay",
+              "enabled"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "sessionReplay",
+              "enabled"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.4.0 <=1.4.4"
+            },
+            "machine": false
+          }
+        }
+      },
+      "openpanel.sessionReplay.maskAllText": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "sessionReplay",
+              "maskAllText"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "sessionReplay",
+              "maskAllText"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.4.0 <=1.4.4"
+            },
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplay.maskAllText: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.4.4",
+              "file": "dist/replay-5OFCPCEL.js",
+              "line": 1,
+              "excerpt": "let d=o.maskAllText!==!1,c=o.unmaskTextSelector,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.4.0",
+              "file": "dist/replay-V6FXES7X.js",
+              "line": 1,
+              "excerpt": "maskAllText!==!1"
+            }
+          ]
+        },
+        "activatedBy": [
+          "openpanel.sessionReplay.enabled"
+        ]
+      },
+      "openpanel.sessionReplay.maskAllInputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "sessionReplay",
+              "maskAllInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "sessionReplay",
+              "maskAllInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.4.0 <=1.4.4"
+            },
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set sessionReplay.maskAllInputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.4.4",
+              "file": "dist/replay-5OFCPCEL.js",
+              "line": 1,
+              "excerpt": "maskAllInputs:o.maskAllInputs??!0,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.4.0",
+              "file": "dist/replay-V6FXES7X.js",
+              "line": 1,
+              "excerpt": "maskAllInputs:o.maskAllInputs??!0"
+            }
+          ]
+        },
+        "activatedBy": [
+          "openpanel.sessionReplay.enabled"
+        ]
+      },
+      "openpanel.sessionReplay.blockSelector": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "sessionReplay",
+              "blockSelector"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "sessionReplay",
+              "blockSelector"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "misses-images"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.4.4"
+            },
+            "machine": "[data-openpanel-replay-block]"
+          }
+        },
+        "activatedBy": [
+          "openpanel.sessionReplay.enabled"
+        ],
+        "protects": {
+          "concerns": [
+            "replay.text"
+          ],
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.4.4",
+              "file": "dist/replay-5OFCPCEL.js",
+              "line": 1,
+              "excerpt": "blockSelector:`${o.blockSelector??L}, ${A}`"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 948,
+              "excerpt": "const needBlock = _isBlockedElement(n2, blockClass, blockSelector);"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 1261,
+              "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+            }
+          ]
+        }
+      },
+      "openpanel.trackOutgoingLinks": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "trackOutgoingLinks"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "trackOutgoingLinks"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.0.0 <=1.4.4"
+            },
+            "machine": false
+          }
+        },
+        "fix": {
+          "do": "set trackOutgoingLinks: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.4.4",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "this.options.trackOutgoingLinks&&this.trackOutgoingLinks()"
+            },
+            {
+              "kind": "tarball",
+              "package": "@openpanel/web",
+              "version": "1.0.0",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "trackOutgoingLinks&&"
+            }
+          ]
+        }
+      },
+      "openpanel.trackAttributes": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "trackAttributes"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "trackAttributes"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.4.4"
+            },
+            "machine": false
+          }
+        },
+        "activatesOnly": true
+      },
+      "openpanel.trackScreenViews": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-web",
+            "property": [
+              "trackScreenViews"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "openpanel-nextjs",
+            "property": [
+              "trackScreenViews"
+            ]
+          }
+        ],
+        "risky": [],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.4.4"
+            },
+            "machine": false
+          }
+        }
+      },
+      "openpanel.identify": {
+        "locate": null,
+        "why": "a data call (dataCalls OpenPanel.identify), read by the identity rules"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { H } from "highlight.run";
+      const recordingOptions = {
+        privacySetting: "strict",
+        disableConsoleRecording: true,
+      };
+      export function startRecording() {
+        H.init("fixture-project", recordingOptions);
+        H.identify(account.email, { plan: account.plan }); // expect: ID-001 code
+      }
+      startRecording();
+    </script>
+  </body>
+</html>

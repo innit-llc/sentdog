@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setExtra } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      const label = "cookie"; // expect: ER-003 code
+      setExtra(label, document.cookie);
+    </script>
+  </body>
+</html>

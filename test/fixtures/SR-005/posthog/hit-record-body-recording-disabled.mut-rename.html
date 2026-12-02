@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import analytics from "posthog-js";
+      analytics.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", {
+        api_host: "https://us.i.posthog.com",
+        disable_session_recording: true,
+        session_recording: { recordBody: true }, // expect: SR-005 unresolved
+      });
+    </script>
+  </body>
+</html>

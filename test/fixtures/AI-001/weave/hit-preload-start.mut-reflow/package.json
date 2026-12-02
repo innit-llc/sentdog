@@ -1,0 +1,12 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node --import weave/instrument src/main.js", "//": "expect: AI-001 unresolved"
+  },
+  "dependencies": {
+    "weave": "0.16.11"
+  }
+}

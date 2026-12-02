@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      import { z } from "zod";
+      const formSchema = z.object({ projectToken: z.string().default("phc_FixtureProjectToken0123456789abcdefghijklmn") });
+      const form = formSchema.parse(Object.fromEntries(new FormData(document.forms[0])));
+      document.title = form.projectToken.slice(0, 4);
+      posthog.init(import.meta.env.VITE_POSTHOG_KEY, { api_host: "https://eu.i.posthog.com" });
+    </script>
+  </body>
+</html>

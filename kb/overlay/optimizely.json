@@ -1,0 +1,417 @@
+{
+  "vendor": "optimizely",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "Pattern set to null (the draft had ^[A-Za-z0-9]{20,24}$ (sdkKey option)). No key rule reads this vendor's keys yet; the sdkKey is the datafile's public name (K1, inference)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/1/notes",
+      "value": "Pattern set to null (the draft had any string in datafileAccessToken). No key rule reads this vendor's keys yet; the sdkKey is the datafile's public name (K1, inference)."
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "opt.eventProcessorFactory",
+        "concern": "identity.traits",
+        "where": "createInstance({ eventProcessor: createBatchEventProcessor() | createForwardingEventProcessor() })",
+        "type": "call",
+        "defaults": [
+          {
+            "versions": "6.7.1",
+            "value": "none: no events are sent unless one of the factories' processors is passed",
+            "checkedVersions": [
+              "6.7.1"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@optimizely/optimizely-sdk",
+                "version": "6.7.1",
+                "file": "dist/optimizely.browser.umd.js",
+                "line": 7343,
+                "excerpt": "if (!this.eventProcessor) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@optimizely/optimizely-sdk",
+                "version": "6.7.1",
+                "file": "dist/optimizely.browser.umd.js",
+                "line": 203,
+                "excerpt": "\"No event processor is provided\","
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "6.x: impressions and conversions are sent only through an event processor built by createBatchEventProcessor or createForwardingEventProcessor and passed to createInstance.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "The 6.x side of opt.eventProcessor. Not verified: the first 6.x version without a default processor (read as 6.0.0)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "opt.eventProcessorDefault",
+        "concern": "identity.traits",
+        "where": "createInstance(config) (5.x)",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=5.4.1 <6.0.0",
+            "value": true,
+            "checkedVersions": [
+              "5.4.1"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@optimizely/optimizely-sdk",
+                "version": "5.4.1",
+                "file": "dist/optimizely.browser.es.js",
+                "line": 10367,
+                "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+              }
+            ],
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=5.4.1 <6.0.0"
+            }
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "5.x: createInstance always creates a batch event processor; impressions and conversions are sent with the user id and attributes.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "The 5.x side of opt.eventProcessor. Only 5.4.1 was opened; older 5.x and 4.x are not covered."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "opt.datafileAttributes",
+        "concern": "identity.traits",
+        "where": "the project's attributes (Optimizely dashboard)",
+        "type": "dashboard",
+        "defaults": [],
+        "riskyValues": [
+          true
+        ],
+        "effect": "Events carry only the attributes the project's datafile defines (getAttributeId); which those are is a dashboard fact.",
+        "dashboard": {
+          "canSet": true,
+          "precedence": "dashboard only",
+          "evidence": []
+        },
+        "notes": "Lowers certainty only (dashboard)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "createUserContext",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@optimizely/optimizely-sdk"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 7343,
+              "excerpt": "if (!this.eventProcessor) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 203,
+              "excerpt": "\"No event processor is provided\","
+            }
+          ],
+          "notes": "client.createUserContext(userId, attributes) (6.x): the user id is sent with every impression and conversion, only through an event processor passed to createInstance.",
+          "versions": ">=6.0.0",
+          "activatedBy": [
+            "opt.eventProcessorFactory"
+          ]
+        },
+        {
+          "method": "createUserContext",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "@optimizely/optimizely-sdk"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 7343,
+              "excerpt": "if (!this.eventProcessor) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "6.7.1",
+              "file": "dist/optimizely.browser.umd.js",
+              "line": 203,
+              "excerpt": "\"No event processor is provided\","
+            }
+          ],
+          "notes": "client.createUserContext(userId, attributes) (6.x): the attributes the project defines are sent with every impression and conversion, only through an event processor passed to createInstance.",
+          "versions": ">=6.0.0",
+          "activatedBy": [
+            "opt.eventProcessorFactory",
+            "opt.datafileAttributes"
+          ]
+        },
+        {
+          "method": "createUserContext",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@optimizely/optimizely-sdk"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/optimizely.browser.es.js",
+              "line": 10367,
+              "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+            }
+          ],
+          "notes": "client.createUserContext(userId, attributes) (5.x): the user id is sent with every impression and conversion (the SDK creates the processor).",
+          "versions": ">=5.4.1 <6.0.0",
+          "activatedBy": [
+            "opt.eventProcessorDefault"
+          ]
+        },
+        {
+          "method": "createUserContext",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "@optimizely/optimizely-sdk"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/optimizely.browser.es.js",
+              "line": 10367,
+              "excerpt": "eventProcessor: eventProcessor.createEventProcessor(eventProcessorConfig)"
+            }
+          ],
+          "notes": "client.createUserContext(userId, attributes) (5.x): the attributes the project defines are sent with every impression and conversion.",
+          "versions": ">=5.4.1 <6.0.0",
+          "activatedBy": [
+            "opt.eventProcessorDefault",
+            "opt.datafileAttributes"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/keys/@datafileAccessToken/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "opt-createInstance"
+          ],
+          "path": [
+            "datafileOptions",
+            "datafileAccessToken"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/shared_types.d.ts",
+              "line": 87,
+              "excerpt": "export interface DatafileOptions {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/shared_types.d.ts",
+              "line": 91,
+              "excerpt": "datafileAccessToken?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@optimizely/optimizely-sdk",
+              "version": "5.4.1",
+              "file": "dist/shared_types.d.ts",
+              "line": 414,
+              "excerpt": "datafileOptions?: DatafileOptions;"
+            }
+          ],
+          "notes": "Version 5's createInstance config takes datafileOptions.datafileAccessToken; version 6 takes the token in the polling config manager, not an init this knowledge base ties."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "opt-createInstance": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "createInstance"
+            ],
+            [
+              "default",
+              "createInstance"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "opt-react": {
+        "match": null,
+        "why": "unverified: the react-sdk tarball was not opened (K1)"
+      },
+      "opt-web-snippet": {
+        "match": null,
+        "why": "unverified: the snippet was not fetched; its settings are the dashboard's"
+      }
+    },
+    "options": {
+      "opt.eventProcessor": {
+        "locate": null,
+        "why": "split into opt.eventProcessorFactory (6.x) and opt.eventProcessorDefault (5.x), which the data calls wait for",
+        "risky": null,
+        "riskyWhy": "split into opt.eventProcessorFactory (6.x) and opt.eventProcessorDefault (5.x), which the data calls wait for"
+      },
+      "opt.odp": {
+        "locate": null,
+        "why": "no rule reads identity.traits for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads identity.traits for this vendor"
+      },
+      "opt.vuid": {
+        "locate": null,
+        "why": "no rule reads storage.persistence for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads storage.persistence for this vendor"
+      },
+      "opt.eventEndpoint": {
+        "locate": null,
+        "why": "no rule reads transport.region for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads transport.region for this vendor"
+      },
+      "opt.eventProcessorFactory": {
+        "locate": [
+          {
+            "in": "integration",
+            "exportName": "createBatchEventProcessor",
+            "property": []
+          },
+          {
+            "in": "integration",
+            "exportName": "createForwardingEventProcessor",
+            "property": []
+          }
+        ],
+        "risky": [
+          {
+            "op": "present"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "machineWhy": "a call, not a value"
+          }
+        }
+      },
+      "opt.eventProcessorDefault": {
+        "locate": null,
+        "why": "not written in code: the 5.x SDK creates the processor itself",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "activatesOnly": true
+      },
+      "opt.datafileAttributes": {
+        "locate": null,
+        "why": "a dashboard fact",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        },
+        "activatesOnly": true
+      }
+    }
+  }
+}

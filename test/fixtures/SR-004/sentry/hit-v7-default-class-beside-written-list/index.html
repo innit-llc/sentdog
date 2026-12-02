@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body class="layout sentry-unmask"> <!-- expect: SR-004 sdk-default -->
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.1, integrations: [new Sentry.Replay({ unmask: [".public-copy"] })] });
+    </script>
+  </body>
+</html>

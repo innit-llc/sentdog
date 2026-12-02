@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { UnleashClient } from "unleash-proxy-client";
+      const unleash = new UnleashClient({
+        url: "https://flags.example.com/api/frontend",
+        clientKey: "web-token",
+        appName: "web",
+        context: {
+          userId: account.id,
+          properties: {
+            email: account.email, // expect: ID-002 code
+          },
+        },
+      });
+      unleash.start();
+    </script>
+  </body>
+</html>

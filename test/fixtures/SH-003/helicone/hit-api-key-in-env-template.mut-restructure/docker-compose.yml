@@ -1,0 +1,5 @@
+services:
+  gateway:
+    image: example/gateway:1
+    environment:
+      HELICONE_API_KEY: ${HELICONE_API_KEY:-__SYNTHETIC_KEY_helicone__} # expect: SH-003 code

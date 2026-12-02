@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { datadogRum } from "@datadog/browser-rum";
+      datadogRum.init({ applicationId: "fixture-application", clientToken: "pubfixturetoken0123456789abcdef", site: "datadoghq.eu", sessionSampleRate: 100, sessionReplaySampleRate: 20, startSessionReplayRecordingManually: true }); // expect: SR-001 unresolved
+    </script>
+  </body>
+</html>

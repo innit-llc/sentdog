@@ -1,0 +1,12 @@
+{
+  "declared": {
+    "dashboard": {
+      "posthog": {
+        "replay.maskAllInputs": "false",
+        "replay.maskTextSelector": "*",
+        "replay.blockSelector": "img, video",
+        "replay.maskAllElementAttributes": "true"
+      }
+    }
+  }
+}

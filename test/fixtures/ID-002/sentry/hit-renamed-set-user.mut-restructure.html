@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setUser as rememberUser } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      const toProfile = (user) => ({ id: user.id });
+      export function onSession(user) {
+        const email = user.email;
+        rememberUser({ ...toProfile(user), email }); // expect: ID-002 code
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <script src="https://cdn.brevo.com/js/sdk-loader.js" async></script>
+    <script>
+      window.Brevo = window.Brevo || [];
+      var shopper = window.shopperProfile || {};
+      Brevo.push(function () {
+        Brevo.identify({
+          identifiers: {
+            email_id: shopper.address, // expect: ID-002 code
+          },
+          attributes: {
+            FIRSTNAME: shopper.first, // expect: ID-002 code
+          },
+        });
+      });
+    </script>
+  </head>
+  <body></body>
+</html>

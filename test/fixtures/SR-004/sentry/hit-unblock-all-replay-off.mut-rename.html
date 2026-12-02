@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Ops from "@sentry/browser";
+      Ops.init({ dsn: "https://public@o7.ingest.example.io/5", integrations: [Ops.replayIntegration({ unblock: ["*"] })] }); // expect: SR-004 unresolved
+    </script>
+  </body>
+</html>

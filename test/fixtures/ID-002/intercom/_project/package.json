@@ -1,0 +1,8 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@intercom/messenger-js-sdk": "0.0.20"
+  }
+}

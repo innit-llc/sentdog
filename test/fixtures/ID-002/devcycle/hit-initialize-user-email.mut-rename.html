@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeDevCycle as startFlags } from "@devcycle/js-client-sdk";
+      const flags = startFlags("dvc_client_0a1b2c3d", { user_id: member.id, email: member.email }); // expect: ID-002 code
+      await flags.onClientInitialized();
+    </script>
+  </body>
+</html>

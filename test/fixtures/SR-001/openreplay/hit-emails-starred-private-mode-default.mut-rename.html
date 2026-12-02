@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import SessionRecorder from "@openreplay/tracker";
+      const sessionRecorder = new SessionRecorder({ projectKey: "fixtureProjectKey01", obscureTextEmails: true, consoleMethods: [] }); // expect: SR-001 sdk-default
+      sessionRecorder.start();
+    </script>
+  </body>
+</html>

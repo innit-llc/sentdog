@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, addBreadcrumb } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onRefresh(session) {
+        const crumb = { category: "auth", data: { token: session.token } }; // expect: ER-003 dashboard
+        addBreadcrumb(crumb);
+      }
+    </script>
+  </body>
+</html>

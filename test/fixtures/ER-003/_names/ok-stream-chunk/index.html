@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export async function relay(stream) {
+        for await (const token of stream) {
+          Sentry.addBreadcrumb({ category: "llm", data: { token } });
+        }
+      }
+    </script>
+  </body>
+</html>

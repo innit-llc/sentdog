@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      !function (w, d, t) { w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || []; ttq.methods = ["page", "track", "identify"]; ttq.setAndDefer = function (o, m) { o[m] = function () { o.push([m].concat(Array.prototype.slice.call(arguments, 0))); }; }; for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]); ttq.load = function (code) { var s = d.createElement("script"); s.async = !0; s.src = "https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=" + code + "&lib=" + t; d.head.appendChild(s); }; }(window, document, "ttq");
+      ttq.load("C7QK2M3N4P5R6S7T8U9V");
+      ttq.page();
+    </script>
+  </head>
+  <body>
+    <script>
+      function onCheckout(order) {
+        ttq.track("CompletePayment", { content_id: order.sku, value: order.total, currency: "EUR" });
+        ttq.identify({ external_id: order.accountRef });
+      }
+      window.onCheckout = onCheckout;
+    </script>
+  </body>
+</html>

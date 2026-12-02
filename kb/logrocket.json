@@ -1,0 +1,1285 @@
+{
+  "vendor": "logrocket",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "logrocket",
+      "role": "entry",
+      "latest": "12.4.0",
+      "linesChecked": [
+        "3.0.1",
+        "8.1.3",
+        "12.4.0"
+      ],
+      "weeklyDownloads": 1300885
+    },
+    {
+      "name": "logrocket-react",
+      "role": "integration",
+      "latest": "7.0.1",
+      "linesChecked": [
+        "7.0.1"
+      ],
+      "weeklyDownloads": 301581
+    },
+    {
+      "name": "cdn:logger-1.min.js",
+      "role": "internal",
+      "latest": "served 2026-11-25 from https://cdn.logr-in.com/logger-1.min.js (last-modified 2026-11-24, etag c9d75f90299899cf...)",
+      "linesChecked": [
+        "served 2026-11-25"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "lr-init",
+      "shape": "LogRocket.init(appID, { ... })",
+      "importFrom": [
+        "logrocket"
+      ],
+      "configArgIndex": 1,
+      "notes": "Default export. The npm package is a loader: the DOM recorder is injected at runtime from <scriptOrigin>/logger-1.min.js (12.4.0 dist/build.umd.js:3978; origin https://cdn.logr-in.com at :3936; 3.0.1 and 8.1.3 use https://cdn.logrocket.io). DOM defaults therefore follow the CDN script, not the npm version.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ],
+          [
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "LogRocket",
+            "init"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "lr-script",
+      "shape": "window.LogRocket && window.LogRocket.init(appID, { ... })",
+      "importFrom": [
+        "https://cdn.logr-in.com/LogRocket.min.js"
+      ],
+      "configArgIndex": 1,
+      "notes": "HTML snippet from docs.logrocket.com/reference/init (retrieved 2026-11-25).",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "https://cdn.logr-in.com/LogRocket.min.js"
+        ]
+      }
+    },
+    {
+      "id": "lr-identify",
+      "shape": "LogRocket.identify(uid, traits)",
+      "importFrom": [
+        "logrocket"
+      ],
+      "configArgIndex": 0,
+      "notes": "dist/types.d.ts:216-217; also identify(traits)."
+    },
+    {
+      "id": "lr-react",
+      "shape": "setupLogRocketReact(LogRocket)",
+      "importFrom": [
+        "logrocket-react"
+      ],
+      "configArgIndex": -1,
+      "notes": "Adds React component displayName to click events (README). Peer logrocket >=2.0."
+    }
+  ],
+  "options": [
+    {
+      "id": "lr.dom.textSanitizer",
+      "concern": "replay.text",
+      "where": "LogRocket.init(appID, { dom: { textSanitizer } })",
+      "type": "boolean | 'default'",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25 (all npm majors load it)",
+          "value": "unset (text recorded)",
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "i=!o&&function(e,t){const r=t&&Ht(t)?t.tagName:\"\";return te(e)&&!!l||re(e,r)&&!!s||ne(e)&&!!c}(t,r),u=le(t)||i,d=u&&ae(t)||null;"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.logrocket.com/reference/dom",
+              "quote": "textSanitizer - Boolean optional (default - false ) With this set to true , LogRocket will automatically obfuscate all text nodes from all session recordings.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        null
+      ],
+      "effect": "Unset: all text nodes recorded as-is except inside data-private, _lr-hide, redactSelectors/hideSelectors or blocklisted classes/attributes.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no dashboard control found)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Valid values Jc=[\"default\",!0] (CDN line 8).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "dom",
+            "textSanitizer"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "dom",
+            "textSanitizer"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        },
+        {
+          "op": "equals",
+          "value": null
+        }
+      ],
+      "fix": {
+        "do": "set dom.textSanitizer: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://docs.logrocket.com/reference/dom",
+            "quote": "textSanitizer - Boolean optional (default - false ) With this set to true , LogRocket will automatically obfuscate all text nodes from all session recordings.",
+            "retrieved": "2026-11-25"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr.dom.inputSanitizer",
+      "concern": "replay.inputs",
+      "where": "LogRocket.init(appID, { dom: { inputSanitizer } })",
+      "type": "boolean | 'default' | 'lipsum'",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25",
+          "value": "unset (input values recorded except password and hidden inputs)",
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "const c=cr(n),u=dr(n),d=c&&(\"lipsum\"===u||(\"password\"===s||\"text\"===s||\"textarea\"===s));d&&e.addRedactedInputForAudit({nodeId:l,name:n.name,value:n.value});const p=d?F(n.value,dr(n)):n.value;"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.logrocket.com/reference/dom",
+              "quote": "The LogRocket SDK will not record input elements where type=\"password\" ; all other elements are captured by default.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        null
+      ],
+      "effect": "Unset: untainted input/textarea/select values are sent raw (p = n.value). Always tainted: password and hidden inputs, data-private, redactSelectors and blocklists.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no dashboard control found)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc: 'inputSanitizer - Boolean optional (default - false )'. Valid values Kc=[\"lipsum\",\"default\",!0].",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "dom",
+            "inputSanitizer"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "dom",
+            "inputSanitizer"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        },
+        {
+          "op": "equals",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "lr.dom.imageSanitizer",
+      "concern": "replay.media",
+      "where": "LogRocket.init(appID, { dom: { imageSanitizer } })",
+      "type": "boolean | 'default'",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25",
+          "value": "unset (images recorded)",
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "ne(e)&&!!c"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        null
+      ],
+      "effect": "Images tainted only when imageSanitizer is set or the element is otherwise private.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not in the public docs page retrieved; present in types.d.ts:61.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "dom",
+            "imageSanitizer"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "dom",
+            "imageSanitizer"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        },
+        {
+          "op": "equals",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "lr.dom.privateAttributes",
+      "concern": "replay.attributes",
+      "where": "LogRocket.init(appID, { dom: { privateAttributeBlocklist, privateClassNameBlocklist, redactSelectors, hideSelectors, hiddenAttributes } })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25",
+          "value": "alt, title, aria-label, aria-description and mailto: hrefs dropped only on tainted nodes or when any sanitizer is on; otherwise recorded",
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "Et=[\"alt\",\"title\",\"aria-label\",\"aria-description\"]"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "privateAttributeBlocklist / privateClassNameBlocklist are deprecated in favour of redactSelectors (types.d.ts:64-67). Default class blocklist always includes vcn-card-top, vcn-card-middle, vcn-card-bottom.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "lr.dom.isEnabled",
+      "concern": "replay.enabled",
+      "where": "LogRocket.init(appID, { dom: { isEnabled } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25",
+          "value": true,
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "function nr(e){var t,r;let{baseHref:n,isImmediate:o=!1,isEnabled:i=!0,textSanitizer:s,inputSanitizer:l,imageSanitizer:c,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "false records a blank page with no interaction events.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard Pause Recording / session limits / location and IP blocks stop whole sessions; no field-level override found",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://docs.logrocket.com/docs/recording-settings",
+            "quote": "Turn this on to stop recording new sessions for the project.",
+            "retrieved": "2026-11-25"
+          }
+        ],
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "dom",
+            "isEnabled"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "dom",
+            "isEnabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "lr.network",
+      "concern": "replay.network.bodies",
+      "where": "LogRocket.init(appID, { network: { isEnabled, requestSanitizer, responseSanitizer } })",
+      "type": "boolean; sanitizer functions",
+      "defaults": [
+        {
+          "versions": ">=3.0.1 <=12.4.0 (npm network module)",
+          "value": "isEnabled true; sanitizers identity: request and response bodies and all headers recorded",
+          "checkedVersions": [
+            "3.0.1",
+            "8.1.3",
+            "12.4.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1255,
+              "excerpt": "requestSanitizer = f => f"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1344,
+              "excerpt": "responseSanitizer = f => f"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1518,
+              "excerpt": "body: (args[1] || {}).body"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1191,
+              "excerpt": "body: truncate(sanitized.body),"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "8.1.3",
+              "file": "dist/build.umd.js",
+              "line": 791,
+              "excerpt": "requestSanitizer = _ref$requestSanitizer === void 0 ? function (f) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "3.0.1",
+              "file": "dist/build.umd.js",
+              "line": 1391,
+              "excerpt": "requestSanitizer = _ref$requestSanitizer === void 0 ? function (f) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.1 <=12.4.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "omitted",
+        true
+      ],
+      "effect": "Fetch and XHR request bodies (:1518, :2173), response bodies (:1619, :2215) and headers (:1187-1191, including Authorization and Cookie) are attached; bodies over 4 MB truncated to 1000 chars (:1143).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no dashboard control found)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also concern replay.network.headers. isEnabled false disables the module (:3651).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "network",
+            "isEnabled"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "network",
+            "isEnabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set network.isEnabled: false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "logrocket",
+            "version": "12.4.0",
+            "file": "dist/build.umd.js",
+            "line": 3651,
+            "excerpt": "isDisabled: (opts === null || opts === void 0 || (_opts$network = opts.network) === null || _opts$network === void 0 ? void 0 : _opts$network.isEnabled) === false"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr.console.isEnabled",
+      "concern": "replay.console",
+      "where": "LogRocket.init(appID, { console: { isEnabled } })",
+      "type": "boolean | { log, info, debug, warn, error }",
+      "defaults": [
+        {
+          "versions": "12.4.0",
+          "value": true,
+          "checkedVersions": [
+            "12.4.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 57,
+              "excerpt": "if (typeof isEnabled === 'object' && isEnabled[method] === false || isEnabled === false) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=12.4.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "console.log/warn/info/error/debug arguments recorded (:42).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "console",
+            "isEnabled"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "console",
+            "isEnabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set console.isEnabled: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "logrocket",
+            "version": "12.4.0",
+            "file": "dist/build.umd.js",
+            "line": 57,
+            "excerpt": "if (typeof isEnabled === 'object' && isEnabled[method] === false || isEnabled === false) {"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr.shouldCaptureIP",
+      "concern": "pii.ip",
+      "where": "LogRocket.init(appID, { shouldCaptureIP })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25",
+          "value": true,
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "shouldCaptureIP:C=!0"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.logrocket.com/reference/shouldcaptureip",
+              "quote": "shouldCaptureIP - Boolean optional (default - true ) LogRocket captures IP addresses to enable reverse-IP lookups for location search",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "IP stored and used for geolocation.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "shouldCaptureIP"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "shouldCaptureIP"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "lr.mergeIframes",
+      "concern": "replay.iframes",
+      "where": "LogRocket.init(appID, { mergeIframes, childDomains, parentDomain })",
+      "type": "boolean; string[] | null",
+      "defaults": [
+        {
+          "versions": "CDN recorder served 2026-11-25",
+          "value": false,
+          "checkedVersions": [
+            "served 2026-11-25"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "mergeIframes:x=!1,parentDomain:A,childDomains:R"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true merges cross-domain iframe recordings into the parent session (types.d.ts:131-143).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "mergeIframes"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "mergeIframes"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set mergeIframes: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "cdn",
+            "url": "https://cdn.logr-in.com/logger-1.min.js",
+            "retrieved": "2026-11-25",
+            "line": 8,
+            "excerpt": "mergeIframes:x=!1,parentDomain:A,childDomains:R"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr.browser.urlSanitizer",
+      "concern": "url.capture",
+      "where": "LogRocket.init(appID, { browser: { urlSanitizer } })",
+      "type": "(url: string) => null | string",
+      "defaults": [
+        {
+          "versions": "12.4.0 types",
+          "value": "unset (inference: full URL)",
+          "checkedVersions": [
+            "12.4.0"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/types.d.ts",
+              "line": 54,
+              "excerpt": "urlSanitizer?(url: string): null | string;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=12.4.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Rewrites recorded page URLs.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default handling inside the CDN recorder not located.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "browser",
+            "urlSanitizer"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "browser",
+            "urlSanitizer"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "lr.serverURL",
+      "concern": "transport.proxy",
+      "where": "LogRocket.init(appID, { serverURL })",
+      "type": "string (full ingestion URL)",
+      "defaults": [
+        {
+          "versions": "12.4.0",
+          "value": "https://r.logr-in.com/i (npm)",
+          "checkedVersions": [
+            "12.4.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 3937,
+              "excerpt": "scriptIngest:  false ? 0 : 'https://r.logr-in.com'"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=12.4.0"
+          },
+          "machine": "https://r.logr-in.com/i"
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Sends recording data to a proxy or self-hosted installation (types.d.ts:117-122).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also concern transport.region.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "serverURL"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "serverURL"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "lr.network.headers",
+      "concern": "replay.network.headers",
+      "where": "LogRocket.init(appID, { network: { isEnabled } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.0.1 <=12.4.0 (npm network module)",
+          "value": "isEnabled true; request and response headers recorded as sent (requestSanitizer and responseSanitizer default to identity)",
+          "checkedVersions": [
+            "12.4.0",
+            "3.0.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1187,
+              "excerpt": "headers: (0,_logrocket_utils_src_mapValues__WEBPACK_IMPORTED_MODULE_5__[\"default\"])(sanitized.headers, headerValue => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1255,
+              "excerpt": "requestSanitizer = f => f"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 1344,
+              "excerpt": "responseSanitizer = f => f"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 3651,
+              "excerpt": "isDisabled: (opts === null || opts === void 0 || (_opts$network = opts.network) === null || _opts$network === void 0 ? void 0 : _opts$network.isEnabled) === false"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "3.0.1",
+              "file": "setup.js",
+              "line": 1426,
+              "excerpt": "headers: (0, _mapValues.default)(sanitized.headers, function (headerValue) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "3.0.1",
+              "file": "setup.js",
+              "line": 1391,
+              "excerpt": "requestSanitizer = _ref$requestSanitizer === void 0 ? function (f) {"
+            }
+          ],
+          "notes": "Only 12.4.0 was read for the header copy; the network module is the one lr.network describes.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.1 <=12.4.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Fetch and XHR request and response headers are attached to the session (a request sanitizer can drop or change them).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no dashboard control found)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The headers part of lr.network, a row of its own so that SR-006 reads the headers.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "lr-init",
+          "property": [
+            "network",
+            "isEnabled"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "lr-script",
+          "property": [
+            "network",
+            "isEnabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set network.isEnabled: false, which also stops recording headers",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "logrocket",
+            "version": "12.4.0",
+            "file": "dist/build.umd.js",
+            "line": 3651,
+            "excerpt": "isDisabled: (opts === null || opts === void 0 || (_opts$network = opts.network) === null || _opts$network === void 0 ? void 0 : _opts$network.isEnabled) === false"
+          }
+        ]
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-private",
+      "kind": "attribute",
+      "effect": "No value or 'true': element redacted (dimensions only, zebra stripes). 'lipsum': input shows lorem ipsum of same length. 'delete': element removed from replay.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://cdn.logr-in.com/logger-1.min.js",
+          "retrieved": "2026-11-25",
+          "line": 8,
+          "excerpt": "function se(e){let t=e.getAttribute(\"data-private\");return t&&\"true\"!==t||(t=\"redact\"),t.toLowerCase()}"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "data-public",
+      "kind": "attribute",
+      "effect": "Allow-lists the subtree; only has an effect when a text/input/image sanitizer is enabled; does not override data-private.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://cdn.logr-in.com/logger-1.min.js",
+          "retrieved": "2026-11-25",
+          "line": 8,
+          "excerpt": "function ge(e,t,r){if(!r.sanitizerEnabled)return;if(lr(e))if(e.getAttribute(\"data-public\"))"
+        }
+      ]
+    },
+    {
+      "name": "_lr-hide",
+      "kind": "class",
+      "effect": "Legacy: element removed from replay (same as data-private='delete'). No 'lr-hide' without underscore exists in the code.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://cdn.logr-in.com/logger-1.min.js",
+          "retrieved": "2026-11-25",
+          "line": 8,
+          "excerpt": "e.classList.contains(\"_lr-hide\")"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "lr-hide",
+      "kind": "class",
+      "effect": "No effect: the recorder checks only the class _lr-hide (with the underscore); an element with lr-hide is recorded as usual.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://cdn.logr-in.com/logger-1.min.js",
+          "retrieved": "2026-11-25",
+          "line": 8,
+          "excerpt": "e.classList.contains(\"_lr-hide\")"
+        }
+      ],
+      "notes": "No 'lr-hide' without underscore exists in the code; the class the recorder checks is _lr-hide.",
+      "noEffectOn": [
+        "replay.text",
+        "replay.inputs",
+        "replay.media"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "r.logr-in.com | r.logrocket.io | r.lr-ingest.io | r.lr-in.com | r.lr-in-prod.com | r.lr-ingest.com | r.ingest-lr.com | r.lr-intake.com | r.intake-lr.com | r.logr-ingest.com | r.lrkt-in.com | r.lgrckt-in.com",
+      "region": "LogRocket cloud (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/build.umd.js",
+          "line": 3884,
+          "excerpt": "'cdn.logr-in.com': 'https://r.logr-in.com',"
+        }
+      ],
+      "hosts": [
+        "r.logr-in.com",
+        "r.logrocket.io",
+        "r.lr-ingest.io",
+        "r.lr-in.com",
+        "r.lr-in-prod.com",
+        "r.lr-ingest.com",
+        "r.ingest-lr.com",
+        "r.lr-intake.com",
+        "r.intake-lr.com",
+        "r.logr-ingest.com",
+        "r.lrkt-in.com",
+        "r.lgrckt-in.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "appID",
+      "pattern": "^[a-z0-9_-]+/[a-z0-9_-]+$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://cdn.logr-in.com/logger-1.min.js",
+          "retrieved": "2026-11-25",
+          "line": 8,
+          "excerpt": "/^[a-z0-9_-]+\\/[a-z0-9_-]+$/.test(t),\"LogRocket: must pass a valid application id to the LogRocket instance.\""
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "network.requestSanitizer / network.responseSanitizer",
+      "effect": "Return a modified request/response or null to drop it; may return a promise (10 s timeout).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/types.d.ts",
+          "line": 50,
+          "excerpt": "requestSanitizer?(request: IRequest): null | Nullable<IRequest> | PromiseLike<null | Nullable<IRequest>>;"
+        }
+      ]
+    },
+    {
+      "name": "browser.urlSanitizer",
+      "effect": "Rewrite or drop recorded URLs.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/types.d.ts",
+          "line": 54,
+          "excerpt": "urlSanitizer?(url: string): null | string;"
+        }
+      ]
+    },
+    {
+      "name": "dom.redactSelectors / dom.hideSelectors",
+      "effect": "CSS selectors redacted (like data-private) or removed (like data-private='delete').",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.logrocket.com/reference/dom",
+          "quote": "redactSelectors String[] optional (default - null ) These elements will be redacted, including all user input on them. They act just like data-private .",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Which recorder version the CDN serves on the day of recording (DOM defaults are not pinned by the npm version).",
+    "Dashboard Recording settings: pause, quotas, record by location, block IPs, app versions, bots, user agents (session-level only)."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/types.d.ts",
+          "line": 216,
+          "excerpt": "identify(uid: string, traits?: IUserTraits): void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/build.umd.js",
+          "line": 3698,
+          "excerpt": "identify(id, opts) {"
+        }
+      ]
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/types.d.ts",
+          "line": 216,
+          "excerpt": "identify(uid: string, traits?: IUserTraits): void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "logrocket",
+          "version": "12.4.0",
+          "file": "dist/build.umd.js",
+          "line": 3698,
+          "excerpt": "identify(id, opts) {"
+        }
+      ]
+    }
+  ]
+}

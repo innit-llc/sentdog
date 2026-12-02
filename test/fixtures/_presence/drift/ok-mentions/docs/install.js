@@ -1,0 +1,1 @@
+drift.api.setUserAttributes();

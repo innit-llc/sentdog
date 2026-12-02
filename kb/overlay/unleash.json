@@ -1,0 +1,371 @@
+{
+  "vendor": "unleash",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "Pattern set to null (the draft had ^([a-z0-9*_-]+|\\[\\]):[A-Za-z0-9_-]+\\.[A-Za-z0-9_]+$ (clientKey of unleash-proxy-client)). Prose, not a pattern; frontend and backend tokens share one form, so the form alone cannot tell a public token from a secret one (K1 open question 3)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/1/notes",
+      "value": "Pattern set to null (the draft had same {{projects}}:{{environment}}.<secret> shape (Authorization header of unleash-client)). Prose, not a pattern; frontend and backend tokens share one form, so the form alone cannot tell a public token from a secret one (K1 open question 3)."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "UnleashClient",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "context"
+          ],
+          "packages": [
+            "unleash-proxy-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 32,
+              "excerpt": "userId?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 192,
+              "excerpt": "usePOSTrequests = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 579,
+              "excerpt": ": urlWithContextAsQuery(this.url, this.context);"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "2.5.0",
+              "file": "build/index.js",
+              "line": 116,
+              "excerpt": "usePOSTrequests = _m === void 0 ? false : _m;"
+            }
+          ],
+          "notes": "new UnleashClient({ context }): the context fields are sent on every fetch, in the query string unless usePOSTrequests (default false)."
+        },
+        {
+          "method": "UnleashClient",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "context",
+            "properties"
+          ],
+          "packages": [
+            "unleash-proxy-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 32,
+              "excerpt": "userId?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 192,
+              "excerpt": "usePOSTrequests = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 579,
+              "excerpt": ": urlWithContextAsQuery(this.url, this.context);"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "2.5.0",
+              "file": "build/index.js",
+              "line": 116,
+              "excerpt": "usePOSTrequests = _m === void 0 ? false : _m;"
+            }
+          ],
+          "notes": "new UnleashClient({ context: { properties } }): custom context fields, sent as properties[<name>] on every fetch."
+        },
+        {
+          "method": "updateContext",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "unleash-proxy-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 32,
+              "excerpt": "userId?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 192,
+              "excerpt": "usePOSTrequests = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 579,
+              "excerpt": ": urlWithContextAsQuery(this.url, this.context);"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "2.5.0",
+              "file": "build/index.js",
+              "line": 116,
+              "excerpt": "usePOSTrequests = _m === void 0 ? false : _m;"
+            }
+          ],
+          "notes": "client.updateContext(context): the new context is sent on the fetch it starts and every later one."
+        },
+        {
+          "method": "updateContext",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "properties"
+          ],
+          "packages": [
+            "unleash-proxy-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 32,
+              "excerpt": "userId?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 192,
+              "excerpt": "usePOSTrequests = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 579,
+              "excerpt": ": urlWithContextAsQuery(this.url, this.context);"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "2.5.0",
+              "file": "build/index.js",
+              "line": 116,
+              "excerpt": "usePOSTrequests = _m === void 0 ? false : _m;"
+            }
+          ],
+          "notes": "client.updateContext({ properties }): custom context fields."
+        },
+        {
+          "method": "setContextField",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "unleash-proxy-client"
+          ],
+          "fields": {
+            "sets": true
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 32,
+              "excerpt": "userId?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 192,
+              "excerpt": "usePOSTrequests = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "3.8.3",
+              "file": "src/index.ts",
+              "line": 579,
+              "excerpt": ": urlWithContextAsQuery(this.url, this.context);"
+            },
+            {
+              "kind": "tarball",
+              "package": "unleash-proxy-client",
+              "version": "2.5.0",
+              "file": "build/index.js",
+              "line": 116,
+              "excerpt": "usePOSTrequests = _m === void 0 ? false : _m;"
+            }
+          ],
+          "notes": "client.setContextField(name, value): sets one context field (a custom one under properties), sent on the fetch it starts and every later one (R4: read as a keyed field).",
+          "nameArgIndex": 0
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/notes",
+      "value": "src/util.ts:7-21 flattens properties into 'properties[<key>]' search params. The host is the app's own Unleash instance, Unleash Edge or Unleash Cloud; code cannot say whose. Rule fit: ID-002 on context field names (userId/properties with personal-data names), with the query-string transport as context in the message.",
+      "why": "public wording: a pointer into the private records reworded as the fact"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/riskyValues/0",
+      "value": "userId or properties with personal-data names",
+      "why": "public wording: a pointer into the private records reworded as the fact"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@backend token/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "unleash-node"
+          ],
+          "path": [
+            "customHeaders",
+            "Authorization"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of unleash-node names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@unleash.impressionDataAll/notes",
+      "value": "inference: no network send of impression events found in index.ts; what the app forwards is its own send.",
+      "why": "states the settled fact, without how the research went"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "unleash-frontend": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "UnleashClient"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "unleash-react": {
+        "match": null,
+        "why": "unverified: the wrapper's tarball was not opened (K1)"
+      },
+      "unleash-node": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "initialize"
+            ],
+            [
+              "default",
+              "initialize"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "identity.traits"
+          ]
+        }
+      }
+    },
+    "options": {
+      "unleash.usePOSTrequests": {
+        "locate": null,
+        "why": "no rule reads url.capture for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads url.capture for this vendor"
+      },
+      "unleash.context": {
+        "locate": null,
+        "why": "ID-002 reads the context through dataCalls (the constructor's context, updateContext, setContextField)",
+        "risky": null,
+        "riskyWhy": "ID-002 reads the context through dataCalls (the constructor's context, updateContext, setContextField)"
+      },
+      "unleash.sessionId": {
+        "locate": null,
+        "why": "no rule reads storage.persistence for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads storage.persistence for this vendor"
+      },
+      "unleash.impressionDataAll": {
+        "locate": null,
+        "why": "no rule reads event.payload for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads event.payload for this vendor"
+      }
+    }
+  }
+}

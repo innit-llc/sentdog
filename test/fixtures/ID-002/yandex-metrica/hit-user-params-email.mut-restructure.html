@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://mc.yandex.ru/metrika/tag.js"></script>
+  </head>
+  <body>
+    <script>
+      ym(12345678, "init", { clickmap: true }); // expect: SR-001 dashboard
+      var params = {};
+      params.plan = "gold";
+      var visitor = { email: currentUser.email, plan: params.plan }; // expect: ID-002 code
+      ym(12345678, "userParams", visitor);
+    </script>
+  </body>
+</html>

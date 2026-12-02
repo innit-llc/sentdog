@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@microsoft/applicationinsights-web": "3.4.6",
+    "@microsoft/applicationinsights-clickanalytics-js": "3.4.6"
+  }
+}

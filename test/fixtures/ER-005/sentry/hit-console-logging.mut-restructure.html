@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { consoleLoggingIntegration, init } from "@sentry/browser";
+      const logs = consoleLoggingIntegration(); // expect: ER-005 code
+      init({ dsn: "https://public@o1.ingest.example.io/1", enableLogs: true, integrations: [logs] });
+    </script>
+  </body>
+</html>

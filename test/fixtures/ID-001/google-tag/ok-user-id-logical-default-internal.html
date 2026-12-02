@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FIXTURE01"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-FIXTURE01", {
+        user_id: (window.memberProfile || {}).id,
+      });
+      gtag("set", { user_id: (window.memberProfile || { email: null }).accountId });
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <form><input type="email" name="email" /></form>
+    <script type="module">
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      const SITE_PIXEL = "k3w9d";
+      const PARTNER_PIXEL = "b7t2x";
+      // The switch comes first and names the partner's pixel; the site's own pixel keeps matching on.
+      window.twq("set", "autoAdvancedMatching", "false", PARTNER_PIXEL);
+      window.twq("config", SITE_PIXEL); // expect: AC-002 vendor-default
+    </script>
+  </body>
+</html>

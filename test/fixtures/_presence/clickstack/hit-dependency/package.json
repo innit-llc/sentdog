@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@clickhouse/clickstack-browser": "1.0.0"
+  }
+}

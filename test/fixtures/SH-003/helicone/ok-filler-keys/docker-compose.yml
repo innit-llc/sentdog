@@ -1,0 +1,5 @@
+services:
+  gateway:
+    image: example/gateway:1
+    environment:
+      HELICONE_ADMIN_KEY: ${HELICONE_ADMIN_KEY:-sk-helicone-aaaaaaa-bbbbbbb-ccccccc-ddddddd}

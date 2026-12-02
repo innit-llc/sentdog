@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Errors from "@sentry/browser";
+      Errors.init({ dsn: "https://public@o3.ingest.example.io/4", integrations: [Errors.replayIntegration({ maskAllInputs: false })] }); // expect: SR-002 unresolved
+    </script>
+  </body>
+</html>

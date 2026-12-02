@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const recording = { recordHeaders: true }; // expect: SR-006 dashboard
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com", session_recording: recording });
+    </script>
+  </body>
+</html>

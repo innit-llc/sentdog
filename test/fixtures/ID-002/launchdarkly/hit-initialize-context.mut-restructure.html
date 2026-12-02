@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as LDClient from "launchdarkly-js-client-sdk";
+      const context = { kind: "user", key: account.id, email: account.email }; // expect: ID-002 code
+      function startFlags() {
+        return LDClient.initialize("0a1b2c3d4e5f60718293a4b5", context);
+      }
+      const flags = startFlags();
+      flags.on("ready", () => render(flags.allFlags()));
+    </script>
+  </body>
+</html>

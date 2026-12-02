@@ -1,0 +1,11 @@
+{
+  "declared": {
+    "sensitivePaths": [
+      "src/billing/**"
+    ]
+  },
+  "rules": {
+    "SR-001": "off",
+    "SR-003": "off"
+  }
+}

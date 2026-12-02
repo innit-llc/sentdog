@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <section>
+      <div><span class="lr-hide">Account number on file</span></div> <!-- expect: SR-032 dashboard -->
+    </section>
+    <script type="module">
+      import LogRocket from "logrocket";
+      LogRocket.init("fixture-org/fixture-app", { dom: { inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } }); // expect: SR-001 dashboard
+    </script>
+  </body>
+</html>

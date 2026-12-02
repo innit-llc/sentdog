@@ -1,0 +1,376 @@
+{
+  "vendor": "mux-data",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "mux-embed",
+      "role": "entry",
+      "latest": "5.19.0",
+      "linesChecked": [
+        "4.30.0",
+        "5.19.0"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "mux-monitor",
+      "shape": "mux.monitor('#player' | element, { debug, data: { env_key, viewer_user_id, video_title, ... }, disableCookies, respectDoNotTrack, beaconCollectionDomain })",
+      "importFrom": [
+        "mux-embed"
+      ],
+      "configArgIndex": 1,
+      "keyProp": "data.env_key",
+      "notes": "dist/types/mux-embed.d.ts 5.19.0 line 996: function monitor(id: PlayerId, options?: Options). Mux Player and framework SDKs (@mux/mux-player*) wrap it; their attribute names were not read.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "monitor"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "mux",
+            "monitor"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "mux.viewer_user_id",
+      "concern": "identity.userId",
+      "where": "monitor(id, { data: { viewer_user_id } })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "4.30.0, 5.19.0",
+          "value": "undefined",
+          "checkedVersions": [
+            "4.30.0",
+            "5.19.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/types/mux-embed.d.ts",
+              "line": 484,
+              "excerpt": "viewer_user_id?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/mux.cjs.js",
+              "line": 1,
+              "excerpt": "n.user_id&&(n.viewer_user_id=n.user_id,delete n.user_id)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.30.0 || =5.19.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email-named value"
+      ],
+      "effect": "Sent with every view beacon; data.user_id is renamed to viewer_user_id by the SDK.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "mux.disableCookies",
+      "concern": "storage.persistence",
+      "where": "monitor(id, { disableCookies })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "4.30.0, 5.19.0",
+          "value": false,
+          "checkedVersions": [
+            "4.30.0",
+            "5.19.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/mux.cjs.js",
+              "line": 1,
+              "excerpt": "this.disableCookies=(p=this.options.disableCookies)!==null&&p!==void 0?p:!1"
+            },
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "4.30.0",
+              "file": "dist/mux.js",
+              "line": 6,
+              "excerpt": "this.disableCookies=null!==(i=this.options.disableCookies)&&void 0!==i&&i"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.30.0 || =5.19.0"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        "undefined"
+      ],
+      "effect": "Viewer and session ids kept in cookies.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read as a header item (listed): with no value written the SDK keeps its viewer identifiers in cookies; a written value is the code's choice and is not listed. No rule reports it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mux-monitor",
+          "property": [
+            "disableCookies"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ],
+      "listed": true
+    },
+    {
+      "id": "mux.respectDoNotTrack",
+      "concern": "consent.signals",
+      "where": "monitor(id, { respectDoNotTrack })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "4.30.0, 5.19.0",
+          "value": false,
+          "checkedVersions": [
+            "4.30.0",
+            "5.19.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/mux.cjs.js",
+              "line": 1,
+              "excerpt": "this.respectDoNotTrack=(R=this.options.respectDoNotTrack)!==null&&R!==void 0?R:!1"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.30.0 || =5.19.0"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        "undefined"
+      ],
+      "effect": "DNT ignored by default.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read as a header item (listed): with no value written the browser's Do Not Track signal is ignored; a written value is the code's choice and is not listed. No rule reports it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mux-monitor",
+          "property": [
+            "respectDoNotTrack"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ],
+      "listed": true
+    },
+    {
+      "id": "mux.beaconCollectionDomain",
+      "concern": "transport.proxy",
+      "where": "monitor(id, { beaconCollectionDomain })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "4.30.0, 5.19.0",
+          "value": "undefined: https://<env_key>.litix.io",
+          "checkedVersions": [
+            "4.30.0",
+            "5.19.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mux-embed",
+              "version": "5.19.0",
+              "file": "dist/mux.cjs.js",
+              "line": 1,
+              "excerpt": "var n=a||\"litix.io\";return r.match(/^[a-z0-9]+$/)?\"https://\"+r+\".\"+n:\"https://img.litix.io/a.gif\""
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.30.0 || =5.19.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Sends beacons to a custom domain; beaconDomain is deprecated.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "*.litix.io",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mux-embed",
+          "version": "5.19.0",
+          "file": "dist/mux.cjs.js",
+          "line": 1,
+          "excerpt": "\"https://\"+r+\".\"+n:\"https://img.litix.io/a.gif\""
+        }
+      ],
+      "hosts": [
+        "*.litix.io"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "env_key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mux-embed",
+          "version": "5.19.0",
+          "file": "dist/types/mux-embed.d.ts",
+          "line": 18,
+          "excerpt": "env_key?: string;"
+        }
+      ],
+      "notes": "inference: in client code and the beacon host name."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Retention and region of Mux Data"
+  ],
+  "dataCalls": [
+    {
+      "method": "monitor",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "data",
+        "viewer_user_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mux-embed",
+          "version": "5.19.0",
+          "file": "dist/types/mux-embed.d.ts",
+          "line": 484,
+          "excerpt": "viewer_user_id?: string;"
+        },
+        {
+          "kind": "tarball",
+          "package": "mux-embed",
+          "version": "5.19.0",
+          "file": "dist/mux.cjs.js",
+          "line": 1,
+          "excerpt": "n.user_id&&(n.viewer_user_id=n.user_id,delete n.user_id)"
+        }
+      ],
+      "notes": "monitor(player, { data: { viewer_user_id } }): the viewer's user id sent with every view."
+    },
+    {
+      "method": "monitor",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "data",
+        "user_id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mux-embed",
+          "version": "5.19.0",
+          "file": "dist/types/mux-embed.d.ts",
+          "line": 484,
+          "excerpt": "viewer_user_id?: string;"
+        },
+        {
+          "kind": "tarball",
+          "package": "mux-embed",
+          "version": "5.19.0",
+          "file": "dist/mux.cjs.js",
+          "line": 1,
+          "excerpt": "n.user_id&&(n.viewer_user_id=n.user_id,delete n.user_id)"
+        }
+      ],
+      "notes": "data.user_id is renamed to viewer_user_id before sending (mux.cjs.js)."
+    }
+  ]
+}

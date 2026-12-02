@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body data-openreplay-obscured>
+    <script type="module">
+      import Tracker from "@openreplay/tracker";
+      const tracker = new Tracker({ projectKey: "fixtureProjectKey01", network: { ignoreHeaders: ["cookie", "authorization"] }, consoleMethods: [] });
+      tracker.start();
+    </script>
+  </body>
+</html>

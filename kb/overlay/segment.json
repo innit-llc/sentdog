@@ -1,0 +1,217 @@
+{
+  "vendor": "segment",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@write key/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 279,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 166,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.60.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 292,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:144-175 in 1.84.4)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 279,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 166,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.60.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 292,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:144-175 in 1.84.4)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 279,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 166,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.60.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 292,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:144-175 in 1.84.4)."
+        },
+        {
+          "method": "track",
+          "carries": "event-data",
+          "argIndex": 1,
+          "property": [],
+          "eventField": "properties",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 241,
+              "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.84.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 22,
+              "excerpt": "export function resolveArguments(eventName: string | SegmentEvent, properties?: EventProperties | Callback, ..."
+            },
+            {
+              "kind": "tarball",
+              "package": "@segment/analytics-next",
+              "version": "1.60.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 254,
+              "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "track(event, properties?, options?, callback?)."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@segment-load/notes",
+      "value": "Machine match: the npm call AnalyticsBrowser.load(settings, options) and the snippet's global analytics.load(writeKey, options), whose second argument is the same InitOptions (shape segment-snippet: configArgIndex 1). new AnalyticsBrowser().load(...) is not matched (a method of an instance)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@segment-snippet/notes",
+      "value": "Machine match: the needles are code in the snippet, not string contents (the matcher blanks strings, and the CDN host is a setting of @segment/snippet): analytics.invoked and SNIPPET_VERSION, both in @segment/snippet 4.0.0 dist/min.template.js:3,5, 4.15.3 :3,11 and 5.2.1 :5,13 (5.x writes the global as window[i] with var i = \"analytics\", and keeps the local name analytics). The snippet's analytics.load(writeKey, options) is a call on the local alias of the global, read as the global's (segment-load's global path)."
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/notes",
+      "value": "Filed under identity.userId.",
+      "why": "public wording: no public text states a plan or a proposal; the fact is kept"
+    },
+    {
+      "op": "replace",
+      "path": "/options/4/notes",
+      "value": "Filed under event.payload.",
+      "why": "public wording: no public text states a plan or a proposal; the fact is kept"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "segment-load": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "AnalyticsBrowser",
+              "load"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "analytics",
+              "load"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": null
+        }
+      },
+      "segment-snippet": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "SNIPPET_VERSION",
+            "analytics.invoked"
+          ]
+        }
+      },
+      "segment-consent-wrapper": {
+        "match": null,
+        "why": "a wrapper around an existing instance (createWrapper(settings)(analytics)); the instance's own init is the site"
+      }
+    },
+    "options": {
+      "integrations": {
+        "risky": null,
+        "riskyWhy": "destinations are decided by the vendor's CDN settings unless code lists them, and no locator reads the list"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onRefresh(session) {
+        Sentry.addBreadcrumb({ category: "auth", data: { token: session.token } }); // expect: ER-003 dashboard
+      }
+    </script>
+  </body>
+</html>

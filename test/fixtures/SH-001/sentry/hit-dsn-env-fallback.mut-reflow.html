@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({
+        dsn:
+          process.env.SENTRY_DSN ||
+          "https://0123456789abcdef0123456789abcdef@o12345.ingest.de.sentry.io/678", // expect: SH-001 code
+      });
+    </script>
+  </body>
+</html>

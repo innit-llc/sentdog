@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@adjustcom/adjust-web-sdk": "1.0.0"
+  }
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { ApplicationInsights } from "@microsoft/applicationinsights-web";
+      import { ClickAnalyticsPlugin } from "@microsoft/applicationinsights-clickanalytics-js";
+      const clicks = new ClickAnalyticsPlugin();
+      const monitor = new ApplicationInsights({ config: { connectionString: process.env.MONITOR_CONNECTION, extensions: [clicks], enableResponseHeaderTracking: true, disableAjaxTracking: false } }); // expect: ER-006 code
+      monitor.loadAppInsights();
+    </script>
+  </body>
+</html>

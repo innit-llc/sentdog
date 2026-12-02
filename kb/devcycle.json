@@ -1,0 +1,954 @@
+{
+  "vendor": "devcycle",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@devcycle/js-client-sdk",
+      "role": "entry",
+      "latest": "1.47.13",
+      "linesChecked": [
+        "1.47.13"
+      ],
+      "weeklyDownloads": 81129
+    },
+    {
+      "name": "@devcycle/react-client-sdk",
+      "role": "wrapper",
+      "latest": "1.45.13",
+      "linesChecked": [],
+      "weeklyDownloads": 49332
+    },
+    {
+      "name": "@devcycle/nodejs-server-sdk",
+      "role": "entry",
+      "latest": "1.56.1",
+      "linesChecked": [],
+      "weeklyDownloads": 95691
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "dvc-init",
+      "shape": "initializeDevCycle(sdkKey, user, options)",
+      "importFrom": [
+        "@devcycle/js-client-sdk"
+      ],
+      "configArgIndex": 2,
+      "notes": "1.47.13 index.esm.js:1901 'function initializeDevCycle(sdkKey, userOrOptions, optionsArg = {})'; also exported as initialize (:1945). user = { user_id, email, name, country, customData, privateCustomData, isAnonymous }; client.identifyUser(user) later.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "initializeDevCycle"
+          ],
+          [
+            "initialize"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "dvc-react",
+      "shape": "withDevCycleProvider({ sdkKey, user, options }) | <DevCycleProvider config={{ sdkKey, user, options }}>",
+      "importFrom": [
+        "@devcycle/react-client-sdk"
+      ],
+      "configArgIndex": 0,
+      "configProp": "options",
+      "notes": "unverified: wrapper tarball not opened.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "withDevCycleProvider"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "dvc-node",
+      "shape": "initializeDevCycle(serverKey, options); client.variableValue(user, key, default)",
+      "importFrom": [
+        "@devcycle/nodejs-server-sdk"
+      ],
+      "configArgIndex": 1,
+      "notes": "unverified: tarball not opened.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "initializeDevCycle"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.traits"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "dvc.user",
+      "concern": "identity.traits",
+      "where": "initializeDevCycle(sdkKey, user) | identifyUser(user)",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "1.47.13",
+          "value": "every user field (privateCustomData included) is appended to the query string of GET https://sdk-api.devcycle.com/v1/sdkConfig and the user object is put whole in each events batch",
+          "checkedVersions": [
+            "1.47.13"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 392,
+              "excerpt": "serializeUserSearchParams(user, queryParams);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 29,
+              "excerpt": "queryParams.append(key, userProperty);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 228,
+              "excerpt": "user,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 564,
+              "excerpt": "this.privateCustomData = user.privateCustomData;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.47.13"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email, name or personal-data names in user, customData or privateCustomData"
+      ],
+      "effect": "User fields travel in request URLs (proxy and CDN logs) and in event bodies to events.devcycle.com.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "privateCustomData appears once in the bundle (the assignment); no client-side removal was found (grep count 1), so it is sent; inference: the server is what keeps it out of storage. ID-001 on user_id, ID-002 on the user object."
+    },
+    {
+      "id": "dvc.disableEventLogging",
+      "concern": "identity.traits",
+      "where": "options.disableAutomaticEventLogging | options.disableCustomEventLogging",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "1.47.13",
+          "value": "unset (events are flushed to https://events.devcycle.com/v1/events)",
+          "checkedVersions": [
+            "1.47.13"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 1360,
+              "excerpt": "if (!(this.options.disableAutomaticEventLogging &&"
+            },
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 379,
+              "excerpt": "const EVENT_URL = 'https://events' + HOST;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.47.13"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        false
+      ],
+      "effect": "Both true stops the event queue; the config request still carries the user.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "dvc.enableEdgeDB",
+      "concern": "identity.traits",
+      "where": "options.enableEdgeDB",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "1.47.13",
+          "value": "unset; true adds enableEdgeDB=true to the config request and saves the user via PATCH /v1/edgedb/<user_id> (inference from SAVE_ENTITY_PATH)",
+          "checkedVersions": [
+            "1.47.13"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 393,
+              "excerpt": "if (options === null || options === void 0 ? void 0 : options.enableEdgeDB) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 460,
+              "excerpt": "SAVE_ENTITY_PATH}/${encodeURIComponent(user.user_id)}`, {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.47.13"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "User data is stored by DevCycle for later evaluation.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (EdgeDB must also be enabled for the project)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The SAVE_ENTITY_PATH value was not read (unverified path)."
+    },
+    {
+      "id": "dvc.anonymousId",
+      "concern": "storage.persistence",
+      "where": "user without user_id, or isAnonymous: true",
+      "type": "behaviour",
+      "defaults": [
+        {
+          "versions": "1.47.13",
+          "value": "generated id saved in window.localStorage",
+          "checkedVersions": [
+            "1.47.13"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 535,
+              "excerpt": "void store.saveAnonUserId(userId);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@devcycle/js-client-sdk",
+              "version": "1.47.13",
+              "file": "index.esm.js",
+              "line": 815,
+              "excerpt": "this.store = this.isTesting ? stubbedLocalStorage : window.localStorage;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=1.47.13"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "A persistent anonymous id in localStorage.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "sdk-api.devcycle.com|events.devcycle.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 378,
+          "excerpt": "const CLIENT_SDK_URL = 'https://sdk-api' + HOST;"
+        }
+      ],
+      "hosts": [
+        "sdk-api.devcycle.com",
+        "events.devcycle.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "client SDK key",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "Pattern set to null (the draft had ^dvc_client_[A-Za-z0-9_]+$). No key rule reads this vendor's keys yet; the dvc_client_ / dvc_server_ prefixes are unverified (K1)."
+    },
+    {
+      "name": "server SDK key",
+      "pattern": "dvc_server_[A-Za-z0-9_-]+",
+      "publicByDesign": false,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.rubydoc.info/gems/devcycle-ruby-server-sdk/2.2.1/DevCycle/DVCClient",
+          "quote": "elsif !sdkKey.start_with?('server') && !sdkKey.start_with?('dvc_server') raise ArgumentError.new('Invalid SDK key!')",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://docs.devcycle.com/platform/account-management/keys",
+          "quote": "The Server-side SDK key must be kept secret, as it has access to the full configuration data of your Project.",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "Pattern set to null (the draft had ^dvc_server_[A-Za-z0-9_]+$). No key rule reads this vendor's keys yet; the dvc_client_ / dvc_server_ prefixes are unverified (K1). Pattern dvc_server_ + key characters (2026-12-01): the vendor's Ruby server SDK (source shown on the gem's documentation page; the JavaScript SDKs check no prefix) accepts a server SDK key only when it starts with `server` or `dvc_server`. Only the prefix is evidenced, not what follows it, so a match is a secret key at unresolved. The older `server` start is no distinctive form and has no pattern."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "options.apiProxyURL",
+      "effect": "Sends config and event requests to the app's own proxy instead (transport.proxy).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 432,
+          "excerpt": "let url = `${(options === null || options === void 0 ? void 0 : options.apiProxyURL) || EVENT_URL}${EVENTS_PATH}`;"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Whether EdgeDB is enabled for the project; DevCycle's handling of privateCustomData on its servers; integrations forwarding events."
+  ],
+  "dataCalls": [
+    {
+      "method": "initializeDevCycle",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "initializeDevCycle(sdkKey, user, options): every user field is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "initializeDevCycle",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [
+        "customData"
+      ],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "initializeDevCycle(sdkKey, user, options): every user field in customData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "initializeDevCycle",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [
+        "privateCustomData"
+      ],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "initializeDevCycle(sdkKey, user, options): every user field in privateCustomData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "initialize",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "initialize(sdkKey, user, options) (alias of initializeDevCycle): every user field is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "initialize",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [
+        "customData"
+      ],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "initialize(sdkKey, user, options) (alias of initializeDevCycle): every user field in customData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "initialize",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [
+        "privateCustomData"
+      ],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "initialize(sdkKey, user, options) (alias of initializeDevCycle): every user field in privateCustomData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "identifyUser",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "client.identifyUser(user): every user field is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "identifyUser",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "customData"
+      ],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "client.identifyUser(user): every user field in customData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "identifyUser",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "privateCustomData"
+      ],
+      "packages": [
+        "@devcycle/js-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "client.identifyUser(user): every user field in privateCustomData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "withDevCycleProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user"
+      ],
+      "packages": [
+        "@devcycle/react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "withDevCycleProvider({ sdkKey, user, options }): every user field is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "withDevCycleProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user",
+        "customData"
+      ],
+      "packages": [
+        "@devcycle/react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "withDevCycleProvider({ sdkKey, user, options }): every user field in customData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    },
+    {
+      "method": "withDevCycleProvider",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "user",
+        "privateCustomData"
+      ],
+      "packages": [
+        "@devcycle/react-client-sdk"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 392,
+          "excerpt": "serializeUserSearchParams(user, queryParams);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 29,
+          "excerpt": "queryParams.append(key, userProperty);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 228,
+          "excerpt": "user,"
+        },
+        {
+          "kind": "tarball",
+          "package": "@devcycle/js-client-sdk",
+          "version": "1.47.13",
+          "file": "index.esm.js",
+          "line": 564,
+          "excerpt": "this.privateCustomData = user.privateCustomData;"
+        }
+      ],
+      "notes": "withDevCycleProvider({ sdkKey, user, options }): every user field in privateCustomData is appended to the config request's query string and sent in each events batch; privateCustomData is not withheld by the client (K1)."
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "vendor": "umami",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "umami tracker script (src/tracker/index.ts, served as script.js)",
+      "role": "entry",
+      "latest": "3.5.0",
+      "linesChecked": [
+        "3.5.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@umami/node",
+      "role": "entry",
+      "latest": "0.4.0",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "umami-script-tag",
+      "shape": "<script defer src=\"https://<host>/script.js\" data-website-id=\"<uuid>\" data-host-url? data-auto-track? data-do-not-track? data-exclude-search? data-exclude-hash? data-domains? data-tag? data-distinct-id? data-before-send?>",
+      "importFrom": [
+        "<umami host>/script.js",
+        "cloud.umami.is/script.js (unverified)"
+      ],
+      "configArgIndex": null,
+      "notes": "umami v3.5.0 src/tracker/index.ts:285-292: each setting is read from data-<name> on the script tag, else from window.umamiConfig (camelCase; index.ts:267 'const globalConfig = window.umamiConfig || {};'). :302-315 list of settings. Endpoint is host + a build-time placeholder (:325 '__COLLECT_API_ENDPOINT__'); host defaults to the script's own origin (:317-320). Read as a Loader Script known by its data-website-id attribute (index.ts:302 'const website = config('website-id');'): the tracker is served from the Umami server's own host (index.ts:317-320), so no host identifies it; a script.js source carrying data-website-id does, and its data-* attributes are the settings the tracker reads (index.ts:285-292). A tracker served under another file name, and settings given through window.umamiConfig, are not read in this version. A script element whose source is written as an expression (a framework's <Script src={url}>) is read by the same attribute, as the URL is not in the code. Two other products' tags carry data-website-id too, each with a setting this tracker does not read (its settings, index.ts:302-315, have data-domains, not data-domain): DataFast's (https://datafa.st/docs/nextjs-app-router, retrieved 2026-12-01: '<Script data-website-id=\"dfid_******\" data-domain=\"your_domain.com\" src=\"https://datafa.st/js/script.js\"') and kapa.ai's widget (https://docs.kapa.ai/integrations/website-widget/installation/nextjs, retrieved 2026-12-01: '<Script src=\"https://widget.kapa.ai/kapa-widget.bundle.js\" data-website-id=\"XXX-XXX-XXX\" data-project-name=\"PROJECT_NAME\"'); an element with data-domain or data-project-name is not read as this tracker (unlessConfigKeys). Such a tag that leaves both out, with its source written as an expression, cannot be told from this tracker's.",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "*/script.js"
+        ],
+        "attributes": [
+          "data-website-id"
+        ],
+        "delivery": "loader-script",
+        "concerns": [
+          "consent.signals",
+          "url.capture",
+          "identity.userId",
+          "identity.traits"
+        ],
+        "unlessConfigKeys": [
+          "domain",
+          "project-name"
+        ]
+      }
+    },
+    {
+      "id": "umami-identify",
+      "shape": "umami.identify(id, data?) | umami.identify({ id, ...data }) | umami.track(name, data)",
+      "importFrom": [
+        "window.umami"
+      ],
+      "configArgIndex": null,
+      "notes": "index.ts:517 'const identify = ( id: string | (EventData & { id?: string }), data?: EventData,'. Read as data calls on the global umami the tracker defines (dataCalls), optional calls (window.umami?.identify(...)) included. The object form umami.identify({ id, ...data }) is read as the tracker serves it: the object's id is the session's distinct id and the whole object is the identify data (https://cloud.umami.is/script.js, retrieved 2026-12-01)."
+    }
+  ],
+  "options": [
+    {
+      "id": "umami.doNotTrack",
+      "concern": "consent.signals",
+      "where": "data-do-not-track=\"true\"",
+      "type": "attribute",
+      "defaults": [
+        {
+          "versions": "3.5.0",
+          "value": "off (browser DNT ignored unless the attribute is 'true')",
+          "checkedVersions": [
+            "3.5.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 309,
+              "excerpt": "const dnt = config('do-not-track') === _true;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.5.0"
+          },
+          "machine": "false"
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Tracking ignores the browser DNT signal by default.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level default.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "umami-script-tag",
+          "property": [
+            "do-not-track"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "umami.excludeSearch",
+      "concern": "url.capture",
+      "where": "data-exclude-search=\"true\" | data-exclude-hash=\"true\"",
+      "type": "attribute",
+      "defaults": [
+        {
+          "versions": "3.5.0",
+          "value": false,
+          "checkedVersions": [
+            "3.5.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 310,
+              "excerpt": "const excludeSearch = config('exclude-search') === _true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 337,
+              "excerpt": "if (excludeSearch) u.search = '';"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.5.0"
+          },
+          "machine": "false"
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Query string and hash are sent with the URL unless excluded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Header-level default.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "umami-script-tag",
+          "property": [
+            "exclude-search"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "umami.identify",
+      "concern": "identity.userId",
+      "where": "umami.identify(id, data) | data-distinct-id",
+      "type": "call / attribute",
+      "defaults": [
+        {
+          "versions": "3.5.0",
+          "value": "none unless set",
+          "checkedVersions": [
+            "3.5.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "umami tracker source, src/tracker/index.ts at the release tag",
+              "version": "3.5.0",
+              "file": "src/tracker/index.ts",
+              "line": 304,
+              "excerpt": "const distinctId = config('distinct-id') || undefined;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.5.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "an email-named expression"
+      ],
+      "effect": "The distinct id and identify data are stored with the session.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "data maps to identity.traits."
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-umami-event / data-umami-event-<prop>",
+      "kind": "attribute",
+      "effect": "click on the element sends an event with every data-umami-event-* value as event data",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 327,
+          "excerpt": "const eventRegex = /data-umami-event-([\\w-_]+)/;"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "data-host-url, else the script's origin (self-hosted host or Umami Cloud)",
+      "region": "customer's choice / Umami Cloud region unverified",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 320,
+          "excerpt": "(currentScript ? currentScript.src.split('/').slice(0, -1).join('/') : '');"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "data-website-id",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 302,
+          "excerpt": "const website = config('website-id');"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "data-before-send (name of a window function) / global beforeSend",
+      "effect": "callback over the payload before sending",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 295,
+          "excerpt": "const name = config('before-send');"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Which Umami server receives data when the script is served from a self-hosted host."
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "global": [
+        "umami"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 517,
+          "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+        }
+      ],
+      "notes": "umami.identify(id, data): the id is stored as the session's distinct id."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "global": [
+        "umami"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 517,
+          "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+        }
+      ],
+      "notes": "umami.identify(id, data): every key of data is stored with the session."
+    },
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "id"
+      ],
+      "global": [
+        "umami"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 517,
+          "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://cloud.umami.is/script.js",
+          "retrieved": "2026-12-01",
+          "line": 1,
+          "excerpt": "ne=(e,t)=>{const n=\"string\"==typeof e?e:e.id;return void 0!==n&&(de=n),Z({...F(),data:\"object\"==typeof e?e:t},\"identify\")}"
+        }
+      ],
+      "notes": "umami.identify({ id, ...data }): the object's id is stored as the session's distinct id."
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "global": [
+        "umami"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "umami tracker source, src/tracker/index.ts at the release tag",
+          "version": "3.5.0",
+          "file": "src/tracker/index.ts",
+          "line": 517,
+          "excerpt": "const identify = ( id: string | (EventData & { id?: string }), data?: EventData,"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://cloud.umami.is/script.js",
+          "retrieved": "2026-12-01",
+          "line": 1,
+          "excerpt": "ne=(e,t)=>{const n=\"string\"==typeof e?e:e.id;return void 0!==n&&(de=n),Z({...F(),data:\"object\"==typeof e?e:t},\"identify\")}"
+        }
+      ],
+      "notes": "umami.identify({ id, ...data }): the whole object is sent as the identify data and stored with the session."
+    }
+  ]
+}

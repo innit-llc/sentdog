@@ -1,0 +1,1904 @@
+{
+  "vendor": "rrweb",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "rrweb",
+      "role": "entry",
+      "latest": "2.2.2",
+      "linesChecked": [
+        "1.1.3",
+        "2.0.0-alpha.20",
+        "2.2.2"
+      ],
+      "weeklyDownloads": 6529838
+    },
+    {
+      "name": "@rrweb/record",
+      "role": "wrapper",
+      "latest": "2.2.2",
+      "linesChecked": [
+        "2.2.2"
+      ],
+      "weeklyDownloads": 2163881
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "rrweb-record",
+      "shape": "record({ emit, ... })",
+      "importFrom": [
+        "rrweb",
+        "@rrweb/record"
+      ],
+      "configArgIndex": 0,
+      "notes": "Also rrweb.record({...}) via namespace import or the UMD global. @rrweb/record 2.2.2 depends on rrweb ^2.2.2. rrweb 2.0.0 GA was published 2026-06-01; 2.0.0-alpha.x (alpha tag, alpha.20 latest) were the 2.x line before that. Machine match: record(options) exported by rrweb and @rrweb/record (rrweb 2.2.2 dist/rrweb.js:15710 and @rrweb/record 2.2.2 dist/record.js:3895 export record; 1.1.3 main lib/rrweb-all.js), and the UMD globals rrweb.record (rrweb 2.2.2 umd/rrweb.js: g[\"rrweb\"] = f()) and rrwebRecord.record (@rrweb/record 2.2.2 umd/record.js: g[\"rrwebRecord\"] = f(), exports.record = record). Config argument 0, no key.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "record"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "rrweb",
+            "record"
+          ],
+          [
+            "rrwebRecord",
+            "record"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "rrweb.maskAllInputs",
+      "concern": "replay.inputs",
+      "where": "record({ maskAllInputs, maskInputOptions })",
+      "type": "boolean; maskInputOptions per input type",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3",
+          "value": "undefined -> maskInputOptions { password: true }",
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "es/rrweb/packages/rrweb/src/record/index.js",
+              "line": 46,
+              "excerpt": ": { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3199,
+              "excerpt": ": { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3178,
+              "excerpt": "var maskInputOptions = maskAllInputs === true"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3"
+          },
+          "machine": false
+        },
+        {
+          "versions": ">=2.0.0-alpha.0 <=2.2.2",
+          "value": "undefined -> maskInputOptions { password: true }",
+          "checkedVersions": [
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12868,
+              "excerpt": "} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 13795,
+              "excerpt": "} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3756,
+              "excerpt": "_maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14296,
+              "excerpt": "_maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4272,
+              "excerpt": "_maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0-alpha.0 <=2.2.2"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        null
+      ],
+      "effect": "Only password inputs masked by default; every other input value recorded in clear. maskAllInputs: true masks all types incl. textarea and select (rrweb.js:12851-12867).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The 1.x row: every published rrweb release in the range was opened (13 tarballs: 1.0.0, ..., 1.1.3;), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}). The 2.x row: every published rrweb release in the range was opened (33 tarballs: 2.0.0-alpha.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "maskAllInputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        },
+        {
+          "op": "equals",
+          "value": null
+        }
+      ],
+      "activatesOnly": true,
+      "fix": {
+        "do": "set maskAllInputs: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 12851,
+            "excerpt": "const maskInputOptions = maskAllInputs === true ? {"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rrweb.maskTextClass",
+      "concern": "replay.text",
+      "where": "record({ maskTextClass, maskTextSelector, maskTextFn })",
+      "type": "string | RegExp; selector string",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": "maskTextClass 'rr-mask', maskTextSelector null (all other text recorded)",
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "maskTextClass = \"rr-mask\", maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3171,
+              "excerpt": "maskTextClass = _d === void 0 ? 'rr-mask' : _d"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3713,
+              "excerpt": "maskTextClass = \"rr-mask\","
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14231,
+              "excerpt": "maskTextClass = \"rr-mask\","
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4207,
+              "excerpt": "maskTextClass = \"rr-mask\","
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3171,
+              "excerpt": "maskTextSelector = _e === void 0 ? null : _e"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3714,
+              "excerpt": "maskTextSelector = null,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        "default"
+      ],
+      "effect": "Text masked only inside elements with the class or matching the selector.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "1.1.3: es/rrweb/packages/rrweb/src/record/index.js:16-30 'maskTextClass = _d === void 0 ? 'rr-mask' : _d'. Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "maskTextClass"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "rrweb.blockClass",
+      "concern": "replay.media",
+      "where": "record({ blockClass, blockSelector, ignoreClass, ignoreSelector })",
+      "type": "string | RegExp",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": "blockClass 'rr-block', blockSelector null, ignoreClass 'rr-ignore', ignoreSelector null",
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "blockClass = \"rr-block\", blockSelector = null, ignoreClass = \"rr-ignore\""
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "blockClass = \"rr-block\", blockSelector = null"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.1",
+              "file": "dist/rrweb.js",
+              "line": 14226,
+              "excerpt": "blockSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3711,
+              "excerpt": "blockSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "lib/rrweb-all.js",
+              "line": 3969,
+              "excerpt": "_b = options.blockSelector, blockSelector = _b === void 0 ? null : _b"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "lib/rrweb-all.js",
+              "line": 3172,
+              "excerpt": "_b = options.blockSelector, blockSelector = _b === void 0 ? null : _b"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.2.2",
+              "file": "dist/record.js",
+              "line": 3471,
+              "excerpt": "blockClass = \"rr-block\", blockSelector = null"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4204,
+              "excerpt": "blockSelector = null,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Blocked elements replaced by a placeholder; ignored inputs not recorded. Images, video, svg are recorded (as URLs) unless blocked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Concern for the selectors themselves: replay.unmaskScope when a wrapper uses them to unmask. Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 1.1.3, 2.0.0-alpha.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run: record() defaults blockClass to 'rr-block' and blockSelector to null in each (1.x lib/rrweb-all.js, 2.x dist/rrweb.js, @rrweb/record dist/record.js), and an element blocks when it has blockClass or matches blockSelector (2.2.2 dist/rrweb.js:647; 2.0.1 :736). A blocked element is recorded as an empty placeholder of its size (2.2.2 dist/rrweb.js:918-924).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "blockClass"
+          ]
+        }
+      ],
+      "risky": [],
+      "protects": {
+        "concerns": [
+          "replay.text"
+        ],
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 642,
+            "excerpt": "if (element.classList.contains(blockClass)) return true;"
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 817,
+            "excerpt": "const needBlock = _isBlockedElement(n, blockClass, blockSelector);"
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 1018,
+            "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rrweb.inlineImages",
+      "concern": "replay.media",
+      "where": "record({ inlineImages, collectFonts })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.1.1 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": false,
+          "checkedVersions": [
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "collectFonts = false, inlineImages = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.1",
+              "file": "dist/rrweb.js",
+              "line": 3488,
+              "excerpt": "inlineImages = _l === void 0 ? false : _l"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3728,
+              "excerpt": "inlineImages = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14250,
+              "excerpt": "inlineImages = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4226,
+              "excerpt": "inlineImages = false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.1.1 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          }
+        },
+        {
+          "versions": ">=1.0.0 <=1.1.0",
+          "value": false,
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0"
+          ],
+          "status": "verified-code",
+          "absent": true,
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.0",
+              "file": "dist/rrweb.js",
+              "line": 3486,
+              "excerpt": "_j = options.collectFonts, collectFonts = _j === void 0 ? false : _j, plugins = options.plugins"
+            }
+          ],
+          "notes": "record() destructures no inlineImages before 1.1.1 (1.1.0 dist/rrweb.js:3486, the whole options statement; 1.1.1:3488 adds inlineImages = _l === void 0 ? false : _l), so a written value is not passed to the snapshot and images are not inlined. All 9 releases 1.0.0 to 1.1.0 opened.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true embeds image pixels as data URLs (readable even when the image URL needs auth).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Every published rrweb release in the range was opened (36 tarballs: 1.1.1, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. 1.0.0 to 1.1.0: record() takes no inlineImages (the absent row). Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "inlineImages"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set inlineImages: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 12838,
+            "excerpt": "collectFonts = false, inlineImages = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rrweb.recordCanvas",
+      "concern": "replay.canvas",
+      "where": "record({ recordCanvas })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": false,
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "recordCanvas = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3171,
+              "excerpt": "recordCanvas = _h === void 0 ? false : _h"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3725,
+              "excerpt": "recordCanvas = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14245,
+              "excerpt": "recordCanvas = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4221,
+              "excerpt": "recordCanvas = false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Canvas/WebGL contents recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "recordCanvas"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set recordCanvas: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 12838,
+            "excerpt": "recordCanvas = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rrweb.recordCrossOriginIframes",
+      "concern": "replay.iframes",
+      "where": "record({ recordCrossOriginIframes })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.0.0-alpha.4 <=2.2.2",
+          "value": false,
+          "checkedVersions": [
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "recordCrossOriginIframes = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.4",
+              "file": "dist/rrweb.js",
+              "line": 4277,
+              "excerpt": "recordCrossOriginIframes = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14246,
+              "excerpt": "recordCrossOriginIframes = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4222,
+              "excerpt": "recordCrossOriginIframes = false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.0.0-alpha.4 <=2.2.2"
+          }
+        },
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.0.0-alpha.3",
+          "value": false,
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3"
+          ],
+          "status": "verified-code",
+          "absent": true,
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.3",
+              "file": "dist/rrweb.js",
+              "line": 4037,
+              "excerpt": "recordCanvas = false,"
+            }
+          ],
+          "notes": "The name recordCrossOriginIframes does not occur in dist/rrweb.js of any 1.x release or of 2.0.0-alpha.0 to alpha.3 (16 tarballs opened; the excerpt is the record() default list of alpha.3 without it); 2.0.0-alpha.4 dist/rrweb.js:4277 adds recordCrossOriginIframes = false. Only same-origin iframes are recorded there.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.0.0-alpha.3"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true records cross-origin iframes that run rrweb themselves.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not present in 1.1.3. Every published rrweb release in the range was opened (29 tarballs: 2.0.0-alpha.4, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. 1.x and 2.0.0-alpha.0 to alpha.3: the name does not occur in dist/rrweb.js (the absent row). Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "recordCrossOriginIframes"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set recordCrossOriginIframes: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 12838,
+            "excerpt": "recordCrossOriginIframes = false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rrweb.maskTextSelector",
+      "concern": "replay.text",
+      "where": "record({ maskTextSelector })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": null,
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "maskTextClass = \"rr-mask\", maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 677,
+              "excerpt": "if (maskTextSelector) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 13731,
+              "excerpt": "maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 758,
+              "excerpt": "if (maskTextSelector) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "es/rrweb/packages/rrweb/src/record/index.js",
+              "line": 18,
+              "excerpt": "maskTextSelector = _e === void 0 ? null : _e"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "es/rrweb/packages/rrweb-snapshot/es/rrweb-snapshot.js",
+              "line": 287,
+              "excerpt": "if (maskTextSelector) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.2.2",
+              "file": "dist/record.js",
+              "line": 3471,
+              "excerpt": "maskTextClass = \"rr-mask\", maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3171,
+              "excerpt": "maskTextSelector = _e === void 0 ? null : _e"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3714,
+              "excerpt": "maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14232,
+              "excerpt": "maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4208,
+              "excerpt": "maskTextSelector = null,"
+            }
+          ],
+          "notes": "Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        null,
+        "",
+        "a selector narrower than the page (anything but '*')"
+      ],
+      "effect": "Text of elements matching the selector (or with maskTextClass) is masked; every other text node is recorded. '*' matches every element, so all text is masked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The maskTextSelector that the rrweb.maskTextClass row names in its where; its risky value is the default (all other text recorded). needMaskingText masks a node when its element has maskTextClass or matches maskTextSelector (rrweb 2.2.2 dist/rrweb.js:664-684); maskTextClass alone only adds marked elements, so the text concern turns on this selector.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "maskTextSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "equals",
+          "value": ""
+        },
+        {
+          "op": "narrow-selector"
+        }
+      ],
+      "fix": {
+        "do": "set maskTextSelector: '*'",
+        "set": "'*'",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 680,
+            "excerpt": "} else if (el.matches(maskTextSelector)) return true;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rrweb.maskInputOptions",
+      "concern": "replay.inputs",
+      "where": "record({ maskAllInputs, maskInputOptions })",
+      "type": "object (input type -> boolean)",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": "{ password: true }",
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12868,
+              "excerpt": "} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 13795,
+              "excerpt": "} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "es/rrweb/packages/rrweb/src/record/index.js",
+              "line": 46,
+              "excerpt": ": { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.2.2",
+              "file": "dist/record.js",
+              "line": 3501,
+              "excerpt": "} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3199,
+              "excerpt": ": { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3756,
+              "excerpt": "_maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14296,
+              "excerpt": "_maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4272,
+              "excerpt": "_maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+            }
+          ],
+          "notes": "Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          },
+          "machine": "password-only"
+        }
+      ],
+      "riskyValues": [
+        "unset ({ password: true }: every other input type recorded)",
+        "an object with text: false"
+      ],
+      "effect": "Unless maskAllInputs is true, the input types set true here are masked and every other input value is recorded; unset, only passwords are masked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "maskInputOptions, which the rrweb.maskAllInputs row names in its where (record({ maskAllInputs, maskInputOptions })). maskInputOptions = maskAllInputs === true ? every type : maskInputOptions ?? { password: true } (rrweb 2.2.2 dist/rrweb.js:12851-12868). A written object other than text: false is not decided (unresolved). Machine default \"password-only\" stands for { password: true }.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "maskInputOptions"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "password-only"
+        },
+        {
+          "op": "member-equals",
+          "path": [
+            "text"
+          ],
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "rrweb.maskAllInputs"
+      ]
+    },
+    {
+      "id": "rrweb.record",
+      "concern": "replay.enabled",
+      "where": "record({ emit, ... })",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": "recording starts at the call (at once when the document is interactive or complete, else on load)",
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 13190,
+              "excerpt": "if ([\"interactive\", \"complete\"].includes(document.readyState)) init();"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 14139,
+              "excerpt": "if ([\"interactive\", \"complete\"].includes(document.readyState)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "es/rrweb/packages/rrweb/src/record/index.js",
+              "line": 334,
+              "excerpt": "if (document.readyState === 'interactive' ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.2.2",
+              "file": "dist/record.js",
+              "line": 3823,
+              "excerpt": "if ([\"interactive\", \"complete\"].includes(document.readyState)) init();"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "dist/rrweb.js",
+              "line": 3439,
+              "excerpt": "if (document.readyState === 'interactive' ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.1.0",
+              "file": "dist/rrweb.js",
+              "line": 14640,
+              "excerpt": "if ([\"interactive\", \"complete\"].includes(document.readyState))"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 4022,
+              "excerpt": "if (document.readyState === \"interactive\" || document.readyState === \"complete\") {"
+            }
+          ],
+          "notes": "Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run; the record() line above holds in each. Pre-releases 1.0.0-beta.0 to beta.2 and the 0.x line are outside (1.0.0-beta.0 falls back to maskInputOptions {}).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The init call is the recorder: record() takes a full snapshot and observes the page from the call (or the load event) until the function it returns is called.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "rrweb has no sampling or start switch; an init site of rrweb-record records. Located nowhere: the site itself is the call.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rrweb.blockSelector",
+      "concern": "replay.media",
+      "where": "record({ blockSelector })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2",
+          "value": null,
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.1",
+            "1.0.2",
+            "1.0.3",
+            "1.0.4",
+            "1.0.5",
+            "1.0.6",
+            "1.0.7",
+            "1.0.8",
+            "1.1.0",
+            "1.1.1",
+            "1.1.2",
+            "1.1.3",
+            "2.0.0-alpha.0",
+            "2.0.0-alpha.1",
+            "2.0.0-alpha.2",
+            "2.0.0-alpha.3",
+            "2.0.0-alpha.4",
+            "2.0.0-alpha.5",
+            "2.0.0-alpha.6",
+            "2.0.0-alpha.7",
+            "2.0.0-alpha.8",
+            "2.0.0-alpha.9",
+            "2.0.0-alpha.10",
+            "2.0.0-alpha.11",
+            "2.0.0-alpha.12",
+            "2.0.0-alpha.13",
+            "2.0.0-alpha.14",
+            "2.0.0-alpha.15",
+            "2.0.0-alpha.16",
+            "2.0.0-alpha.17",
+            "2.0.0-alpha.18",
+            "2.0.0-alpha.20",
+            "2.0.0",
+            "2.0.1",
+            "2.1.0",
+            "2.1.1",
+            "2.1.2",
+            "2.1.3",
+            "2.1.4",
+            "2.1.5",
+            "2.1.6",
+            "2.1.7",
+            "2.2.0",
+            "2.2.1",
+            "2.2.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 12838,
+              "excerpt": "blockClass = \"rr-block\", blockSelector = null"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 647,
+              "excerpt": "if (blockSelector) return element.matches(blockSelector);"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.2.2",
+              "file": "dist/rrweb.js",
+              "line": 922,
+              "excerpt": "rr_width: `${width}px`,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.1",
+              "file": "dist/rrweb.js",
+              "line": 14226,
+              "excerpt": "blockSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.1",
+              "file": "dist/rrweb.js",
+              "line": 736,
+              "excerpt": "return element.matches(blockSelector);"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.20",
+              "file": "dist/rrweb.js",
+              "line": 13727,
+              "excerpt": "blockSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "2.0.0-alpha.0",
+              "file": "dist/rrweb.js",
+              "line": 3711,
+              "excerpt": "blockSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.1.3",
+              "file": "lib/rrweb-all.js",
+              "line": 3969,
+              "excerpt": "_b = options.blockSelector, blockSelector = _b === void 0 ? null : _b"
+            },
+            {
+              "kind": "tarball",
+              "package": "rrweb",
+              "version": "1.0.0",
+              "file": "lib/rrweb-all.js",
+              "line": 3172,
+              "excerpt": "_b = options.blockSelector, blockSelector = _b === void 0 ? null : _b"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.2.2",
+              "file": "dist/record.js",
+              "line": 3471,
+              "excerpt": "blockClass = \"rr-block\", blockSelector = null"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.0.0-alpha.15",
+              "file": "dist/record.js",
+              "line": 4204,
+              "excerpt": "blockSelector = null,"
+            }
+          ],
+          "notes": "2.0.1 checked at dist/rrweb.js:14220-14294. Every published rrweb release in the range was opened (46 tarballs: 1.0.0, ..., 1.1.3, 2.0.0-alpha.0, ..., 2.2.2; and @rrweb/record 2.0.0-alpha.15 to 2.2.2, all 17), read only, never run: record() defaults blockClass to 'rr-block' and blockSelector to null in each (1.x lib/rrweb-all.js, 2.x dist/rrweb.js, @rrweb/record dist/record.js), and an element blocks when it has blockClass or matches blockSelector (2.2.2 dist/rrweb.js:647; 2.0.1 :736). A blocked element is recorded as an empty placeholder of its size (2.2.2 dist/rrweb.js:918-924).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.1.3 || >=2.0.0-alpha.0 <=2.2.2"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        null,
+        "",
+        "a selector that selects no image or video"
+      ],
+      "effect": "Elements matching the selector (or with blockClass) are recorded as an empty placeholder of their size; every other image, video and svg is recorded (images by their URL unless inlineImages). With the default (null) only elements carrying blockClass are blocked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The blockSelector that the rrweb.blockClass row names in its where: the media concern turns on this selector, since a class only adds marked elements (as rrweb.maskTextSelector beside rrweb.maskTextClass).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rrweb-record",
+          "property": [
+            "blockSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "equals",
+          "value": ""
+        },
+        {
+          "op": "misses-images"
+        }
+      ],
+      "protects": {
+        "concerns": [
+          "replay.text"
+        ],
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 642,
+            "excerpt": "if (element.classList.contains(blockClass)) return true;"
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 817,
+            "excerpt": "const needBlock = _isBlockedElement(n, blockClass, blockSelector);"
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 1018,
+            "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+          }
+        ]
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "rr-mask",
+      "kind": "class",
+      "effect": "Text inside masked (replaced by * or maskTextFn).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rrweb",
+          "version": "2.2.2",
+          "file": "dist/rrweb.js",
+          "line": 12838,
+          "excerpt": "maskTextClass = \"rr-mask\""
+        }
+      ]
+    },
+    {
+      "name": "rr-block",
+      "kind": "class",
+      "effect": "Element not recorded; placeholder of same size.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rrweb",
+          "version": "2.2.2",
+          "file": "dist/rrweb.js",
+          "line": 12838,
+          "excerpt": "blockClass = \"rr-block\""
+        }
+      ]
+    },
+    {
+      "name": "rr-ignore",
+      "kind": "class",
+      "effect": "Input events of the element not recorded.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rrweb",
+          "version": "2.2.2",
+          "file": "dist/rrweb.js",
+          "line": 12838,
+          "excerpt": "ignoreClass = \"rr-ignore\""
+        }
+      ]
+    }
+  ],
+  "regions": [],
+  "keys": [],
+  "scrubbingHooks": [
+    {
+      "name": "maskTextFn / maskInputFn",
+      "effect": "Custom masking functions; default undefined (masked text becomes *).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rrweb",
+          "version": "2.2.2",
+          "file": "dist/rrweb.js",
+          "line": 12838,
+          "excerpt": "maskInputFn, maskTextFn,"
+        }
+      ]
+    },
+    {
+      "name": "plugins[].eventProcessor / packFn",
+      "effect": "Transform each event before emit.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rrweb",
+          "version": "2.2.2",
+          "file": "dist/rrweb.js",
+          "line": 12874,
+          "excerpt": "for (const plugin of plugins || []) if (plugin.eventProcessor) e = plugin.eventProcessor(e);"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Where emit() sends events: rrweb has no transport; the destination is the app's own code (look at the emit callback)."
+  ]
+}

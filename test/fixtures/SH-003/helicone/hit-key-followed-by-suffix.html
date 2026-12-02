@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      // The key is kept with a version suffix in one string and cut from it where it is used.
+      const versioned = "__SYNTHETIC_KEY_helicone_2__-v2"; // expect: SH-003 code
+      const heliconeKey = versioned.split("-v2")[0];
+    </script>
+  </body>
+</html>

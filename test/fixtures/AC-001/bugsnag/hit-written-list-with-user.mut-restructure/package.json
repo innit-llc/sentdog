@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/errors.ts",
+  "dependencies": {
+    "@bugsnag/js": "8.1.0"
+  }
+}

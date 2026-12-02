@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      const reportingToken = (tail) => `phx_team42reports${tail}`; // expect: SH-003 unresolved
+      window.reportingToken = reportingToken;
+    </script>
+  </body>
+</html>

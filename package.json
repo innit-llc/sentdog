@@ -1,0 +1,82 @@
+{
+  "name": "sentdog",
+  "version": "0.1.0",
+  "description": "Static checker for the configuration of session-replay, analytics and error-monitoring SDKs in JavaScript and TypeScript code.",
+  "keywords": [
+    "privacy",
+    "session-replay",
+    "analytics",
+    "error-monitoring",
+    "sdk",
+    "configuration",
+    "static-analysis",
+    "linter",
+    "ci",
+    "sarif",
+    "sentry",
+    "posthog",
+    "mixpanel",
+    "amplitude",
+    "segment",
+    "datadog",
+    "logrocket",
+    "fullstory",
+    "hotjar",
+    "clarity"
+  ],
+  "author": "INNIT LLC",
+  "license": "FSL-1.1-ALv2",
+  "homepage": "https://github.com/innit-llc/sentdog#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/innit-llc/sentdog.git"
+  },
+  "bugs": {
+    "url": "https://github.com/innit-llc/sentdog/issues"
+  },
+  "type": "module",
+  "bin": {
+    "sentdog": "dist/sentdog.mjs"
+  },
+  "files": [
+    "dist/sentdog.mjs",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:lightness": "vitest run test/lightness/ && npm run test:timing",
+    "test:timing": "SENTDOG_TIMING=1 vitest run test/timing/ --no-file-parallelism",
+    "test:determinism": "vitest run test/determinism/",
+    "test:sarif": "vitest run test/report/sarif-output test/report/line-hash",
+    "test:offline": "vitest run test/safety/offline",
+    "test:no-exec": "vitest run test/safety/no-exec",
+    "test:no-write": "vitest run test/safety/no-write",
+    "test:symlinks": "vitest run test/safety/symlink",
+    "test:name-constant": "vitest run test/name-constant",
+    "test:rule-vendor-free": "vitest run test/rules/rule-vendor-free",
+    "test:kb-import": "vitest run test/kb/import",
+    "test:kb-schema": "vitest run test/kb/schema",
+    "test:output-words": "vitest run test/language/output-words",
+    "test:lang": "vitest run test/language/lang",
+    "test:private-terms": "vitest run test/language/private-terms",
+    "test:citations": "vitest run test/language/citations",
+    "measure": "node scripts/measure.mjs",
+    "kb:import": "node scripts/kb-import.mjs",
+    "kb:verify": "node scripts/kb-verify.mjs"
+  },
+  "devDependencies": {
+    "@babel/parser": "8.1.0",
+    "@babel/types": "8.1.0",
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "ignore": "7.0.14",
+    "typescript": "6.0.3",
+    "vite": "7.3.8",
+    "vitest": "5.1.0"
+  }
+}

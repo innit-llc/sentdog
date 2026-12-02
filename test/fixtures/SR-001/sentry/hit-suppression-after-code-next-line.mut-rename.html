@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      Monitor.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.4, integrations: [Monitor.replayIntegration({ maskAllText: false })] }); // sentdog-ignore SR-001, SR-030 -- the help pages show public text only (expect: SR-001 code suppressed expect: SR-030 code suppressed)
+      Monitor.init({ dsn: "https://public@o2.ingest.example.io/2", replaysSessionSampleRate: 0.4, integrations: [Monitor.replayIntegration({ maskAllText: false })] }); // expect: SR-001 code expect: SR-030 code
+    </script>
+  </body>
+</html>

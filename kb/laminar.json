@@ -1,0 +1,354 @@
+{
+  "vendor": "laminar",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@lmnr-ai/lmnr",
+      "role": "entry",
+      "latest": "0.9.8",
+      "linesChecked": [
+        "0.8.17",
+        "0.9.8"
+      ],
+      "weeklyDownloads": 102026
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "laminar-initialize",
+      "shape": "Laminar.initialize({ projectApiKey, baseUrl, instrumentModules, disableBatch, sessionRecordingOptions, metadata, spanProcessor, ... })",
+      "importFrom": [
+        "@lmnr-ai/lmnr"
+      ],
+      "configArgIndex": 0,
+      "notes": "0.9.8 dist/index.cjs:5218. The parameter list has no traceContent. Without instrumentModules every supported library is instrumented (initInstrumentations, :18117).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "Laminar",
+            "initialize"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "laminar-observe",
+      "shape": "observe({ name, sessionId, userId, input, ignoreInput, ignoreOutput, metadata, tags }, fn, ...args); @observeDecorator({ ... })",
+      "importFrom": [
+        "@lmnr-ai/lmnr"
+      ],
+      "configArgIndex": 0,
+      "notes": "Records the wrapped function's arguments and return value unless ignoreInput / ignoreOutput (0.9.8 dist/index.cjs:18988-18990). sessionId / userId are identity values (identity.userId), not researched further.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "observe"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ],
+        "role": "integration"
+      }
+    },
+    {
+      "id": "laminar-tracing-level",
+      "shape": "withTracingLevel(TracingLevel.META_ONLY | TracingLevel.OFF | TracingLevel.ALL, fn)",
+      "importFrom": [
+        "@lmnr-ai/lmnr"
+      ],
+      "configArgIndex": 0,
+      "notes": "0.9.8 dist/index.cjs:19032."
+    }
+  ],
+  "options": [
+    {
+      "id": "laminar.traceContent",
+      "concern": "llm.content",
+      "where": "env TRACELOOP_TRACE_CONTENT (read by Laminar's forked OpenLLMetry code); instrumentation config traceContent",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=0.8.17 <=0.9.8",
+          "value": true,
+          "checkedVersions": [
+            "0.8.17",
+            "0.9.8"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 18365,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") return false; return true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 3699,
+              "excerpt": "this.traceContent = config?.traceContent ?? true;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 18120,
+              "excerpt": "if (enabled(\"OpenAI\")) instrumentations.push(new OpenAIInstrumentation({ traceContent: !suppressContentTracing }));"
+            },
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.8.17",
+              "file": "dist/decorators-D42ilZ2h.cjs",
+              "line": 4549,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") return false;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.8.17 <=0.9.8"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Prompts, completions and tool data of instrumented LLM calls are written to span attributes (gen_ai.output.messages etc.) and exported to Laminar.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "withTracingLevel and observe ignoreInput/ignoreOutput narrow it per call; the environment variable turns it off globally",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Environment-variable default. Laminar reuses Traceloop's variable name TRACELOOP_TRACE_CONTENT. If not initialised, shouldSendTraces returns true (comment at :18357-18363).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "laminar-initialize"
+      ],
+      "envOverride": {
+        "names": [
+          "TRACELOOP_TRACE_CONTENT"
+        ],
+        "overridesWritten": "none",
+        "overridesDefault": true,
+        "text": "set to false in the environment, it turns content off",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@lmnr-ai/lmnr",
+            "version": "0.8.17",
+            "file": "dist/decorators-D42ilZ2h.cjs",
+            "line": 4549,
+            "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") return false;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "observe.ignoreInput",
+      "concern": "llm.content",
+      "where": "observe({ ignoreInput, ignoreOutput })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "0.9.8",
+          "value": false,
+          "checkedVersions": [
+            "0.9.8"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 18848,
+              "excerpt": "function observeBase({ name, contextProperties, spanAttributes, input, ignoreInput, ignoreOutput, inputParameters, ..."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.9.8"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "The wrapped function's arguments and return value are recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default false inferred from the destructuring (no default value given); the use sites were not read line by line.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "laminar-observe",
+          "property": [
+            "ignoreInput"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "laminar-observe",
+          "property": [
+            "ignoreOutput"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set ignoreInput: true and ignoreOutput: true in observe's options",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@lmnr-ai/lmnr",
+            "version": "0.9.8",
+            "file": "dist/index.cjs",
+            "line": 18988,
+            "excerpt": "ignoreInput / ignoreOutput (the draft's reading of observe)"
+          }
+        ]
+      },
+      "shapes": [
+        "laminar-observe"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api.lmnr.ai",
+      "region": "default (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@lmnr-ai/lmnr",
+          "version": "0.9.8",
+          "file": "dist/index.cjs",
+          "line": 18441,
+          "excerpt": "if (!options.baseUrl && apiKey) options.baseUrl = process.env.LMNR_BASE_URL || \"https://api.lmnr.ai:8443\";"
+        }
+      ],
+      "notes": "The SDK sets the base URL https://api.lmnr.ai:8443 when an API key is given and no baseUrl is set; LMNR_BASE_URL replaces it. The draft also names HTTP on port 443.",
+      "hosts": [
+        "api.lmnr.ai"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "LMNR_PROJECT_API_KEY / projectApiKey",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@lmnr-ai/lmnr",
+          "version": "0.9.8",
+          "file": "dist/index.cjs",
+          "line": 5223,
+          "excerpt": "const key = projectApiKey ?? process?.env?.LMNR_PROJECT_API_KEY;"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "LMNR_PROJECT_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 5223,
+              "excerpt": "const key = projectApiKey ?? process?.env?.LMNR_PROJECT_API_KEY;"
+            }
+          ]
+        }
+      ],
+      "initOptions": [
+        {
+          "shapes": [
+            "laminar-initialize"
+          ],
+          "path": [
+            "projectApiKey"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@lmnr-ai/lmnr",
+              "version": "0.9.8",
+              "file": "dist/index.cjs",
+              "line": 5223,
+              "excerpt": "const key = projectApiKey ?? process?.env?.LMNR_PROJECT_API_KEY;"
+            }
+          ],
+          "notes": "The option the shape description of laminar-initialize names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "spanProcessor (Laminar.initialize)",
+      "effect": "A custom span processor can drop or rewrite attributes.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@lmnr-ai/lmnr",
+          "version": "0.9.8",
+          "file": "dist/index.cjs",
+          "line": 5218,
+          "excerpt": "static initialize({ ..., spanProcessor, release, writeTrajectory = true, bridges } = {})"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "TRACELOOP_TRACE_CONTENT and LMNR_BASE_URL in the deployed environment."
+  ]
+}

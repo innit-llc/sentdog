@@ -1,0 +1,491 @@
+{
+  "vendor": "intercom",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@intercom/messenger-js-sdk",
+      "role": "entry",
+      "latest": "0.0.20",
+      "linesChecked": [
+        "0.0.20"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "react-use-intercom",
+      "role": "wrapper",
+      "latest": "5.8.0",
+      "linesChecked": [
+        "5.8.0"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "intercom-npm",
+      "shape": "Intercom({ app_id, region, user_id, email, name, phone, created_at, user_hash, intercom_user_jwt, company, ... })",
+      "importFrom": [
+        "@intercom/messenger-js-sdk"
+      ],
+      "configArgIndex": 0,
+      "notes": "Writes window.intercomSettings with api_base from region and loads widget.intercom.io/widget/<app_id>; boot not needed for npm (doc). Machine match: the package's initialiser called as its default or named export Intercom, config argument 0 (dist/index.js 0.0.20, read only).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default"
+          ],
+          [
+            "Intercom"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "intercom-snippet",
+      "shape": "window.intercomSettings = { api_base, app_id, user_id, name, email, created_at }; ... s.src='https://widget.intercom.io/widget/' + APP_ID; Intercom('boot', {...}) / Intercom('update', {...})",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Machine match: the global command Intercom('boot', settings), config argument 1. window.intercomSettings = { ... } on its own is not read as an init or as profile fields.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "Intercom",
+            "boot"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "intercom-react-use",
+      "shape": "<IntercomProvider appId apiBase autoBoot autoBootProps shouldInitialize initializeDelay> + useIntercom().boot({ userId, email, name, phone, userHash, intercomUserJwt, ... }) / update(...)",
+      "importFrom": [
+        "react-use-intercom"
+      ],
+      "configArgIndex": 0,
+      "notes": "camelCase props mapped to snake_case settings (userHash -> user_hash, intercomUserJwt -> intercom_user_jwt). Machine match: the IntercomProvider element (appId). The fields passed through autoBootProps or useIntercom().boot are not read.",
+      "match": {
+        "kind": "jsx",
+        "exportNames": [
+          "IntercomProvider"
+        ],
+        "configProp": null,
+        "keyProp": "appId",
+        "loadsScript": {
+          "url": "https://widget.intercom.io/widget/",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "react-use-intercom",
+              "version": "5.8.0",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "c.src=\"https://widget.intercom.io/widget/\"+e"
+            },
+            {
+              "kind": "tarball",
+              "package": "react-use-intercom",
+              "version": "5.8.0",
+              "file": "dist/index.js",
+              "line": 1,
+              "excerpt": "window.intercomSettings=m,a(\"boot\",m)"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "intercom.identity",
+      "concern": "identity.traits",
+      "where": "user_id, email, name, phone, created_at, company, custom attributes in Intercom()/boot/update",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "0.0.20",
+          "value": "none sent unless passed",
+          "checkedVersions": [
+            "0.0.20"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 33,
+              "excerpt": "window.intercomSettings = Object.assign(Object.assign({}, args), { api_base: constants_1.regionAPIs.get(region) });"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.0.20"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Every passed attribute is sent to Intercom.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "intercom.identityVerification",
+      "concern": "identity.userId",
+      "where": "user_hash (HMAC, legacy) or intercom_user_jwt (JWT, recommended)",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": "not enforced by the SDK",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.intercom.com/installing-intercom/web/identity-verification",
+              "quote": "We strongly recommend this for every Messenger installation for users.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.intercom.com/installing-intercom/web/identity-verification",
+              "quote": "While JWT is the recommended method, we continue to support Identity Verification with HMAC for backward compatibility.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "absent with user_id/email"
+      ],
+      "effect": "Without verification the browser-supplied user_id/email are accepted as is (inference).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "workspace setting enforces it (unverified)",
+        "evidence": []
+      },
+      "notes": "The HMAC/JWT secret must not be in front-end code (doc: 'not to leak your secret key onto your frontend client')."
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "api-iam.intercom.io",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/constants.js",
+          "line": 5,
+          "excerpt": "[\"us\", \"https://api-iam.intercom.io\"],"
+        }
+      ],
+      "hosts": [
+        "api-iam.intercom.io"
+      ]
+    },
+    {
+      "hostPattern": "api-iam.eu.intercom.io",
+      "region": "EU",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/constants.js",
+          "line": 6,
+          "excerpt": "[\"eu\", \"https://api-iam.eu.intercom.io\"],"
+        }
+      ],
+      "hosts": [
+        "api-iam.eu.intercom.io"
+      ]
+    },
+    {
+      "hostPattern": "api-iam.au.intercom.io",
+      "region": "AU (region 'ap')",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/constants.js",
+          "line": 7,
+          "excerpt": "[\"ap\", \"https://api-iam.au.intercom.io\"]"
+        }
+      ],
+      "hosts": [
+        "api-iam.au.intercom.io"
+      ]
+    },
+    {
+      "hostPattern": "widget.intercom.io, js.intercomcdn.com",
+      "region": "loader",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/instance-manager.js",
+          "line": 34,
+          "excerpt": "\"https://widget.intercom.io/widget/\" + ((_a = window.intercomSettings) === null || _a === void 0 ? void 0 : _a.app_id);"
+        }
+      ],
+      "notes": "js.intercomcdn.com is the survey's marker, not re-read.",
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "app_id (Workspace ID)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.intercom.com/installing-intercom/web/installation",
+          "quote": "const APP_ID = \"Your-Workspace-ID\"",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "inference: the value is placed in page JavaScript or a script URL, so every visitor receives it; no vendor sentence quoted."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Whether identity verification is enforced for the workspace.",
+    "Messenger data collection settings."
+  ],
+  "commands": [
+    {
+      "global": [
+        "Intercom"
+      ],
+      "args": [
+        "boot"
+      ]
+    },
+    {
+      "global": [
+        "Intercom"
+      ],
+      "args": [
+        "update"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "default",
+      "packages": [
+        "@intercom/messenger-js-sdk"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 31,
+          "excerpt": "const { region = \"us\", widgetUrl } = props, args = __rest(props, [\"region\", \"widgetUrl\"]);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 33,
+          "excerpt": "window.intercomSettings = Object.assign(Object.assign({}, args), { api_base: constants_1.regionAPIs.get(region) });"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 39,
+          "excerpt": "exports.default = exports.Intercom;"
+        }
+      ],
+      "notes": "Intercom({ app_id, user_id, email, name, ... }) (the default export): every key except region and widgetUrl becomes window.intercomSettings, which the widget sends."
+    },
+    {
+      "method": "Intercom",
+      "packages": [
+        "@intercom/messenger-js-sdk"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 31,
+          "excerpt": "const { region = \"us\", widgetUrl } = props, args = __rest(props, [\"region\", \"widgetUrl\"]);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 33,
+          "excerpt": "window.intercomSettings = Object.assign(Object.assign({}, args), { api_base: constants_1.regionAPIs.get(region) });"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 37,
+          "excerpt": "exports.Intercom = Intercom;"
+        }
+      ],
+      "notes": "The same initialiser as a named export."
+    },
+    {
+      "method": "boot",
+      "packages": [
+        "@intercom/messenger-js-sdk"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 40,
+          "excerpt": "const boot = (arg) => callIntercomMethod(\"boot\", arg);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 20,
+          "excerpt": "return window.Intercom(method, ...args);"
+        }
+      ],
+      "notes": "boot(settings) hands its argument to window.Intercom('boot', settings)."
+    },
+    {
+      "method": "update",
+      "packages": [
+        "@intercom/messenger-js-sdk"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 44,
+          "excerpt": "const update = (arg) => callIntercomMethod(\"update\", arg);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 20,
+          "excerpt": "return window.Intercom(method, ...args);"
+        }
+      ],
+      "notes": "update(settings) hands its argument to window.Intercom('update', settings)."
+    },
+    {
+      "method": "boot",
+      "global": [
+        "Intercom"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 40,
+          "excerpt": "const boot = (arg) => callIntercomMethod(\"boot\", arg);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 20,
+          "excerpt": "return window.Intercom(method, ...args);"
+        }
+      ],
+      "notes": "The snippet's Intercom('boot', { app_id, email, ... }): the npm package calls the same global command with the settings as argument 1."
+    },
+    {
+      "method": "update",
+      "global": [
+        "Intercom"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 44,
+          "excerpt": "const update = (arg) => callIntercomMethod(\"update\", arg);"
+        },
+        {
+          "kind": "tarball",
+          "package": "@intercom/messenger-js-sdk",
+          "version": "0.0.20",
+          "file": "dist/index.js",
+          "line": 20,
+          "excerpt": "return window.Intercom(method, ...args);"
+        }
+      ],
+      "notes": "The snippet's Intercom('update', { email, ... })."
+    }
+  ]
+}

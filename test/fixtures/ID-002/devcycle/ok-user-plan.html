@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { initializeDevCycle } from "@devcycle/js-client-sdk";
+      const devcycle = initializeDevCycle("dvc_client_0a1b2c3d", { user_id: account.id, customData: { plan: "team" } });
+      await devcycle.onClientInitialized();
+    </script>
+  </body>
+</html>

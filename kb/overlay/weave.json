@@ -1,0 +1,142 @@
+{
+  "vendor": "weave",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/initShapes/3/importFrom",
+      "value": [
+        "weave"
+      ],
+      "why": "the preload module weave/instrument belongs to the weave package, whose version the lockfile gives"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/dashboard/canSet",
+      "value": false,
+      "why": "no dashboard control of content was found (K7 \u00a74); the draft wrote unverified, which the schema does not take"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@WANDB_API_KEY/envVars",
+      "value": [
+        {
+          "name": "WANDB_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "weave",
+              "version": "0.16.11",
+              "file": "dist/wandb/settings.js",
+              "line": 79,
+              "excerpt": "const envApiKey = process.env.WANDB_API_KEY;"
+            },
+            {
+              "kind": "tarball",
+              "package": "weave",
+              "version": "0.16.11",
+              "file": "dist/vendor/weave-server-sdk/client.js",
+              "line": 114,
+              "excerpt": "password = (0, env_1.readEnv)('WANDB_API_KEY')"
+            }
+          ]
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "weave-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "weave-op": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "op"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "weave-wrapOpenAI": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "wrapOpenAI"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "weave-instrument": {
+        "match": {
+          "kind": "preload",
+          "modules": [
+            "weave/instrument"
+          ],
+          "flags": [
+            "import"
+          ],
+          "since": "0.9.0"
+        }
+      }
+    },
+    "options": {
+      "weave.op.content": {
+        "shapes": [
+          "weave-op",
+          "weave-wrapOpenAI",
+          "weave-instrument"
+        ],
+        "locate": null,
+        "why": "no option leaves inputs or outputs out (dist/opType.d.ts:35-55): the call itself records them",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      }
+    }
+  }
+}

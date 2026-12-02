@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Observability from "@hyperdx/browser";
+      Observability.init({ apiKey: "fixture-key", service: "admin", disableReplay: true, disableIntercom: true });
+      Observability.enableAdvancedNetworkCapture(); // expect: ER-006 sdk-default
+    </script>
+  </body>
+</html>

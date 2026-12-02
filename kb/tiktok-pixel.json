@@ -1,0 +1,319 @@
+{
+  "vendor": "tiktok-pixel",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "tiktok-pixel",
+      "role": "wrapper",
+      "latest": "2.0.3",
+      "linesChecked": [
+        "2.0.3"
+      ],
+      "weeklyDownloads": 17007
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "tiktok-snippet",
+      "shape": "!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];...ttq.load('<pixelCode>');ttq.page();}(window,document,'ttq');",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "Loader https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=<pixelCode>&lib=ttq; the served file carries the per-pixel config and loads static/main.<hash>.js. Machine match: ttq.load(pixelCode, options) on the global the snippet defines; the pixel code is argument 0. The loader snippet itself is not matched.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "ttq",
+            "load"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "tiktok-pixel-npm",
+      "shape": "TiktokPixel.init(pixelId, advancedMatching = {}, options = { debug: false })",
+      "importFrom": [
+        "tiktok-pixel"
+      ],
+      "configArgIndex": 1,
+      "notes": "Third-party wrapper; init runs ttq.load(pixelId) then ttq.identify(advancedMatching). {\"kind\":\"tarball\",\"package\":\"tiktok-pixel\",\"version\":\"2.0.3\",\"file\":\"src/index.tsx\",\"line\":84,\"excerpt\":\"ttq.identify(advancedMatching);\"}",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 2,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "tiktok-identify",
+      "shape": "ttq.identify({ email, phone_number, external_id })",
+      "importFrom": [],
+      "configArgIndex": 0,
+      "notes": ""
+    }
+  ],
+  "options": [
+    {
+      "id": "ttq.identify",
+      "concern": "identity.traits",
+      "where": "ttq.identify({ email, phone_number, external_id })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "docs 2026-11-30",
+          "value": "SHA-256 hashed before reaching TikTok",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://ads.tiktok.com/help/article/advanced-matching-web",
+              "quote": "Manually control which Advanced Matching parameters you share with TikTok.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "tarball",
+              "package": "tiktok-pixel",
+              "version": "2.0.3",
+              "file": "src/types/AdvancedMatching.d.ts",
+              "line": 3,
+              "excerpt": "email?: string;"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "email or phone_number with a value"
+      ],
+      "effect": "Identifiers attached to later events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The help page says emails and phone numbers are hashed with SHA-256 before reaching TikTok; whether the browser or the server hashes manual values was not established (main bundle not read). external_id field name is from third-party docs only."
+    },
+    {
+      "id": "dashboard.automaticAdvancedMatching",
+      "concern": "autocapture.inputs",
+      "where": "Events Manager > Data Sources > pixel > Automatic Advanced Matching",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": "unverified",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://ads.tiktok.com/help/article/how-to-set-up-automatic-advanced-matching",
+              "quote": "Click the button to turn on Automatic Advanced Matching.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://ads.tiktok.com/help/article/advanced-matching-web",
+              "quote": "Automatically identifies form fields on pages where the Pixel is installed",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://analytics.tiktok.com/i18n/pixel/events.js",
+              "retrieved": "2026-11-30",
+              "line": 4,
+              "excerpt": "\"AdvancedMatching\":{\"email\":true,\"phone_number\":true,\"first_name\":true,\"last_name\":true,\"city\":true,\"state\":true,\"country\":true,\"zip_code\":true},\"AutoAdvancedMatching\":null"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Form fields (email, phone, name, address, external id) are read and sent hashed.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only; delivered in the per-pixel config of events.js",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "The generic events.js (no sdkid) ships AutoAdvancedMatching:null; a pixel-specific file was not fetched (needs a real pixel code).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "served.autoConfig",
+      "concern": "autocapture.attributes",
+      "where": "per-pixel config in events.js (_auto_config, AutoConfig plugin)",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": {
+            "open_graph": [
+              "audience"
+            ],
+            "microdata": [
+              "audience"
+            ],
+            "json_ld": [
+              "audience"
+            ]
+          },
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://analytics.tiktok.com/i18n/pixel/events.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "_auto_config = {\"open_graph\":[\"audience\"],\"microdata\":[\"audience\"],\"json_ld\":[\"audience\"],\"meta\":null};"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://analytics.tiktok.com/i18n/pixel/events.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "\"AutoClick\":true,\"AutoConfig\":true"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Page metadata (Open Graph, microdata, JSON-LD) is read; AutoClick and AutoConfig plugins are available in the served bundle.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard (served config)",
+        "evidence": []
+      },
+      "notes": "Effect of AutoClick on element text not read (main bundle not opened).",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "analytics.tiktok.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://analytics.tiktok.com/i18n/pixel/events.js",
+          "retrieved": "2026-11-30",
+          "line": 4,
+          "excerpt": "r=\"https://analytics.tiktok.com/i18n/pixel/static/\""
+        },
+        {
+          "kind": "tarball",
+          "package": "tiktok-pixel",
+          "version": "2.0.3",
+          "file": "src/index.tsx",
+          "line": 65,
+          "excerpt": "var i = 'https://analytics.tiktok.com/i18n/pixel/events.js';"
+        }
+      ],
+      "hosts": [
+        "analytics.tiktok.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Pixel code",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. Format not confirmed."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Automatic Advanced Matching toggle",
+    "Per-pixel served config (plugins, auto_config, first-party cookie flag)",
+    "Events API (server) sends"
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://analytics.tiktok.com/i18n/pixel/events.js",
+          "retrieved": "2026-11-30",
+          "line": 4,
+          "excerpt": "\"AdvancedMatching\":{\"email\":true,\"phone_number\":true,\"first_name\":true,\"last_name\":true,\"city\":true,\"state\":true,\"country\":true,\"zip_code\":true}"
+        },
+        {
+          "kind": "tarball",
+          "package": "tiktok-pixel",
+          "version": "2.0.3",
+          "file": "dist/tiktok-pixel.esm.js",
+          "line": 369,
+          "excerpt": "ttq.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie'];"
+        }
+      ],
+      "notes": "ttq.identify({ email, phone_number, ... }): the advanced matching fields of the served script's AdvancedMatching plugin (email, phone_number, first_name, last_name, city, state, country, zip_code; the served loader without a pixel code, 2026-11-30). TikTok's help page says the values are hashed with SHA-256 before they reach TikTok; where they are hashed was not traced."
+    },
+    {
+      "method": "init",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "packages": [
+        "tiktok-pixel"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "tiktok-pixel",
+          "version": "2.0.3",
+          "file": "dist/tiktok-pixel.esm.js",
+          "line": 405,
+          "excerpt": "ttq.identify(advancedMatching);"
+        },
+        {
+          "kind": "tarball",
+          "package": "tiktok-pixel",
+          "version": "2.0.3",
+          "file": "src/types/AdvancedMatching.d.ts",
+          "line": 3,
+          "excerpt": "email?: string;"
+        }
+      ],
+      "notes": "The wrapper's init(pixelId, advancedMatching) passes its second argument to ttq.identify."
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "vendor": "agentops",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/dashboard/canSet",
+      "value": false,
+      "why": "the schema's canSet is a boolean; no dashboard setting was found"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/type",
+      "value": "presence",
+      "why": "the design's name for an option whose only value is the call itself"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/keys/@AGENTOPS_API_KEY ~1 apiKey/envVars",
+      "value": [
+        {
+          "name": "AGENTOPS_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 39,
+              "excerpt": "apiKey: process.env.AGENTOPS_API_KEY,"
+            },
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 75,
+              "excerpt": "throw new Error('API key is required. Set AGENTOPS_API_KEY environment variable or pass it in config.');"
+            }
+          ]
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@AGENTOPS_API_KEY ~1 apiKey/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "agentops-init"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 67,
+              "excerpt": "async init(config = {}) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 72,
+              "excerpt": "this.config = { ...this.config, ...config };"
+            },
+            {
+              "kind": "tarball",
+              "package": "agentops",
+              "version": "0.1.0",
+              "file": "dist/client.js",
+              "line": 74,
+              "excerpt": "if (!this.config.apiKey) {"
+            }
+          ],
+          "notes": "init(config) merges config into the client's config, whose apiKey defaults to the variable."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@agentops.content/notes",
+      "value": "No traceContent / captureContent string in dist.",
+      "why": "states the settled fact, without how the research went"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "agentops-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "agentops",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      }
+    },
+    "options": {
+      "agentops.content": {
+        "shapes": [
+          "agentops-init"
+        ],
+        "locate": null,
+        "why": "no option leaves the content out: init instruments the OpenAI Agents SDK, which maps prompts and completions to span attributes",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        }
+      }
+    }
+  }
+}

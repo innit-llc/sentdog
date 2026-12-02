@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <form><input type="email" name="email" /></form>
+    <script type="module">
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      // One id read at run time on both sides: the scan cannot tell which pixel either names.
+      const pixel = window.SITE_CONFIG.pixel;
+      window.twq("config", pixel);
+      window.twq("set", "autoAdvancedMatching", "false", pixel); // expect: AC-002 unresolved
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import LogRocket from "logrocket";
+      LogRocket.init("fixture-org/fixture-app", { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } });
+      LogRocket.identify(account.id, { plan: "pro" });
+    </script>
+  </body>
+</html>

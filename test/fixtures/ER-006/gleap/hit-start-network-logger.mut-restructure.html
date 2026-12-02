@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Gleap from "gleap";
+      const projectKey = "fixture-project";
+      Gleap.initialize(projectKey); // expect: SR-001 dashboard
+      {
+        Gleap.startNetworkLogger(); // expect: ER-006 code
+      }
+    </script>
+  </body>
+</html>

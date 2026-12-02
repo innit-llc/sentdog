@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.sentryOnLoad = function () {
+        Sentry.init({ replaysSessionSampleRate: 0.2 }); // expect-init: sentry sentry-loader-script
+      };
+    </script>
+    <script src="https://js.sentry-cdn.com/0123456789abcdef0123456789abcdef.min.js" crossorigin="anonymous"></script>
+  </head>
+</html>

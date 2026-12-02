@@ -1,0 +1,804 @@
+{
+  "vendor": "smartlook",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "smartlook-client",
+      "role": "entry",
+      "latest": "10.0.0",
+      "linesChecked": [
+        "8.3.0",
+        "9.0.0",
+        "10.0.0"
+      ],
+      "weeklyDownloads": 50466
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "smartlook-client-init",
+      "shape": "Smartlook.init(key, { region, cookies, relayProxyUrl, advancedNetwork, interceptors, standalone })",
+      "importFrom": [
+        "smartlook-client"
+      ],
+      "configArgIndex": 1,
+      "notes": "Injects https://web-sdk.smartlook.com/recorder.js and calls smartlook('init', key, params). .d.ts identical in 8.3.0, 9.0.0 and 10.0.0.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "smartlook-snippet",
+      "shape": "window.smartlook||(function(d){...})(document); smartlook('init', '<key>', { region: 'eu' })",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "Snippet text not quoted from docs in this research (unverified exact text)."
+    },
+    {
+      "id": "smartlook-record",
+      "shape": "Smartlook.record({ forms, numbers, emails, ips, api }) / smartlook('record', {...})",
+      "importFrom": [
+        "smartlook-client"
+      ],
+      "configArgIndex": 0,
+      "notes": ""
+    },
+    {
+      "id": "smartlook-identify",
+      "shape": "Smartlook.identify(userId, props) / smartlook('identify', userId, props)",
+      "importFrom": [
+        "smartlook-client"
+      ],
+      "configArgIndex": 1,
+      "notes": ""
+    }
+  ],
+  "options": [
+    {
+      "id": "record.forms",
+      "concern": "replay.inputs",
+      "where": "Smartlook.record({ forms })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served recorder (2026-11-25)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://web.developer.smartlook.com/docs/consent-and-sensitive-data",
+              "quote": "By default, no sensitive data is recorded.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true records values of input/select/textarea; passwords are never recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code call",
+        "evidence": []
+      },
+      "notes": "Code check not possible: the wrapper passes params through (smartlook-client 10.0.0 dist/esm/index.mjs:82); defaults live in the served recorder, whose chunks load dynamically.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "record",
+          "argIndex": 0,
+          "property": [
+            "forms"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "record.emails",
+      "concern": "replay.text",
+      "where": "Smartlook.record({ emails })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served recorder (2026-11-25)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://web.developer.smartlook.com/docs/consent-and-sensitive-data",
+              "quote": "By default, no sensitive data is recorded.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true records email addresses shown on the page.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code call",
+        "evidence": []
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "record",
+          "argIndex": 0,
+          "property": [
+            "emails"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "exposesOnly": true
+    },
+    {
+      "id": "record.numbers",
+      "concern": "replay.text",
+      "where": "Smartlook.record({ numbers })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served recorder (2026-11-25)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://web.developer.smartlook.com/docs/consent-and-sensitive-data",
+              "quote": "If numbers are not recorded, Smartlook replaces them with wildcards (*).",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true records digits in page text.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code call",
+        "evidence": []
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "record",
+          "argIndex": 0,
+          "property": [
+            "numbers"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "exposesOnly": true
+    },
+    {
+      "id": "record.ips",
+      "concern": "pii.ip",
+      "where": "Smartlook.record({ ips })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served recorder (2026-11-25)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://web.developer.smartlook.com/docs/consent-and-sensitive-data",
+              "quote": "Please note that once IP address recording is enabled it cannot be disabled.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Stores visitor IP addresses; irreversible once on.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code call",
+        "evidence": []
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "record",
+          "argIndex": 0,
+          "property": [
+            "ips"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "record.api",
+      "concern": "event.payload",
+      "where": "Smartlook.record({ api })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "10.0.0",
+          "value": null,
+          "checkedVersions": [
+            "10.0.0"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.d.ts",
+              "line": 60,
+              "excerpt": "record: (params: { forms?: boolean; ips?: boolean; numbers?: boolean; emails?: boolean; api?: boolean; }) => boolean;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.0.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Not described in the docs read.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code call",
+        "evidence": []
+      },
+      "notes": "Concern mapping is a guess.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "init.advancedNetwork",
+      "concern": "replay.network.bodies",
+      "where": "Smartlook.init(key, { advancedNetwork: { allowedUrls, allowedHeaders, websockets } | boolean })",
+      "type": "object|boolean",
+      "defaults": [
+        {
+          "versions": "served recorder (2026-11-25)",
+          "value": null,
+          "checkedVersions": [
+            "10.0.0"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://web.developer.smartlook.com/docs/advanced-network-recording",
+              "quote": "Smartlook doesn't record any body responses or requests.",
+              "retrieved": "2026-11-25"
+            },
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.d.ts",
+              "line": 43,
+              "excerpt": "advancedNetwork?: Network | boolean;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-25"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "allowedUrls set",
+        true
+      ],
+      "effect": "allowedUrls: bodies of matching requests/responses recorded; allowedHeaders: extra headers; websockets: websocket frames. Effect of `true` not documented.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also replay.network.headers. Per the doc a default 'safe' header list is always recorded; the summary read lists Cookie in it - re-check verbatim before use.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "smartlook-client-init",
+          "property": [
+            "advancedNetwork",
+            "allowedUrls"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ]
+    },
+    {
+      "id": "init.region",
+      "concern": "transport.region",
+      "where": "Smartlook.init(key, { region: 'eu' | 'us' })",
+      "type": "enum",
+      "defaults": [
+        {
+          "versions": "10.0.0",
+          "value": null,
+          "checkedVersions": [
+            "8.3.0",
+            "10.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.d.ts",
+              "line": 46,
+              "excerpt": "region?: 'eu' | 'us';"
+            },
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "README.md",
+              "line": 80,
+              "excerpt": "Region where data will be captured and stored"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.0.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Must match the project's region; projects default to EU per the relay-proxy doc (read via search summary).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "project setting decides storage; code value should match",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "init.cookies",
+      "concern": "storage.persistence",
+      "where": "Smartlook.init(key, { cookies })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "10.0.0",
+          "value": true,
+          "checkedVersions": [
+            "10.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "README.md",
+              "line": 47,
+              "excerpt": "_(default)_ `true` - enable storing of metadata in cookies and local storage"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.0.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "false: local storage only.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Default stated in the package README, not in code.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "smartlook-client-init",
+          "property": [
+            "cookies"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "init.relayProxyUrl",
+      "concern": "transport.proxy",
+      "where": "Smartlook.init(key, { relayProxyUrl })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "10.0.0",
+          "value": null,
+          "checkedVersions": [
+            "10.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.mjs",
+              "line": 15,
+              "excerpt": "if (initParams === null || initParams === void 0 ? void 0 : initParams.relayProxyUrl) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.0.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Loads recorder.js from and sends to the given origin (params.host).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "smartlook-client-init",
+          "property": [
+            "relayProxyUrl"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "call.identify",
+      "concern": "identity.userId",
+      "where": "Smartlook.identify(userId, props)",
+      "type": "string|number",
+      "defaults": [
+        {
+          "versions": "10.0.0",
+          "value": null,
+          "checkedVersions": [
+            "10.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.d.ts",
+              "line": 52,
+              "excerpt": "identify: (userId: string | number, props: {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=10.0.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email-like value"
+      ],
+      "effect": "Sent as given; props attach to the visitor (identity.traits).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "No Smartlook guidance on email as id found."
+    },
+    {
+      "id": "sl.recording",
+      "concern": "replay.enabled",
+      "where": "Smartlook.init(key, params)",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": "served recorder (2026-11-30)",
+          "value": "recording starts once init has run: init queues smartlook('init', key, params) and loads the recorder; no start call exists",
+          "checkedVersions": [
+            "10.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.mjs",
+              "line": 26,
+              "excerpt": "w.smartlook('init', key, initParams);"
+            },
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "dist/esm/index.mjs",
+              "line": 32,
+              "excerpt": "script.src = src;"
+            },
+            {
+              "kind": "tarball",
+              "package": "smartlook-client",
+              "version": "10.0.0",
+              "file": "README.md",
+              "line": 92,
+              "excerpt": "* _(default)_ `false` - makes Smartlook try to establish a connection with the parent window and join the session. The session will be reused only when the parent window loads Smartlook and records it as the same project. See more in the if"
+            }
+          ],
+          "notes": "The recorder is served by the vendor (recorder.js), so what it records is the delivered script's; the package README states that recording starts (as a standalone after 10 seconds without a parent window).",
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Once init has run, the served recorder records the session; the project settings can turn recording off.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "both must allow: the project settings can turn recording off",
+        "evidence": [],
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "notes": "The option that replay.enabled reads: without one every Smartlook replay concern would stay unresolved. disable(), pause() and anonymize() are not read.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-sl=\"mask\"",
+      "kind": "attribute",
+      "effect": "Hides text in elements.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://web.developer.smartlook.com/docs/privacy-api",
+          "quote": "Hides text in elements",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-sl=\"unmask\"",
+      "kind": "attribute",
+      "effect": "Shows text that was masked by a previous mask (replay.unmaskScope).",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://web.developer.smartlook.com/docs/privacy-api",
+          "quote": "Shows text that was masked by a previous `mask`",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-sl=\"exclude\"",
+      "kind": "attribute",
+      "effect": "Replaces the entire element with an overlay of the same size.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://web.developer.smartlook.com/docs/privacy-api",
+          "quote": "Replaces entire element with an overlay of the same size",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "data-recording-sensitive / data-recording-disable / data-recording-ignore / data-recording-gdpr-safe",
+      "kind": "attribute",
+      "effect": "Named in the research brief; not in current docs and not found in the served recorder.js or es6/init.*.js (2026-11-25).",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "web-sdk.smartlook.com/recorder.js",
+      "region": "loader (region chosen by `region`)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "smartlook-client",
+          "version": "10.0.0",
+          "file": "dist/esm/index.mjs",
+          "line": 14,
+          "excerpt": "let src = 'https://web-sdk.smartlook.com/recorder.js';"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "project key",
+      "pattern": "^[0-9a-f]{40}$",
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "interceptors.{click,error,focus,input,network,url}",
+      "effect": "Callbacks receive data before it is recorded; returning false drops it (network: void|false), mutating the object changes it.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "smartlook-client",
+          "version": "10.0.0",
+          "file": "dist/esm/index.d.ts",
+          "line": 44,
+          "excerpt": "interceptors?: Interceptors;"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Project region (storage), element masking rules in project settings, recording on/off and URL rules",
+    "Defaults applied by the served recorder (versioned by Smartlook, not by the npm package)"
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "smartlook-client",
+          "version": "10.0.0",
+          "file": "dist/esm/index.d.ts",
+          "line": 52,
+          "excerpt": "identify: (userId: string | number, props: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "smartlook-client",
+          "version": "10.0.0",
+          "file": "dist/esm/index.mjs",
+          "line": 46,
+          "excerpt": "w.smartlook('identify', userId, props);"
+        }
+      ]
+    },
+    {
+      "method": "identify",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "smartlook-client",
+          "version": "10.0.0",
+          "file": "dist/esm/index.d.ts",
+          "line": 52,
+          "excerpt": "identify: (userId: string | number, props: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "smartlook-client",
+          "version": "10.0.0",
+          "file": "dist/esm/index.mjs",
+          "line": 46,
+          "excerpt": "w.smartlook('identify', userId, props);"
+        }
+      ]
+    }
+  ]
+}

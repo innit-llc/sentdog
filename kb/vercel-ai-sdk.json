@@ -1,0 +1,822 @@
+{
+  "vendor": "vercel-ai-sdk",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "ai",
+      "role": "entry",
+      "latest": "7.0.184",
+      "linesChecked": [
+        "3.1.0",
+        "3.2.0",
+        "3.2.5",
+        "3.2.10",
+        "3.2.15",
+        "3.2.16",
+        "3.2.17",
+        "3.2.18",
+        "3.2.19",
+        "3.2.20",
+        "3.2.25",
+        "3.2.30",
+        "3.2.35",
+        "3.2.40",
+        "3.2.41",
+        "3.2.42",
+        "3.2.43",
+        "3.2.44",
+        "3.2.45",
+        "3.3.0",
+        "3.4.33",
+        "4.3.19",
+        "5.0.294",
+        "6.0.339",
+        "7.0.0",
+        "7.0.184"
+      ],
+      "weeklyDownloads": 42711300,
+      "notes": "Last of each line: 3.4.33, 4.3.19, 5.0.294 (dist-tag ai-v5), 6.0.339 (ai-v6), 7.0.184 (latest). 26 versions opened; 3.2.x bisected for the option's first appearance."
+    },
+    {
+      "name": "@ai-sdk/otel",
+      "role": "integration",
+      "latest": "1.0.184",
+      "linesChecked": [
+        "1.0.0",
+        "1.0.184"
+      ],
+      "weeklyDownloads": 2947776,
+      "notes": "OpenTelemetry integration for AI SDK 7 (registerTelemetry(new OpenTelemetry()))."
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "ai-call-telemetry",
+      "shape": "generateText|streamText|generateObject|streamObject|embed|embedMany|rerank({ ..., experimental_telemetry: { isEnabled, recordInputs, recordOutputs, functionId, metadata, tracer } })",
+      "importFrom": [
+        "ai"
+      ],
+      "configArgIndex": 0,
+      "notes": "Per-call option; the telemetry settings are the experimental_telemetry property of argument 0. In 7.x the property is also named telemetry (telemetry ?? experimental_telemetry).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "generateText"
+          ],
+          [
+            "streamText"
+          ],
+          [
+            "generateObject"
+          ],
+          [
+            "streamObject"
+          ],
+          [
+            "embed"
+          ],
+          [
+            "embedMany"
+          ],
+          [
+            "rerank"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ],
+        "onlyConfigKeys": [
+          "experimental_telemetry",
+          "telemetry"
+        ]
+      }
+    },
+    {
+      "id": "ai-register-telemetry",
+      "shape": "registerTelemetry(integration, ...)",
+      "importFrom": [
+        "ai"
+      ],
+      "configArgIndex": 0,
+      "notes": "AI SDK 7 only. Pushes integrations onto globalThis.AI_SDK_TELEMETRY_INTEGRATIONS; from then on every supported call emits telemetry unless isEnabled: false. Typical integrations: new OpenTelemetry() from @ai-sdk/otel, new LangfuseVercelAiSdkIntegration() from @langfuse/vercel-ai-sdk, LangSmithTelemetry() from langsmith/experimental/vercel.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "registerTelemetry"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ],
+        "governs": {
+          "shapes": [
+            "ai-call-telemetry"
+          ],
+          "off": {
+            "property": [
+              "isEnabled"
+            ],
+            "value": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ai-sdk-otel",
+      "shape": "new OpenTelemetry({ tracer, enrichSpan, agentSpanName })",
+      "importFrom": [
+        "@ai-sdk/otel"
+      ],
+      "configArgIndex": 0,
+      "notes": "Spans go to the app's OpenTelemetry tracer provider and exporter.",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "OpenTelemetry"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "integration",
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "telemetry.isEnabled",
+      "concern": "llm.content",
+      "where": "experimental_telemetry.isEnabled (all lines) / telemetry.isEnabled (7.x)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=0.0.1 <3.2.20",
+          "value": "option absent (no telemetry)",
+          "checkedVersions": [
+            "3.1.0",
+            "3.2.0",
+            "3.2.19",
+            "0.0.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "3.2.19",
+              "file": "dist/index.mjs",
+              "line": null,
+              "excerpt": "grep -c experimental_telemetry = 0"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "0.0.1",
+              "file": "package",
+              "line": null,
+              "excerpt": "no experimental_telemetry and no telemetry in the package (grep count 0); 0.0.1 is the first published version"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=0.0.1 <3.2.20"
+          },
+          "machine": false
+        },
+        {
+          "versions": ">=3.2.20 <7.0.0",
+          "value": false,
+          "checkedVersions": [
+            "3.2.20",
+            "3.4.33",
+            "4.3.19",
+            "5.0.294",
+            "6.0.339"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "3.2.20",
+              "file": "dist/index.mjs",
+              "line": 1331,
+              "excerpt": "const tracer = getTracer({ isEnabled: (_a = telemetry == null ? void 0 : telemetry.isEnabled) != null ? _a : false });"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "6.0.339",
+              "file": "dist/index.mjs",
+              "line": 2434,
+              "excerpt": "isEnabled = false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "6.0.339",
+              "file": "dist/index.mjs",
+              "line": 2528,
+              "excerpt": "if ((telemetry == null ? void 0 : telemetry.isEnabled) !== true) { return {}; }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.2.20 <7.0.0"
+          },
+          "machine": false
+        },
+        {
+          "versions": ">=7.0.0",
+          "value": "on when an integration is registered or an ai:telemetry channel subscriber exists; off only with isEnabled: false",
+          "checkedVersions": [
+            "7.0.0",
+            "7.0.184"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.0",
+              "file": "dist/index.js",
+              "line": 4211,
+              "excerpt": "if ((telemetry == null ? void 0 : telemetry.isEnabled) === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/default-stop-condition-qIJvh-uv.js",
+              "line": 3313,
+              "excerpt": "if (telemetry?.isEnabled === false) return {};"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/default-stop-condition-qIJvh-uv.js",
+              "line": 3067,
+              "excerpt": "const tracingChannel = (await loadDiagnosticsChannel())?.tracingChannel?.(AI_SDK_TELEMETRY_TRACING_CHANNEL); if (tracingChannel == null || tracingChannel.hasSubscribers === false) return await execute();"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/index-D1zb0Eh5.d.ts",
+              "line": 1347,
+              "excerpt": "Enable or disable telemetry. Enabled by default when a telemetry integration is registered. Set to `false` to opt out."
+            },
+            {
+              "kind": "doc",
+              "url": "https://ai-sdk.dev/docs/ai-sdk-core/telemetry",
+              "quote": "Once a telemetry integration is registered, supported AI SDK calls emit telemetry events by default.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.0.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Turns span/event emission on for the call. In 7.x a registered integration (or a Node subscriber of the ai:telemetry tracing channel, e.g. Sentry 11) receives every call unless isEnabled is false.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "In 7.x, telemetry.integrations on a call replaces the globally registered integrations for that call (d.ts:1383-1387). 7.0.0 and later read the call's telemetry key first and experimental_telemetry only when telemetry is undefined (ai@7.0.0 src/generate-text/generate-text.ts:245 'telemetry = experimental_telemetry,', the same in stream-text, generate-object, stream-object, embed, embed-many and rerank; ai@7.0.184 src/generate-text/stream-text.ts:417 'const telemetry = options.telemetry ?? options.experimental_telemetry;'); 6.x reads experimental_telemetry only (ai@6.0.339 src/generate-text/generate-text.ts:271 'experimental_telemetry: telemetry,').",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-call-telemetry",
+          "property": [
+            "experimental_telemetry",
+            "isEnabled"
+          ],
+          "firstOf": [
+            {
+              "key": "telemetry",
+              "since": "7.0.0"
+            }
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true,
+      "relatedOnly": true,
+      "shapes": [
+        "ai-call-telemetry"
+      ]
+    },
+    {
+      "id": "telemetry.recordInputs",
+      "concern": "llm.content",
+      "where": "experimental_telemetry.recordInputs / telemetry.recordInputs",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.2.20 <3.2.41",
+          "value": "option absent; inputs always recorded when telemetry is enabled",
+          "checkedVersions": [
+            "3.2.20",
+            "3.2.40"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "3.2.40",
+              "file": "dist/index.mjs",
+              "line": 988,
+              "excerpt": "\"ai.prompt\": JSON.stringify({ system, prompt, messages }),"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.2.20 <3.2.41"
+          },
+          "machine": true
+        },
+        {
+          "versions": ">=3.2.41 <7.0.0",
+          "value": true,
+          "checkedVersions": [
+            "3.2.41",
+            "3.4.33",
+            "4.3.19",
+            "5.0.294",
+            "6.0.339"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "3.2.41",
+              "file": "dist/index.mjs",
+              "line": 177,
+              "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordInputs) === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "6.0.339",
+              "file": "dist/index.mjs",
+              "line": 2537,
+              "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordInputs) === false) { continue; }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.2.41 <7.0.0"
+          },
+          "machine": true
+        },
+        {
+          "versions": ">=7.0.0",
+          "value": true,
+          "checkedVersions": [
+            "7.0.0",
+            "7.0.184"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/default-stop-condition-qIJvh-uv.js",
+              "line": 3167,
+              "excerpt": "const hideInputs = telemetry.recordInputs === false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/index-D1zb0Eh5.d.ts",
+              "line": 1352,
+              "excerpt": "Enable or disable input recording. Enabled by default."
+            },
+            {
+              "kind": "doc",
+              "url": "https://ai-sdk.dev/docs/ai-sdk-core/telemetry",
+              "quote": "By default, both inputs and outputs are recorded.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.0.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true,
+        "omitted"
+      ],
+      "effect": "Prompts, messages, tool definitions and tool-call arguments go into span attributes (ai.prompt, ai.prompt.messages, ai.prompt.tools, ai.toolCall.args) or integration events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only matters when telemetry is on (telemetry.isEnabled). An observability SDK may override it: Sentry vercelAIIntegration's own recordInputs wins over the per-call value (see sentry-ai.json). 7.0.0 and later read the call's telemetry key first and experimental_telemetry only when telemetry is undefined (ai@7.0.0 src/generate-text/generate-text.ts:245 'telemetry = experimental_telemetry,', the same in stream-text, generate-object, stream-object, embed, embed-many and rerank; ai@7.0.184 src/generate-text/stream-text.ts:417 'const telemetry = options.telemetry ?? options.experimental_telemetry;'); 6.x reads experimental_telemetry only (ai@6.0.339 src/generate-text/generate-text.ts:271 'experimental_telemetry: telemetry,').",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-call-telemetry",
+          "property": [
+            "experimental_telemetry",
+            "recordInputs"
+          ],
+          "firstOf": [
+            {
+              "key": "telemetry",
+              "since": "7.0.0"
+            }
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "telemetry.isEnabled"
+      ],
+      "fix": {
+        "do": "set recordInputs: false and recordOutputs: false in the call's telemetry settings",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "ai",
+            "version": "6.0.339",
+            "file": "dist/index.mjs",
+            "line": 2537,
+            "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordInputs) === false) { continue; }"
+          },
+          {
+            "kind": "tarball",
+            "package": "ai",
+            "version": "6.0.339",
+            "file": "dist/index.mjs",
+            "line": 2549,
+            "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordOutputs) === false) { continue; }"
+          }
+        ]
+      },
+      "shapes": [
+        "ai-call-telemetry"
+      ]
+    },
+    {
+      "id": "telemetry.recordOutputs",
+      "concern": "llm.content",
+      "where": "experimental_telemetry.recordOutputs / telemetry.recordOutputs",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.2.20 <3.2.41",
+          "value": "option absent; outputs always recorded when telemetry is enabled",
+          "checkedVersions": [
+            "3.2.20",
+            "3.2.40"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "3.2.20",
+              "file": "dist/index.mjs",
+              "line": 1384,
+              "excerpt": "\"ai.result.text\": result.text,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.2.20 <3.2.41"
+          },
+          "machine": true
+        },
+        {
+          "versions": ">=3.2.41",
+          "value": true,
+          "checkedVersions": [
+            "3.2.41",
+            "3.4.33",
+            "4.3.19",
+            "5.0.294",
+            "6.0.339",
+            "7.0.0",
+            "7.0.184"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "6.0.339",
+              "file": "dist/index.mjs",
+              "line": 2549,
+              "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordOutputs) === false) { continue; }"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/index-D1zb0Eh5.d.ts",
+              "line": 1359,
+              "excerpt": "Enable or disable output recording. Enabled by default."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.2.41"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true,
+        "omitted"
+      ],
+      "effect": "Completion text, objects, tool results and embeddings go into span attributes (ai.response.text, ai.result.text, ai.toolCall.result) or integration events.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "7.0.0 and later read the call's telemetry key first and experimental_telemetry only when telemetry is undefined (ai@7.0.0 src/generate-text/generate-text.ts:245 'telemetry = experimental_telemetry,', the same in stream-text, generate-object, stream-object, embed, embed-many and rerank; ai@7.0.184 src/generate-text/stream-text.ts:417 'const telemetry = options.telemetry ?? options.experimental_telemetry;'); 6.x reads experimental_telemetry only (ai@6.0.339 src/generate-text/generate-text.ts:271 'experimental_telemetry: telemetry,').",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ai-call-telemetry",
+          "property": [
+            "experimental_telemetry",
+            "recordOutputs"
+          ],
+          "firstOf": [
+            {
+              "key": "telemetry",
+              "since": "7.0.0"
+            }
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "telemetry.isEnabled"
+      ],
+      "fix": {
+        "do": "set recordOutputs: false and recordInputs: false in the call's telemetry settings",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "ai",
+            "version": "6.0.339",
+            "file": "dist/index.mjs",
+            "line": 2549,
+            "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordOutputs) === false) { continue; }"
+          },
+          {
+            "kind": "tarball",
+            "package": "ai",
+            "version": "6.0.339",
+            "file": "dist/index.mjs",
+            "line": 2537,
+            "excerpt": "if ((telemetry == null ? void 0 : telemetry.recordInputs) === false) { continue; }"
+          }
+        ]
+      },
+      "shapes": [
+        "ai-call-telemetry"
+      ]
+    },
+    {
+      "id": "otel.isEnabled",
+      "concern": "llm.content",
+      "where": "@ai-sdk/otel OpenTelemetry integration (reads the call's telemetry settings)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=1.0.0 <=1.0.184",
+          "value": "records unless isEnabled === false; skips content when recordInputs/recordOutputs === false",
+          "checkedVersions": [
+            "1.0.0",
+            "1.0.184"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ai-sdk/otel",
+              "version": "1.0.184",
+              "file": "dist/index.js",
+              "line": 800,
+              "excerpt": "return telemetry?.isEnabled !== false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ai-sdk/otel",
+              "version": "1.0.184",
+              "file": "dist/index.js",
+              "line": 808,
+              "excerpt": "if (telemetry?.recordInputs === false) continue;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ai-sdk/otel",
+              "version": "1.0.0",
+              "file": "dist/index.js",
+              "line": 505,
+              "excerpt": "return (telemetry == null ? void 0 : telemetry.isEnabled) !== false;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=1.0.0 <=1.0.184"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Same per-call settings as the ai options above; no option of its own for content.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [],
+      "shapes": [
+        "ai-sdk-otel"
+      ]
+    },
+    {
+      "id": "telemetry.registerTelemetry",
+      "concern": "llm.content",
+      "where": "registerTelemetry(integration, ...) (7.x): every supported call afterwards",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": ">=7.0.0",
+          "value": "every supported call records its inputs and outputs unless it passes isEnabled: false, or recordInputs: false and recordOutputs: false",
+          "checkedVersions": [
+            "7.0.0",
+            "7.0.184"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/index-D1zb0Eh5.d.ts",
+              "line": 1347,
+              "excerpt": "Enable or disable telemetry. Enabled by default when a telemetry integration is registered. Set to `false` to opt out."
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.0",
+              "file": "dist/index.js",
+              "line": 4211,
+              "excerpt": "if ((telemetry == null ? void 0 : telemetry.isEnabled) === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "ai",
+              "version": "7.0.184",
+              "file": "dist/default-stop-condition-qIJvh-uv.js",
+              "line": 3167,
+              "excerpt": "const hideInputs = telemetry.recordInputs === false;"
+            },
+            {
+              "kind": "doc",
+              "url": "https://ai-sdk.dev/docs/ai-sdk-core/telemetry",
+              "quote": "Once a telemetry integration is registered, supported AI SDK calls emit telemetry events by default.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=7.0.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Once an integration is registered, every generateText, streamText, generateObject, streamObject, embed, embedMany and rerank call emits telemetry with its prompt and response (recordInputs and recordOutputs default true) unless the call opts out.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The registration is a global default; whether a call it reaches exists is read by the shape's governs field.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "keep registerTelemetry and pass telemetry: { recordInputs: false, recordOutputs: false } on every call whose text must not be recorded",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "ai",
+            "version": "7.0.184",
+            "file": "dist/default-stop-condition-qIJvh-uv.js",
+            "line": 3167,
+            "excerpt": "const hideInputs = telemetry.recordInputs === false;"
+          },
+          {
+            "kind": "tarball",
+            "package": "ai",
+            "version": "7.0.184",
+            "file": "dist/index-D1zb0Eh5.d.ts",
+            "line": 1352,
+            "excerpt": "Enable or disable input recording. Enabled by default."
+          }
+        ]
+      },
+      "shapes": [
+        "ai-register-telemetry"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [],
+  "keys": [],
+  "scrubbingHooks": [
+    {
+      "name": "recordInputs/recordOutputs: false",
+      "effect": "The only built-in redaction: drops SDK-owned content fields from spans and events. Runtime/tool context (7.x) is excluded unless includeRuntimeContext / includeToolsContext set a key to true.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "ai",
+          "version": "7.0.184",
+          "file": "dist/index-D1zb0Eh5.d.ts",
+          "line": 1370,
+          "excerpt": "Top-level runtime context properties that should be included in telemetry. Runtime context properties are excluded unless they are explicitly set to `true`."
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Which exporter / backend receives the spans (configured in OpenTelemetry setup, often in instrumentation.ts or by a vendor SDK).",
+    "Whether a Node ai:telemetry channel subscriber (e.g. Sentry 11) is present at runtime."
+  ]
+}

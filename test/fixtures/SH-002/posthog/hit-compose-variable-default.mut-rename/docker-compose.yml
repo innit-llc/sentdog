@@ -1,0 +1,6 @@
+services:
+  frontend:
+    build: .
+    environment:
+      ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:-phc_FixtureDeployToken0123456789abcdefghijklmno} # expect: SH-002 code
+      ANALYTICS_HOST: https://eu.i.posthog.com

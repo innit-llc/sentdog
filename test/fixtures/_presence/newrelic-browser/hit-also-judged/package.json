@@ -1,0 +1,7 @@
+{
+  "name": "shop",
+  "private": true,
+  "dependencies": {
+    "@newrelic/browser-agent": "1.320.0"
+  }
+}

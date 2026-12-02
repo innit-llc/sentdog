@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "@sentry/node": "11.20.0",
+    "openai": "4.104.0"
+  }
+}

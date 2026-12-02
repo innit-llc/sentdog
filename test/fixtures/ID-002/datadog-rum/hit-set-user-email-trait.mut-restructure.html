@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { datadogRum } from "@datadog/browser-rum";
+      const monitoringOptions = {
+        applicationId: "fixture-application",
+        clientToken: "pubfixturetoken0123456789abcdef",
+        site: "datadoghq.eu",
+        sessionSampleRate: 100,
+        defaultPrivacyLevel: "mask",
+      };
+      export function startMonitoring() {
+        datadogRum.init(monitoringOptions);
+        datadogRum.setUser({ id: account.id, email: account.email }); // expect: ID-002 code
+      }
+      startMonitoring();
+    </script>
+  </body>
+</html>

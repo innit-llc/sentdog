@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <a href="/pricing" data-track="pricing-open" data-source="header">Pricing</a> <!-- expect: AC-002 code -->
+    <script type="module">
+      import { OpenPanel as Analytics } from "@openpanel/web";
+      export const tracker = new Analytics({ clientId: "other-client", trackAttributes: true });
+    </script>
+  </body>
+</html>

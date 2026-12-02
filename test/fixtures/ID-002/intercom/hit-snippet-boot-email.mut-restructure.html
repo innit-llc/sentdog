@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      (function () { var w = window; var ic = w.Intercom; if (typeof ic === "function") { ic("update", w.intercomSettings); } else { var d = document; var i = function () { i.c(arguments); }; i.q = []; i.c = function (args) { i.q.push(args); }; w.Intercom = i; var s = d.createElement("script"); s.type = "text/javascript"; s.async = true; s.src = "https://widget.intercom.io/widget/q8x2k4m1"; var x = d.getElementsByTagName("script")[0]; x.parentNode.insertBefore(s, x); } })();
+      var who = window.signedInUser || {};
+      var messengerSettings = { app_id: "q8x2k4m1", email: who.email }; // expect: ID-002 code
+      Intercom("boot", messengerSettings);
+    </script>
+  </head>
+  <body></body>
+</html>

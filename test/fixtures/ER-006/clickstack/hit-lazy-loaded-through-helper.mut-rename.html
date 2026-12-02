@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <!-- The SDK loaded on demand by a helper; its init runs on the helper's result. -->
+    <script type="module">
+      async function fetchTracing() {
+        const pkg = await import("@hyperdx/browser");
+        return pkg.default;
+      }
+      fetchTracing().then((Tracing) => {
+        Tracing.init({ apiKey: "fixture-key", service: "store-front", advancedNetworkCapture: true, disableReplay: true, disableIntercom: true }); // expect: ER-006 sdk-default
+      });
+    </script>
+  </body>
+</html>

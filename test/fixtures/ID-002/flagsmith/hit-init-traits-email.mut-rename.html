@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import toggles from "flagsmith";
+      toggles.init({ environmentID: "env0a1b2c3d", identity: member.id, traits: { email: member.email } }); // expect: ID-002 code
+    </script>
+  </body>
+</html>

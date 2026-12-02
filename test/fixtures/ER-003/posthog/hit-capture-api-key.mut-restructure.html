@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com", opt_out_capturing_by_default: true });
+      export function rotated(next) {
+        const props = { apiKey: next.key }; // expect: ER-003 unresolved
+        posthog.capture("key_rotated", props);
+      }
+    </script>
+  </body>
+</html>

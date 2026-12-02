@@ -1,0 +1,1 @@
+tidioChatApi.setVisitorData();

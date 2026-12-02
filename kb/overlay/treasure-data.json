@@ -1,0 +1,128 @@
+{
+  "vendor": "treasure-data",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@writeKey (write-only API key)/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "td.setSignedMode",
+        "concern": "pii.defaults",
+        "where": "td.setSignedMode()",
+        "type": "call",
+        "defaults": [
+          {
+            "versions": ">=3.1.4 <=4.4.3",
+            "value": "not called",
+            "checkedVersions": [
+              "3.1.4",
+              "4.4.3"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "td-js-sdk",
+                "version": "4.4.3",
+                "file": "lib/record.js",
+                "line": 98,
+                "excerpt": "exports.setSignedMode = function setSignedMode () {"
+              },
+              {
+                "kind": "tarball",
+                "package": "td-js-sdk",
+                "version": "3.1.4",
+                "file": "lib/record.js",
+                "line": 98,
+                "excerpt": "exports.setSignedMode = function setSignedMode () {"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          "present"
+        ],
+        "effect": "Switches to signed mode: later events carry td_ip, td_client_id and td_global_id, and the choice is stored for later visits.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Read in the package tarballs; td.startInSignedMode's where names the call too."
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@td-new/notes",
+      "value": "Machine match: new on the package's CommonJS export (module.exports = Treasure, lib/treasure.js:134 in 4.4.3, :132 in 3.1.4), read as the default import. The CDN global Treasure is not matched (a bare global class name)."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "td-new": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      }
+    },
+    "options": {
+      "td.startInSignedMode": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "td-new",
+            "property": [
+              "startInSignedMode"
+            ]
+          }
+        ],
+        "fix": {
+          "do": "set startInSignedMode: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "td-js-sdk",
+              "version": "4.4.3",
+              "file": "lib/configurator.js",
+              "line": 54,
+              "excerpt": "startInSignedMode: false,"
+            }
+          ]
+        }
+      },
+      "td.setSignedMode": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "setSignedMode",
+            "argIndex": null,
+            "property": []
+          }
+        ],
+        "risky": [
+          {
+            "op": "present"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machineWhy": "a call, not a value"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/telemetry.ts",
+  "dependencies": {
+    "@splunk/otel-web": "3.2.0",
+    "@splunk/otel-web-session-recorder": "3.2.0"
+  }
+}

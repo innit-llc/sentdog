@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const valueFields = ["input.amount"]; // expect: AC-002 code
+      const capture = { capture_value_css_selector_allowlist: valueFields };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com", autocapture: capture });
+    </script>
+  </body>
+</html>

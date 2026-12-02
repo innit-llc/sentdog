@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, httpClientIntegration } from "@sentry/browser";
+      const failedRequests = httpClientIntegration(); // expect: ER-002 code
+      const pii = { sendDefaultPii: true }; // expect: ER-001 code
+      init({ dsn: "https://public@o1.ingest.example.io/1", ...pii, integrations: [failedRequests] });
+    </script>
+  </body>
+</html>

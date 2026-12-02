@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { datadogRum } from "@datadog/browser-rum";
+      datadogRum.init({
+        applicationId: "fixture-application",
+        clientToken: "pubfixturetoken0123456789abcdef",
+        site: "datadoghq.eu",
+        sessionSampleRate: 100,
+        sessionReplaySampleRate: 20,
+        defaultPrivacyLevel: "allow", // expect: SR-001 dashboard expect: SR-002 dashboard
+        remoteConfigurationId: "fixture-remote-config",
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import HyperDX from "@hyperdx/browser";
+      const capture = true; // expect: ER-006 sdk-default
+      const settings = { apiKey: "fixture-key", service: "shop-web", disableReplay: true, disableIntercom: true };
+      HyperDX.init({ ...settings, advancedNetworkCapture: capture });
+    </script>
+  </body>
+</html>

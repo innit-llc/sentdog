@@ -1,0 +1,323 @@
+{
+  "vendor": "intercom",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "Intercom"
+          ],
+          "args": [
+            "boot"
+          ]
+        },
+        {
+          "global": [
+            "Intercom"
+          ],
+          "args": [
+            "update"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "default",
+          "packages": [
+            "@intercom/messenger-js-sdk"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 31,
+              "excerpt": "const { region = \"us\", widgetUrl } = props, args = __rest(props, [\"region\", \"widgetUrl\"]);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 33,
+              "excerpt": "window.intercomSettings = Object.assign(Object.assign({}, args), { api_base: constants_1.regionAPIs.get(region) });"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 39,
+              "excerpt": "exports.default = exports.Intercom;"
+            }
+          ],
+          "notes": "Intercom({ app_id, user_id, email, name, ... }) (the default export): every key except region and widgetUrl becomes window.intercomSettings, which the widget sends."
+        },
+        {
+          "method": "Intercom",
+          "packages": [
+            "@intercom/messenger-js-sdk"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 31,
+              "excerpt": "const { region = \"us\", widgetUrl } = props, args = __rest(props, [\"region\", \"widgetUrl\"]);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 33,
+              "excerpt": "window.intercomSettings = Object.assign(Object.assign({}, args), { api_base: constants_1.regionAPIs.get(region) });"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 37,
+              "excerpt": "exports.Intercom = Intercom;"
+            }
+          ],
+          "notes": "The same initialiser as a named export."
+        },
+        {
+          "method": "boot",
+          "packages": [
+            "@intercom/messenger-js-sdk"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 40,
+              "excerpt": "const boot = (arg) => callIntercomMethod(\"boot\", arg);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 20,
+              "excerpt": "return window.Intercom(method, ...args);"
+            }
+          ],
+          "notes": "boot(settings) hands its argument to window.Intercom('boot', settings)."
+        },
+        {
+          "method": "update",
+          "packages": [
+            "@intercom/messenger-js-sdk"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 44,
+              "excerpt": "const update = (arg) => callIntercomMethod(\"update\", arg);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 20,
+              "excerpt": "return window.Intercom(method, ...args);"
+            }
+          ],
+          "notes": "update(settings) hands its argument to window.Intercom('update', settings)."
+        },
+        {
+          "method": "boot",
+          "global": [
+            "Intercom"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 40,
+              "excerpt": "const boot = (arg) => callIntercomMethod(\"boot\", arg);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 20,
+              "excerpt": "return window.Intercom(method, ...args);"
+            }
+          ],
+          "notes": "The snippet's Intercom('boot', { app_id, email, ... }): the npm package calls the same global command with the settings as argument 1."
+        },
+        {
+          "method": "update",
+          "global": [
+            "Intercom"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 44,
+              "excerpt": "const update = (arg) => callIntercomMethod(\"update\", arg);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@intercom/messenger-js-sdk",
+              "version": "0.0.20",
+              "file": "dist/index.js",
+              "line": 20,
+              "excerpt": "return window.Intercom(method, ...args);"
+            }
+          ],
+          "notes": "The snippet's Intercom('update', { email, ... })."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@intercom-npm/notes",
+      "value": "Machine match: the package's initialiser called as its default or named export Intercom, config argument 0 (dist/index.js 0.0.20, read only)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@intercom-snippet/notes",
+      "value": "Machine match: the global command Intercom('boot', settings), config argument 1. window.intercomSettings = { ... } on its own is not read as an init or as profile fields."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@intercom-react-use/notes",
+      "value": "Machine match: the IntercomProvider element (appId). The fields passed through autoBootProps or useIntercom().boot are not read."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/publicByDesign",
+      "value": null
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "intercom-npm": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default"
+            ],
+            [
+              "Intercom"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "intercom-snippet": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "Intercom",
+              "boot"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": null
+        }
+      },
+      "intercom-react-use": {
+        "match": {
+          "kind": "jsx",
+          "exportNames": [
+            "IntercomProvider"
+          ],
+          "configProp": null,
+          "keyProp": "appId",
+          "loadsScript": {
+            "url": "https://widget.intercom.io/widget/",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "react-use-intercom",
+                "version": "5.8.0",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "c.src=\"https://widget.intercom.io/widget/\"+e"
+              },
+              {
+                "kind": "tarball",
+                "package": "react-use-intercom",
+                "version": "5.8.0",
+                "file": "dist/index.js",
+                "line": 1,
+                "excerpt": "window.intercomSettings=m,a(\"boot\",m)"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "options": {
+      "intercom.identity": {
+        "locate": null,
+        "why": "read by ID-002 through dataCalls (the initialiser, boot, update)"
+      },
+      "intercom.identityVerification": {
+        "locate": null,
+        "why": "whether the workspace enforces identity verification is a dashboard setting (listed as not visible from code); no rule reads it"
+      }
+    }
+  }
+}

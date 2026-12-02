@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      function loadScript(url) {
+        var tag = document.createElement("script");
+        tag.async = true;
+        tag.src = url;
+        document.head.appendChild(tag);
+      }
+      loadScript("//js.hs-scripts.com/3141592.js");
+      var _hsq = (window._hsq = window._hsq || []);
+      var account = window.accountInfo || {};
+      _hsq.push(["identify", { email: account.email }]); // expect: ID-002 code
+    </script>
+  </head>
+  <body></body>
+</html>

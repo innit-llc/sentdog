@@ -1,0 +1,407 @@
+{
+  "vendor": "instabug",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "instabug-reactnative",
+      "role": "entry",
+      "latest": "16.0.3",
+      "linesChecked": [
+        "9.1.10",
+        "10.13.0",
+        "11.0.0",
+        "12.1.0",
+        "14.0.0",
+        "16.0.3"
+      ],
+      "weeklyDownloads": 4980
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "instabug-init",
+      "shape": "Instabug.init({ token, invocationEvents, networkInterceptionMode, ... })",
+      "importFrom": [
+        "instabug-reactnative"
+      ],
+      "configArgIndex": 0,
+      "notes": "React Native; native SDKs do the capture. Init(config) from 12.1.0 (src/modules/Instabug.ts line 44, \"export const init = (config: InstabugConfig) => {\"); start(token, invocationEvents) before it (11.0.0 index.js line 43). Session replay, its masking (enableAutoMasking) and the network logs' body switch are decided by the native SDKs and the plan, whose defaults were not read, so no replay option is judged (the draft's replay rows are left out). For ER-006 (concern network.bodies; not modelled as an option in this release): the SDK records the app's network requests for its bug and crash reports from the start, request and response bodies and headers included (XhrNetworkInterceptor.ts 16.0.3 lines 13-19: requestBody, responseBody, requestHeaders, responseHeaders). Evidence that it is on by default: 9.1.10 and 11.0.0 index.js line 21 \"NetworkLogger.setEnabled(true);\" (at import); 12.1.0 src/modules/Instabug.ts line 47 and 14.0.0 line 77 \"NetworkLogger.setEnabled(true);\" in init; 16.0.3 lines 173-187 (networkInterceptionMode defaults to javascript, then \"NetworkLogger.setEnabled(true);\"). Off: a later call NetworkLogger.setEnabled(false) (src/modules/NetworkLogger.ts 16.0.3 line 42); bodies alone: NetworkLogger.setNetworkLogBodyEnabled(false) (line 187; its native default was not read).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ],
+          [
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.userId",
+          "identity.traits",
+          "network.bodies"
+        ]
+      }
+    },
+    {
+      "id": "instabug-identify",
+      "shape": "Instabug.identifyUser(email, name, id?) | Instabug.setUserData(string) | Instabug.setUserAttribute(k, v)",
+      "importFrom": [
+        "instabug-reactnative"
+      ],
+      "configArgIndex": 0,
+      "notes": "arg 0 of identifyUser is the email by signature. These are data calls (dataCalls), not an init."
+    },
+    {
+      "id": "instabug-start",
+      "shape": "Instabug.start(token, invocationEvents) | Instabug.startWithToken(token, invocationEvents)",
+      "importFrom": [
+        "instabug-reactnative"
+      ],
+      "configArgIndex": null,
+      "notes": "The start call of 9.x-11.x (9.1.10 index.js lines 45 and 59; 11.0.0 index.js line 43).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "start"
+          ],
+          [
+            "default",
+            "startWithToken"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": 0,
+        "concerns": [
+          "identity.userId",
+          "identity.traits",
+          "network.bodies"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "instabug.NetworkLogger.setEnabled",
+      "concern": "network.bodies",
+      "where": "on by default (the init turns the network logger on); NetworkLogger.setEnabled(false) turns it off from then on",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=12.1.0 <=16.0.3",
+          "value": true,
+          "checkedVersions": [
+            "12.1.0",
+            "14.0.0",
+            "16.0.3"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "16.0.3",
+              "file": "src/modules/Instabug.ts",
+              "line": 173,
+              "excerpt": "if (config.networkInterceptionMode == null) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "16.0.3",
+              "file": "src/modules/Instabug.ts",
+              "line": 174,
+              "excerpt": "config.networkInterceptionMode = NetworkInterceptionMode.javascript;"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "16.0.3",
+              "file": "src/modules/Instabug.ts",
+              "line": 187,
+              "excerpt": "NetworkLogger.setEnabled(true);"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "16.0.3",
+              "file": "src/modules/NetworkLogger.ts",
+              "line": 44,
+              "excerpt": "xhr.enableInterception();"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "16.0.3",
+              "file": "src/utils/XhrNetworkInterceptor.ts",
+              "line": 179,
+              "excerpt": "cloneNetwork.requestBody = data ? data : '';"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "16.0.3",
+              "file": "src/utils/XhrNetworkInterceptor.ts",
+              "line": 15,
+              "excerpt": "responseBody: string | null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "12.1.0",
+              "file": "src/modules/Instabug.ts",
+              "line": 47,
+              "excerpt": "NetworkLogger.setEnabled(true);"
+            }
+          ],
+          "notes": "init(config) calls NetworkLogger.setEnabled(true) (JavaScript interception, the default mode in 16.0.3); the logger records each request's and response's headers and bodies for bug and crash reports.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=12.1.0 <=16.0.3"
+          }
+        },
+        {
+          "versions": ">=9.1.10 <12.1.0",
+          "value": true,
+          "checkedVersions": [
+            "9.1.10",
+            "11.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "9.1.10",
+              "file": "index.js",
+              "line": 21,
+              "excerpt": "NetworkLogger.setEnabled(true);"
+            },
+            {
+              "kind": "tarball",
+              "package": "instabug-reactnative",
+              "version": "11.0.0",
+              "file": "index.js",
+              "line": 21,
+              "excerpt": "NetworkLogger.setEnabled(true);"
+            }
+          ],
+          "notes": "The package turns the network logger on when it is imported (recorded by G2G2 from the 9.1.10 and 11.0.0 tarballs).",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=9.1.10 <12.1.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Request and response headers and bodies of the app's network calls are attached to bug and crash reports sent to Instabug.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (NetworkLogger.setNetworkLogBodyEnabled and the native SDK's body switch were not read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "A NetworkLogger.setEnabled(false) call turns interception off from where it runs (NetworkLogger.ts 16.0.3 lines 42, 107); called before init it is undone by init's own setEnabled(true), so it is read as a later call that does not hold for the whole run.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "NetworkLogger.setEnabled",
+          "argIndex": 0,
+          "property": [],
+          "value": true
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "call NetworkLogger.setEnabled(false) after init",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "instabug-reactnative",
+            "version": "16.0.3",
+            "file": "src/modules/NetworkLogger.ts",
+            "line": 42,
+            "excerpt": "export const setEnabled = (isEnabled: boolean) => {"
+          },
+          {
+            "kind": "tarball",
+            "package": "instabug-reactnative",
+            "version": "16.0.3",
+            "file": "src/modules/NetworkLogger.ts",
+            "line": 107,
+            "excerpt": "xhr.disableInterception();"
+          }
+        ]
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "Instabug.addPrivateView(ref)",
+      "kind": "call",
+      "effect": "Marks a view private (masked in screenshots/replays).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/modules/Instabug.ts",
+          "line": 705,
+          "excerpt": "export const addPrivateView = (viewRef: number | React.Component | React.ComponentClass) => {"
+        }
+      ]
+    }
+  ],
+  "regions": [],
+  "keys": [
+    {
+      "name": "app token",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/models/InstabugConfig.ts",
+          "line": 6,
+          "excerpt": "The token that identifies the app. You can find it on your dashboard."
+        }
+      ],
+      "notes": "inference: the value is placed in page JavaScript or a script URL, so every visitor receives it; no vendor sentence quoted. The draft's publicByDesign \"unverified\" and pattern \"opaque string\" are not machine values; both are null (unknown)."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "NetworkLogger.setNetworkDataObfuscationHandler",
+      "effect": "rewrites network data before sending.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/modules/NetworkLogger.ts",
+          "line": 131,
+          "excerpt": "export const setNetworkDataObfuscationHandler = ("
+        }
+      ]
+    },
+    {
+      "name": "NetworkLogger.setRequestFilterExpression",
+      "effect": "drops matching requests.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/modules/NetworkLogger.ts",
+          "line": 148,
+          "excerpt": "export const setRequestFilterExpression = (expression: string) => {"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Native SDK defaults for masking and body capture.",
+    "Plan-dependent Session Replay."
+  ],
+  "dataCalls": [
+    {
+      "method": "identifyUser",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/modules/Instabug.ts",
+          "line": 468,
+          "excerpt": "export const identifyUser = (email: string, name: string, id?: string) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/modules/Instabug.ts",
+          "line": 460,
+          "excerpt": " * Sets the default value of the user's email and ID and hides the email field from the reporting UI"
+        },
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "11.0.0",
+          "file": "index.js",
+          "line": 182,
+          "excerpt": "identifyUser(email, name) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "9.1.10",
+          "file": "index.js",
+          "line": 352,
+          "excerpt": "identifyUser(email, name) {"
+        }
+      ],
+      "notes": "The first argument is the user's e-mail address by signature, and identifies the user to the vendor (chats are reset to it). The third argument (id) is newer and not read here."
+    },
+    {
+      "method": "setUserAttribute",
+      "carries": "user-traits",
+      "argIndex": 1,
+      "nameArgIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "16.0.3",
+          "file": "src/modules/Instabug.ts",
+          "line": 621,
+          "excerpt": "export const setUserAttribute = (key: string, value: string) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "11.0.0",
+          "file": "index.js",
+          "line": 325,
+          "excerpt": "setUserAttribute(key, value) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "instabug-reactnative",
+          "version": "9.1.10",
+          "file": "index.js",
+          "line": 500,
+          "excerpt": "setUserAttribute(key, value) {"
+        }
+      ],
+      "notes": "(name, value): the attribute's name, then its value."
+    }
+  ]
+}

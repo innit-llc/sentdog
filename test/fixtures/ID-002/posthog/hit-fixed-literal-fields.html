@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com" });
+      export function runDemo() {
+        posthog.identify("demo-user", { email: "demo@example.com", name: "Demo" }); // expect: ID-002 unresolved
+      }
+    </script>
+  </body>
+</html>

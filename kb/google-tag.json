@@ -1,0 +1,2083 @@
+{
+  "vendor": "google-tag",
+  "checked": "2026-11-30",
+  "notes": "Google tag (gtag.js) for Google Analytics 4 and Google Ads (incl. enhanced conversions), plus its npm wrappers. gtag.js is served only from the CDN and always at its latest build: every 'cdn' evidence below is the file https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX (placeholder id) retrieved 2026-11-30, 977 lines, sha256 70576c16cae5d9411d29156609d8defecaef3d7c8e948d65aff37eb267754d85, read with grep only (never executed). The Ads variant (?id=AW-123456789) was retrieved too; line numbers differ between variants. Weekly downloads: api.npmjs.org, 2026-11-22..2026-11-28. Google Tag Manager containers are in google-tag-manager.json. Import: the draft's frameworkInitFiles was a plain list of file names (nuxt.config, app/layout, pages/_app, pages/_document, index.html), not the machine form; it is emptied, since none of these files runs an init by convention (the tag is set up in them by ordinary code, which the init shapes read). The Measurement Protocol api_secret key row is left out: it has no documented format (the schema needs a pattern), and SH-003 is not in the vendor rows; the draft keeps it.",
+  "packages": [
+    {
+      "name": "react-ga4",
+      "role": "wrapper",
+      "latest": "3.0.1",
+      "linesChecked": [
+        "1.4.1",
+        "2.1.0",
+        "3.0.1"
+      ],
+      "weeklyDownloads": 852312,
+      "notes": "Third-party wrapper (not Google). Loads gtag.js and maps camelCase gaOptions to gtag parameter names."
+    },
+    {
+      "name": "@next/third-parties",
+      "role": "wrapper",
+      "latest": "16.4.6",
+      "linesChecked": [
+        "14.0.4",
+        "14.1.0",
+        "14.2.35",
+        "15.5.29",
+        "16.4.6"
+      ],
+      "weeklyDownloads": 3343964,
+      "notes": "Vercel package; downloads include its YouTube, Maps and GTM users. GoogleAnalytics exists from 14.1.0 (absent in 14.0.4; 2 tarballs bisected)."
+    },
+    {
+      "name": "vue-gtag",
+      "role": "wrapper",
+      "latest": "3.7.1",
+      "linesChecked": [
+        "2.1.2",
+        "3.7.1"
+      ],
+      "weeklyDownloads": 182016,
+      "notes": "Third-party wrapper. v3 adds its own config defaults (send_page_view false, anonymize_ip true)."
+    },
+    {
+      "name": "nuxt-gtag",
+      "role": "wrapper",
+      "latest": "5.1.0",
+      "linesChecked": [
+        "5.1.0"
+      ],
+      "weeklyDownloads": 80044,
+      "notes": "Nuxt module; config in nuxt.config under the key 'gtag'; tag id also from env NUXT_PUBLIC_GTAG_ID."
+    },
+    {
+      "name": "@types/gtag.js",
+      "role": "internal",
+      "latest": "0.0.20",
+      "linesChecked": [
+        "0.0.20"
+      ],
+      "weeklyDownloads": 1728725,
+      "notes": "Type definitions only, no runtime. Its presence is a hint that gtag() is called directly."
+    },
+    {
+      "name": "@analytics/google-analytics",
+      "role": "wrapper",
+      "latest": "1.1.0",
+      "linesChecked": [],
+      "weeklyDownloads": 110705,
+      "notes": "Presence only; tarball not opened."
+    },
+    {
+      "name": "ga-gtag",
+      "role": "wrapper",
+      "latest": "1.2.0",
+      "linesChecked": [],
+      "weeklyDownloads": 27895,
+      "notes": "Presence only; tarball not opened."
+    },
+    {
+      "name": "ngx-google-analytics",
+      "role": "wrapper",
+      "latest": "14.0.1",
+      "linesChecked": [],
+      "weeklyDownloads": 23468,
+      "notes": "Presence only; tarball not opened."
+    },
+    {
+      "name": "react-ga",
+      "role": "wrapper",
+      "latest": "3.3.1",
+      "linesChecked": [
+        "3.3.1"
+      ],
+      "weeklyDownloads": 361843,
+      "notes": "Universal Analytics only: loads https://www.google-analytics.com/analytics.js (react-ga@3.3.1 src/utils/loadGA.js:5). Google: 'Standard Universal Analytics properties stopped processing hits' (July 1, 2023), https://support.google.com/analytics/answer/11583528, retrieved 2026-11-30. Inventory only."
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "gtag-snippet",
+      "shape": "<script async src=\"https://www.googletagmanager.com/gtag/js?id=<TAG_ID>\"></script><script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '<TAG_ID>', { ... });</script>",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "TAG_ID is G-… (GA4) or AW-… (Google Ads); several gtag('config') calls may share one loader. Shape as rendered by @next/third-parties@16.4.6 dist/google/ga.js:32-37. The dataLayer name can be changed with the loader's l= parameter. Machine match: the command call gtag('config', id, {...}) on the global the snippet defines (KbVendor.commands); each config call is a tag of its own. The consent default before it is read as a later call that holds only when it runs first.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "gtag",
+            "config"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 1
+      }
+    },
+    {
+      "id": "gtag-set",
+      "shape": "gtag('set', { ... }) | gtag('set', '<name>', value)",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Page-wide parameters. Types: @types/gtag.js@0.0.20 index.d.ts:6 'set: [targetId: string, config: CustomParams | boolean | string] | [config: CustomParams]'. user_data, user_properties, ads_data_redaction, url_passthrough, allow_google_signals use this form."
+    },
+    {
+      "id": "gtag-consent",
+      "shape": "gtag('consent', 'default' | 'update', { ad_storage, ad_user_data, ad_personalization, analytics_storage, wait_for_update, region })",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "@types/gtag.js@0.0.20 index.d.ts:15, 158-167."
+    },
+    {
+      "id": "gtag-event",
+      "shape": "gtag('event', '<name>', { ... })",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "Ads conversions use gtag('event', 'conversion', { send_to: 'AW-…/<label>', ... }) (shape from Google Ads docs, not re-quoted here)."
+    },
+    {
+      "id": "next-ga",
+      "shape": "<GoogleAnalytics gaId=\"G-…\" dataLayerName? debugMode? nonce? />",
+      "importFrom": [
+        "@next/third-parties/google"
+      ],
+      "configArgIndex": null,
+      "configProp": null,
+      "keyProp": "gaId",
+      "notes": "Renders next/script with inline gtag('js') + gtag('config', gaId [, { debug_mode: true }]) and the loader (@next/third-parties@16.4.6 dist/google/ga.js:15, 30-37). No prop passes other config parameters: consent defaults, user_id, allow_google_signals etc. must be separate gtag()/sendGAEvent() calls. debugMode and nonce present in 15.5.29, absent in 14.2.35. First version 14.1.0.",
+      "match": {
+        "kind": "jsx",
+        "exportNames": [
+          "GoogleAnalytics"
+        ],
+        "configProp": null,
+        "keyProp": "gaId",
+        "loadsScript": {
+          "url": "https://www.googletagmanager.com/gtag/js",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@next/third-parties",
+              "version": "16.4.6",
+              "file": "dist/google/ga.js",
+              "line": 37,
+              "excerpt": "src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "next-sendGAEvent",
+      "shape": "sendGAEvent('event' | 'set' | 'config' | 'consent', ...args)",
+      "importFrom": [
+        "@next/third-parties/google"
+      ],
+      "configArgIndex": 2,
+      "notes": "Pushes its arguments object into the data layer, i.e. the same as gtag(...) (dist/google/ga.js:39-46)."
+    },
+    {
+      "id": "react-ga4-initialize",
+      "shape": "ReactGA.initialize('G-…' | [{ trackingId, gaOptions, gtagOptions }], { gaOptions, gtagOptions, nonce, testMode, gtagUrl })",
+      "importFrom": [
+        "react-ga4"
+      ],
+      "configArgIndex": 1,
+      "notes": "Default import. gtag('config', trackingId, {...toGtagOptions(gaOptions), ...gtagOptions}) (src/ga4.ts:197-204). gaOptions mapping (src/ga4.ts:115-136): userId→user_id, clientId→client_id, anonymizeIp→anonymize_ip, allowAdFeatures→allow_google_signals, allowAdPersonalizationSignals→allow_ad_personalization_signals, cookie*→cookie_*; unknown keys pass through unchanged (src/ga4.ts:139-151). Same mapping in 1.4.1 and 2.1.0. testMode skips loading the script.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "initialize"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "react-ga4-calls",
+      "shape": "ReactGA.set({ ... }) | ReactGA.gtag(...args) | ReactGA.event(name | { action, category, label, value }, params) | ReactGA.send({ hitType, ... })",
+      "importFrom": [
+        "react-ga4"
+      ],
+      "configArgIndex": 0,
+      "notes": "set() applies the same mapping, so ReactGA.set({ userId }) becomes gtag('set', { user_id }) (src/ga4.ts:356-361)."
+    },
+    {
+      "id": "vue-gtag-v3",
+      "shape": "createGtag({ tagId, config, additionalAccounts, consentMode, initMode, resource, pageTracker, hooks }) | configure({ ... }) | addGtag()",
+      "importFrom": [
+        "vue-gtag"
+      ],
+      "configArgIndex": 0,
+      "notes": "vue-gtag@3.7.1: config is merged over the wrapper's own defaults { send_page_view: false, anonymize_ip: true } (dist/vue-gtag.js:15 'function P(e={}){return{send_page_view:!1,anonymize_ip:!0,...e}}'). Page tracker sends page_view with page_location = window.location.href (dist/vue-gtag.js:15). Named exports also include event, set, config, consent, consentGrantedAll, consentDeniedAll, optIn, optOut, useConsent (dist/vue-gtag.d.ts:591). Machine match: createGtag(options) and configure(options) (dist/vue-gtag.js line 35 exports, tarball 3.7.1 read); consentMode 'denied' emits a consent default with every type denied before config (line 1, 15).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "createGtag"
+          ],
+          [
+            "configure"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "vue-gtag-v2",
+      "shape": "app.use(VueGtag, { config: { id: 'G-…', params: { ... } }, includes, bootstrap, enabled, customResourceURL }, router)",
+      "importFrom": [
+        "vue-gtag"
+      ],
+      "configArgIndex": 1,
+      "notes": "vue-gtag@2.1.2 dist/vue-gtag.esm.js:31-56: bootstrap !0, enabled !0, params { send_page_view: !1 }; router page views set page_location = window.location.href (line 109)."
+    },
+    {
+      "id": "nuxt-gtag",
+      "shape": "export default defineNuxtConfig({ modules: ['nuxt-gtag'], gtag: { id, config, initCommands, tags, initMode, enabled, url, loadingStrategy } })",
+      "importFrom": [
+        "nuxt-gtag"
+      ],
+      "configArgIndex": null,
+      "configProp": "gtag",
+      "keyProp": "id",
+      "notes": "nuxt-gtag@5.1.0 dist/module.mjs:16-24 defaults enabled true, initMode 'auto', url https://www.googletagmanager.com/gtag/js. initCommands run before 'js'/'config' (dist/runtime/utils.js:12-26), which is where gtag consent defaults go. useGtag() composable for later calls. id can come from env NUXT_PUBLIC_GTAG_ID (README.md:116); enabled cannot (README.md:82)."
+    },
+    {
+      "id": "measurement-protocol",
+      "shape": "fetch('https://www.google-analytics.com/mp/collect?measurement_id=G-…&api_secret=<secret>', { method: 'POST', body: JSON.stringify({ client_id, user_id, events }) })",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "Server-side GA4 sends; EU host region1.google-analytics.com. Relevant to OW-001 (own payload) and to key.embedded (api_secret is private). Doc: https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events."
+    }
+  ],
+  "frameworkInitFiles": [],
+  "options": [
+    {
+      "id": "gtag.user_data",
+      "concern": "identity.traits",
+      "where": "gtag('set', 'user_data', { email, phone_number, address: { first_name, last_name, street, city, region, postal_code, country } }) or the pre-hashed keys sha256_email_address, sha256_phone_number, address.sha256_first_name, address.sha256_last_name",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "n/a (no default; set by code)",
+          "value": null,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/google-ads/answer/13258081",
+              "quote": "gtag('set', 'user_data', {",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 535,
+              "excerpt": "var Wv=\"email email_address sha256_email_address phone_number sha256_phone_number first_name last_name\".split(\" \"),Xv=\"first_name sha256_first_name last_name sha256_last_name street sha256_street city region country postal_code\".split(\" \")"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 323,
+              "excerpt": "var Ci=/^[0-9A-Fa-f]{64}$/; ... if(Ci.test(a))return Promise.resolve(a);try{var d=Di(a);return b.crypto.subtle.digest(\"SHA-256\",d)"
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): First line of the page's snippet; the keys are email, phone_number and address.{first_name,last_name,street,city,region,postal_code,country}."
+        }
+      ],
+      "riskyValues": [
+        "any object with an unhashed email, phone_number or address field"
+      ],
+      "effect": "The tag normalises (e.g. lower-cases emails, line 553) and SHA-256-hashes the values in the browser, passing 64-hex values through unchanged, and sends them to Google for matching. Doc: 'You can either send unhashed data for Google to normalize and hash or encrypt automatically, or you can send pre-hashed data.' Hashed identifiers are still direct identifiers sent to Google.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "Code supplies the data; the dashboard turns on its use (Google Ads: Goals > Settings > Enhanced conversions 'Turn on enhanced conversions'; GA4: Admin > Data collection > User-provided data collection). GA4 doc: 'Your Google tag may still collect user provided data.' when the policy checkbox is off.",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://support.google.com/google-ads/answer/13258081",
+            "quote": "Check \"Turn on enhanced conversions\".",
+            "retrieved": "2026-11-30"
+          },
+          {
+            "kind": "doc",
+            "url": "https://support.google.com/analytics/answer/14077171",
+            "quote": "Your Google tag may still collect user provided data.",
+            "retrieved": "2026-11-30"
+          }
+        ]
+      },
+      "notes": "What is sent when crypto.subtle is unavailable (the code returns the marker 'e1') was not traced: unverified. ID-002 matches these field names directly; a name list hit on email/phone is certain here because the key names are fixed by Google."
+    },
+    {
+      "id": "gtag.user_id",
+      "concern": "identity.userId",
+      "where": "gtag('config', '<TAG_ID>', { user_id }) | gtag('set', { user_id }) | react-ga4 gaOptions.userId / ReactGA.set({ userId })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": null,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "Specifies a known identifier for a user provided by the site owner/library user. It must not itself be PII (personally identifiable information).",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 272,
+              "excerpt": "wb:\"user_id\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "an email-named expression (ID-001)"
+      ],
+      "effect": "Sent with every hit as the user identifier. Google forbids PII here; an email-named value is the ID-001 case.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc (user-id page): 'Set user_id as a configuration setting, not a user property or event parameter'; clear with null on sign-out."
+    },
+    {
+      "id": "gtag.user_properties",
+      "concern": "identity.traits",
+      "where": "gtag('set', 'user_properties', { ... }) | gtag('config', '<TAG_ID>', { user_properties: { ... } })",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": null,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "User properties are attributes that can be used to describe segments of your user base, such as language preference or geographic location.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 272,
+              "excerpt": "eg:\"user_properties\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "keys on the shared identifier name list (email, name, phone …)"
+      ],
+      "effect": "Attached to the user in GA4.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The 'set' call form is inferred from the generic set signature (@types/gtag.js@0.0.20 index.d.ts:6); the config reference lists the parameter but shows no call."
+    },
+    {
+      "id": "dashboard.userProvidedData.automatic",
+      "concern": "autocapture.inputs",
+      "where": "dashboard: Google Ads enhanced conversions method 'Automatically detect user-provided data' (Google tag settings); GA4 Admin > Data collection > User-provided data collection, automatic detection; GTM User-Provided Data variable 'Automatic collection'",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "dashboard",
+          "value": "unverified",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/google-ads/answer/13258081",
+              "quote": "Inspects the page for strings matching configured data types.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 757,
+              "excerpt": "g=e.textContent;e.tagName.toUpperCase()===\"INPUT\"&&e.value&&(g=e.value);if(g){var h=g.match(qE); ... SK=function(){var a=[],b=C.body; ... oL=function(a,b,c,d){for(var e=a.querySelectorAll(\"*\"),f=e.length>1E4?\"2\":\"1\",g=0;g<Math.min(e.length,1E4);g++)"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 668,
+              "excerpt": "qE=/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "The tag walks up to 10,000 elements under <body>, reads each element's text or an input's current value, and takes the first email-shaped match (phone and address detection also exist in the same module; not traced). Found values are hashed and sent as user-provided data.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only; code cannot turn it on or off (no code option found)",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "Default state of the switch is not stated in the docs read: unverified. Not visible from code. Reads page text too, so it also touches autocapture.text.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "gtag.allow_enhanced_conversions",
+      "concern": "identity.traits",
+      "where": "gtag('config', '<TAG_ID>', { allow_enhanced_conversions: true })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": "unset",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/sa360/answer/14218731?hl=en",
+              "quote": "gtag('config','TAG_ID', {'allow_enhanced_conversions':true});",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 263,
+              "excerpt": "gi:\"allow_enhanced_conversions\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Opts the tag into enhanced conversions (documented for Search Ads 360 / Floodlight); user data then comes from user_data or the dashboard method.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "both needed; the Google Ads page (13258081) does not mention this parameter",
+        "evidence": []
+      },
+      "notes": "The doc does not state a default; 'unset' is the absence of the parameter.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "gtag.allow_google_signals",
+      "concern": "pii.defaults",
+      "where": "gtag('config', '<TAG_ID>', { allow_google_signals }) | gtag('set', { allow_google_signals }) | react-ga4 gaOptions.allowAdFeatures",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": true,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "to disable Google Analytics demographic and interest reporting based on third-party advertising identifiers",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 263,
+              "excerpt": "Rc:\"allow_google_signals\""
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): Default column of the parameter table: true",
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true,
+        "unset"
+      ],
+      "effect": "With the property's Google signals switch on, reporting data is joined with signed-in Google users who turned on Ads Personalization. false turns it off regardless of the property setting.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "code false wins; true/unset leaves it to the property switch (Admin > Data collection > 'Enable Google signals data collection')",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://developers.google.com/tag-platform/security/guides/privacy",
+            "quote": "These configurations give you the ability to turn off advertising, reporting, and remarketing features, and overrides any property settings established in the Google Analytics user interface.",
+            "retrieved": "2026-11-30"
+          },
+          {
+            "kind": "doc",
+            "url": "https://support.google.com/analytics/answer/9445345",
+            "quote": "reporting data is enriched for users who have turned on Ads Personalization and signed into their Google accounts",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "notes": "Mapped to pii.defaults (vendor switch that adds user data).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "gtag-snippet",
+          "property": [
+            "allow_google_signals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "react-ga4-initialize",
+          "property": [
+            "gaOptions",
+            "allowAdFeatures"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "react-ga4-initialize",
+          "property": [
+            "gtagOptions",
+            "allow_google_signals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "vue-gtag-v3",
+          "property": [
+            "config",
+            "allow_google_signals"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "sends": {
+        "clause": "unless code sets it to false, the property's Google signals switch decides whether Google joins the reports with signed-in Google users who allow ad personalisation"
+      }
+    },
+    {
+      "id": "gtag.allow_ad_personalization_signals",
+      "concern": "pii.defaults",
+      "where": "gtag('config', '<TAG_ID>', { allow_ad_personalization_signals }) | gtag('set', { allow_ad_personalization_signals }) | react-ga4 gaOptions.allowAdPersonalizationSignals",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": true,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "Set to false to disable advertising personalization features.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 263,
+              "excerpt": "sc:\"allow_ad_personalization_signals\""
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): Default column of the parameter table: true",
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true,
+        "unset"
+      ],
+      "effect": "false adds npa=1 ('only non-personalized ads are allowed'). Consent mode's ad_personalization covers the same ground per user.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "code false wins over property settings (same privacy-guide sentence as allow_google_signals)",
+        "evidence": [],
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "gtag-snippet",
+          "property": [
+            "allow_ad_personalization_signals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "react-ga4-initialize",
+          "property": [
+            "gaOptions",
+            "allowAdPersonalizationSignals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "react-ga4-initialize",
+          "property": [
+            "gtagOptions",
+            "allow_ad_personalization_signals"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "vue-gtag-v3",
+          "property": [
+            "config",
+            "allow_ad_personalization_signals"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "sends": {
+        "clause": "unless code sets it to false, Google may use the visits for personalised ads"
+      }
+    },
+    {
+      "id": "gtag.consent.default",
+      "concern": "consent.startup",
+      "where": "gtag('consent', 'default', { ad_storage, ad_user_data, ad_personalization, analytics_storage, wait_for_update, region }) before any config/event; vue-gtag consentMode; nuxt-gtag initCommands",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "absent: tags behave as if all consent types are granted",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/tagmanager/answer/9976101",
+              "quote": "The default behaviors work as if all consent options are granted:",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/guides/consent",
+              "quote": "The order of the code here is vital. If your consent code is called out of order, consent defaults won't work.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": "granted"
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        "granted for ad_storage / ad_user_data / analytics_storage",
+        "called after config"
+      ],
+      "effect": "Advanced mode (tag loads, defaults denied): 'While consent is denied, the Google tags send measurements without cookies' and consent-state pings. Basic mode (tag not loaded until consent): 'This setup transmits no data to Google prior to user interaction with the consent banner.'",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code (not verified: whether a consent platform or a GTM consent tag sets it instead)",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://developers.google.com/tag-platform/security/concepts/consent-mode",
+            "quote": "While consent is denied, the Google tags send measurements without cookies",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "gate": [],
+      "notes": "A denied default is not the same as 'not tracking': GA and Ads tags still send cookieless measurements in advanced mode. Products with built-in consent checks: Google Analytics, Google Ads, Floodlight, Conversion Linker (9976101). vue-gtag@3.7.1: consentMode 'granted'|'denied' emits gtag('consent','default', all four types) before config; unset emits nothing (dist/vue-gtag.js:1, 15). It has no default rows: what it does depends on the consent types it sets.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "consent.default",
+          "argIndex": 2,
+          "property": [
+            "analytics_storage"
+          ],
+          "before": {
+            "evidence": [
+              {
+                "kind": "doc",
+                "url": "https://developers.google.com/tag-platform/security/guides/consent",
+                "quote": "The order of the code here is vital. If your consent code is called out of order, consent defaults won't work.",
+                "retrieved": "2026-11-30"
+              }
+            ]
+          }
+        },
+        {
+          "in": "later-call",
+          "method": "consent.default",
+          "argIndex": 2,
+          "property": [
+            "ad_storage"
+          ],
+          "before": {
+            "evidence": [
+              {
+                "kind": "doc",
+                "url": "https://developers.google.com/tag-platform/security/guides/consent",
+                "quote": "The order of the code here is vital. If your consent code is called out of order, consent defaults won't work.",
+                "retrieved": "2026-11-30"
+              }
+            ]
+          }
+        },
+        {
+          "in": "init-config",
+          "shapeId": "vue-gtag-v3",
+          "property": [
+            "consentMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": "denied"
+        }
+      ]
+    },
+    {
+      "id": "gtag.consent.wait_for_update",
+      "concern": "consent.startup",
+      "where": "gtag('consent', 'default', { ..., wait_for_update: <ms> })",
+      "type": "number",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "unset",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/guides/consent",
+              "quote": "specify wait_for_update along with a millisecond value to control how long to wait before data is sent.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 261,
+              "excerpt": "Sg:\"wait_for_update\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Delays sending until a consent update or the timeout.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "gtag.consent.update",
+      "concern": "consent.signals",
+      "where": "gtag('consent', 'update', { ... }) | vue-gtag consent()/consentGrantedAll()/consentDeniedAll()",
+      "type": "object",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": null,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/guides/consent",
+              "quote": "gtag('consent', 'update', { 'ad_user_data': 'granted', 'ad_personalization': 'granted', 'ad_storage': 'granted', 'analytics_storage': 'granted' });",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Vendor consent API; its presence is a sign the app gates on consent.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "gtag.ga-disable",
+      "concern": "consent.startup",
+      "where": "window['ga-disable-<TAG_ID>'] = true (before any gtag() call) | vue-gtag optOut()",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "unset",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 878,
+              "excerpt": "qT=function(a){var b=pT._gaUserPrefs;if(b&&b.ioo&&b.ioo()||nT.documentElement.hasAttribute(\"data-google-analytics-opt-out\")||a&&pT[\"ga-disable-\"+a]===!0)return!0;"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/guides/privacy",
+              "quote": "The gtag.js library includes a window['ga-disable-MEASUREMENT_ID'] property that, when set to true, turns off the Google tag from sending data.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Opt-out switch per tag id. Doc: 'The window property must be set before any calls to gtag() are made'.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "vue-gtag@3.7.1 optOut()/optIn() set this property (dist/vue-gtag.js).",
+      "risky": []
+    },
+    {
+      "id": "gtag.page_location",
+      "concern": "url.capture",
+      "where": "gtag('config', '<TAG_ID>', { page_location }) | event params",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "document.location",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "Specifies the full URL of the page.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 272,
+              "excerpt": "Ca:\"page_location\""
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): Default column of the parameter table: 'The default value is document.location'",
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "unset (full URL with query string)"
+      ],
+      "effect": "page_view (on load and, with enhanced measurement, on history changes) carries page_location and page_referrer. Google: 'Both the URL path and parameters must be free of PII.'",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard Data redaction redacts emails and listed query parameters client side before sending (page_location, page_referrer, page_path, link_url, video_url, form_destination); email redaction is on by default for new properties",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://support.google.com/analytics/answer/13544947",
+            "quote": "When you create a new property, email data redaction is on by default.",
+            "retrieved": "2026-11-30"
+          },
+          {
+            "kind": "doc",
+            "url": "https://support.google.com/analytics/answer/6366371",
+            "quote": "Both the URL path and parameters must be free of PII.",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Whether the fragment is dropped was not checked: unverified. Wrappers: vue-gtag v2/v3 page trackers set page_location = window.location.href.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "gtag-snippet",
+          "property": [
+            "page_location"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "vue-gtag-v3",
+          "property": [
+            "config",
+            "page_location"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ]
+    },
+    {
+      "id": "gtag.send_page_view",
+      "concern": "url.capture",
+      "where": "gtag('config', '<TAG_ID>', { send_page_view })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": true,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "Set to false to prevent the default snippet from sending a page_view.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): Default column of the parameter table: true"
+        },
+        {
+          "versions": "vue-gtag >=3.0.0 (checked 3.7.1); vue-gtag 2.x (checked 2.1.2)",
+          "value": false,
+          "checkedVersions": [
+            "2.1.2",
+            "3.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "vue-gtag",
+              "version": "3.7.1",
+              "file": "dist/vue-gtag.js",
+              "line": 15,
+              "excerpt": "function P(e={}){return{send_page_view:!1,anonymize_ip:!0,...e}}"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "The page_view sent at config time; the wrappers turn it off and send their own router page views instead.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "enhanced measurement 'Page changes based on browser history events' sends further page_views (dashboard)",
+        "evidence": []
+      },
+      "notes": "Recorded for completeness; not a finding by itself.",
+      "risky": []
+    },
+    {
+      "id": "gtag.ads_data_redaction",
+      "concern": "url.capture",
+      "where": "gtag('set', 'ads_data_redaction', true)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "unset",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/guides/consent",
+              "quote": "ad click identifiers sent in network requests by Google Ads and Floodlight tags will be redacted.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 263,
+              "excerpt": "kb:\"ads_data_redaction\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "unset while ad_storage is denied"
+      ],
+      "effect": "Only acts when ad_storage is denied; no effect when granted.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The doc gives no default; 'unset' means the parameter is absent."
+    },
+    {
+      "id": "gtag.url_passthrough",
+      "concern": "url.capture",
+      "where": "gtag('set', 'url_passthrough', true)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "unset",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/guides/consent",
+              "quote": "you can optionally elect to pass information about ad clicks through URL parameters across pages.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 271,
+              "excerpt": "Ob:\"url_passthrough\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Ad click identifiers are carried in URLs across pages when cookies are denied.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "gtag.anonymize_ip",
+      "concern": "pii.ip",
+      "where": "gtag('config', '<TAG_ID>', { anonymize_ip: true }) | react-ga4 gaOptions.anonymizeIp | vue-gtag v3 default",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "no effect in GA4",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "excerpt": "grep -c anonymize_ip = 0 in the G-, AW- and GTM- variants of 2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/analytics/answer/2763052?hl=en",
+              "quote": "In Google Analytics 4, IP masking is not necessary since IP addresses are not logged or stored.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/analytics/answer/12017362",
+              "quote": "Google Analytics does not log or store individual IP addresses from EU, Switzerland, or UK users.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "The served-script evidence is an absence claim: anonymize_ip was searched for and not found (no line)."
+        }
+      ],
+      "riskyValues": [],
+      "effect": "None: gtag.js does not read the name. The IP still reaches Google with every request and is used for coarse geolocation ('Analytics does provide coarse geo-location data by deriving the following metadata from IP addresses').",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "n/a",
+        "evidence": []
+      },
+      "notes": "Its presence in code is a sign of a Universal Analytics era setup, never a protection. No code option controls IP collection in GA4. The served gtag.js of 2026-11-30 (sha1 cf2a41f7) still has no anonymize_ip; not located, so a written value is never a protection.",
+      "risky": []
+    },
+    {
+      "id": "gtag.cookie_expires",
+      "concern": "storage.persistence",
+      "where": "gtag('config', '<TAG_ID>', { cookie_expires, cookie_update, cookie_domain, cookie_flags, cookie_prefix })",
+      "type": "number",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": 63072000,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+              "quote": "the cookie expiration time is updated to be the current time plus the value of the cookie_expires field.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 265,
+              "excerpt": "rb:\"cookie_expires\""
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): Default column of the parameter table: 63072000"
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Two-year first-party cookie holding client_id; cookie_update default true ('gtag.js will update cookies on each page load'), cookie_domain default 'auto'. analytics_storage/ad_storage 'denied' stops new cookies.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "A header line fact, not a finding.",
+      "risky": []
+    },
+    {
+      "id": "gtag.server_container_url",
+      "concern": "transport.proxy",
+      "where": "gtag('config', '<TAG_ID>', { server_container_url: 'https://…' }) | transport_url",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": "unset (Google hosts)",
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/tag-manager/server-side/intro",
+              "quote": "As in the example page below, set the server_container_url config option to point to the server container.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 270,
+              "excerpt": "Zb:\"server_container_url\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+              "retrieved": "2026-11-30",
+              "line": 271,
+              "excerpt": "bc:\"transport_url\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Measurement goes to the app's own server-side tagging container, which forwards to Google per its own (dashboard) configuration.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "the server container's tags decide what is forwarded (not visible from code)",
+        "evidence": []
+      },
+      "notes": "transport_url is a parameter name gtag.js reads; no official page describing it was found: semantics unverified.",
+      "risky": []
+    },
+    {
+      "id": "wrapper.loaderUrl",
+      "concern": "transport.proxy",
+      "where": "react-ga4 initialize(..., { gtagUrl }) | vue-gtag v3 resource.url | vue-gtag v2 customResourceURL | nuxt-gtag url | <script src> host",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "react-ga4 >=2.x (checked 2.1.0, 3.0.1); 1.4.1 has no option",
+          "value": "https://www.googletagmanager.com/gtag/js",
+          "checkedVersions": [
+            "1.4.1",
+            "2.1.0",
+            "3.0.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "react-ga4",
+              "version": "3.0.1",
+              "file": "src/ga4.ts",
+              "line": 85,
+              "excerpt": "gtagUrl: string = \"https://www.googletagmanager.com/gtag/js\""
+            }
+          ]
+        },
+        {
+          "versions": "vue-gtag 3.7.1",
+          "value": "https://www.googletagmanager.com/gtag/js",
+          "checkedVersions": [
+            "3.7.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "vue-gtag",
+              "version": "3.7.1",
+              "file": "dist/vue-gtag.js",
+              "line": 1,
+              "excerpt": "resource:{url:`https://www.googletagmanager.com/gtag/js`,inject:!0}"
+            }
+          ]
+        },
+        {
+          "versions": "nuxt-gtag 5.1.0",
+          "value": "https://www.googletagmanager.com/gtag/js",
+          "checkedVersions": [
+            "5.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "nuxt-gtag",
+              "version": "5.1.0",
+              "file": "dist/module.mjs",
+              "line": 24,
+              "excerpt": "url: \"https://www.googletagmanager.com/gtag/js\""
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "A non-Google host means the script (and possibly measurement, e.g. Google tag gateway) is served first-party.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Inventory input for RG-001 / transport.proxy.",
+      "risky": []
+    },
+    {
+      "id": "dashboard.enhancedMeasurement",
+      "concern": "autocapture.text",
+      "where": "dashboard: GA4 web data stream > Enhanced measurement (page changes via history, scrolls, outbound clicks, site search, video engagement, file downloads, form interactions)",
+      "type": "enum",
+      "defaults": [
+        {
+          "versions": "dashboard",
+          "value": "unverified",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/analytics/answer/9216061",
+              "quote": "each time a user is presented with a search results page, as indicated by the presence of a URL query parameter.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "Evidence note (moved here: the schema has no evidence notes): Same page lists form_submit_text for form_submit, link_text for file_download, and the default search parameters q, s, search, query, keyword."
+        }
+      ],
+      "riskyValues": [
+        "site search on (search_term from q, s, search, query, keyword)",
+        "form interactions on (form_submit_text)",
+        "file downloads on (link_text)"
+      ],
+      "effect": "Sends link text and form submit-button text; site search sends the search term from the URL query (url.capture). Form events list form_id, form_name, form_destination, not field values.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "Default on/off of enhanced measurement for new streams is not stated on the page read: unverified."
+    },
+    {
+      "id": "gtag.consent.default.denied",
+      "concern": "consent.startup",
+      "where": "gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ... }) before config (advanced consent mode); vue-gtag 3.x consentMode: 'denied'",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "cdn 2026-11-30",
+          "value": null,
+          "checkedVersions": [
+            "cdn 2026-11-30"
+          ],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.google.com/tag-platform/security/concepts/consent-mode",
+              "quote": "While consent is denied, the Google tags send measurements without cookies",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://support.google.com/tagmanager/answer/9976101",
+              "quote": "The default behaviors work as if all consent options are granted:",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "No consent default written: no type is denied (the tag works as if all were granted).",
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "denied"
+      ],
+      "effect": "Consent types defaulted to 'denied' make the tag send measurements without cookies before consent; the tag still loads and sends from page load, so this does not wait for consent (decision 'CN-001 with a denied consent default', 2026-11-30).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "CN-001's Sends line reads it to say what still goes out when the default is 'denied'. The other option of the concern, gtag.consent.default, reports a type left granted.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "consent.default",
+          "argIndex": 2,
+          "property": [
+            "analytics_storage"
+          ],
+          "before": {
+            "evidence": [
+              {
+                "kind": "doc",
+                "url": "https://developers.google.com/tag-platform/security/guides/consent",
+                "quote": "The order of the code here is vital. If your consent code is called out of order, consent defaults won't work.",
+                "retrieved": "2026-11-30"
+              }
+            ]
+          }
+        },
+        {
+          "in": "later-call",
+          "method": "consent.default",
+          "argIndex": 2,
+          "property": [
+            "ad_storage"
+          ],
+          "before": {
+            "evidence": [
+              {
+                "kind": "doc",
+                "url": "https://developers.google.com/tag-platform/security/guides/consent",
+                "quote": "The order of the code here is vital. If your consent code is called out of order, consent defaults won't work.",
+                "retrieved": "2026-11-30"
+              }
+            ]
+          }
+        },
+        {
+          "in": "init-config",
+          "shapeId": "vue-gtag-v3",
+          "property": [
+            "consentMode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "denied"
+        }
+      ],
+      "sends": {
+        "clause": "for the consent types defaulted to 'denied' the tag sets no cookies, but it still sends cookieless measurements before consent: the page address, the device and the request's IP address reach Google"
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "data-google-analytics-opt-out",
+      "kind": "attribute",
+      "effect": "On <html> (document.documentElement): the same check that honours window['ga-disable-<id>'] returns true, i.e. the tag treats the page as opted out. inference: effect read from the co-located documented check, not traced to every send path.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 878,
+          "excerpt": "nT.documentElement.hasAttribute(\"data-google-analytics-opt-out\")||a&&pT[\"ga-disable-\"+a]===!0)return!0"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "*.google-analytics.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "GA4 hits go to https://<sub|www>.google-analytics.com/g/collect; the subdomain comes from the tag's server-delivered settings, not from code. Doc: EU, Switzerland and UK device data is collected via EU-based servers whatever the host.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 346,
+          "excerpt": "function Rk(a){a=a===void 0?\"g/collect\":a;return\"https://\"+(Pk()||\"www\")+\".google-analytics.com/\"+a}"
+        },
+        {
+          "kind": "doc",
+          "url": "https://support.google.com/analytics/answer/12017362",
+          "quote": "Google Analytics collects all data from EU, Switzerland, or UK-based devices",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "*.google-analytics.com"
+      ]
+    },
+    {
+      "hostPattern": "*.analytics.google.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Alternative GA4 collection host.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 346,
+          "excerpt": "return\"https://\"+(b?b+\".\":\"\")+\"analytics.google.com/\"+a"
+        }
+      ],
+      "hosts": [
+        "*.analytics.google.com"
+      ]
+    },
+    {
+      "hostPattern": "region1.google-analytics.com",
+      "region": "EU",
+      "status": "verified-doc",
+      "notes": "Measurement Protocol EU endpoint.",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events",
+          "quote": "If you want your data to be collected in the EU, change the HOST in the example to region1.google-analytics.com.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "region1.google-analytics.com"
+      ]
+    },
+    {
+      "hostPattern": "www.google.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "www.google.com"
+      ]
+    },
+    {
+      "hostPattern": "googleads.g.doubleclick.net",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "googleads.g.doubleclick.net"
+      ]
+    },
+    {
+      "hostPattern": "www.googleadservices.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "www.googleadservices.com"
+      ]
+    },
+    {
+      "hostPattern": "ad.doubleclick.net",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "ad.doubleclick.net"
+      ]
+    },
+    {
+      "hostPattern": "stats.g.doubleclick.net",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "stats.g.doubleclick.net"
+      ]
+    },
+    {
+      "hostPattern": "pagead2.googlesyndication.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "pagead2.googlesyndication.com"
+      ]
+    },
+    {
+      "hostPattern": "adservice.google.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Ads, signals and conversion hosts named in gtag.js (G- and AW- variants); which one a hit uses depends on the tag's settings.",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "excerpt": "domain strings counted with grep -o: www.google.com 18, www.googleadservices.com 7, pagead2.googlesyndication.com 7, stats.g.doubleclick.net 2, ad.doubleclick.net 2, googleads.g.doubleclick.net 1"
+        }
+      ],
+      "hosts": [
+        "adservice.google.com"
+      ]
+    },
+    {
+      "hostPattern": "www.googletagmanager.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "notes": "Loader host (gtag/js), not a collection host.",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@next/third-parties",
+          "version": "16.4.6",
+          "file": "dist/google/ga.js",
+          "line": 37,
+          "excerpt": "src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`"
+        }
+      ],
+      "hosts": [
+        "www.googletagmanager.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "GA4 measurement ID / Google tag ID",
+      "pattern": "G-[A-Z0-9]+",
+      "publicByDesign": true,
+      "status": "unverified",
+      "notes": "inference: Google's snippet puts the id in the script URL and inline config of every page. Pattern from a third-party validator (@gtm-support/core@3.0.1 lib/index.js:1 '/^(GTM|G)-[0-9A-Z]+$/') and the Next.js docs ('Usually starts with G-'); no Google statement on the exact charset or on publicness was found.",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://nextjs.org/docs/app/guides/third-party-libraries",
+          "quote": "Your measurement ID. Usually starts with G-.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "Google Ads tag ID",
+      "pattern": "AW-[0-9]+",
+      "publicByDesign": true,
+      "status": "unverified",
+      "notes": "inference from the snippet shape; digits-only not confirmed.",
+      "evidence": []
+    },
+    {
+      "name": "Universal Analytics property ID (legacy)",
+      "pattern": "UA-[0-9]+-[0-9]+",
+      "publicByDesign": true,
+      "status": "unverified",
+      "notes": "Legacy; standard UA properties stopped processing hits on 2023-07-01 (support.google.com/analytics/answer/11583528). Inventory only.",
+      "evidence": []
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Google Ads 'Turn on enhanced conversions' and the chosen method (automatic detection, CSS selectors / JS variables, code).",
+    "Google tag settings: automatic detection of user-provided data (scans page text and input values for emails).",
+    "GA4 Admin > Data collection: User-provided data collection (and its automatic detection), Google signals data collection, ads personalization settings.",
+    "GA4 web stream: Enhanced measurement toggles (history page views, site search query parameters, form interactions, outbound clicks, file downloads, video).",
+    "GA4 web stream: Data redaction of emails (default on for new properties) and of listed query parameters.",
+    "The collection subdomain (*.google-analytics.com) the tag uses, delivered with the tag's server-side settings.",
+    "Server-side tagging container configuration when server_container_url is used."
+  ],
+  "commands": [
+    {
+      "global": [
+        "gtag"
+      ],
+      "args": [
+        "config"
+      ]
+    },
+    {
+      "global": [
+        "gtag"
+      ],
+      "args": [
+        "set"
+      ]
+    },
+    {
+      "global": [
+        "gtag"
+      ],
+      "args": [
+        "set",
+        "user_data"
+      ]
+    },
+    {
+      "global": [
+        "gtag"
+      ],
+      "args": [
+        "consent",
+        "default"
+      ]
+    },
+    {
+      "global": [
+        "gtag"
+      ],
+      "args": [
+        "consent",
+        "update"
+      ]
+    },
+    {
+      "global": [
+        "gtag"
+      ],
+      "args": [
+        "event"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "config",
+      "global": [
+        "gtag"
+      ],
+      "carries": "user-id",
+      "argIndex": 2,
+      "property": [
+        "user_id"
+      ],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+          "quote": "Specifies a known identifier for a user provided by the site owner/library user. It must not itself be PII (personally identifiable information).",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 272,
+          "excerpt": "wb:\"user_id\""
+        }
+      ],
+      "notes": "gtag('config', '<tag id>', { user_id }). user_id is sent with every hit as the user identifier; Google forbids PII here."
+    },
+    {
+      "method": "set",
+      "global": [
+        "gtag"
+      ],
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "user_id"
+      ],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.google.com/tag-platform/gtagjs/reference",
+          "quote": "The set command lets you define parameters that will be associated with every subsequent event on the page.",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "doc",
+          "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/config",
+          "quote": "Specifies a known identifier for a user provided by the site owner/library user. It must not itself be PII (personally identifiable information).",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "gtag('set', { user_id }): the parameter set for every later event on the page. user_id is sent with every hit as the user identifier; Google forbids PII here."
+    },
+    {
+      "method": "set.user_data",
+      "global": [
+        "gtag"
+      ],
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://support.google.com/google-ads/answer/13258081",
+          "quote": "gtag('set', 'user_data', {",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 535,
+          "excerpt": "var Wv=\"email email_address sha256_email_address phone_number sha256_phone_number first_name last_name\".split(\" \"),Xv=\"first_name sha256_first_name last_name sha256_last_name street sha256_street city region country postal_code\".split(\" \")"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 323,
+          "excerpt": "var Ci=/^[0-9A-Fa-f]{64}$/; ... if(Ci.test(a))return Promise.resolve(a);try{var d=Di(a);return b.crypto.subtle.digest(\"SHA-256\",d)"
+        }
+      ],
+      "notes": "gtag('set', 'user_data', { email, phone_number, address: {...} }) (enhanced conversions, user-provided data). The tag normalises and SHA-256-hashes the values in the browser (64-hex values pass unchanged) and sends them to Google for matching. Field names are Google's own long names (email, phone_number, first_name, last_name), which the shared name lists already hold, so no fieldNames are needed."
+    },
+    {
+      "method": "set.user_data",
+      "global": [
+        "gtag"
+      ],
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [
+        "address"
+      ],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://support.google.com/google-ads/answer/13258081",
+          "quote": "gtag('set', 'user_data', {",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX",
+          "retrieved": "2026-11-30",
+          "line": 535,
+          "excerpt": "var Wv=\"email email_address sha256_email_address phone_number sha256_phone_number first_name last_name\".split(\" \"),Xv=\"first_name sha256_first_name last_name sha256_last_name street sha256_street city region country postal_code\".split(\" \")"
+        }
+      ],
+      "notes": "The address object inside user_data: first_name and last_name (and street, city, region, postal_code, country, which are not direct identifiers by name)."
+    },
+    {
+      "method": "initialize",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "gaOptions",
+        "userId"
+      ],
+      "packages": [
+        "react-ga4"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-ga4",
+          "version": "3.0.1",
+          "file": "src/ga4.ts",
+          "line": 122,
+          "excerpt": "userId: \"user_id\","
+        },
+        {
+          "kind": "tarball",
+          "package": "react-ga4",
+          "version": "3.0.1",
+          "file": "src/ga4.ts",
+          "line": 204,
+          "excerpt": "this._gtag(\"config\", config.trackingId, mergedGtagOptions);"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-ga4",
+          "version": "1.4.1",
+          "file": "src/ga4.js",
+          "line": 117,
+          "excerpt": "userId: \"user_id\","
+        }
+      ],
+      "notes": "ReactGA.initialize(id, { gaOptions: { userId } }): the wrapper maps userId to user_id and passes it to gtag('config') (1.4.1, 2.1.0, 3.0.1 read)."
+    },
+    {
+      "method": "initialize",
+      "carries": "user-id",
+      "argIndex": 1,
+      "property": [
+        "gtagOptions",
+        "user_id"
+      ],
+      "packages": [
+        "react-ga4"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-ga4",
+          "version": "3.0.1",
+          "file": "src/ga4.ts",
+          "line": 204,
+          "excerpt": "this._gtag(\"config\", config.trackingId, mergedGtagOptions);"
+        }
+      ],
+      "notes": "ReactGA.initialize(id, { gtagOptions: { user_id } }): gtagOptions are merged into the config as written."
+    },
+    {
+      "method": "set",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "userId"
+      ],
+      "packages": [
+        "react-ga4"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-ga4",
+          "version": "3.0.1",
+          "file": "src/ga4.ts",
+          "line": 122,
+          "excerpt": "userId: \"user_id\","
+        },
+        {
+          "kind": "tarball",
+          "package": "react-ga4",
+          "version": "3.0.1",
+          "file": "src/ga4.ts",
+          "line": 360,
+          "excerpt": "this._gtag(\"set\", this._toGtagOptions(args[0]));"
+        }
+      ],
+      "notes": "ReactGA.set({ userId }) becomes gtag('set', { user_id })."
+    },
+    {
+      "method": "createGtag",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "config",
+        "user_id"
+      ],
+      "packages": [
+        "vue-gtag"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "vue-gtag",
+          "version": "3.7.1",
+          "file": "dist/vue-gtag.js",
+          "line": 15,
+          "excerpt": "o===`granted`?y():o===`denied`&&b(),r&&T(r),g(`js`,new Date),g(`config`,e,P(t))"
+        }
+      ],
+      "notes": "vue-gtag 3.x createGtag({ tagId, config: { user_id } }): config is passed to gtag('config', tagId, ...)."
+    }
+  ]
+}

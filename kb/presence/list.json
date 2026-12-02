@@ -1,0 +1,2834 @@
+{
+  "vendors": [
+    {
+      "vendor": "abtasty",
+      "name": "AB Tasty",
+      "packages": [
+        "@flagship.io/js-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*try.abtasty.com*",
+        "try.abtasty.com/*.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "activecampaign",
+      "name": "ActiveCampaign",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*diffuser-cdn.app-us1.com*",
+        "*trackcmp.net*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "vgo"
+          ],
+          "firstArg": "process"
+        },
+        {
+          "path": [
+            "vgo"
+          ],
+          "firstArg": "setAccount"
+        },
+        {
+          "path": [
+            "vgo"
+          ],
+          "firstArg": "setEmail"
+        },
+        {
+          "path": [
+            "vgo"
+          ],
+          "firstArg": "setTrackByDefault"
+        }
+      ]
+    },
+    {
+      "vendor": "adjust",
+      "name": "Adjust",
+      "packages": [
+        "@adjustcom/adjust-web-sdk",
+        "react-native-adjust"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "adobe-alloy",
+      "name": "Adobe Experience Platform Web SDK",
+      "packages": [
+        "@adobe/alloy",
+        "@adobe/alloy-core"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "adobe-tags",
+      "name": "Adobe Tags",
+      "packages": [
+        "@adobe/reactor-turbine"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "assets.adobedtm.com/*/*/launch-*.min.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "_satellite",
+            "track"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "adroll",
+      "name": "AdRoll",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "s.adroll.com/j/*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "airbrake",
+      "name": "Airbrake",
+      "packages": [
+        "@airbrake/browser"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "amazon-ads-tag",
+      "name": "Amazon Ads tag",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "c.amazon-adsystem.com/aat/amzn.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "amzn"
+          ],
+          "firstArg": "addTag"
+        },
+        {
+          "path": [
+            "amzn"
+          ],
+          "firstArg": "setRegion"
+        },
+        {
+          "path": [
+            "amzn"
+          ],
+          "firstArg": "trackEvent"
+        }
+      ]
+    },
+    {
+      "vendor": "appcues",
+      "name": "Appcues",
+      "packages": [
+        "@appcues/web-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*fast.appcues.com*",
+        "fast.appcues.com/*.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "appdynamics",
+      "name": "AppDynamics",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.appdynamics.com/adrum*",
+        "cdn.appdynamics.com/adrum/adrum-*.js",
+        "cdn.appdynamics.com/adrum/adrum-latest.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "appsflyer",
+      "name": "AppsFlyer",
+      "packages": [
+        "@appsflyer-sdk/js-core-plugin",
+        "cordova-plugin-appsflyer-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "appsignal",
+      "name": "AppSignal",
+      "packages": [
+        "@appsignal/javascript"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "azure-appinsights",
+      "name": "Azure Application Insights",
+      "packages": [
+        "@microsoft/applicationinsights-clickanalytics-js",
+        "applicationinsights"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*az416426.vo.msecnd.net*",
+        "*js.monitor.azure.com/scripts/b/ai*",
+        "js.monitor.azure.com/scripts/b/ai.3.gbl.min.js",
+        "js.monitor.azure.com/scripts/b/ext/ai.clck.2.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "beamer",
+      "name": "Beamer",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*app.getbeamer.com/js/beamer-embed.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "braintrust",
+      "name": "Braintrust",
+      "packages": [
+        "@braintrust/otel"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "braze",
+      "name": "Braze",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.braze.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "brevo",
+      "name": "Brevo",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*sibautomation.com/sa.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "canny",
+      "name": "Canny",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*canny.io/sdk.js*",
+        "*sdk.canny.io*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "chameleon",
+      "name": "Chameleon",
+      "packages": [
+        "@chamaeleonidae/chmln"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*fast.chameleon.io*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "channelio",
+      "name": "Channel Talk",
+      "packages": [
+        "@channel.io/channel-web-sdk-loader"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.channel.io/plugin/ch-plugin-web.js*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "ChannelIO"
+          ],
+          "firstArg": "boot"
+        }
+      ]
+    },
+    {
+      "vendor": "chatwoot",
+      "name": "Chatwoot",
+      "packages": [
+        "@chatwoot/react-native-widget"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "$chatwoot",
+            "setUser"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "chatwootSDK",
+            "run"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "clarity",
+      "name": "Microsoft Clarity",
+      "packages": [
+        "clarity-js"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "clickstack",
+      "name": "ClickStack (HyperDX)",
+      "packages": [
+        "@clickhouse/clickstack-browser",
+        "@hyperdx/otel-web-session-recorder"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "cloudflare-web-analytics",
+      "name": "Cloudflare Web Analytics",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.cloudflareinsights.com/beacon.min.js*",
+        "static.cloudflareinsights.com/beacon.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "cloudflare-zaraz",
+      "name": "Cloudflare Zaraz",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*/cdn-cgi/zaraz/*",
+        "*/cdn-cgi/zaraz/i.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "zaraz",
+            "consent",
+            "set"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "zaraz",
+            "ecommerce"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "zaraz",
+            "set"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "zaraz",
+            "track"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "countly",
+      "name": "Countly",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*countly.min.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "crazy-egg",
+      "name": "Crazy Egg",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*script.crazyegg.com*",
+        "script.crazyegg.com/pages/scripts/*/*.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "crisp",
+      "name": "Crisp",
+      "packages": [
+        "crisp-sdk-web"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*client.crisp.chat/l.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "criteo",
+      "name": "Criteo",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.criteo.net/js/ld/ld.js*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "criteo_q",
+            "push"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "customerio",
+      "name": "Customer.io",
+      "packages": [
+        "customerio-node"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*assets.customer.io/assets/track.js*",
+        "*cdp.customer.io*",
+        "cdp-eu.customer.io/*",
+        "cdp.customer.io/*",
+        "cdp.customer.io/v1/analytics-js/snippet/*/analytics.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "datadog-react-native",
+      "name": "Datadog (React Native)",
+      "packages": [
+        "@datadog/mobile-react-native"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "drift",
+      "name": "Drift",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.driftt.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "drift",
+            "api",
+            "setUserAttributes"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "drift",
+            "identify"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "drift",
+            "load"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "dub",
+      "name": "Dub",
+      "packages": [
+        "@dub/analytics"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "www.dubcdn.com/analytics/script.*.js",
+        "www.dubcdn.com/analytics/script.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "dynatrace-rum",
+      "name": "Dynatrace RUM",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*/ruxitagentjs_*",
+        "*js-cdn.dynatrace.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "dtrum",
+            "identifyUser"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "dtrum"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "elastic-apm-rum",
+      "name": "Elastic APM RUM",
+      "packages": [
+        "@elastic/apm-rum-core"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*elastic-apm-rum.umd.min.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "embrace",
+      "name": "Embrace",
+      "packages": [
+        "@embrace-io/react-native",
+        "@embrace-io/web-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "fathom",
+      "name": "Fathom",
+      "packages": [
+        "fathom-client"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.usefathom.com/script.js*",
+        "cdn.usefathom.com/script.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "fingerprint",
+      "name": "Fingerprint",
+      "packages": [
+        "@fingerprint/agent",
+        "@fingerprintjs/fingerprintjs-pro",
+        "@fingerprintjs/fingerprintjs-pro-react"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*fpjscdn.net*",
+        "fpjscdn.net/v4/*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "firebase-crashlytics-rn",
+      "name": "Firebase Crashlytics (React Native)",
+      "packages": [
+        "@react-native-firebase/crashlytics"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "flagsmith",
+      "name": "Flagsmith",
+      "packages": [],
+      "imports": [],
+      "exports": [
+        {
+          "specs": [
+            "@flagsmith/flagsmith/react",
+            "flagsmith/react"
+          ],
+          "name": "FlagsmithProvider"
+        }
+      ],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "formbricks",
+      "name": "Formbricks",
+      "packages": [
+        "@formbricks/js"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "freshchat",
+      "name": "Freshchat",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*fw-cdn.com*",
+        "*wchat.freshchat.com*",
+        "*widget.freshworks.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "fcWidget",
+            "init"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "fcWidget",
+            "user",
+            "setProperties"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "fcWidget",
+            "user",
+            "update"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "frontchat",
+      "name": "Front Chat",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*chat-assets.frontapp.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "fullstory",
+      "name": "FullStory",
+      "packages": [
+        "@fullstory/snippet"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "gainsight-px",
+      "name": "Gainsight PX",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*web-sdk.aptrinsic.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "gleap",
+      "name": "Gleap",
+      "packages": [
+        "react-native-gleapsdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "google-tag",
+      "name": "Google tag (Analytics, Ads)",
+      "packages": [
+        "@analytics/google-analytics",
+        "ga-gtag",
+        "ngx-google-analytics",
+        "nuxt-gtag",
+        "react-ga"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*google-analytics.com/analytics.js*",
+        "*google-analytics.com/ga.js*",
+        "*googleadservices.com/pagead/conversion*",
+        "www.google-analytics.com/mp/collect"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "google-tag-manager",
+      "name": "Google Tag Manager",
+      "packages": [
+        "@analytics/google-tag-manager",
+        "@gtm-support/core",
+        "@gtm-support/vue-gtm",
+        "react-gtm-module"
+      ],
+      "imports": [],
+      "exports": [
+        {
+          "specs": [
+            "@next/third-parties/google"
+          ],
+          "name": "GoogleTagManager"
+        },
+        {
+          "specs": [
+            "@next/third-parties/google"
+          ],
+          "name": "sendGTMEvent"
+        }
+      ],
+      "scripts": [
+        "*googletagmanager.com/gtm.js*",
+        "*googletagmanager.com/ns.html*",
+        "www.googletagmanager.com/gtm.js",
+        "www.googletagmanager.com/ns.html"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "gorgias",
+      "name": "Gorgias",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*config.gorgias.chat*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "growthbook",
+      "name": "GrowthBook",
+      "packages": [],
+      "imports": [],
+      "exports": [
+        {
+          "specs": [
+            "@growthbook/growthbook"
+          ],
+          "name": "GrowthBookClient"
+        }
+      ],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "helicone",
+      "name": "Helicone",
+      "packages": [
+        "@helicone/ai-sdk-provider"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*ai-gateway.helicone.ai*",
+        "*gateway.helicone.ai*",
+        "*oai.helicone.ai*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "helpscout",
+      "name": "Help Scout",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*beacon-v2.helpscout.net*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "Beacon"
+          ],
+          "firstArg": "identify"
+        },
+        {
+          "path": [
+            "Beacon"
+          ],
+          "firstArg": "init"
+        },
+        {
+          "path": [
+            "Beacon"
+          ],
+          "firstArg": "prefill"
+        }
+      ]
+    },
+    {
+      "vendor": "honeybadger",
+      "name": "Honeybadger",
+      "packages": [
+        "@honeybadger-io/js"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.honeybadger.io*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "hotjar",
+      "name": "Hotjar",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*t.contentsquare.net/uxa/*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "hubspot",
+      "name": "HubSpot",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.hs-analytics.net*",
+        "*js.hsforms.net*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "inspectlet",
+      "name": "Inspectlet",
+      "packages": [
+        "inspectlet-es"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "instana",
+      "name": "IBM Instana",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*eum.instana.io*",
+        "eum.instana.io/*/eum.min.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "ineum"
+          ],
+          "firstArg": "key"
+        },
+        {
+          "path": [
+            "ineum"
+          ],
+          "firstArg": "reportingUrl"
+        },
+        {
+          "path": [
+            "ineum"
+          ],
+          "firstArg": "user"
+        },
+        {
+          "path": [
+            "ineum"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "intercom",
+      "name": "Intercom",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.intercomcdn.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "iterable",
+      "name": "Iterable",
+      "packages": [
+        "@iterable/web-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "jivochat",
+      "name": "JivoChat",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*code.jivo.ru*",
+        "*code.jivosite.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "jivo_api",
+            "setContactInfo"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "jivo_api",
+            "setCustomData"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "kameleoon",
+      "name": "Kameleoon",
+      "packages": [
+        "@kameleoon/javascript-sdk",
+        "@kameleoon/react-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*kameleoon.eu/kameleoon.js*",
+        "*kameleoon.io/engine.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "klaviyo",
+      "name": "Klaviyo",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.klaviyo.com/onsite/js/*",
+        "static.klaviyo.com/onsite/js/*",
+        "static.klaviyo.com/onsite/js/PUBLIC_API_KEY/klaviyo.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "klaviyo",
+            "identify"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "klaviyo"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "langfuse",
+      "name": "Langfuse",
+      "packages": [
+        "@langfuse/client",
+        "@langfuse/core",
+        "langfuse-core"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "launchdarkly",
+      "name": "LaunchDarkly",
+      "packages": [
+        "@launchdarkly/js-client-sdk-common",
+        "@launchdarkly/js-sdk-common",
+        "@launchdarkly/js-server-sdk-common",
+        "launchdarkly-js-sdk-common"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "linkedin-insight",
+      "name": "LinkedIn Insight Tag",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*snap.licdn.com/li.lms-analytics/insight.min.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "livechat",
+      "name": "LiveChat",
+      "packages": [
+        "@livechat/widget-core",
+        "@livechat/widget-react"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.livechatinc.com/tracking.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "lucky-orange",
+      "name": "Lucky Orange",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*d10lpsik1i8c69.cloudfront.net*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "mailchimp",
+      "name": "Mailchimp",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*chimpstatic.com/mcjs-connected*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "markerio",
+      "name": "Marker.io",
+      "packages": [
+        "@marker.io/browser"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*edge.marker.io*",
+        "edge.marker.io/latest/shim.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "marketo",
+      "name": "Marketo",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*munchkin.marketo.net*",
+        "munchkin.marketo.net/munchkin-beta.js",
+        "munchkin.marketo.net/munchkin.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "Munchkin",
+            "init"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "matomo",
+      "name": "Matomo",
+      "packages": [
+        "vue-matomo"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*matomo.js*",
+        "*piwik.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "meta-pixel",
+      "name": "Meta Pixel",
+      "packages": [
+        "@bettercart/react-facebook-pixel"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "mouseflow",
+      "name": "Mouseflow",
+      "packages": [
+        "react-mouseflow"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "mouseflow",
+            "start"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "mouseflow",
+            "stop"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "mouseflow",
+            "stopSession"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "mparticle",
+      "name": "mParticle",
+      "packages": [
+        "@mparticle/web-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "jssdkcdns.mparticle.com/js/v2/*",
+        "jssdkcdns.mparticle.com/js/v2/*/mparticle.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "newrelic-node",
+      "name": "New Relic APM (Node.js agent)",
+      "packages": [
+        "newrelic"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "olark",
+      "name": "Olark",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.olark.com/jsclient*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "onesignal",
+      "name": "OneSignal",
+      "packages": [
+        "@onesignal/onesignal-vue3",
+        "react-onesignal"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.onesignal.com/sdks/*",
+        "cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "OneSignalDeferred",
+            "push"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "openpanel",
+      "name": "OpenPanel",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "openpanel.dev/op1.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "op"
+          ],
+          "firstArg": "init"
+        }
+      ]
+    },
+    {
+      "vendor": "optimizely",
+      "name": "Optimizely",
+      "packages": [
+        "@optimizely/react-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.optimizely.com/js/*",
+        "cdn.optimizely.com/js/*.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "outbrain",
+      "name": "Outbrain",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "amplify.outbrain.com/cp/obtp.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "obApi"
+          ],
+          "firstArg": "track"
+        }
+      ]
+    },
+    {
+      "vendor": "pardot",
+      "name": "Salesforce Account Engagement (Pardot)",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*pi.pardot.com/pd.js*",
+        "pi.pardot.com/pd.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "pendo",
+      "name": "Pendo",
+      "packages": [
+        "@pendo/agent",
+        "@pendo/web-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "plausible",
+      "name": "Plausible",
+      "packages": [
+        "@plausible-analytics/tracker",
+        "next-plausible",
+        "plausible-tracker"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*plausible.io/js/*",
+        "plausible.io/js/pa-*.js",
+        "plausible.io/js/pa-XXXXX.js",
+        "plausible.io/js/script*.js",
+        "plausible.io/js/script.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "posthog-react-native",
+      "name": "PostHog (React Native)",
+      "packages": [
+        "@posthog/react-native-plugin",
+        "posthog-react-native-session-replay"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "productfruits",
+      "name": "Product Fruits",
+      "packages": [
+        "product-fruits",
+        "react-product-fruits"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "qualtrics",
+      "name": "Qualtrics",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*siteintercept.qualtrics.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "quora-pixel",
+      "name": "Quora Pixel",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "a.quora.com/qevents.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "qp"
+          ],
+          "firstArg": "init"
+        },
+        {
+          "path": [
+            "qp"
+          ],
+          "firstArg": "track"
+        }
+      ]
+    },
+    {
+      "vendor": "raygun",
+      "name": "Raygun",
+      "packages": [
+        "raygun4js"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.raygun.io/raygun4js*",
+        "cdn.raygun.io/raygun4js/raygun.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "refiner",
+      "name": "Refiner",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.refiner.io*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "rudderstack",
+      "name": "RudderStack",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.rudderlabs.com*",
+        "cdn.rudderlabs.com/v3/*",
+        "cdn.rudderlabs.com/v3/*/rsa.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "sentry-ai",
+      "name": "Sentry AI monitoring",
+      "packages": [
+        "@sentry/server-utils"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "simple-analytics",
+      "name": "Simple Analytics",
+      "packages": [
+        "@simpleanalytics/next",
+        "simple-analytics-vue"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*scripts.simpleanalyticscdn.com*",
+        "scripts.simpleanalyticscdn.com/auto-events.js",
+        "scripts.simpleanalyticscdn.com/latest.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "smartsupp",
+      "name": "Smartsupp",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*www.smartsuppchat.com/loader.js*",
+        "www.smartsuppchat.com/loader.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "smartsupp"
+          ],
+          "firstArg": "email"
+        },
+        {
+          "path": [
+            "smartsupp"
+          ],
+          "firstArg": "name"
+        },
+        {
+          "path": [
+            "smartsupp"
+          ],
+          "firstArg": "phone"
+        },
+        {
+          "path": [
+            "smartsupp"
+          ],
+          "firstArg": "variables"
+        }
+      ]
+    },
+    {
+      "vendor": "snowplow",
+      "name": "Snowplow",
+      "packages": [
+        "@snowplow/browser-tracker-core",
+        "@snowplow/javascript-tracker"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "split",
+      "name": "Split (Harness FME)",
+      "packages": [
+        "@splitsoftware/splitio-commons"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "splunk-rum",
+      "name": "Splunk RUM",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.signalfx.com/o11y-gdi-rum*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "sprig",
+      "name": "Sprig",
+      "packages": [
+        "@sprig-technologies/sprig-browser"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.sprig.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "survicate",
+      "name": "Survicate",
+      "packages": [
+        "@survicate/survicate-web-surveys-wrapper"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*survey.survicate.com/workspaces*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "taboola",
+      "name": "Taboola",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "cdn.taboola.com/libtrc/unip/*/tfa.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "_tfa",
+            "push"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "tawk",
+      "name": "Tawk.to",
+      "packages": [
+        "@tawk.to/tawk-messenger-react",
+        "@tawk.to/tawk-messenger-vue"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*embed.tawk.to*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "tealium-iq",
+      "name": "Tealium iQ",
+      "packages": [
+        "tealium-tracker"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*tags.tiqcdn.com/utag/*",
+        "tags.tiqcdn.com/utag/ACCOUNT/PROFILE/ENVIRONMENT/utag.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "utag",
+            "link"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "utag",
+            "view"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "tidio",
+      "name": "Tidio",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*code.tidio.co*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "tidioChatApi",
+            "setVisitorData"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "trackjs",
+      "name": "TrackJS",
+      "packages": [
+        "trackjs"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.trackjs.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "typeform",
+      "name": "Typeform",
+      "packages": [
+        "@typeform/embed",
+        "@typeform/embed-react"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*embed.typeform.com/next/embed.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "umami",
+      "name": "Umami",
+      "packages": [
+        "@umami/node"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "unleash",
+      "name": "Unleash",
+      "packages": [
+        "@unleash/proxy-client-react"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "userback",
+      "name": "Userback",
+      "packages": [
+        "@userback/react",
+        "@userback/widget"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.userback.io*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "userflow",
+      "name": "Userflow",
+      "packages": [
+        "userflow.js"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.userflow.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "userguiding",
+      "name": "UserGuiding",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.userguiding.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "userpilot",
+      "name": "Userpilot",
+      "packages": [
+        "userpilot"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*js.userpilot.io*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "usersnap",
+      "name": "Usersnap",
+      "packages": [
+        "@usersnap/browser"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*widget.usersnap.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "uxcam",
+      "name": "UXCam",
+      "packages": [
+        "react-native-ux-cam"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [],
+      "calls": []
+    },
+    {
+      "vendor": "vercel-analytics",
+      "name": "Vercel Web Analytics",
+      "packages": [
+        "@vercel/analytics"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*/_vercel/insights/script.js*",
+        "*va.vercel-scripts.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "vwo",
+      "name": "VWO",
+      "packages": [
+        "vwo-fme-node-sdk",
+        "vwo-node-sdk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*dev.visualwebsiteoptimizer.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "walkme",
+      "name": "WalkMe",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.walkme.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "whatfix",
+      "name": "Whatfix",
+      "packages": [],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*cdn.whatfix.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "yandex-metrica",
+      "name": "Yandex Metrica",
+      "packages": [
+        "@artginzburg/next-ym",
+        "react-yandex-metrika"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*mc.yandex.ru/metrika/watch.js*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "zendesk",
+      "name": "Zendesk",
+      "packages": [
+        "react-zendesk"
+      ],
+      "imports": [],
+      "exports": [],
+      "scripts": [
+        "*static.zdassets.com/ekr/snippet.js*"
+      ],
+      "calls": []
+    }
+  ],
+  "judgedSetupForms": [
+    {
+      "vendor": "adobe-alloy",
+      "packages": [],
+      "scripts": [
+        "cdn1.adoberesources.net/alloy/*/alloy.min.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "alloy"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "branch",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "branch"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "braze",
+      "packages": [],
+      "scripts": [
+        "*js.appboycdn.com*",
+        "js.appboycdn.com/web-sdk/*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "braze"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "brevo",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "Brevo"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "bugsnag",
+      "packages": [],
+      "scripts": [
+        "*d2wy8f7a9ursnm.cloudfront.net*",
+        "d2wy8f7a9ursnm.cloudfront.net/v*/bugsnag.min.js",
+        "d2wy8f7a9ursnm.cloudfront.net/v9/bugsnag.min.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "Bugsnag"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "clickstack",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "HyperDX"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "countly",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "Countly"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "elastic-apm-rum",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "elasticApm"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "fullstory",
+      "packages": [],
+      "scripts": [
+        "*edge.fullstory.com/s/fs.js*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "FS",
+            "anonymize"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "clearUserCookie"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "consent"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "disableConsole"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "enableConsole"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "event"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "getCurrentSession"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "getCurrentSessionURL"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "getFullstoryId"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "identify"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "identifyAccount"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "log"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "restart"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "setUserVars"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "setVars"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS",
+            "shutdown"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "getConfig"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "getConfigAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "getFullstoryId"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "getFullstoryIdAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "getSession"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "getSessionAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "init"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "initAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "log"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "logAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "observe"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "observeAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "restart"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "restartAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setConfig"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setConfigAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setIdentity"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setIdentityAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setPage"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setPageAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setProperties"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "setPropertiesAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "shutdown"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "shutdownAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "source"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "sourceAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "start"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "startAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "stat"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "statAsync"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "trackEvent"
+        },
+        {
+          "path": [
+            "FS"
+          ],
+          "firstArg": "trackEventAsync"
+        }
+      ]
+    },
+    {
+      "vendor": "gleap",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "Gleap"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "google-tag",
+      "packages": [
+        "@types/gtag.js"
+      ],
+      "scripts": [
+        "*googletagmanager.com/gtag/js*",
+        "www.googletagmanager.com/gtag/js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "gtag"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "heap",
+      "packages": [],
+      "scripts": [
+        "*cdn.heapanalytics.com*",
+        "*cdn.us.heap-api.com*",
+        "cdn.heapanalytics.com/js/heap-",
+        "cdn.us.heap-api.com/config/*/heap_config.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "heap"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "hightouch",
+      "packages": [],
+      "scripts": [
+        "cdn.hightouch-events.com/browser/release/v1-latest/events.min.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "htevents"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "hotjar",
+      "packages": [],
+      "scripts": [
+        "*static.hotjar.com/c/hotjar-*",
+        "static.hotjar.com/c/hotjar-"
+      ],
+      "calls": [
+        {
+          "path": [
+            "hj"
+          ],
+          "firstArg": "identify"
+        }
+      ]
+    },
+    {
+      "vendor": "hubspot",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "_hsq",
+            "push"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "inspectlet",
+      "packages": [],
+      "scripts": [
+        "*cdn.inspectlet.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "__insp"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "intercom",
+      "packages": [],
+      "scripts": [
+        "*widget.intercom.io/widget/*",
+        "widget.intercom.io/widget/*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "Intercom"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "langfuse",
+      "packages": [],
+      "scripts": [
+        "*cloud.langfuse.com*"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "linkedin-insight",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "_linkedin_data_partner_ids"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "lintrk"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "lucky-orange",
+      "packages": [],
+      "scripts": [
+        "*tools.luckyorange.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "LO",
+            "visitor",
+            "identify"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "LOQ",
+            "push"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "matomo",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "_paq"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "meta-pixel",
+      "packages": [],
+      "scripts": [
+        "*fbevents.js*",
+        "connect.facebook.net/en_US/fbevents.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "fbq"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "microsoft-uet",
+      "packages": [],
+      "scripts": [
+        "*bat.bing.com/bat.js*",
+        "bat.bing.com/bat.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "UET"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "uetq"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "mouseflow",
+      "packages": [],
+      "scripts": [
+        "*cdn.mouseflow.com*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "_mfq",
+            "push"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "mux-data",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "mux"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "newrelic-browser",
+      "packages": [],
+      "scripts": [
+        "*js-agent.newrelic.com*",
+        "js-agent.newrelic.com/*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "newrelic",
+            "setUserId"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "newrelic"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "pendo",
+      "packages": [],
+      "scripts": [
+        "*cdn.pendo.io/agent/static/*",
+        "cdn.pendo.io/agent/static/*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "pendo"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "pinterest-tag",
+      "packages": [],
+      "scripts": [
+        "*s.pinimg.com/ct/core.js*",
+        "s.pinimg.com/ct/core.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "pintrk"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "reddit-pixel",
+      "packages": [],
+      "scripts": [
+        "*www.redditstatic.com/ads/pixel.js*",
+        "www.redditstatic.com/ads/pixel.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "rdt"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "rollbar",
+      "packages": [],
+      "scripts": [
+        "*cdn.rollbar.com/rollbarjs*",
+        "cdn.rollbar.com/rollbarjs/refs/tags/v*/rollbar.min.js",
+        "cdn.rollbar.com/rollbarjs/refs/tags/v*/rollbar.replay.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "rudderstack",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "rudderanalytics"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "snap-pixel",
+      "packages": [],
+      "scripts": [
+        "*sc-static.net/scevent.min.js*",
+        "sc-static.net/scevent.min.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "snaptr"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "snowplow",
+      "packages": [],
+      "scripts": [],
+      "calls": [
+        {
+          "path": [
+            "snowplow"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "tiktok-pixel",
+      "packages": [],
+      "scripts": [
+        "*analytics.tiktok.com/i18n/pixel/events.js*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "ttq"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "treasure-data",
+      "packages": [],
+      "scripts": [
+        "*cdn.treasuredata.com/sdk*",
+        "cdn.treasuredata.com/sdk/4.4/td.min.js"
+      ],
+      "calls": []
+    },
+    {
+      "vendor": "umami",
+      "packages": [],
+      "scripts": [
+        "*cloud.umami.is/script.js*"
+      ],
+      "calls": [
+        {
+          "path": [
+            "umami",
+            "identify"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "umami",
+            "track"
+          ],
+          "firstArg": null
+        },
+        {
+          "path": [
+            "umami"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "x-pixel",
+      "packages": [],
+      "scripts": [
+        "*static.ads-twitter.com/uwt.js*",
+        "static.ads-twitter.com/uwt.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "twq"
+          ],
+          "firstArg": null
+        }
+      ]
+    },
+    {
+      "vendor": "yandex-metrica",
+      "packages": [],
+      "scripts": [
+        "*mc.yandex.ru/metrika/tag.js*",
+        "mc.yandex.ru/metrika/tag.js"
+      ],
+      "calls": [
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "addFileExtension",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "extLink",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "file",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "firstPartyParams",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "getClientID",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "hit",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "init",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "notBounce",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "params",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "reachGoal",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "setUserID",
+          "at": 1
+        },
+        {
+          "path": [
+            "ym"
+          ],
+          "firstArg": "userParams",
+          "at": 1
+        }
+      ]
+    }
+  ]
+}

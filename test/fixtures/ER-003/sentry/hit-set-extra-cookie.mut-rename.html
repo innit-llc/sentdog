@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Diagnostics from "@sentry/browser";
+      Diagnostics.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      Diagnostics.setExtra("cookie", document.cookie); // expect: ER-003 code
+    </script>
+  </body>
+</html>

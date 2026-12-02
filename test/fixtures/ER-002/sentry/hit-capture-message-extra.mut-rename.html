@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Faults from "@sentry/browser";
+      Faults.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function record(req) {
+        Faults.captureMessage("order rejected", { extra: { payload: req.body } }); // expect: ER-002 code
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", enabled: false });
+      export function onSession(user) {
+        Sentry.setUser({ id: user.id, email: user.email }); // expect: ID-002 unresolved
+      }
+    </script>
+  </body>
+</html>

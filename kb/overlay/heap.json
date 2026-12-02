@@ -1,0 +1,169 @@
+{
+  "vendor": "heap",
+  "machine": {
+    "initShapes": {
+      "heap-load": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "heap",
+              "load"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      },
+      "heap-classic-snippet": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "heap.appid",
+            "heap.load"
+          ]
+        }
+      },
+      "heap-v5-snippet": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "heapReadyCb",
+            "heap.load"
+          ]
+        }
+      },
+      "reactjs-heap-initialize": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "initialize"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": 0
+        }
+      },
+      "heap-identify": {
+        "match": null,
+        "why": "later calls, not an init: heap.identify and heap.addUserProperties are read by ID-001 and ID-002 through dataCalls"
+      }
+    },
+    "markers": {
+      "data-heap-redact-text": {
+        "protects": [
+          "autocapture.text"
+        ]
+      }
+    },
+    "options": {
+      "dashboard.replayTextMode": {
+        "risky": [
+          {
+            "op": "equals",
+            "value": "Mask all form fields and sensitive content"
+          }
+        ]
+      }
+    }
+  },
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "heap-load",
+        "shape": "heap.load(envId, { disableTextCapture, enableSecureCookies, disableSessionReplay, ... })",
+        "importFrom": [],
+        "configArgIndex": 1,
+        "notes": "The call both Heap snippets end with; heap is the global the snippet defines (window.heap), so a heap bound in the file (a local object, a parameter) is not it. developers.heap.io/docs/web, read 2026-12-01: the snippet ends with heap.load(\"YOUR_APP_ID\"). Written inline after the snippet (or in another file), the site takes the snippet's shape, as for the other snippet vendors."
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@heap-classic-snippet/notes",
+      "value": "Found by two words of its code, heap.appid and heap.load (reactjs-heap 1.0.3 src/heap.ts:10 writes the classic snippet: `window.heap=window.heap||[],heap.load=function(e,t){window.heap.appid=e,window.heap.config=t=t||{};...r.src=\"https://cdn.heapanalytics.com/js/heap-\"+e+\".js\";...}`), inline or inside a string."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@heap-v5-snippet/notes",
+      "value": "Found by two words of its code, heapReadyCb and heap.load (developers.heap.io/docs/web, read 2026-12-01: `window.heapReadyCb=window.heapReadyCb||[],window.heap=window.heap||[]` before `heap.load=function`, whose body starts `window.heap.envId=e,window.heap.clientConfig=t=t||{}`), inline or inside a string."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@reactjs-heap-initialize/notes",
+      "value": "reactjs-heap 1.0.3 (tarball, read 2026-12-01): src/index.ts:3 `export default ReactHeap;`, src/heap.ts:44 `const ReactHeap = { initialize, };`; initialize(id) writes the classic snippet into a script element and calls heap.load(id) with no options (src/heap.ts:9-11, 17-39)."
+    },
+    {
+      "op": "append-note",
+      "path": "/markers/@heap-ignore/effect",
+      "value": "The page does not say whether heap-ignore is a class or an attribute (developers.heap.io/docs/ignoring-sensitive-data-and-pii, read 2026-12-01), so no machine field reads it."
+    },
+    {
+      "op": "replace",
+      "path": "/options/@call.addUserProperties/defaults/0",
+      "value": {
+        "versions": "all",
+        "value": null,
+        "checkedVersions": [],
+        "status": "verified-doc",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://developers.heap.io/reference/adduserproperties",
+            "quote": "The addUserProperties API lets you attach custom properties to user profiles",
+            "retrieved": "2026-12-01"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": [
+            "heap"
+          ],
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/reference/identify",
+              "quote": "a string that uniquely identifies a user, such as an email, handle, or username.",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "heap.identify(identity): the identity is sent as given; Heap's page names an email as an example."
+        },
+        {
+          "method": "addUserProperties",
+          "global": [
+            "heap"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.heap.io/reference/adduserproperties",
+              "quote": "The addUserProperties API lets you attach custom properties to user profiles",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "heap.addUserProperties({...}): every key is attached to the user's profile (past and future activity); the page's example sends Name, and a lowercase email key fills the built-in Email property."
+        }
+      ]
+    }
+  ]
+}

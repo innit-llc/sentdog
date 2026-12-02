@@ -1,0 +1,609 @@
+{
+  "vendor": "x-pixel",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "x-snippet",
+      "shape": "!function(e,t,n,s,u,a){...'https://static.ads-twitter.com/uwt.js'...}(window,document,'script'); twq('config', '<pixelId>');",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "Legacy twq('init', '<pixelId>') + twq('track','PageView') is still handled: {\"kind\":\"cdn\",\"url\":\"https://static.ads-twitter.com/uwt.js\",\"retrieved\":\"2026-11-30\",\"line\":1,\"excerpt\":\"t.init=e=>{if(!e||\\\"string\\\"!=typeof e)throw new Error(_.utilities.LogPrefix+\\\": Init is missing required Pixel Id\\\")\"} Machine match: the command calls twq('config', id, params) and the legacy twq('init', id) (KbVendor.commands); the pixel id is argument 1, the parameters argument 2. The loader snippet itself is not matched (its text is not in the evidence).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "twq",
+            "config"
+          ],
+          [
+            "twq",
+            "init"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 1
+      }
+    },
+    {
+      "id": "x-event",
+      "shape": "twq('event', 'tw-<pixelId>-<eventId>', { email_address, phone_number, conversion_id, ... })",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": ""
+    }
+  ],
+  "options": [
+    {
+      "id": "twq.set.autoAdvancedMatching",
+      "concern": "autocapture.inputs",
+      "where": "twq('set', 'autoAdvancedMatching', 'false', '<pixelId>')",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "on for every pixel registered by config/init",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "t.registerPixel=function(e){b.add(e)},t.disableForPixel=function(e){T.add(e)}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "\"autoConfig\"===e&&\"false\"===t&&n&&a.disableForPixel(n),\"autoAdvancedMatching\"===e&&\"false\"===t&&n&&s.disableForPixel(n)"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "t.MAX_SCANNED_ELEMENTS=500,t.AAM_EXCLUDED_PIXEL_IDS=new Set([\"nve7z\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "const r=[\"email\",\"emailaddress\",\"email_address\""
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        false
+      ],
+      "effect": "Scans up to 500 elements for email / phone / name fields and adds them to events. Only the string 'false' with the pixel id disables it; boolean false does not.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only: the served script switches it off for a pixel from the code's call; no dashboard switch was found",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also disabled by https://static.ads-twitter.com/uwt.js line 1 (retrieved 2026-11-30) `\"restrict_optimization\"===String(t.restricted_data_use||\"\").toLowerCase()&&s.disableForPixel(e)`. SHA256 code is present in the script; whether matched values are hashed before sending was not traced. Traced in the served uwt.js (2026-11-30, read only): config and the legacy init add the pixel to one set (registerPixel), the 'false' call adds it to another (disableForPixel), and every send reads both (getAutoMatchedParams, O(e)); the first send waits a microtask (forceAsync) and the queued commands run in one loop, so a call that runs on load holds for the whole page whichever of config and set comes first (locator field wholeRun).",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "set.autoAdvancedMatching",
+          "argIndex": 2,
+          "property": [],
+          "value": true,
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "t.registerPixel=function(e){b.add(e)},t.disableForPixel=function(e){T.add(e)}"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "function O(e){return b.has(e)&&!T.has(e)&&!t.AAM_EXCLUDED_PIXEL_IDS.has((e||\"\").toLowerCase())}"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "if(\"restrict_optimization\"!==String(i.restricted_data_use||\"\").toLowerCase()){const e=s.getAutoMatchedParams(t,i);"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "const _=o||!r;if(_||await Promise.resolve(),e)"
+              }
+            ]
+          },
+          "forKey": {
+            "argIndex": 3,
+            "evidence": [
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "\"autoConfig\"===e&&\"false\"===t&&n&&a.disableForPixel(n),\"autoAdvancedMatching\"===e&&\"false\"===t&&n&&s.disableForPixel(n)"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "t.registerPixel=function(e){b.add(e)},t.disableForPixel=function(e){T.add(e)}"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "function O(e){return b.has(e)&&!T.has(e)&&!t.AAM_EXCLUDED_PIXEL_IDS.has((e||\"\").toLowerCase())}"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": "false"
+        }
+      ],
+      "activatedBy": [
+        "twq.config.restricted_data_use"
+      ],
+      "fix": {
+        "do": "call twq('set', 'autoAdvancedMatching', 'false', '<pixel id>') with the pixel id as a string",
+        "evidence": [
+          {
+            "kind": "cdn",
+            "url": "https://static.ads-twitter.com/uwt.js",
+            "retrieved": "2026-11-30",
+            "line": 1,
+            "excerpt": "\"autoConfig\"===e&&\"false\"===t&&n&&a.disableForPixel(n),\"autoAdvancedMatching\"===e&&\"false\"===t&&n&&s.disableForPixel(n)"
+          }
+        ]
+      },
+      "reportDefault": true,
+      "sends": {
+        "clause": "the tag looks through up to 500 fields of the page for an email address, phone number or name"
+      }
+    },
+    {
+      "id": "twq.set.autoConfig",
+      "concern": "autocapture.text",
+      "where": "twq('set', 'autoConfig', 'false', '<pixelId>')",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "on for every pixel registered by config/init",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "\"autoConfig\"===e&&\"false\"===t&&n&&a.disableForPixel(n)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        false
+      ],
+      "effect": "unverified: what autoConfig sends was not traced (concern mapping provisional).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only: the served script switches it off for a pixel from the code's call; no dashboard switch was found",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "twq.set.dataLayerTracking",
+      "concern": "event.payload",
+      "where": "twq('set', 'dataLayerTracking', 'false', '<pixelId>')",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "on for every pixel registered by config/init",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "\"dataLayerTracking\"===e&&\"false\"===t&&n&&c.disableForPixel(n)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        false
+      ],
+      "effect": "inference: reads the page dataLayer (Google Tag Manager) into pixel events; not traced.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only: the served script switches it off for a pixel from the code's call; no dashboard switch was found",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "autoDwellTracking follows the same pattern (dwell time, no taxonomy concern).",
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "twq.event.email_address",
+      "concern": "identity.traits",
+      "where": "twq('event', id, { email_address, phone_number })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "not set",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "P=[\"email_address\",\"phone_number\",\"first_name\",\"last_name\"]"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email_address with a value"
+      ],
+      "effect": "Identifiers sent with the conversion event.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "twq.set.autoAdvancedMatching.pixelId",
+      "concern": "autocapture.inputs",
+      "where": "twq('set', 'autoAdvancedMatching', 'false', '<pixelId>'): the fourth argument",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "no pixel id passed: automatic matching is not switched off",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "\"autoConfig\"===e&&\"false\"===t&&n&&a.disableForPixel(n),\"autoAdvancedMatching\"===e&&\"false\"===t&&n&&s.disableForPixel(n)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "unset"
+      ],
+      "effect": "The off switch acts only when the pixel id is passed with it (disableForPixel(n) runs only when n is given).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read beside twq.set.autoAdvancedMatching, so that a call without the pixel id never reads as switching automatic matching off.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "set.autoAdvancedMatching",
+          "argIndex": 3,
+          "property": [],
+          "value": true,
+          "wholeRun": {
+            "evidence": [
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "t.registerPixel=function(e){b.add(e)},t.disableForPixel=function(e){T.add(e)}"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "function O(e){return b.has(e)&&!T.has(e)&&!t.AAM_EXCLUDED_PIXEL_IDS.has((e||\"\").toLowerCase())}"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "if(\"restrict_optimization\"!==String(i.restricted_data_use||\"\").toLowerCase()){const e=s.getAutoMatchedParams(t,i);"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "const _=o||!r;if(_||await Promise.resolve(),e)"
+              }
+            ]
+          },
+          "forKey": {
+            "argIndex": 3,
+            "evidence": [
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "\"autoConfig\"===e&&\"false\"===t&&n&&a.disableForPixel(n),\"autoAdvancedMatching\"===e&&\"false\"===t&&n&&s.disableForPixel(n)"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "t.registerPixel=function(e){b.add(e)},t.disableForPixel=function(e){T.add(e)}"
+              },
+              {
+                "kind": "cdn",
+                "url": "https://static.ads-twitter.com/uwt.js",
+                "retrieved": "2026-11-30",
+                "line": 1,
+                "excerpt": "function O(e){return b.has(e)&&!T.has(e)&&!t.AAM_EXCLUDED_PIXEL_IDS.has((e||\"\").toLowerCase())}"
+              }
+            ]
+          }
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ],
+      "activatedBy": [
+        "twq.config.restricted_data_use"
+      ],
+      "reportDefault": true,
+      "sends": {
+        "clause": "the tag looks through up to 500 fields of the page for an email address, phone number or name"
+      }
+    },
+    {
+      "id": "twq.config.restricted_data_use",
+      "concern": "autocapture.inputs",
+      "where": "twq('config', '<pixelId>', { restricted_data_use: 'restrict_optimization' })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "unset",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://static.ads-twitter.com/uwt.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "\"restrict_optimization\"===String(t.restricted_data_use||\"\").toLowerCase()&&s.disableForPixel(e)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        "any value other than 'restrict_optimization'"
+      ],
+      "effect": "'restrict_optimization' switches automatic matching off for the pixel; any other value leaves it on.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read in the same served script as twq.set.autoAdvancedMatching. The script lower-cases the value; a value in another case is read as leaving it on (only the direction of a finding).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "x-snippet",
+          "property": [
+            "restricted_data_use"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": "restrict_optimization"
+        }
+      ],
+      "activatesOnly": true
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "analytics.twitter.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://static.ads-twitter.com/uwt.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "\"analytics.x.com\":\"analytics.twitter.com\""
+        }
+      ],
+      "notes": "analytics.x.com when the page host is x.com",
+      "hosts": [
+        "analytics.twitter.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Pixel ID",
+      "pattern": "^[a-z0-9]{5}$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://static.ads-twitter.com/uwt.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "t.MAX_SCANNED_ELEMENTS=500,t.AAM_EXCLUDED_PIXEL_IDS=new Set([\"nve7z\""
+        }
+      ],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. Pattern inferred from the excluded-id list."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Per-pixel AAM exclusion is hard-coded in the served script"
+  ],
+  "commands": [
+    {
+      "global": [
+        "twq"
+      ],
+      "args": [
+        "config"
+      ]
+    },
+    {
+      "global": [
+        "twq"
+      ],
+      "args": [
+        "init"
+      ]
+    },
+    {
+      "global": [
+        "twq"
+      ],
+      "args": [
+        "event"
+      ]
+    },
+    {
+      "global": [
+        "twq"
+      ],
+      "args": [
+        "set",
+        "autoAdvancedMatching"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "event",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://static.ads-twitter.com/uwt.js",
+          "retrieved": "2026-11-30",
+          "line": 1,
+          "excerpt": "P=[\"email_address\",\"phone_number\",\"first_name\",\"last_name\"]"
+        }
+      ],
+      "notes": "twq('event', '<event id>', { email_address, phone_number, ... }): the third argument carries the identifiers sent with the conversion (draft option twq.event.email_address)."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Rollbar from "rollbar";
+      const replaySettings = { maskAllInputs: true };
+      const trackerSettings = { accessToken: "post_client_item_token", replay: replaySettings };
+      export default Rollbar.init(trackerSettings); // expect: AC-002 sdk-default
+    </script>
+  </body>
+</html>

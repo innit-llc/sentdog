@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { createInstance, createBatchEventProcessor, createPollingProjectConfigManager } from "@optimizely/optimizely-sdk";
+      const client = createInstance({
+        projectConfigManager: createPollingProjectConfigManager({ sdkKey: "fixtureSdkKey01" }),
+        eventProcessor: createBatchEventProcessor(),
+      });
+      const attributes = { email: account.email }; // expect: ID-002 dashboard
+      function contextFor(id) {
+        return client.createUserContext(id, attributes);
+      }
+      const user = contextFor(account.id);
+    </script>
+  </body>
+</html>

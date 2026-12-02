@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { BrowserAgent } from "@newrelic/browser-agent/loaders/browser-agent";
+      const agentSettings = {
+        session_replay: { enabled: true, block_selector: ".ad-slot" }, // expect: SR-003 dashboard
+      };
+      const monitor = new BrowserAgent({ init: agentSettings, info: { applicationID: "100200300", beacon: "bam.eu01.nr-data.net" } });
+      export default monitor;
+    </script>
+  </body>
+</html>

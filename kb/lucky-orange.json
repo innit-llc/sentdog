@@ -1,0 +1,242 @@
+{
+  "vendor": "lucky-orange",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "lo-snippet",
+      "shape": "<script async defer src=\"https://tools.luckyorange.com/core/lo.js?site-id=<id>\"></script>",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "A script element whose src is tools.luckyorange.com/core/lo.js (the site id is its query); developers.luckyorange.com/libraries/browser, read 2026-12-01: `<script async defer src=\"https://tools.luckyorange.com/core/lo.js?site-id=YOUR-SITE-ID\"></script>`, with \"NPM Package: Coming soon.\" The tag carries no option and no init call follows it: the served script sets itself up from the site id, so the tag alone is the setup (a loader script).",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "https://tools.luckyorange.com/core/lo.js"
+        ],
+        "delivery": "loader-script"
+      }
+    },
+    {
+      "id": "lo-identify",
+      "shape": "window.LOQ.push(['ready', async LO => { await LO.$internal.ready('visitor'); LO.visitor.identify(id, { email, name }) }])",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Doc example: LO.visitor.identify('test-user-123', { email: 'test@example.com', name: 'Test Name' }) developers.luckyorange.com/libraries/browser, read 2026-12-01: `window.LOQ.push(['ready', async LO => {` then `await LO.$internal.ready('visitor')`; the second argument is a meta object that can include email, name and phone. developers.luckyorange.com/libraries/browser, read again 2026-12-01: \"If you installed using the HTML snippet, `LO` will exist on the top level `window` in the page once the script has loaded.\" and \"You can use the `ready` callback to trigger any code that relies on `LO` existing.\" (ES6 `window.LOQ.push(['ready', async LO => {` and ES5 `window.LOQ.push(['ready', function (LO) {`): the callback's parameter is the LO object. The commands row reads the queued ready callback's first parameter as the LO global (callbackGlobal)."
+    }
+  ],
+  "options": [
+    {
+      "id": "lo.disableDynamicMode",
+      "concern": "replay.enabled",
+      "where": "window.__lo_disable_dynamic_mode = true (before the tag)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "vendor script (doc 2026-11-30)",
+          "value": "unset (dynamic recordings on)",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.luckyorange.com/article/140-preventing-transmission-of-sensitive-data",
+              "quote": "window.__lo_disable_dynamic_mode = true;",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "undefined"
+      ],
+      "effect": "Disables dynamic recordings for the page.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "lo.keystrokes",
+      "concern": "replay.inputs",
+      "where": "dashboard (field opt-in)",
+      "type": "dashboard",
+      "defaults": [
+        {
+          "versions": "vendor script (doc 2026-11-30)",
+          "value": "keystrokes opt-in",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://help.luckyorange.com/article/140-preventing-transmission-of-sensitive-data",
+              "quote": "takes an opt-in approach to dealing with recording keystroke data",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Input values recorded only for fields the owner opts in.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [
+    {
+      "name": "lo_sensitive",
+      "kind": "class",
+      "effect": "Text scrambled before it is sent. The page names text elements only; it does not say whether child elements, inputs or images are covered (help.luckyorange.com/article/140-preventing-transmission-of-sensitive-data, read 2026-12-01).",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://help.luckyorange.com/article/140-preventing-transmission-of-sensitive-data",
+          "quote": "This will convert the text to scrambled text before transmitting them to our servers.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "protects": [
+        "replay.text"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "tools.luckyorange.com",
+      "region": "unknown",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.luckyorange.com/libraries/browser",
+          "quote": "https://tools.luckyorange.com/core/lo.js?site-id=YOUR-SITE-ID",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "tools.luckyorange.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "site-id",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: in the page snippet. the site id is a query parameter of lo.js; no documented shape to match (public by design: it is in the page)."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Page text is recorded unless lo_sensitive or site-wide scrambling (dashboard) is used (doc).",
+    "Which input fields are opted in to keystroke recording (Lucky Orange records keystrokes only for fields the site owner opts in, in the dashboard)."
+  ],
+  "commands": [
+    {
+      "global": [
+        "LOQ"
+      ],
+      "args": [
+        "ready"
+      ],
+      "queue": {
+        "path": [
+          "LOQ"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true,
+      "callbackGlobal": {
+        "argIndex": 0,
+        "global": [
+          "LO"
+        ]
+      }
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "visitor.identify",
+      "global": [
+        "LO"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.luckyorange.com/libraries/browser",
+          "quote": "You can pass in a custom user ID and any arbitrary profile data.",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://developers.luckyorange.com/libraries/browser",
+          "quote": "LO.visitor.identify('test-user-123', { email: 'test@example.com', name: 'Test Name' })",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "LO.visitor.identify(id, meta): the first argument is the site's own user id for the visitor profile."
+    },
+    {
+      "method": "visitor.identify",
+      "global": [
+        "LO"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.luckyorange.com/libraries/browser",
+          "quote": "These include name, email, and phone and can optionally be included in the meta object.",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://developers.luckyorange.com/libraries/browser",
+          "quote": "Passing in any of these will update the corresponding field in the visitor profile.",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "LO.visitor.identify(id, meta): the meta object's name, email and phone update the visitor profile."
+    },
+    {
+      "method": "visitor.identify",
+      "global": [
+        "LO"
+      ],
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://developers.luckyorange.com/libraries/browser",
+          "quote": "LO.visitor.identify({ email: 'test@example.com' })",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "The one-argument form of the page's ready examples: the meta object alone (a string there is the user id, read by the user-id row)."
+    }
+  ]
+}

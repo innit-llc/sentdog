@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, captureConsoleIntegration } from "@sentry/browser";
+      const integrations = [captureConsoleIntegration()]; // expect: ER-005 unresolved
+      init({ dsn: "", integrations });
+    </script>
+  </body>
+</html>

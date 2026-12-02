@@ -1,0 +1,1074 @@
+{
+  "vendor": "sentry-ai",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "sentry-vercel-ai-integration",
+        "shape": "Sentry.vercelAIIntegration({ recordInputs, recordOutputs, force })",
+        "importFrom": [
+          "@sentry/node",
+          "@sentry/nextjs",
+          "@sentry/sveltekit",
+          "@sentry/nuxt",
+          "@sentry/remix",
+          "@sentry/bun",
+          "@sentry/deno",
+          "@sentry/cloudflare",
+          "@sentry/vercel-edge",
+          "@sentry/aws-serverless",
+          "@sentry/google-cloud-serverless"
+        ],
+        "configArgIndex": 0,
+        "notes": "Patches every ai call to record (<=10.x: experimental_telemetry.isEnabled defaults to true; 11.x: subscribes to the ai:telemetry channel); a call with isEnabled: false records nothing."
+      },
+      "why": "vercelAIIntegration governs every ai call (InitShapeMatch.governs), the other integrations do not"
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/1/shape",
+      "value": "Sentry.openAIIntegration|anthropicAIIntegration|googleGenAIIntegration|langChainIntegration|langGraphIntegration|mistralAIIntegration|togetherAIIntegration({ recordInputs, recordOutputs })",
+      "why": "vercelAIIntegration moved to its own shape"
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/1/importFrom",
+      "value": [
+        "@sentry/node",
+        "@sentry/nextjs",
+        "@sentry/sveltekit",
+        "@sentry/nuxt",
+        "@sentry/remix",
+        "@sentry/bun",
+        "@sentry/deno",
+        "@sentry/cloudflare",
+        "@sentry/vercel-edge",
+        "@sentry/aws-serverless",
+        "@sentry/google-cloud-serverless"
+      ],
+      "why": "m2f: the integrations take the same import sources as the server Sentry.init (the meta-SDKs re-export @sentry/node); vercelAIIntegration is its own shape because it governs the ai calls"
+    },
+    {
+      "op": "replace",
+      "path": "/options/0/concern",
+      "value": "llm.content",
+      "why": "llm.enabled is not a concern (decisions: one concern llm.content)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content); inputs and outputs are alternatives of it"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content); inputs and outputs are alternatives of it"
+    },
+    {
+      "op": "replace",
+      "path": "/options/3/concern",
+      "value": "llm.content",
+      "why": "llm.enabled is not a concern (decisions: one concern llm.content)"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "ai.init.tracing",
+        "concern": "llm.content",
+        "where": "Sentry.init({ ... }) on the server: tracesSampleRate | tracesSampler",
+        "type": "number | function",
+        "defaults": [],
+        "riskyValues": [
+          "a number other than 0",
+          "a tracesSampler function"
+        ],
+        "effect": "The AI integrations are among the defaults Sentry.init adds only while tracing is on (hasSpansEnabled).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Activates the AI content options of the init (activatesOnly). It has no default row: what an init that writes no tracing option does (the environment may turn tracing on) is not verified, so an unwritten tracing option is never read as off."
+      },
+      "why": "a server Sentry.init also starts the AI integrations (one call, two setups): what they record at the init"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "ai.init.defaultIntegrations",
+        "concern": "llm.content",
+        "where": "Sentry.init({ ... }) on the server: defaultIntegrations",
+        "type": "false | Integration[]",
+        "defaults": [
+          {
+            "versions": ">=9.47.2 <11.0.0",
+            "value": null,
+            "checkedVersions": [
+              "9.47.2",
+              "10.78.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "9.47.2",
+                "file": "build/esm/sdk/index.js",
+                "line": 28,
+                "excerpt": "...(hasSpansEnabled(options) ? getAutoPerformanceIntegrations() : []),"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "10.78.0",
+                "file": "build/esm/integrations/tracing/index.js",
+                "line": 56,
+                "excerpt": "vercelAIIntegration(), openAIIntegration(), anthropicAIIntegration(), googleGenAIIntegration()"
+              }
+            ],
+            "notes": "Not written: Sentry.init builds its default list, which holds the AI integrations while tracing is on."
+          },
+          {
+            "versions": ">=11.0.0 <=11.20.0",
+            "value": null,
+            "checkedVersions": [
+              "11.20.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/node",
+                "version": "11.20.0",
+                "file": "build/esm/sdk/index.js",
+                "line": 65,
+                "excerpt": "return [...getDefaultIntegrationsWithoutPerformance(), ...hasSpansEnabled(options) ? getTracingIntegrations() : []];"
+              }
+            ],
+            "notes": "Not written: Sentry.init builds its default list, which holds the AI integrations while tracing is on."
+          }
+        ],
+        "riskyValues": [
+          "unset"
+        ],
+        "effect": "A written defaultIntegrations replaces the default list, so the AI integrations it holds are not added by default.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Activates the AI content options of the init (activatesOnly)."
+      },
+      "why": "a server Sentry.init also starts the AI integrations (one call, two setups): what they record at the init"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "ai.init.dataCollectionUnset",
+        "concern": "llm.content",
+        "where": "Sentry.init({ ... }) on the server: dataCollection",
+        "type": "object",
+        "defaults": [
+          {
+            "versions": ">=9.47.2 <10.56.0",
+            "value": null,
+            "checkedVersions": [
+              "9.47.2",
+              "10.54.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "9.47.2",
+                "file": "build/esm/utils/openai/index.js",
+                "line": 166,
+                "excerpt": "const shouldRecordInputsAndOutputs = integration ? Boolean(client?.getOptions().sendDefaultPii) : false;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "10.54.0",
+                "file": "build/esm/tracing/ai/utils.js",
+                "line": 12,
+                "excerpt": "recordInputs: options?.recordInputs ?? sendDefaultPii,"
+              }
+            ],
+            "notes": "Not read before 10.56.0: content recording follows sendDefaultPii alone."
+          },
+          {
+            "versions": ">=10.56.0 <11.0.0",
+            "value": null,
+            "checkedVersions": [
+              "10.78.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "10.78.0",
+                "file": "build/esm/utils/data-collection/resolveDataCollectionOptions.js",
+                "line": 31,
+                "excerpt": "const base = options.dataCollection != null ? DEFAULTS : defaultPiiToCollectionOptions(options.sendDefaultPii);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "10.78.0",
+                "file": "build/esm/utils/data-collection/defaultPiiToCollectionOptions.js",
+                "line": 25,
+                "excerpt": "genAI: { inputs: false, outputs: false },"
+              }
+            ],
+            "notes": "Not written: what the AI integrations record follows sendDefaultPii."
+          }
+        ],
+        "riskyValues": [
+          "unset"
+        ],
+        "effect": "While dataCollection is not written, the AI integrations record content exactly when sendDefaultPii is true (up to 10.78); a written dataCollection object decides it instead.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Activates ai.init.sendDefaultPii (activatesOnly)."
+      },
+      "why": "a server Sentry.init also starts the AI integrations (one call, two setups): what they record at the init"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "ai.init.sendDefaultPii",
+        "concern": "llm.content",
+        "where": "Sentry.init({ ... }) on the server: sendDefaultPii",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=9.47.2 <10.56.0",
+            "value": false,
+            "checkedVersions": [
+              "9.47.2",
+              "10.54.0",
+              "10.55.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "9.47.2",
+                "file": "build/esm/utils/openai/index.js",
+                "line": 166,
+                "excerpt": "const shouldRecordInputsAndOutputs = integration ? Boolean(client?.getOptions().sendDefaultPii) : false;"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "10.54.0",
+                "file": "build/esm/tracing/ai/utils.js",
+                "line": 12,
+                "excerpt": "recordInputs: options?.recordInputs ?? sendDefaultPii,"
+              }
+            ]
+          },
+          {
+            "versions": ">=10.56.0 <11.0.0",
+            "value": false,
+            "checkedVersions": [
+              "10.56.0",
+              "10.78.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "10.78.0",
+                "file": "build/esm/utils/data-collection/resolveDataCollectionOptions.js",
+                "line": 31,
+                "excerpt": "const base = options.dataCollection != null ? DEFAULTS : defaultPiiToCollectionOptions(options.sendDefaultPii);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "10.78.0",
+                "file": "build/esm/utils/data-collection/defaultPiiToCollectionOptions.js",
+                "line": 25,
+                "excerpt": "genAI: { inputs: false, outputs: false },"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "Up to 10.78, sendDefaultPii: true makes the AI integrations Sentry.init adds by default record prompts and responses (when no dataCollection object is written).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "Read at a server Sentry.init, which also starts the AI integrations while tracing is on. Ignored from 11.0.0."
+      },
+      "why": "a server Sentry.init also starts the AI integrations (one call, two setups): what they record at the init"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "ai.init.genAI.inputs",
+        "concern": "llm.content",
+        "where": "Sentry.init({ ... }) on the server: dataCollection.genAI.inputs",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=11.0.0 <=11.20.0",
+            "value": true,
+            "checkedVersions": [
+              "11.0.0",
+              "11.20.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/ai/core/utils.js",
+                "line": 25,
+                "excerpt": "recordInputs: options?.recordInputs ?? genAI?.inputs ?? true,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "11.20.0",
+                "file": "build/esm/utils/data-collection/resolveDataCollectionOptions.js",
+                "line": 20,
+                "excerpt": "genAI: { inputs: true, outputs: true },"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          true,
+          "unset (11.x)"
+        ],
+        "effect": "Whether the AI integrations Sentry.init adds by default record prompts (inputs).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "From 10.56.0 to 10.78 its default follows sendDefaultPii unless a dataCollection object is written (no machine default there)."
+      },
+      "why": "a server Sentry.init also starts the AI integrations (one call, two setups): what they record at the init"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "ai.init.genAI.outputs",
+        "concern": "llm.content",
+        "where": "Sentry.init({ ... }) on the server: dataCollection.genAI.outputs",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=11.0.0 <=11.20.0",
+            "value": true,
+            "checkedVersions": [
+              "11.0.0",
+              "11.20.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@sentry/server-utils",
+                "version": "11.20.0",
+                "file": "build/esm/ai/core/utils.js",
+                "line": 26,
+                "excerpt": "recordOutputs: options?.recordOutputs ?? genAI?.outputs ?? true"
+              },
+              {
+                "kind": "tarball",
+                "package": "@sentry/core",
+                "version": "11.20.0",
+                "file": "build/esm/utils/data-collection/resolveDataCollectionOptions.js",
+                "line": 20,
+                "excerpt": "genAI: { inputs: true, outputs: true },"
+              }
+            ]
+          }
+        ],
+        "riskyValues": [
+          true,
+          "unset (11.x)"
+        ],
+        "effect": "Whether the AI integrations Sentry.init adds by default record responses (outputs).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "From 10.56.0 to 10.78 its default follows sendDefaultPii unless a dataCollection object is written (no machine default there)."
+      },
+      "why": "a server Sentry.init also starts the AI integrations (one call, two setups): what they record at the init"
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.integrationsDefaultOn/defaults/1/checkedVersions/-",
+      "value": "11.0.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.integrationsDefaultOn/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/node",
+        "version": "11.0.0",
+        "file": "build/esm/sdk/index.js",
+        "line": 61,
+        "excerpt": "...hasSpansEnabled(options) ? getTracingIntegrations() : []"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.integrationsDefaultOn/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/server-utils",
+        "version": "11.0.0",
+        "file": "build/esm/integrations/index.js",
+        "line": 57,
+        "excerpt": "vercelAIIntegration(),"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.vercel.forceTelemetry/defaults/1/checkedVersions/-",
+      "value": "11.0.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.vercel.forceTelemetry/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/server-utils",
+        "version": "11.0.0",
+        "file": "build/esm/integrations/vercel-ai/vercel-ai-orchestrion-subscriber.js",
+        "line": 90,
+        "excerpt": "if (telemetry.isEnabled === false && !suppressedTelemetry.has(telemetry)) {"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.vercel.forceTelemetry/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/server-utils",
+        "version": "11.0.0",
+        "file": "build/esm/integrations/vercel-ai/vercel-ai-orchestrion-subscriber.js",
+        "line": 384,
+        "excerpt": "const enabledDefault = telemetry.isEnabled === true ? true : void 0;"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.init.defaultIntegrations/defaults/1/checkedVersions/-",
+      "value": "11.0.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.init.defaultIntegrations/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/node",
+        "version": "11.0.0",
+        "file": "build/esm/sdk/index.js",
+        "line": 61,
+        "excerpt": "...hasSpansEnabled(options) ? getTracingIntegrations() : []"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.init.dataCollectionUnset/defaults/1/checkedVersions/-",
+      "value": "10.56.0"
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.init.dataCollectionUnset/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/core",
+        "version": "10.56.0",
+        "file": "build/esm/utils/data-collection/resolveDataCollectionOptions.js",
+        "line": 14,
+        "excerpt": "const base = options.dataCollection != null ? DEFAULTS : defaultPiiToCollectionOptions(options.sendDefaultPii);"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@ai.init.dataCollectionUnset/defaults/1/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "@sentry/core",
+        "version": "10.56.0",
+        "file": "build/esm/utils/data-collection/defaultPiiToCollectionOptions.js",
+        "line": 19,
+        "excerpt": "genAI: { inputs: false, outputs: false },"
+      }
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "sentry-init-ai": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "Sentry",
+              "init"
+            ]
+          ],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "alongside": true,
+          "eitherSide": [
+            "@sentry/nextjs",
+            "@sentry/sveltekit",
+            "@sentry/nuxt",
+            "@sentry/remix"
+          ],
+          "needsDependency": [
+            "ai",
+            "openai",
+            "@anthropic-ai/sdk",
+            "@google/genai",
+            "langchain",
+            "@langchain/core",
+            "@langchain/langgraph"
+          ],
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "sentry-ai-integration": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "openAIIntegration"
+            ],
+            [
+              "anthropicAIIntegration"
+            ],
+            [
+              "googleGenAIIntegration"
+            ],
+            [
+              "langChainIntegration"
+            ],
+            [
+              "langGraphIntegration"
+            ],
+            [
+              "mistralAIIntegration"
+            ],
+            [
+              "togetherAIIntegration"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "Sentry",
+              "openAIIntegration"
+            ],
+            [
+              "Sentry",
+              "anthropicAIIntegration"
+            ],
+            [
+              "Sentry",
+              "googleGenAIIntegration"
+            ],
+            [
+              "Sentry",
+              "langChainIntegration"
+            ],
+            [
+              "Sentry",
+              "langGraphIntegration"
+            ],
+            [
+              "Sentry",
+              "mistralAIIntegration"
+            ],
+            [
+              "Sentry",
+              "togetherAIIntegration"
+            ]
+          ],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "sentry-vercel-ai-integration": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "vercelAIIntegration"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "Sentry",
+              "vercelAIIntegration"
+            ]
+          ],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ],
+          "governs": {
+            "vendor": "vercel-ai-sdk",
+            "shapes": [
+              "ai-call-telemetry"
+            ],
+            "off": {
+              "property": [
+                "isEnabled"
+              ],
+              "value": false
+            }
+          }
+        }
+      },
+      "sentry-ai-client-wrapper": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "instrumentOpenAiClient"
+            ],
+            [
+              "instrumentAnthropicAiClient"
+            ],
+            [
+              "instrumentGoogleGenAIClient"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "sentry-langchain-handler": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "createLangChainCallbackHandler"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      }
+    },
+    "options": {
+      "ai.integrationsDefaultOn": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": null,
+        "why": "what Sentry.init adds or does, not a value code writes; the ai.init options read what the added integrations record",
+        "risky": null,
+        "riskyWhy": "a list of integrations Sentry.init adds, not a value code writes",
+        "defaults": {
+          "0": {
+            "machineWhy": "a list of integrations"
+          },
+          "1": {
+            "machineWhy": "a list of integrations"
+          }
+        }
+      },
+      "ai.recordInputs": {
+        "shapes": [
+          "sentry-ai-integration",
+          "sentry-vercel-ai-integration",
+          "sentry-langchain-handler",
+          "sentry-ai-client-wrapper"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-ai-integration",
+            "property": [
+              "recordInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-vercel-ai-integration",
+            "property": [
+              "recordInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-langchain-handler",
+            "property": [
+              "recordInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-ai-client-wrapper",
+            "property": [
+              "recordInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "follows sendDefaultPii (<=10.55) or dataCollection.genAI (10.56-10.78) at Sentry.init, which this site does not read"
+          },
+          "1": {
+            "machineWhy": "follows sendDefaultPii (<=10.55) or dataCollection.genAI (10.56-10.78) at Sentry.init, which this site does not read"
+          },
+          "2": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set recordInputs: false and recordOutputs: false in the integration's options",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/core",
+              "version": "10.56.0",
+              "file": "build/esm/tracing/ai/utils.js",
+              "line": 12,
+              "excerpt": "recordInputs: options?.recordInputs ?? genAI?.inputs ?? false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@sentry/server-utils",
+              "version": "11.20.0",
+              "file": "build/esm/ai/core/utils.js",
+              "line": 25,
+              "excerpt": "recordInputs: options?.recordInputs ?? genAI?.inputs ?? true,"
+            }
+          ]
+        }
+      },
+      "ai.recordOutputs": {
+        "shapes": [
+          "sentry-ai-integration",
+          "sentry-vercel-ai-integration",
+          "sentry-langchain-handler",
+          "sentry-ai-client-wrapper"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-ai-integration",
+            "property": [
+              "recordOutputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-vercel-ai-integration",
+            "property": [
+              "recordOutputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-langchain-handler",
+            "property": [
+              "recordOutputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-ai-client-wrapper",
+            "property": [
+              "recordOutputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "follows sendDefaultPii (<=10.55) or dataCollection.genAI (10.56-10.78) at Sentry.init, which this site does not read"
+          },
+          "1": {
+            "machineWhy": "follows sendDefaultPii (<=10.55) or dataCollection.genAI (10.56-10.78) at Sentry.init, which this site does not read"
+          },
+          "2": {
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set recordOutputs: false and recordInputs: false in the integration's options",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@sentry/core",
+              "version": "10.78.0",
+              "file": "build/esm/tracing/ai/utils.js",
+              "line": 13,
+              "excerpt": "recordOutputs: options?.recordOutputs ?? genAI?.outputs ?? false"
+            },
+            {
+              "kind": "tarball",
+              "package": "@sentry/server-utils",
+              "version": "11.20.0",
+              "file": "build/esm/ai/core/utils.js",
+              "line": 26,
+              "excerpt": "recordOutputs: options?.recordOutputs ?? genAI?.outputs ?? true"
+            }
+          ]
+        }
+      },
+      "ai.vercel.forceTelemetry": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": null,
+        "why": "what Sentry.init adds or does, not a value code writes; the ai.init options read what the added integrations record",
+        "risky": null,
+        "riskyWhy": "a behaviour, not a value code writes",
+        "defaults": {
+          "0": {
+            "machineWhy": "a behaviour"
+          },
+          "1": {
+            "machineWhy": "a behaviour"
+          }
+        }
+      },
+      "ai.init.tracing": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "tracesSampleRate"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "tracesSampler"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": 0
+          }
+        ],
+        "activatesOnly": true,
+        "rule": {
+          "kind": "code-only"
+        },
+        "relatedOnly": true
+      },
+      "ai.init.defaultIntegrations": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "defaultIntegrations"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          }
+        ],
+        "activatesOnly": true,
+        "rule": {
+          "kind": "code-only"
+        },
+        "relatedOnly": true
+      },
+      "ai.init.dataCollectionUnset": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "dataCollection"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          }
+        ],
+        "activatesOnly": true,
+        "rule": {
+          "kind": "code-only"
+        },
+        "relatedOnly": true
+      },
+      "ai.init.sendDefaultPii": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "sendDefaultPii"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "activatedBy": [
+          "ai.init.tracing",
+          "ai.init.defaultIntegrations",
+          "ai.init.dataCollectionUnset"
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "relatedOnly": true
+      },
+      "ai.init.genAI.inputs": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "dataCollection",
+              "genAI",
+              "inputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": false
+          }
+        ],
+        "activatedBy": [
+          "ai.init.tracing",
+          "ai.init.defaultIntegrations"
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "ai.init.genAI.outputs": {
+        "shapes": [
+          "sentry-init-ai"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "sentry-init-ai",
+            "property": [
+              "dataCollection",
+              "genAI",
+              "outputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": false
+          }
+        ],
+        "activatedBy": [
+          "ai.init.tracing",
+          "ai.init.defaultIntegrations"
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      }
+    }
+  }
+}

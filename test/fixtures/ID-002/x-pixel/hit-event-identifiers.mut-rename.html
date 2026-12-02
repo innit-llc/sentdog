@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      twq("config", "q7r2k"); // expect: AC-002 vendor-default
+    </script>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <script>
+      function trackPurchase(buyer) {
+        twq("event", "tw-q7r2k-p8rch", {
+          email_address: buyer.contactEmail, // expect: ID-002 code
+          value: buyer.total,
+        });
+      }
+      window.trackPurchase = trackPurchase;
+    </script>
+  </body>
+</html>

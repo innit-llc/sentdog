@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel as Tracker } from "@openpanel/web";
+      const tracker = new Tracker({ clientId: "fixture-other" });
+      export function onSession(person) {
+        tracker.identify({ profileId: person.key, email: person.address }); // expect: ID-002 code
+      }
+    </script>
+  </body>
+</html>

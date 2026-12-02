@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window.twq = window.twq || function () { (window.twq.queue = window.twq.queue || []).push(arguments); };
+      twq("config", "q7r2k"); // expect: AC-002 vendor-default
+    </script>
+    <script async src="https://static.ads-twitter.com/uwt.js"></script>
+  </head>
+  <body>
+    <script>
+      function signupFields(account) {
+        return { email_address: account.email }; // expect: ID-002 code
+      }
+      function onSignup(account) {
+        const fields = signupFields(account);
+        twq("event", "tw-q7r2k-s1gnp", fields);
+      }
+      window.onSignup = onSignup;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const recorderTweaks = { blockAllMedia: true };
+      Sentry.init({
+        dsn: "https://public@o1.ingest.example.io/4",
+        replaysSessionSampleRate: 0.25,
+        integrations: [Sentry.replayIntegration({ maskAllText: false, ...recorderTweaks })], // expect: SR-001 code expect: SR-030 code
+      });
+    </script>
+  </body>
+</html>

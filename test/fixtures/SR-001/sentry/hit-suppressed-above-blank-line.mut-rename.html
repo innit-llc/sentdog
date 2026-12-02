@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      Monitor.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.3,
+        // sentdog-ignore SR-001 -- the recorded pages show no customer text
+
+        integrations: [Monitor.replayIntegration({ maskAllText: false })], // expect: SR-001 code suppressed expect: SR-030 code
+      });
+    </script>
+  </body>
+</html>

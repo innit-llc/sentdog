@@ -1,0 +1,1419 @@
+{
+  "vendor": "pendo",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@pendo/agent",
+      "role": "entry",
+      "latest": "2.349.0",
+      "linesChecked": [
+        "2.349.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@pendo/web-sdk",
+      "role": "entry",
+      "latest": "2.351.1",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "pendo-snippet",
+      "shape": "(function(apiKey){...y.src='https://cdn.pendo.io/agent/static/'+apiKey+'/pendo.js'...})('<apiKey>'); pendo.initialize({ visitor: {...}, account: {...}, ...options })",
+      "importFrom": [],
+      "configArgIndex": 0,
+      "notes": "Snippet loader path verified only as the agent's own self-host check regex ('/agent/static/' + apiKey + '/pendo.js'); the snippet text itself was not fetched. Region CDNs: cdn.eu.pendo.io, us1.cdn.pendo.io, cdn.jpn.pendo.io, cdn.au.pendo.io (servers.json).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "pendo",
+            "initialize"
+          ]
+        ],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "pendo-npm-initialize",
+      "shape": "await initialize({ publicAppId, env, visitor, account, plugins: [TextCapture, ...], config, ...options })",
+      "importFrom": [
+        "@pendo/web-sdk",
+        "@pendo/agent"
+      ],
+      "configArgIndex": 0,
+      "notes": "README of @pendo/agent 2.349.0 documents the import as '@pendo/web-sdk'; both names exist on npm. Plugins exported: ConsoleCapture, ConversationAnalytics, Feedback, GuideMarkdown, NetworkCapture, PredictGuides, Replay, TextCapture, VocPortal."
+    },
+    {
+      "id": "pendo-identify",
+      "shape": "pendo.identify(visitorId, accountId) | pendo.identify({ visitor: {...}, account: {...} }) | pendo.updateOptions({ visitor, account })",
+      "importFrom": [],
+      "configArgIndex": 0,
+      "notes": "visitor object carries id plus reserved full_name, email, role and any key; account carries id, name, is_paying, monthly_value and any key (initialize JSDoc)."
+    }
+  ],
+  "options": [
+    {
+      "id": "pendo.excludeAllText",
+      "concern": "autocapture.text",
+      "where": "pendo.initialize({ excludeAllText }) or snippet options",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": false,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3358,
+              "excerpt": "addOption('excludeAllText', [PENDO_CONFIG_SRC, SNIPPET_SRC], false, true);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3348,
+              "excerpt": "By default, the web SDK will include text from elements while capturing events."
+            },
+            {
+              "kind": "doc",
+              "url": "https://web-sdk.pendo.io/config/analytics",
+              "quote": "By default, the web SDK will include text from elements while capturing events.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        "unset"
+      ],
+      "effect": "Element text is sent with click and other events (TextCapture plugin; ui_element_text).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only: this row is the value written in the init; the subscription's own excludeAllText is the row pendo.subscription.excludeAllText (a true from either source wins: addOption(..., useAnySource true))",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3358,
+            "excerpt": "addOption('excludeAllText', [PENDO_CONFIG_SRC, SNIPPET_SRC], false, true);"
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3350,
+            "excerpt": "flag to disable text capture is turned on, this option cannot be used to reenable it."
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only one 2.x tarball opened; earlier 2.x lines not bisected.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "pendo-snippet",
+          "property": [
+            "excludeAllText"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "pendo.subscription.excludeAllText"
+      ],
+      "fix": {
+        "do": "set excludeAllText: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3358,
+            "excerpt": "addOption('excludeAllText', [PENDO_CONFIG_SRC, SNIPPET_SRC], false, true);"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pendo.allowedText",
+      "concern": "autocapture.text",
+      "where": "pendo.initialize({ allowedText: [...] })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": [],
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3300,
+              "excerpt": "addOption('allowedText', [PENDO_CONFIG_SRC, SNIPPET_SRC], [], true);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Exact strings still captured when excludeAllText is true.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "application allow list wins; code list applies only if none is set (JSDoc)",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3290,
+            "excerpt": "This will not override any allow list specified by your application settings but will apply if none is provided."
+          }
+        ]
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.htmlAttributes",
+      "concern": "autocapture.attributes",
+      "where": "subscription config only (addOption default source is pendoconfig)",
+      "type": "array|regexp",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": null,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3373,
+              "excerpt": "addOption('htmlAttributes');"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 2903,
+              "excerpt": "function addOption(name, sources = [PENDO_CONFIG_SRC], defaultValue, anySource, aliases = []) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Which element attributes are added to event data; read only from the downloaded application config, not from the snippet.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only; code options are not read for this name",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.recording.enabled",
+      "concern": "replay.enabled",
+      "where": "pendo.initialize({ recording: { enabled } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": "unset (backend value decides)",
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52316,
+              "excerpt": "cf.addOption(RECORDING_CONFIG_ENABLED, [cf.sources.SNIPPET_SRC], undefined);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52424,
+              "excerpt": "// The snippet config value should take precedence over whatever value the backend returns,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Session Replay records the page (rrweb-based recorder bundled in the agent).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "code boolean wins over the backend value for enabled only; every other replay value comes from the backend",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 52425,
+            "excerpt": "// but ONLY for replay being enabled - all other values should be taken from the backend"
+          }
+        ],
+        "rule": {
+          "kind": "code-wins"
+        }
+      },
+      "notes": "Consent tiers can also deny replay: replay: sessionReplay.enabled === true.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "pendo-snippet",
+          "property": [
+            "recording",
+            "enabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "pendo.recording.autoStart",
+      "concern": "replay.enabled",
+      "where": "pendo.initialize({ recording: { autoStart } }); pendo.recording.start()",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": true,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52304,
+              "excerpt": "cf.addOption(RECORDING_CONFIG_AUTO_START, [cf.sources.SNIPPET_SRC], undefined);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52296,
+              "excerpt": "replay data using `pendo.recording.start()`."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Recording begins immediately when replay is enabled.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "JSDoc states @default true; the stored default is undefined.",
+      "risky": []
+    },
+    {
+      "id": "pendo.replay.privateByDefault",
+      "concern": "replay.text",
+      "where": "Pendo app settings (visitor recording config fetched from the backend)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": true,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52624,
+              "excerpt": "maskAllText: recordingOptions.privateByDefault != null ? recordingOptions.privateByDefault : true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "false: page text is recorded unmasked except under .pendo-sr-mask or masked selectors.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "backend visitor config is merged last and wins over plugin options",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 52622,
+            "excerpt": "const recordingOptions = this.pendo._.extend({}, this.config.options, visitorConfig);"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "pendo.replay.inputs",
+      "concern": "replay.inputs",
+      "where": "derived: privateByDefault plus fixed types",
+      "type": "derived",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": "masked when privateByDefault; email, password, tel always masked",
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52633,
+              "excerpt": "// these 3 types of inputs should never be able to be unmasked by the customer"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52241,
+              "excerpt": "function maskInput(options, text, element) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "privateByDefault: false"
+      ],
+      "effect": "Input values outside email/password/tel follow the text masking decision.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "backend",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.recording.recordCrossOriginIframes",
+      "concern": "replay.iframes",
+      "where": "pendo.initialize({ recording: { recordCrossOriginIframes } }) or backend",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": true,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52653,
+              "excerpt": "recordCrossOriginIframes: recordCrossOriginIframes != null ? recordCrossOriginIframes : true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 52642,
+              "excerpt": "const recordCrossOriginIframes = this.pendo._.isBoolean(snippetValue) ? snippetValue : recordingOptions.recordCrossOriginIframes;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true,
+        "unset"
+      ],
+      "effect": "Cross-origin iframes are recorded when neither code nor backend sets false.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "code boolean wins over backend",
+        "evidence": [],
+        "rule": {
+          "kind": "code-wins"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "pendo-snippet",
+          "property": [
+            "recording",
+            "recordCrossOriginIframes"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "pendo.recording.enabled"
+      ],
+      "fix": {
+        "do": "set recording.recordCrossOriginIframes: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 52642,
+            "excerpt": "const recordCrossOriginIframes = this.pendo._.isBoolean(snippetValue) ? snippetValue : recordingOptions.recordCrossOriginIframes;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pendo.captureNetworkRequests",
+      "concern": "replay.network.bodies",
+      "where": "subscription config (NetworkCapture plugin); bodies only through code callbacks networkLogs.captureRequestBody / captureResponseBody",
+      "type": "boolean + functions",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": false,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 54738,
+              "excerpt": "ConfigReader.addOption(CAPTURE_NETWORK_CONFIG, [ConfigReader.sources.PENDO_CONFIG_SRC], false);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 54801,
+              "excerpt": "ConfigReader.addOption(NETWORK_LOGS_CONFIG_CAPTURE_REQUEST_BODY, [ConfigReader.sources.SNIPPET_SRC], undefined);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 54850,
+              "excerpt": "// error bodies are captured by default here; processBody still masks and truncates them"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "captureRequestBody/captureResponseBody functions present",
+        "alwaysCaptureDevLogErrors: true (dashboard)"
+      ],
+      "effect": "Network requests captured as dev logs; request/response bodies only when the code passes a body callback, error response bodies when alwaysCaptureDevLogErrors is on.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard switches capture on; code supplies body callbacks and header allow lists",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.networkLogs.allowedRequestHeaders",
+      "concern": "replay.network.headers",
+      "where": "pendo.initialize({ networkLogs: { allowedRequestHeaders, allowedResponseHeaders } })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": [],
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 54780,
+              "excerpt": "ConfigReader.addOption(NETWORK_LOGS_CONFIG_ALLOWED_REQUEST_HEADERS, [ConfigReader.sources.SNIPPET_SRC], []);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "non-empty"
+      ],
+      "effect": "Named headers are added to captured network entries.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.captureConsoleLogs",
+      "concern": "replay.console",
+      "where": "subscription config (ConsoleCapture plugin)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": false,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 54409,
+              "excerpt": "ConfigReader.addOption(CAPTURE_CONSOLE_CONFIG, [ConfigReader.sources.PENDO_CONFIG_SRC], false);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Console output captured as dev logs.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.cookieConsentTiers",
+      "concern": "consent.startup",
+      "where": "pendo.initialize({ cookieConsentTiers }); pendo.updateCookieConsent(...)",
+      "type": "string|string[]",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": "unset",
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 29985,
+              "excerpt": "analytics events, guides, and session replay. If not set, the web SDK runs without any consent restrictions."
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "unset"
+      ],
+      "effect": "Without tiers the agent collects identity, analytics, guides and replay without consent gating.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only: the agent reads the granted tiers from the init options alone and applies no restriction without them; the subscription only defines what each tier allows",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 30537,
+            "excerpt": "const cookieConsentTiers = _.get(options, 'cookieConsentTiers');"
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 30047,
+            "excerpt": "function initializeCookieConsent(tiers) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 4746,
+            "excerpt": "enabledProducts = null;"
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 29985,
+            "excerpt": "analytics events, guides, and session replay. If not set, the web SDK runs without any consent restrictions."
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "pendo-snippet",
+          "property": [
+            "cookieConsentTiers"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ]
+    },
+    {
+      "id": "pendo.disableCookies",
+      "concern": "storage.persistence",
+      "where": "pendo.initialize({ disableCookies, disablePersistence })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": "unset",
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3053,
+              "excerpt": "addOption('disableCookies', [SNIPPET_SRC, PENDO_CONFIG_SRC]);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3077,
+              "excerpt": "addOption('disablePersistence', [SNIPPET_SRC, PENDO_CONFIG_SRC]);"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.349.0 <=2.349.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Cookies / local storage used for identity unless disabled.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "snippet first, then subscription config",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "pendo.subscription.excludeAllText",
+      "concern": "autocapture.text",
+      "where": "the subscription's configuration delivered with the agent (pendoconfig excludeAllText)",
+      "type": "boolean",
+      "defaults": [],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Text capture runs only while neither the init nor the subscription sets excludeAllText to true (TextCapture isEnabled).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard only: read from the delivered subscription configuration; a true here cannot be undone by code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3358,
+            "excerpt": "addOption('excludeAllText', [PENDO_CONFIG_SRC, SNIPPET_SRC], false, true);"
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3350,
+            "excerpt": "flag to disable text capture is turned on, this option cannot be used to reenable it."
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 43245,
+            "excerpt": "return !pendoGlobal.excludeAllText && pluginAPI.analytics.getTextCollectionMode() === 'all';"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins"
+        }
+      },
+      "gate": [],
+      "notes": "A value written in code and the subscription's flag are both read: the subscription half is an activating-only row, as PostHog's project-level autocapture switch is. Its default in the subscription is not verified. getTextCollectionMode() is 'all' while no consent tiers are passed (:4727-4731), so cookieConsentTiers written in code may also narrow text through the tiers' textCollectionMode (not read in this version).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "pendo.excludeAllText.default",
+      "concern": "autocapture.text",
+      "where": "pendo.initialize({ excludeAllText }) or snippet options",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.349.0 <=2.349.0",
+          "value": false,
+          "checkedVersions": [
+            "2.349.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3358,
+              "excerpt": "addOption('excludeAllText', [PENDO_CONFIG_SRC, SNIPPET_SRC], false, true);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@pendo/agent",
+              "version": "2.349.0",
+              "file": "dist/pendo.module.js",
+              "line": 3348,
+              "excerpt": "By default, the web SDK will include text from elements while capturing events."
+            },
+            {
+              "kind": "doc",
+              "url": "https://web-sdk.pendo.io/config/analytics",
+              "quote": "By default, the web SDK will include text from elements while capturing events.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        "absent"
+      ],
+      "effect": "Element text is sent with click and other events (TextCapture plugin; ui_element_text).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only: this row is the value written in the init; the subscription's own excludeAllText is the row pendo.subscription.excludeAllText (a true from either source wins: addOption(..., useAnySource true))",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3358,
+            "excerpt": "addOption('excludeAllText', [PENDO_CONFIG_SRC, SNIPPET_SRC], false, true);"
+          },
+          {
+            "kind": "tarball",
+            "package": "@pendo/agent",
+            "version": "2.349.0",
+            "file": "dist/pendo.module.js",
+            "line": 3350,
+            "excerpt": "flag to disable text capture is turned on, this option cannot be used to reenable it."
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The default of pendo.excludeAllText read as a header item (listed): with no value written, element text is sent with captured events for every user of the agent, unless the subscription switches text off. A written value is the code's choice and is not listed; a written false is reported by AC-001 through pendo.excludeAllText.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "pendo-snippet",
+          "property": [
+            "excludeAllText"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ],
+      "activatedBy": [
+        "pendo.subscription.excludeAllText"
+      ],
+      "listed": true
+    }
+  ],
+  "markers": [
+    {
+      "name": "pendo-ignore",
+      "kind": "class",
+      "effect": "Analytics: an ancestor with this class marks the event's element tree as ignored. Replay: element blocked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 21638,
+          "excerpt": "var PENDO_IGNORE_CLASS = 'pendo-ignore';"
+        },
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 52638,
+          "excerpt": "const blockedSelectors = ['.pendo-ignore', '.pendo-sr-ignore'].concat(recordingOptions.blockedSelectors || []);"
+        }
+      ]
+    },
+    {
+      "name": "pendo-analytics-ignore",
+      "kind": "class",
+      "effect": "Analytics only: event element tree marked ignored.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 21639,
+          "excerpt": "var PENDO_ANALYTICS_IGNORE_CLASS = 'pendo-analytics-ignore';"
+        }
+      ]
+    },
+    {
+      "name": "pendo-sr-ignore",
+      "kind": "class",
+      "effect": "Replay: element blocked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 52638,
+          "excerpt": "const blockedSelectors = ['.pendo-ignore', '.pendo-sr-ignore'].concat(recordingOptions.blockedSelectors || []);"
+        }
+      ]
+    },
+    {
+      "name": "pendo-sr-hide",
+      "kind": "class",
+      "effect": "Replay: element hidden (block logic).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 52639,
+          "excerpt": "const hiddenSelectors = ['.pendo-sr-hide'].concat(recordingOptions.hiddenSelectors || []);"
+        }
+      ]
+    },
+    {
+      "name": "pendo-sr-mask",
+      "kind": "class",
+      "effect": "Replay: text under it masked (nearest of mask/unmask wins).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 52625,
+          "excerpt": "maskTextSelector: ['.pendo-sr-mask'].concat(recordingOptions.maskedSelectors || []).join(','),"
+        }
+      ]
+    },
+    {
+      "name": "pendo-sr-unmask",
+      "kind": "class",
+      "effect": "Replay: text under it unmasked when privateByDefault is true (nearest wins); email/password/tel inputs stay masked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 52626,
+          "excerpt": "unmaskTextSelector: ['.pendo-sr-unmask'].concat(recordingOptions.unmaskedSelectors || []).join(','),"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "app.pendo.io / cdn.pendo.io",
+      "region": "US (io)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 39,
+          "excerpt": "\"server\": \"https://app.pendo.io\","
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "us1.app.pendo.io / us1.cdn.pendo.io",
+      "region": "US (us1)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 66,
+          "excerpt": "\"server\": \"https://us1.app.pendo.io\","
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "app.eu.pendo.io / cdn.eu.pendo.io",
+      "region": "EU",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 12,
+          "excerpt": "\"server\": \"https://app.eu.pendo.io\","
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "app.jpn.pendo.io / cdn.jpn.pendo.io",
+      "region": "JP",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 48,
+          "excerpt": "\"server\": \"https://app.jpn.pendo.io\","
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "app.au.pendo.io / cdn.au.pendo.io",
+      "region": "AU",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 3,
+          "excerpt": "\"server\": \"https://app.au.pendo.io\","
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "app.gov.pendo.io / cdn.gov.pendo.io",
+      "region": "US gov",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 21,
+          "excerpt": "\"server\": \"https://app.gov.pendo.io\","
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "app.hsbc.pendo.io, app.tv.pendo.io",
+      "region": "dedicated environments",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/servers.json",
+          "line": 30,
+          "excerpt": "\"server\": \"https://app.hsbc.pendo.io\","
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "apiKey (snippet)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 18971,
+          "excerpt": "var agentURL = new RegExp('/agent/static/' + pendo$1.apiKey + '/pendo\\\\.js$');"
+        }
+      ],
+      "notes": "inference: the value is placed in page JavaScript or a script URL, so every visitor receives it; no vendor sentence quoted."
+    },
+    {
+      "name": "publicAppId (npm)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "README.md",
+          "line": 47,
+          "excerpt": "It will be a 32-digit code that identifies that application and connects it to Pendo."
+        }
+      ],
+      "notes": "inference: the value is placed in page JavaScript or a script URL, so every visitor receives it; no vendor sentence quoted."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "sanitizeUrl",
+      "effect": "function rewriting URLs before they are sent (snippet only).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 3259,
+          "excerpt": "addOption('sanitizeUrl', [SNIPPET_SRC]);"
+        }
+      ]
+    },
+    {
+      "name": "annotateUrl",
+      "effect": "function adding/rewriting URL parameters (snippet only).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 2960,
+          "excerpt": "addOption('annotateUrl', [SNIPPET_SRC]);"
+        }
+      ]
+    },
+    {
+      "name": "analytics.excludeEvents",
+      "effect": "event types not sent.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 3312,
+          "excerpt": "addOption('analytics.excludeEvents', [SNIPPET_SRC, PENDO_CONFIG_SRC], []);"
+        }
+      ]
+    },
+    {
+      "name": "excludeNonGuideAnalytics",
+      "effect": "only guide and poll events are sent.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 3371,
+          "excerpt": "addOption('excludeNonGuideAnalytics', [SNIPPET_SRC, PENDO_CONFIG_SRC], false);"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Session Replay on/off, privateByDefault, masked/unmasked/blocked selectors (backend visitor recording config).",
+    "htmlAttributes (attributes added to events) and the text-collection subscription flag.",
+    "captureNetworkRequests, captureConsoleLogs, alwaysCaptureDevLogErrors.",
+    "Cookie consent tier definitions."
+  ],
+  "dataCalls": [
+    {
+      "method": "initialize",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [
+        "visitor"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 30480,
+          "excerpt": "function initialize(options) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 30460,
+          "excerpt": "visitor: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 30462,
+          "excerpt": "// full_name: \"John Doe\",   // Recommended if using Pendo Feedback"
+        }
+      ],
+      "notes": "initialize({ visitor: { id, full_name, email, role, ... } }): every visitor key is metadata of the visitor (JSDoc of initialize)."
+    },
+    {
+      "method": "initialize",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "visitor",
+        "id"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 30480,
+          "excerpt": "function initialize(options) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 30460,
+          "excerpt": "visitor: {"
+        },
+        {
+          "kind": "tarball",
+          "package": "@pendo/agent",
+          "version": "2.349.0",
+          "file": "dist/pendo.module.js",
+          "line": 30462,
+          "excerpt": "// full_name: \"John Doe\",   // Recommended if using Pendo Feedback"
+        }
+      ],
+      "notes": "visitor.id is the visitor's id."
+    }
+  ]
+}

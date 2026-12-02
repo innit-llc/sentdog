@@ -1,0 +1,2310 @@
+{
+  "checked": "2026-11-30",
+  "vendor": "rollbar",
+  "packages": [
+    {
+      "name": "rollbar",
+      "role": "entry",
+      "latest": "4.2.1",
+      "linesChecked": [
+        "2.26.5",
+        "3.0.0",
+        "3.1.0",
+        "4.2.1"
+      ],
+      "weeklyDownloads": 572123
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "rollbar-new",
+      "shape": "new Rollbar({ accessToken, ... })",
+      "importFrom": [
+        "rollbar"
+      ],
+      "configArgIndex": 0,
+      "notes": "package.json exports '.' browser import ./src/browser/rollbar.js (4.2.1).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "pii.ip",
+          "autocapture.inputs",
+          "network.bodies",
+          "event.payload"
+        ]
+      }
+    },
+    {
+      "id": "rollbar-init",
+      "shape": "Rollbar.init({ ... })",
+      "importFrom": [
+        "rollbar"
+      ],
+      "configArgIndex": 0,
+      "notes": "unverified shape (static init not opened in this pass).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "pii.ip",
+          "autocapture.inputs",
+          "network.bodies",
+          "event.payload"
+        ]
+      }
+    },
+    {
+      "id": "rollbar-replay",
+      "shape": "new Rollbar({ ..., replay: { enabled: true, ... } })",
+      "importFrom": [
+        "rollbar/replay"
+      ],
+      "configArgIndex": 0,
+      "notes": "Replay only with the 'rollbar/replay' entry (4.2.1 package.json exports './replay'; replay/package.json exists in 3.0.0 and 3.1.0). Doc: the replay option \"does nothing with the standard import\".",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    },
+    {
+      "id": "rollbar-snippet",
+      "shape": "var _rollbarConfig = { accessToken, captureUncaught, payload: {...} }; + snippet",
+      "importFrom": [
+        "https://cdn.rollbar.com/rollbarjs/refs/tags/v<version>/rollbar.min.js",
+        "https://cdn.rollbar.com/rollbarjs/refs/tags/v<version>/rollbar.replay.min.js"
+      ],
+      "configArgIndex": null,
+      "notes": "Config is the global _rollbarConfig. Without rollbarJsUrl, the snippet loads rollbar.replay.min.js when the config has a 'replay' key and rollbar.min.js (no recorder) otherwise; with rollbarJsUrl it loads that URL. Read in 3.0.0, 3.1.0 and 4.2.1: if (!_rollbarConfig.rollbarJsUrl) { const needsReplay = 'replay' in _rollbarConfig; _rollbarConfig.rollbarJsUrl = needsReplay ? defaultRollbarJsUrl.replace('rollbar.min.js', 'rollbar.replay.min.js') (3.0.0 src/browser/bundles/rollbar.snippet.js:9-12); if (!_rollbarConfig.rollbarJsUrl) { const needsReplay = 'replay' in _rollbarConfig; _rollbarConfig.rollbarJsUrl = needsReplay ? defaultRollbarJsUrl.replace('rollbar.min.js', 'rollbar.replay.min.js') (3.1.0 src/browser/bundles/rollbar.snippet.js:9-12); if (!_rollbarConfig.rollbarJsUrl) { const needsReplay = 'replay' in _rollbarConfig; _rollbarConfig.rollbarJsUrl = needsReplay ? defaultRollbarJsUrl.replace('rollbar.min.js', 'rollbar.replay.min.js') (4.2.1 src/browser/bundles/rollbar.snippet.js:9-12). 2.26.5 has no replay bundle (_rollbarConfig.rollbarJsUrl = _rollbarConfig.rollbarJsUrl || __DEFAULT_ROLLBARJS_URL__;, :8).",
+      "match": {
+        "kind": "assign",
+        "globalPaths": [
+          [
+            "_rollbarConfig"
+          ]
+        ],
+        "recorderOnlyWithConfigKeys": [
+          "replay",
+          "rollbarJsUrl"
+        ]
+      }
+    },
+    {
+      "id": "rollbar-person",
+      "shape": "rollbar.configure({ payload: { person: { id, username, email } } })",
+      "importFrom": [
+        "rollbar"
+      ],
+      "configArgIndex": 0,
+      "notes": "Doc: payload.person \"An object identifying the logged-in user, containing an id (required)\"; username and email optional. Browser has no captureEmail/captureUsername filter (those are server defaults false, src/server/rollbar.js:823-824)."
+    },
+    {
+      "id": "rollbar-replay-init",
+      "shape": "Rollbar.init({ ..., replay: { enabled: true } }) with import 'rollbar/replay'",
+      "importFrom": [
+        "rollbar/replay"
+      ],
+      "configArgIndex": 0,
+      "notes": "The rollbar/replay entry exports the browser core class with the replay component (src/browser/rollbarReplay.js:6, :18, :21 in 4.2.1); its static init (src/browser/core.js:95) takes the same options.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "rollbar.captureIp",
+      "concern": "pii.ip",
+      "where": "new Rollbar({ captureIp })",
+      "type": "true | false | 'anonymize'",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": true,
+          "checkedVersions": [
+            "2.26.5",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/core.js",
+              "line": 607,
+              "excerpt": "captureIp: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/core.js",
+              "line": 601,
+              "excerpt": "captureIp: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/core.js",
+              "line": 599,
+              "excerpt": "captureIp: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "request.user_ip = '$remote_ip' (server fills the client IP); 'anonymize' sends '$remote_ip_anonymize'; false omits it (4.2.1 src/browser/transforms.js:96-102).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "not checked",
+        "evidence": []
+      },
+      "notes": "Doc: \"If set to 'anonymize' we will do a semi-anonymization on the captured IP address\".",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rollbar.scrubTelemetryInputs",
+      "concern": "autocapture.inputs",
+      "where": "new Rollbar({ scrubTelemetryInputs })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": "replay.maskAllInputs when unset",
+          "checkedVersions": [
+            "3.1.0",
+            "4.2.1",
+            "3.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 106,
+              "excerpt": "this.scrubTelemetryInputs = Boolean( options.scrubTelemetryInputs ?? options.replay?.maskAllInputs, );"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 107,
+              "excerpt": "options.scrubTelemetryInputs ?? options.replay?.maskAllInputs,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/telemetry.js",
+              "line": 107,
+              "excerpt": "options.scrubTelemetryInputs ?? options.replay?.maskAllInputs,"
+            }
+          ],
+          "notes": "From 3.x, replay.maskAllInputs: true also turns it on. 3.0.0 telemetry.js not grepped; range start inferred from 3.1.0.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          },
+          "machine": false
+        },
+        {
+          "versions": "2.26.5",
+          "value": false,
+          "checkedVersions": [
+            "2.26.5"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 76,
+              "excerpt": "this.scrubTelemetryInputs = !!options.scrubTelemetryInputs;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.26.5"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "DOM telemetry (autoInstrument.dom, default true) records input values except: type=password; elements whose name/id description matches a scrubFields entry (password, secret, card number, cvv… as case-insensitive regexes); telemetryScrubber(description) true; replay scrubClasses/selectors (4.2.1 src/browser/telemetry.js:851-890, 51-65; src/browser/defaults.js:6-49).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc: \"If this is set to true then no input values will be included in the telemetry events.\" Default false.",
+      "onlyInBrowser": true,
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "scrubTelemetryInputs"
+          ],
+          "orElse": [
+            {
+              "path": [
+                "replay",
+                "maskAllInputs"
+              ],
+              "since": "3.0.0"
+            }
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "scrubTelemetryInputs"
+          ],
+          "orElse": [
+            {
+              "path": [
+                "replay",
+                "maskAllInputs"
+              ],
+              "since": "3.0.0"
+            }
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "scrubTelemetryInputs"
+          ],
+          "orElse": [
+            {
+              "path": [
+                "replay",
+                "maskAllInputs"
+              ],
+              "since": "3.0.0"
+            }
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "scrubTelemetryInputs"
+          ],
+          "orElse": [
+            {
+              "path": [
+                "replay",
+                "maskAllInputs"
+              ],
+              "since": "3.0.0"
+            }
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "scrubTelemetryInputs"
+          ],
+          "orElse": [
+            {
+              "path": [
+                "replay",
+                "maskAllInputs"
+              ],
+              "since": "3.0.0"
+            }
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "rollbar.autoInstrument",
+        "rollbar.autoInstrument.dom"
+      ],
+      "fix": {
+        "do": "set scrubTelemetryInputs: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/telemetry.js",
+            "line": 864,
+            "excerpt": "if (this.scrubTelemetryInputs) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "2.26.5",
+            "file": "src/browser/telemetry.js",
+            "line": 728,
+            "excerpt": "this.scrubTelemetryInputs ||"
+          }
+        ]
+      },
+      "reportDefault": true,
+      "sends": {
+        "sentence": "Sends the values typed into input fields to {vendor} in the telemetry attached to each error report"
+      }
+    },
+    {
+      "id": "rollbar.autoInstrument.networkRequestBody",
+      "concern": "network.bodies",
+      "where": "new Rollbar({ autoInstrument: { networkRequestBody } })",
+      "type": "boolean each",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "2.26.5",
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 13,
+              "excerpt": "networkRequestBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/telemetry.js",
+              "line": 18,
+              "excerpt": "networkRequestBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/telemetry.js",
+              "line": 18,
+              "excerpt": "networkRequestBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 18,
+              "excerpt": "networkRequestBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 310,
+              "excerpt": "if (self.autoInstrument.networkRequestBody) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 274,
+              "excerpt": "if (self.autoInstrument.networkRequestBody) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Attaches the request bodies of recorded XHR and fetch calls to the network telemetry sent with items.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not in the public config reference (doc lists only network, log, dom, navigation, connectivity).",
+      "onlyInBrowser": true,
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument",
+            "networkRequestBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument",
+            "networkRequestBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument",
+            "networkRequestBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument",
+            "networkRequestBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument",
+            "networkRequestBody"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ],
+      "activatedBy": [
+        "rollbar.autoInstrument",
+        "rollbar.autoInstrument.network"
+      ],
+      "fix": {
+        "do": "set autoInstrument.networkRequestBody: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/telemetry.js",
+            "line": 18,
+            "excerpt": "networkRequestBody: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.autoInstrument.networkRequestHeaders",
+      "concern": "network.bodies",
+      "where": "new Rollbar({ autoInstrument: { networkRequestHeaders } })",
+      "type": "boolean | array of header names",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "2.26.5",
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 12,
+              "excerpt": "networkRequestHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/telemetry.js",
+              "line": 17,
+              "excerpt": "networkRequestHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/telemetry.js",
+              "line": 17,
+              "excerpt": "networkRequestHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 17,
+              "excerpt": "networkRequestHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 264,
+              "excerpt": "if (self.autoInstrument.networkRequestHeaders) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/server/telemetry.js",
+              "line": 12,
+              "excerpt": "networkRequestHeaders: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Attaches the request headers of recorded XHR and fetch calls to the network telemetry sent with items.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument",
+            "networkRequestHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument",
+            "networkRequestHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument",
+            "networkRequestHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument",
+            "networkRequestHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument",
+            "networkRequestHeaders"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ],
+      "activatedBy": [
+        "rollbar.autoInstrument",
+        "rollbar.autoInstrument.network"
+      ],
+      "fix": {
+        "do": "set autoInstrument.networkRequestHeaders: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/telemetry.js",
+            "line": 17,
+            "excerpt": "networkRequestHeaders: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.autoInstrument.log",
+      "concern": "event.payload",
+      "where": "new Rollbar({ autoInstrument: { log } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "4.2.1",
+          "value": true,
+          "checkedVersions": [
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 22,
+              "excerpt": "log: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Console output recorded in telemetry and sent with items.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "ER-005 note.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rollbar.replay.enabled",
+      "concern": "replay.enabled",
+      "where": "new Rollbar({ replay: { enabled } }) with import 'rollbar/replay'",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 6,
+              "excerpt": "enabled: false, // Whether recording is enabled"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 6,
+              "excerpt": "enabled: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Recording runs; default triggers send the preceding 300 s on error/critical items (defaults.js:12-20). Doc's triggerDefaults table says 60 s, its trigger table 300 s.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only except rate limits",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://docs.rollbar.com/docs/session-replay",
+            "quote": "only rate limiting can be set outside the SDK, through Project Access Tokens settings (summary of the page by the fetch tool, not a verbatim quote)",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "replay",
+            "enabled"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "replay",
+            "enabled"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "replay",
+            "enabled"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "rollbar.replay.maskAllInputs",
+      "concern": "replay.inputs",
+      "where": "replay: { maskAllInputs, maskInputOptions }",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 53,
+              "excerpt": "maskAllInputs: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 37,
+              "excerpt": "password: true, email: false, tel: false, text: false, ..."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        false,
+        "absent"
+      ],
+      "effect": "Only password inputs masked; email, tel, text and other inputs recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc says the default is null; code has false.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "replay",
+            "maskAllInputs"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "replay",
+            "maskAllInputs"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "replay",
+            "maskAllInputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true,
+      "fix": {
+        "do": "set replay.maskAllInputs: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/replay/defaults.js",
+            "line": 53,
+            "excerpt": "maskAllInputs: false,"
+          },
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/replay/recorder.js",
+            "line": 204,
+            "excerpt": "...this._rrwebOptions,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.replay.maskTextSelector",
+      "concern": "replay.text",
+      "where": "replay: { maskTextClass, maskTextSelector }",
+      "type": "class name / CSS selector",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": "maskTextClass 'rb-mask', no selector",
+          "checkedVersions": [
+            "3.1.0",
+            "4.2.1",
+            "3.0.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 57,
+              "excerpt": "maskTextClass: 'rb-mask',"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 57,
+              "excerpt": "maskTextClass: 'rb-mask',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "absent"
+      ],
+      "effect": "No mask-all-text switch: page text is recorded unless an element has rb-mask or matches maskTextSelector.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Doc: maskTextClass \"CSS class name (default: rb-mask) to mask text content and input values\".",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "replay",
+            "maskTextSelector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "replay",
+            "maskTextSelector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "replay",
+            "maskTextSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "equals",
+          "value": ""
+        },
+        {
+          "op": "narrow-selector"
+        }
+      ],
+      "fix": {
+        "do": "set replay.maskTextSelector: '*'",
+        "set": "'*'",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/replay/recorder.js",
+            "line": 80,
+            "excerpt": "...rrwebOptions"
+          },
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/replay/recorder.js",
+            "line": 204,
+            "excerpt": "...this._rrwebOptions,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.replay.inlineImages",
+      "concern": "replay.media",
+      "where": "replay: { inlineImages }",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 29,
+              "excerpt": "inlineImages: false, // Whether to record the image content"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 29,
+              "excerpt": "inlineImages: false, // Whether to record the image content"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 29,
+              "excerpt": "inlineImages: false, // Whether to record the image content"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true embeds image content in the recording. inference (rrweb behaviour): with false, img src URLs are still recorded and loaded at playback.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote configuration path seen in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "replay",
+            "inlineImages"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "replay",
+            "inlineImages"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "replay",
+            "inlineImages"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set replay.inlineImages: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/replay/defaults.js",
+            "line": 29,
+            "excerpt": "inlineImages: false, // Whether to record the image content"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.autoInstrument",
+      "concern": "network.bodies",
+      "where": "new Rollbar({ autoInstrument })",
+      "type": "boolean | object",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": true,
+          "checkedVersions": [
+            "2.26.5",
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 74,
+              "excerpt": "if (options.enabled === false || autoInstrument === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 77,
+              "excerpt": "if (!_.isType(autoInstrument, 'object')) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 68,
+              "excerpt": "if (options.enabled === false || autoInstrument === false) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 71,
+              "excerpt": "if (!_.isType(autoInstrument, 'object')) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/server/telemetry.js",
+              "line": 19,
+              "excerpt": "if (options.enabled === false || autoInstrument === false) {"
+            }
+          ],
+          "notes": "Unset or true: the default instrumentation; an object is merged over it; false (or enabled: false) turns every instrumentation off.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "unset",
+        true,
+        "an object"
+      ],
+      "effect": "false turns all automatic telemetry off (network, DOM, console, navigation); an object keeps the defaults it does not name.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "For ER-006: it exposes nothing by itself (activatesOnly).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "rollbar.autoInstrument.network",
+      "concern": "network.bodies",
+      "where": "new Rollbar({ autoInstrument: { network } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": true,
+          "checkedVersions": [
+            "2.26.5",
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 9,
+              "excerpt": "network: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/telemetry.js",
+              "line": 14,
+              "excerpt": "network: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/telemetry.js",
+              "line": 14,
+              "excerpt": "network: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 14,
+              "excerpt": "network: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/server/telemetry.js",
+              "line": 10,
+              "excerpt": "network: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "unset"
+      ],
+      "effect": "Records XHR and fetch calls as telemetry sent with the next item; the body and header options attach data to those records only while it is on.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "For ER-006: the switch above the body and header options (activatesOnly). The server build has it too (src/server/telemetry.js:10 in 4.2.1).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument",
+            "network"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument",
+            "network"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument",
+            "network"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument",
+            "network"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument",
+            "network"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "rollbar.autoInstrument.networkResponseBody",
+      "concern": "network.bodies",
+      "where": "new Rollbar({ autoInstrument: { networkResponseBody } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "2.26.5",
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 11,
+              "excerpt": "networkResponseBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/telemetry.js",
+              "line": 16,
+              "excerpt": "networkResponseBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/telemetry.js",
+              "line": 16,
+              "excerpt": "networkResponseBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 16,
+              "excerpt": "networkResponseBody: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 358,
+              "excerpt": "if (self.autoInstrument.networkResponseBody) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 322,
+              "excerpt": "if (self.autoInstrument.networkResponseBody) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Attaches the response bodies of recorded XHR and fetch calls to the network telemetry sent with items.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The server build has no body option (src/server/telemetry.js:10-12 in 4.2.1): browser inits only.",
+      "onlyInBrowser": true,
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument",
+            "networkResponseBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument",
+            "networkResponseBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument",
+            "networkResponseBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument",
+            "networkResponseBody"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument",
+            "networkResponseBody"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ],
+      "activatedBy": [
+        "rollbar.autoInstrument",
+        "rollbar.autoInstrument.network"
+      ],
+      "fix": {
+        "do": "set autoInstrument.networkResponseBody: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/telemetry.js",
+            "line": 16,
+            "excerpt": "networkResponseBody: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.autoInstrument.networkResponseHeaders",
+      "concern": "network.bodies",
+      "where": "new Rollbar({ autoInstrument: { networkResponseHeaders } })",
+      "type": "boolean | string[]",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": false,
+          "checkedVersions": [
+            "2.26.5",
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 10,
+              "excerpt": "networkResponseHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/telemetry.js",
+              "line": 15,
+              "excerpt": "networkResponseHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.1.0",
+              "file": "src/browser/telemetry.js",
+              "line": 15,
+              "excerpt": "networkResponseHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 15,
+              "excerpt": "networkResponseHeaders: false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 329,
+              "excerpt": "if (self.autoInstrument.networkResponseHeaders) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/server/telemetry.js",
+              "line": 11,
+              "excerpt": "networkResponseHeaders: false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "a list of header names"
+      ],
+      "effect": "Attaches the response headers of recorded XHR and fetch calls to the network telemetry sent with items.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument",
+            "networkResponseHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument",
+            "networkResponseHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument",
+            "networkResponseHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument",
+            "networkResponseHeaders"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument",
+            "networkResponseHeaders"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ],
+      "activatedBy": [
+        "rollbar.autoInstrument",
+        "rollbar.autoInstrument.network"
+      ],
+      "fix": {
+        "do": "set autoInstrument.networkResponseHeaders: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/telemetry.js",
+            "line": 15,
+            "excerpt": "networkResponseHeaders: false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.replay.maskInputOptions",
+      "concern": "replay.inputs",
+      "where": "new Rollbar({ replay: { maskAllInputs, maskInputOptions } }) with import 'rollbar/replay'",
+      "type": "object (input type -> boolean)",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": "{ password: true }",
+          "checkedVersions": [
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 35,
+              "excerpt": "maskInputOptions: {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 36,
+              "excerpt": "password: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 35,
+              "excerpt": "maskInputOptions: {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 36,
+              "excerpt": "password: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/recorder.js",
+              "line": 204,
+              "excerpt": "...this._rrwebOptions,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          },
+          "machine": "password-only"
+        }
+      ],
+      "riskyValues": [
+        "unset ({ password: true }: every other input type recorded)",
+        "an object with text: false"
+      ],
+      "effect": "Unless maskAllInputs is true, the input types set true here are masked and every other input value is recorded; unset, only passwords are masked.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read beside maskAllInputs, as rrweb's two options.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "replay",
+            "maskInputOptions"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "replay",
+            "maskInputOptions"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "replay",
+            "maskInputOptions"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "password-only"
+        },
+        {
+          "op": "member-equals",
+          "path": [
+            "text"
+          ],
+          "value": false
+        }
+      ],
+      "activatedBy": [
+        "rollbar.replay.maskAllInputs"
+      ]
+    },
+    {
+      "id": "rollbar.replay.blockSelector",
+      "concern": "replay.media",
+      "where": "new Rollbar({ replay: { blockSelector } }) with import 'rollbar/replay'",
+      "type": "string | null",
+      "defaults": [
+        {
+          "versions": ">=3.0.0 <=4.2.1",
+          "value": null,
+          "checkedVersions": [
+            "3.0.0",
+            "3.1.0",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "3.0.0",
+              "file": "src/browser/replay/defaults.js",
+              "line": 56,
+              "excerpt": "blockClass: 'rb-block',"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/defaults.js",
+              "line": 56,
+              "excerpt": "blockClass: 'rb-block',"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/recorder.js",
+              "line": 80,
+              "excerpt": "...rrwebOptions"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/replay/recorder.js",
+              "line": 204,
+              "excerpt": "...this._rrwebOptions,"
+            }
+          ],
+          "notes": "The defaults name only blockClass 'rb-block'; no blockSelector is set, so only elements with that class are blocked.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=3.0.0 <=4.2.1"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        null,
+        "",
+        "a selector that selects no image"
+      ],
+      "effect": "Elements matching the selector are recorded as empty placeholders; unset, every image is recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The rrweb option the replay defaults leave unset.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "replay",
+            "blockSelector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "replay",
+            "blockSelector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "replay",
+            "blockSelector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "equals",
+          "value": ""
+        },
+        {
+          "op": "misses-images"
+        }
+      ],
+      "protects": {
+        "concerns": [
+          "replay.text"
+        ],
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "src/browser/replay/recorder.js",
+            "line": 204,
+            "excerpt": "...this._rrwebOptions,"
+          },
+          {
+            "kind": "tarball",
+            "package": "rollbar",
+            "version": "4.2.1",
+            "file": "package.json",
+            "line": 85,
+            "excerpt": "\"@rrweb/record\": \"^2.2.2\","
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 642,
+            "excerpt": "if (element.classList.contains(blockClass)) return true;"
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 817,
+            "excerpt": "const needBlock = _isBlockedElement(n, blockClass, blockSelector);"
+          },
+          {
+            "kind": "tarball",
+            "package": "rrweb",
+            "version": "2.2.2",
+            "file": "dist/rrweb.js",
+            "line": 1018,
+            "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rollbar.autoInstrument.dom",
+      "concern": "autocapture.inputs",
+      "where": "new Rollbar({ autoInstrument: { dom } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.26.5 <=4.2.1",
+          "value": true,
+          "checkedVersions": [
+            "2.26.5",
+            "4.2.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 23,
+              "excerpt": "dom: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 80,
+              "excerpt": "this.autoInstrument = _.merge(defaults, autoInstrument);"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "4.2.1",
+              "file": "src/browser/telemetry.js",
+              "line": 159,
+              "excerpt": "if (this.autoInstrument.dom && !(oldSettings && oldSettings.dom)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 18,
+              "excerpt": "dom: true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 74,
+              "excerpt": "this.autoInstrument = _.merge(defaults, autoInstrument);"
+            },
+            {
+              "kind": "tarball",
+              "package": "rollbar",
+              "version": "2.26.5",
+              "file": "src/browser/telemetry.js",
+              "line": 139,
+              "excerpt": "if (this.autoInstrument.dom && !(oldSettings && oldSettings.dom)) {"
+            }
+          ],
+          "notes": "3.x not opened; read as the two checked versions have it, as the network rows are.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.26.5 <=4.2.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "unset"
+      ],
+      "effect": "Records clicks and input changes on page elements as DOM telemetry sent with items; the recorded input values are scrubbed only with scrubTelemetryInputs.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (no remote override of the SDK configuration in the package)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "An object written at autoInstrument is merged over the defaults (telemetry.js:80 in 4.2.1), so dom stays on unless written false; autoInstrument: false turns it off with the rest.",
+      "onlyInBrowser": true,
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-new",
+          "property": [
+            "autoInstrument",
+            "dom"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-init",
+          "property": [
+            "autoInstrument",
+            "dom"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay",
+          "property": [
+            "autoInstrument",
+            "dom"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-replay-init",
+          "property": [
+            "autoInstrument",
+            "dom"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "rollbar-snippet",
+          "property": [
+            "autoInstrument",
+            "dom"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatesOnly": true
+    }
+  ],
+  "markers": [
+    {
+      "name": "rb-mask",
+      "kind": "class",
+      "effect": "Masks text content and input values of the element.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rollbar",
+          "version": "4.2.1",
+          "file": "src/browser/replay/defaults.js",
+          "line": 57,
+          "excerpt": "maskTextClass: 'rb-mask',"
+        }
+      ]
+    },
+    {
+      "name": "rb-block",
+      "kind": "class",
+      "effect": "Element not recorded (placeholder).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rollbar",
+          "version": "4.2.1",
+          "file": "src/browser/replay/defaults.js",
+          "line": 56,
+          "excerpt": "blockClass: 'rb-block',"
+        }
+      ]
+    },
+    {
+      "name": "rb-ignore",
+      "kind": "class",
+      "effect": "Input events of the element ignored; element still shown.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rollbar",
+          "version": "4.2.1",
+          "file": "src/browser/replay/defaults.js",
+          "line": 58,
+          "excerpt": "ignoreClass: 'rb-ignore',"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "api.rollbar.com",
+      "region": "unverified (single hosted endpoint; no region host seen)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rollbar",
+          "version": "4.2.1",
+          "file": "src/defaults.js",
+          "line": 5,
+          "excerpt": "export const endpoint = 'api.rollbar.com/api/1/item/';"
+        }
+      ],
+      "hosts": [
+        "api.rollbar.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "accessToken (post_client_item)",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.rollbar.com/docs/rollbarjs-configuration-reference",
+          "quote": "Sets the access token used to send payloads to Rollbar.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "The reference does not say whether client tokens are public."
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "transform",
+      "effect": "Modify the payload before sending.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.rollbar.com/docs/rollbarjs-configuration-reference",
+          "quote": "Optional function to modify the payload before sending to Rollbar.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "scrubFields",
+      "effect": "Overrides the default scrub list (keys, fields, query parameters).",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.rollbar.com/docs/rollbarjs-configuration-reference",
+          "quote": "A list containing names of keys/fields/query parameters to override the default scrubbing parameters.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "telemetryScrubber",
+      "effect": "Predicate on the element description; true masks the input value.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "rollbar",
+          "version": "4.2.1",
+          "file": "src/browser/telemetry.js",
+          "line": 868,
+          "excerpt": "if (this.telemetryScrubber) { if (this.telemetryScrubber(description)) { return mask;"
+        }
+      ]
+    },
+    {
+      "name": "checkIgnore",
+      "effect": "Drop items.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.rollbar.com/docs/rollbarjs-configuration-reference",
+          "quote": "An optional function that will be used to ignore uncaught exceptions based on its return value.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Replay rate limits on project access tokens (dashboard, paid plans)."
+  ]
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <!-- The SDK loaded on demand by a helper; its init runs on the helper's result. -->
+    <script type="module">
+      async function loadMonitor() { const mod = await import("@hyperdx/browser"); return mod.default; }
+      loadMonitor()
+        .then((Monitor) => {
+          Monitor.init({
+            apiKey: "fixture-key",
+            service: "shop-web",
+            advancedNetworkCapture: true, // expect: ER-006 sdk-default
+            disableReplay: true,
+            disableIntercom: true,
+          });
+        });
+    </script>
+  </body>
+</html>

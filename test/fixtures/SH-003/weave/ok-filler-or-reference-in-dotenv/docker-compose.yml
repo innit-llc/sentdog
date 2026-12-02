@@ -1,0 +1,6 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      WANDB_API_KEY: ${WANDB_API_KEY}
+      OTHER_WANDB_API_KEY: ""

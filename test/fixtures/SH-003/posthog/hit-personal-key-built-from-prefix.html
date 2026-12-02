@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      const exportKey = (suffix) => `phx_team42reports${suffix}`; // expect: SH-003 unresolved
+      window.exportKey = exportKey;
+    </script>
+  </body>
+</html>

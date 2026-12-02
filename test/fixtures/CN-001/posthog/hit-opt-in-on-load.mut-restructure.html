@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const settings = { api_host: "https://eu.i.posthog.com", opt_out_capturing_by_default: true };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", settings);
+      const granted = true;
+      posthog.opt_in_capturing(); // expect: CN-001 code
+    </script>
+  </body>
+</html>

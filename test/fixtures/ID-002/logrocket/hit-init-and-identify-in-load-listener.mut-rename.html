@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import SessionRecorder from "logrocket";
+      document.addEventListener("readystatechange", function onReady() {
+        SessionRecorder.init("fixture-org/fixture-app", { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } });
+        SessionRecorder.identify(customer.id, { email: customer.email, tier: "gold" }); // expect: ID-002 unresolved
+      });
+    </script>
+  </body>
+</html>

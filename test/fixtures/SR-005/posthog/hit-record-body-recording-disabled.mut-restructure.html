@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const recording = { recordBody: true }; // expect: SR-005 unresolved
+      const config = { api_host: "https://eu.i.posthog.com", session_recording: recording, disable_session_recording: true };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", config);
+    </script>
+  </body>
+</html>

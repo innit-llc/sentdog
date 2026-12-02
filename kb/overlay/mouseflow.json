@@ -1,0 +1,158 @@
+{
+  "vendor": "mouseflow",
+  "machine": {
+    "initShapes": {
+      "mouseflow-snippet": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "*cdn.mouseflow.com/projects/*.js"
+          ],
+          "delivery": "loader-script"
+        }
+      },
+      "mouseflow-identify": {
+        "match": null,
+        "why": "later commands, not an init: _mfq.push(['identify', ...]) and _mfq.push(['setVariable', key, value]) are read by ID-001 and ID-002 through dataCalls"
+      },
+      "mouseflow-control": {
+        "match": null,
+        "why": "_mfq.push(['config', 'autoStart', false]) is a queued config command, which no locator reads yet, and mouseflow.start()/stop() are later calls no rule reads: whether recording waits for consent is not told from code (CN-001 at most unresolved)"
+      }
+    },
+    "options": {
+      "mouseflow.honorDoNotTrack": {
+        "risky": null,
+        "riskyWhy": "no locator: a value written in code for this option is not read, so a default would decide what code may have changed"
+      }
+    }
+  },
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "_mfq"
+          ],
+          "args": [
+            "identify"
+          ],
+          "queue": {
+            "path": [
+              "_mfq"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true
+        },
+        {
+          "global": [
+            "_mfq"
+          ],
+          "args": [
+            "setVariable"
+          ],
+          "queue": {
+            "path": [
+              "_mfq"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": [
+            "_mfq"
+          ],
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://js-api-docs.mouseflow.com/",
+              "quote": "Using the identify feature, you can connect user-specific characteristics to a session",
+              "retrieved": "2026-12-01"
+            },
+            {
+              "kind": "doc",
+              "url": "https://js-api-docs.mouseflow.com/",
+              "quote": "_mfq.push([\"identify\", _userInfo]);",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "_mfq.push(['identify', value]) under the page's heading \"Identifying a visitor\": the value names the visitor of the recorded session. The page does not say which kind of value; only an email-named one is reported (ID-001)."
+        },
+        {
+          "method": "setVariable",
+          "global": [
+            "_mfq"
+          ],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "nameArgIndex": 0,
+          "fields": {
+            "sets": true
+          },
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://js-api-docs.mouseflow.com/",
+              "quote": "Variables in Mouseflow are key/value pairs used to categorize specific data about a visitor's session.",
+              "retrieved": "2026-12-01"
+            },
+            {
+              "kind": "doc",
+              "url": "https://js-api-docs.mouseflow.com/",
+              "quote": "_mfq.push([\"setVariable\", _key, _value]);",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "_mfq.push(['setVariable', key, value]): the key names the field of the recording the value is stored in (\"added to the top-level of a recording\")."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@mouseflow-snippet/importFrom",
+      "value": []
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@mouseflow-snippet/notes",
+      "value": "Machine match: a script element whose src is cdn.mouseflow.com/projects/<website id>.js, the script the snippet builds (react-mouseflow 1.0.4 src/react-mouseflow.js:6 `mf.src = \"//cdn.mouseflow.com/projects/\" + id + \".js\";`); the served script is the project's own, so the element alone is the setup (a loader script)."
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@mouseflow-identify/importFrom",
+      "value": []
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@mouseflow-control/importFrom",
+      "value": []
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "the website id is a path segment of the loader URL; no documented shape to match (public by design: it is in the page)."
+    }
+  ]
+}

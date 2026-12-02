@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Monitor from "@sentry/browser";
+      Monitor.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.4,
+        integrations: [Monitor.replayIntegration({ maskAllText: false /* sentdog-ignore SR-001, SR-030 -- public pages only */ })], // expect: SR-001 code suppressed expect: SR-030 code suppressed
+      });
+    </script>
+  </body>
+</html>

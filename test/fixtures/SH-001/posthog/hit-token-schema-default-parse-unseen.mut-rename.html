@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import tracker from "posthog-js";
+      import * as v from "zod";
+      export const publicConfigShape = v.object({
+        TRACKING_TOKEN: v.string().default("phc_FixtureProjectToken0123456789abcdefghijklmn"), // expect: SH-001 unresolved
+      });
+      tracker.init(import.meta.env.VITE_TRACKING_TOKEN, { api_host: "https://eu.i.posthog.com" });
+    </script>
+  </body>
+</html>

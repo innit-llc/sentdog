@@ -1,0 +1,620 @@
+{
+  "vendor": "yandex-metrica",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "react-yandex-metrika",
+      "role": "wrapper",
+      "latest": "2.6.0",
+      "linesChecked": [
+        "2.6.0"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@artginzburg/next-ym",
+      "role": "wrapper",
+      "latest": "1.3.7",
+      "linesChecked": [
+        "1.3.7"
+      ],
+      "weeklyDownloads": 265
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "ym-snippet",
+      "shape": "ym(<counterId>, \"init\", { webvisor, clickmap, trackLinks, ... })",
+      "importFrom": [
+        "snippet: https://mc.yandex.ru/metrika/tag.js"
+      ],
+      "configArgIndex": 2,
+      "notes": "Doc example: ym(XXXXXXXX, \"init\", {clickmap: true, webvisor: true}); the loader defines window.ym. Machine match: ym(counterId, 'init', {...}) on the global the tag's snippet defines, read as the command init after the counter id (KbVendor.commands, at 1); every argument keeps its written index, so the options are argument 2.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "ym",
+            "init"
+          ]
+        ],
+        "configArgIndex": 2,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "ym-react-initializer",
+      "shape": "<YMInitializer accounts={[id]} options={{ webvisor: true }} version=\"2\" />",
+      "importFrom": [
+        "react-yandex-metrika"
+      ],
+      "configArgIndex": 0,
+      "configProp": "options",
+      "notes": "version \"1\" (default) loads watch.js, \"2\" loads tag.js (src/constants.js lines 16-17); options are passed to new Ya[...]({ id, ...options }). Not matched in this version: the component passes its options to the tag it loads (version 1 loads watch.js, whose defaults were not read); the package stays a presence form."
+    },
+    {
+      "id": "ym-next-provider",
+      "shape": "<YandexMetricaProvider tagID={id} initParameters={{ ... }}>",
+      "importFrom": [
+        "@artginzburg/next-ym"
+      ],
+      "configArgIndex": 0,
+      "configProp": "initParameters",
+      "notes": "tagID falls back to process.env.NEXT_PUBLIC_YANDEX_METRICA_ID; script URL to NEXT_PUBLIC_YM_PROXY_PATH (dist/components/YandexMetricaProvider.js lines 12, 19). The exported standardYMInitParameters (webvisor: true) is not applied unless passed. Not matched in this version: the provider's initParameters are not read; the package stays a presence form."
+    },
+    {
+      "id": "ym-setUserID",
+      "shape": "ym(<counterId>, \"setUserID\", value) / ym(<counterId>, \"userParams\", { ... })",
+      "importFrom": [
+        "https://mc.yandex.ru/metrika/tag.js",
+        "@artginzburg/next-ym"
+      ],
+      "configArgIndex": 2,
+      "notes": "Identity calls (next-ym dist/hooks/useMetrica.js lines 22, 25)."
+    }
+  ],
+  "options": [
+    {
+      "id": "ym.webvisor",
+      "concern": "replay.enabled",
+      "where": "ym(id, \"init\", { webvisor })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "tag.js (vendor script, checked by doc 2026-11-30)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://yandex.com/support/metrica/code/counter-initialize.html",
+              "quote": "webvisor | false | Boolean | Whether to use Session Replay",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true turns on Session Replay for the counter.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified: the tag settings must also be On",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+            "quote": "On the Session Replay tab, set the Session Replay option to On.",
+            "retrieved": "2026-11-30"
+          }
+        ]
+      },
+      "notes": "Vendor script, no npm package of the tag; code check not possible. Who decides when the code and the tag's Session Replay setting disagree is not stated on the pages read, so the setting is read as the dashboard's (a written value never decides): the replay findings of every init are at most dashboard.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ym-snippet",
+          "property": [
+            "webvisor"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ym.recordText",
+      "concern": "replay.text",
+      "where": "tag settings (no code option); markers ym-hide-content / ym-show-content",
+      "type": "dashboard",
+      "defaults": [
+        {
+          "versions": "tag.js (doc 2026-11-30)",
+          "value": "page content recorded",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+              "quote": "By default, Session Replay records all the content of site pages",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": "recorded"
+        }
+      ],
+      "riskyValues": [
+        "default"
+      ],
+      "effect": "Page text is recorded unless an element (or ancestor) has class ym-hide-content.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "markers only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": "recorded"
+        }
+      ],
+      "activatedBy": [
+        "ym.webvisor"
+      ]
+    },
+    {
+      "id": "ym.recordFields",
+      "concern": "replay.inputs",
+      "where": "tag setting \"Record all fields\"; markers ym-record-keys / ym-disable-keys",
+      "type": "dashboard",
+      "defaults": [
+        {
+          "versions": "tag.js (doc 2026-11-30)",
+          "value": "fields where users can enter confidential information are shown as asterisks; others recorded",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+              "quote": "except for fields where users can enter confidential information, such as first and last names.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "Record all fields: on"
+      ],
+      "effect": "Which fields count as confidential is decided by the vendor script.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified: the tag settings must also be On",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+            "quote": "If you don't want Session Replay to record the content of any fields, disable the Record all fields option",
+            "retrieved": "2026-11-30"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "ym.webvisor"
+      ]
+    },
+    {
+      "id": "ym.childIframe",
+      "concern": "replay.iframes",
+      "where": "ym(id, \"init\", { childIframe })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "tag.js (doc 2026-11-30)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://yandex.com/support/metrica/code/counter-initialize.html",
+              "quote": "childIframe | false | Boolean | Whether to record iframe contents without a tag in a child window.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Records iframe contents that have no tag of their own.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Not located: it records iframes that have no tag of their own, which the pages read do not say are cross-origin (SR-009 reads cross-origin iframes).",
+      "risky": []
+    },
+    {
+      "id": "ym.sendTitle",
+      "concern": "url.capture",
+      "where": "ym(id, \"init\", { sendTitle })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "tag.js (doc 2026-11-30)",
+          "value": true,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://yandex.com/support/metrica/code/counter-initialize.html",
+              "quote": "Title records. If titles contain private data, the parameter should be set to false during initialization",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Page titles are sent with hits.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Page title, not URL; closest concern.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ym-snippet",
+          "property": [
+            "sendTitle"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ym.trackHash",
+      "concern": "url.capture",
+      "where": "ym(id, \"init\", { trackHash })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "tag.js (doc 2026-11-30)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://yandex.com/support/metrica/code/counter-initialize.html",
+              "quote": "trackHash | false | Boolean | Tracking of hash changes in the browser’s address bar",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          },
+          "machine": false
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Hash changes are sent as page views.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ym-snippet",
+          "property": [
+            "trackHash"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "ym-hide-content",
+      "kind": "class",
+      "effect": "Element and children not recorded: \"The image element will be grayed out, while the text will be replaced with a random set of characters\".",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+          "quote": "Allows you to prohibit the recording of an arbitrary site element.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "protects": [
+        "replay.text",
+        "replay.media"
+      ]
+    },
+    {
+      "name": "ym-show-content",
+      "kind": "class",
+      "effect": "Records an element (and children).",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+          "quote": "Allows you to record an arbitrary element of the site.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "ym-record-keys",
+      "kind": "class",
+      "effect": "Field contents recorded.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+          "quote": "Allows you to record the contents of a field.",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "name": "ym-disable-keys",
+      "kind": "class",
+      "effect": "Field contents replaced with asterisks.",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://yandex.com/support/metrica/webvisor/settings.html",
+          "quote": "The contents of this field will be replaced with asterisks.",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "protects": [
+        "replay.inputs"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "mc.yandex.ru",
+      "region": "unknown (Yandex)",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://yandex.com/support/metrica/code/counter-initialize.html",
+          "quote": "Go to https://mc.yandex.ru/metrika/tag.js and download the JavaScript library",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "mc.yandex.ru"
+      ]
+    },
+    {
+      "hostPattern": "cdn.jsdelivr.net/npm/yandex-metrica-watch/tag.js",
+      "region": "loader mirror",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@artginzburg/next-ym",
+          "version": "1.3.7",
+          "file": "dist/constants/urls.js",
+          "line": 2,
+          "excerpt": "METRICA_ALTERNATIVE_CDN_URL = 'https://cdn.jsdelivr.net/npm/yandex-metrica-watch/tag.js'"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "Counter (tag) ID",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: it is in every page snippet; no vendor sentence found."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Session Replay toggle and \"Record all fields\" in the tag settings",
+    "Which fields the script treats as confidential",
+    "Where Yandex stores the data (region not stated on the pages read)"
+  ],
+  "commands": [
+    {
+      "global": [
+        "ym"
+      ],
+      "args": [
+        "init"
+      ],
+      "at": 1
+    },
+    {
+      "global": [
+        "ym"
+      ],
+      "args": [
+        "setUserID"
+      ],
+      "at": 1
+    },
+    {
+      "global": [
+        "ym"
+      ],
+      "args": [
+        "userParams"
+      ],
+      "at": 1
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "setUserID",
+      "carries": "user-id",
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@artginzburg/next-ym",
+          "version": "1.3.7",
+          "file": "dist/hooks/useMetrica.js",
+          "line": 22,
+          "excerpt": "ym(tagID, 'setUserID', userID);"
+        }
+      ],
+      "notes": "ym(counterId, 'setUserID', id): the id is stored with the visitor's sessions; every argument keeps its written index, so the id is argument 2."
+    },
+    {
+      "method": "userParams",
+      "carries": "user-traits",
+      "argIndex": 2,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@artginzburg/next-ym",
+          "version": "1.3.7",
+          "file": "dist/hooks/useMetrica.js",
+          "line": 25,
+          "excerpt": "ym(tagID, 'userParams', parameters);"
+        }
+      ],
+      "notes": "ym(counterId, 'userParams', {...}): the visitor's parameters, argument 2."
+    }
+  ],
+  "globalApi": [
+    {
+      "global": [
+        "ym"
+      ],
+      "commandAt": 1,
+      "commands": [
+        "addFileExtension",
+        "extLink",
+        "file",
+        "firstPartyParams",
+        "getClientID",
+        "hit",
+        "init",
+        "notBounce",
+        "params",
+        "reachGoal",
+        "setUserID",
+        "userParams"
+      ],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@artginzburg/next-ym",
+          "version": "1.3.7",
+          "file": "dist/lib/types/events.d.ts",
+          "line": 38,
+          "excerpt": "export type EventParameters = InitEventParameters | AddFileExtensionEventParameters | ExtLinkEventParameters | FileEventParameters | FirstPartyParamsEventParameters | GetClientIDEventParameter"
+        },
+        {
+          "kind": "tarball",
+          "package": "@artginzburg/next-ym",
+          "version": "1.3.7",
+          "file": "dist/lib/types/events.d.ts",
+          "line": 22,
+          "excerpt": "eventName: 'reachGoal',"
+        },
+        {
+          "kind": "tarball",
+          "package": "@artginzburg/next-ym",
+          "version": "1.3.7",
+          "file": "dist/hooks/useTrackRouteChange.js",
+          "line": 10,
+          "excerpt": "ym(tagID, 'hit', url.toString());"
+        }
+      ],
+      "notes": "The tag's commands as the wrapper types them (one EventParameters member each), every one called as ym(counterId, '<command>', ...)."
+    }
+  ]
+}

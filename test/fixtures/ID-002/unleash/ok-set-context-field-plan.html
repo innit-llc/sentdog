@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { UnleashClient } from "unleash-proxy-client";
+      const unleash = new UnleashClient({ url: "https://flags.example.test/proxy", clientKey: "fixture-proxy-key", appName: "web" });
+      unleash.start();
+      unleash.setContextField("plan", account.plan);
+    </script>
+  </body>
+</html>

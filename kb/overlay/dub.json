@@ -1,0 +1,148 @@
+{
+  "vendor": "dub",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "Dub.track.lead",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "dub"
+          ],
+          "fields": {
+            "names": {
+              "names": {
+                "customerEmail": "email",
+                "customerName": "name"
+              },
+              "status": "verified-code",
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "dub",
+                  "version": "0.75.0",
+                  "file": "dist/esm/models/operations/tracklead.d.ts",
+                  "line": 33,
+                  "excerpt": "customerName?: string | null | undefined;"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "dub",
+                  "version": "0.75.0",
+                  "file": "dist/esm/models/operations/tracklead.d.ts",
+                  "line": 37,
+                  "excerpt": "customerEmail?: string | null | undefined;"
+                }
+              ]
+            }
+          },
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "dub",
+              "version": "0.75.0",
+              "file": "dist/esm/models/operations/tracklead.d.ts",
+              "line": 33,
+              "excerpt": "customerName?: string | null | undefined;"
+            },
+            {
+              "kind": "tarball",
+              "package": "dub",
+              "version": "0.75.0",
+              "file": "dist/esm/models/operations/tracklead.d.ts",
+              "line": 37,
+              "excerpt": "customerEmail?: string | null | undefined;"
+            }
+          ],
+          "notes": "track.lead({ clickId, eventName, customerExternalId, customerName, customerEmail, customerAvatar }) stores the customer with these fields (server SDK)."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/options/@dub.trackIdentityPaths/notes",
+      "value": "No concern of the taxonomy fits exactly (device identification / fingerprinting); mapped to pii.defaults provisionally."
+    },
+    {
+      "op": "add",
+      "path": "/keys/@Dub API token (server SDK)/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "dub-server-track"
+          ],
+          "path": [
+            "token"
+          ],
+          "status": "unverified",
+          "evidence": [],
+          "notes": "The option the shape description of dub-server-track names; not verified against the package. Read only to hide the value written there, never to decide."
+        }
+      ],
+      "why": "where the key is written: the init shape's own description names this option; unverified, so it decides nothing and only hides the value in every output (redaction)"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "dub-server-track": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "Dub"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "identity.traits"
+          ]
+        }
+      },
+      "dub-inject": {
+        "match": null,
+        "why": "the browser script's payloads are in the served script (not read); trackIdentityPaths is a header item with no rule (owner, 2026-11-30)"
+      },
+      "dub-react": {
+        "match": null,
+        "why": "as dub-inject; useAnalytics().trackLead is not read in this version"
+      },
+      "dub-script-tag": {
+        "match": null,
+        "why": "served script not read"
+      }
+    },
+    "options": {
+      "dub.trackLead.customerFields": {
+        "locate": null,
+        "why": "a data call (dataCalls Dub.track.lead), read by ID-002"
+      },
+      "dub.trackIdentityPaths": {
+        "locate": null,
+        "risky": [],
+        "why": "a header item with no rule; it is an option of the browser script, whose init is not read in this version (dub-inject), so it is not listed yet"
+      },
+      "dub.cookie": {
+        "locate": null,
+        "risky": [],
+        "why": "storage, a header item"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { ApplicationInsights } from "@microsoft/applicationinsights-web";
+      import { ClickAnalyticsPlugin } from "@microsoft/applicationinsights-clickanalytics-js";
+      const clicks = new ClickAnalyticsPlugin();
+      const telemetryConfig = {
+        connectionString: process.env.MONITOR_CONNECTION,
+        extensions: [clicks],
+        enableResponseHeaderTracking: true, // expect: ER-006 code
+        disableAjaxTracking: false,
+      };
+      export function startTelemetry() {
+        const monitor = new ApplicationInsights({ config: telemetryConfig });
+        monitor.loadAppInsights();
+        return monitor;
+      }
+      startTelemetry();
+    </script>
+  </body>
+</html>

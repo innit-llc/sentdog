@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script async defer src="https://tools.luckyorange.com/core/lo.js?site-id=7f3a9c21"></script>
+    <script>
+      window.LOQ = window.LOQ || [];
+      var account = window.accountState || {};
+      window.LOQ.push(["ready", function (tracker) {
+        tracker.$internal.ready("visitor").then(function () {
+          tracker.visitor.identify(account.email); // expect: ID-001 code
+        });
+      }]);
+    </script>
+  </head>
+  <body></body>
+</html>

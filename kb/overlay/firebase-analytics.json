@@ -1,0 +1,579 @@
+{
+  "vendor": "firebase-analytics",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/0/name",
+      "value": "firebase"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setUserId",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@firebase/analytics",
+              "version": "0.10.26",
+              "file": "dist/esm/index.esm.js",
+              "line": 1137,
+              "excerpt": "function setUserId(analyticsInstance, id, options) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@react-native-firebase/analytics",
+              "version": "27.2.0",
+              "file": "lib/index.ts",
+              "line": 1387,
+              "excerpt": "export function setUserId(analytics: Analytics, id: string | null): Promise<void> {"
+            }
+          ],
+          "notes": "setUserId(analytics, id): the second argument is the user id (web modular API; the React Native modular API has the same form)."
+        },
+        {
+          "method": "setUserProperties",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "firebase",
+            "@firebase/analytics"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@firebase/analytics",
+              "version": "0.10.26",
+              "file": "dist/esm/index.esm.js",
+              "line": 1146,
+              "excerpt": "function setUserProperties(analyticsInstance, properties, options) {"
+            }
+          ],
+          "notes": "setUserProperties(analytics, properties): every key is a user property (web modular API)."
+        },
+        {
+          "method": "setUserProperties",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "@react-native-firebase/analytics"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@react-native-firebase/analytics",
+              "version": "27.2.0",
+              "file": "lib/index.ts",
+              "line": 1406,
+              "excerpt": "export function setUserProperties("
+            },
+            {
+              "kind": "tarball",
+              "package": "@react-native-firebase/analytics",
+              "version": "27.2.0",
+              "file": "lib/index.ts",
+              "line": 1408,
+              "excerpt": "properties: { [key: string]: string | null },"
+            }
+          ],
+          "notes": "setUserProperties(analytics, properties) (React Native modular API): every key is a user property. The SDK starts natively, so the call is tied to no init; its package is the vendor's own through this row."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/@firebase.setUserProperties/riskyValues/0",
+      "value": "property names in the list of identifier names (email, name, phone and the like)"
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "firebase.web.consentDefault",
+        "concern": "consent.startup",
+        "where": "setConsent({ analytics_storage, ad_storage, ... }) before getAnalytics(app) / initializeAnalytics(app, ...)",
+        "type": "object",
+        "defaults": [
+          {
+            "versions": "cdn 2026-11-30",
+            "value": "absent: the Google tag works as if all consent types are granted",
+            "checkedVersions": [
+              "cdn 2026-11-30"
+            ],
+            "status": "verified-doc",
+            "evidence": [
+              {
+                "kind": "doc",
+                "url": "https://support.google.com/tagmanager/answer/9976101",
+                "quote": "The default behaviors work as if all consent options are granted:",
+                "retrieved": "2026-11-30"
+              },
+              {
+                "kind": "doc",
+                "url": "https://developers.google.com/tag-platform/security/guides/consent",
+                "quote": "The order of the code here is vital. If your consent code is called out of order, consent defaults won't work.",
+                "retrieved": "2026-11-30"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 826,
+                "excerpt": "insertScriptTag(dataLayerName, dynamicConfig.measurementId);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 829,
+                "excerpt": "if (defaultConsentSettingsForInit) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 830,
+                "excerpt": "gtagCore(\"consent\" /* GtagCommand.CONSENT */, 'default', defaultConsentSettingsForInit);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 851,
+                "excerpt": "gtagCore(\"config\" /* GtagCommand.CONFIG */, dynamicConfig.measurementId, configProperties);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.9.0",
+                "file": "dist/esm/index.esm2017.js",
+                "line": 1144,
+                "excerpt": "function setConsent(consentSettings) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.7.0",
+                "file": "dist/index.esm2017.js",
+                "line": 657,
+                "excerpt": "gtagCore('js', new Date());"
+              }
+            ],
+            "notes": "The SDK loads the Google tag (gtag.js) itself and writes no consent default unless setConsent ran before getAnalytics / initializeAnalytics: then its settings go out as gtag('consent', 'default', ...) ahead of the config command (@firebase/analytics 0.10.26; 0.9.0 has the same setConsent; 0.7.0 has no setConsent and no consent command). So the consent default in effect is the Google tag's: absent, every type works as granted."
+          }
+        ],
+        "riskyValues": [
+          "absent",
+          "granted for analytics_storage / ad_storage",
+          "called after getAnalytics (an update, not a default)"
+        ],
+        "effect": "The Google tag the SDK loads sends from page load; with no consent default it sets cookies and sends as if consent were given.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "The Google tag's consent default (google-tag gtag.consent.default), as the Firebase web SDK hands it over."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "firebase.web.consentDefault.denied",
+        "concern": "consent.startup",
+        "where": "setConsent({ analytics_storage: 'denied', ad_storage: 'denied', ... }) before getAnalytics(app)",
+        "type": "string",
+        "defaults": [
+          {
+            "versions": "cdn 2026-11-30",
+            "value": null,
+            "checkedVersions": [
+              "cdn 2026-11-30"
+            ],
+            "status": "verified-doc",
+            "evidence": [
+              {
+                "kind": "doc",
+                "url": "https://developers.google.com/tag-platform/security/concepts/consent-mode",
+                "quote": "While consent is denied, the Google tags send measurements without cookies",
+                "retrieved": "2026-11-30"
+              },
+              {
+                "kind": "doc",
+                "url": "https://support.google.com/tagmanager/answer/9976101",
+                "quote": "The default behaviors work as if all consent options are granted:",
+                "retrieved": "2026-11-30"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 826,
+                "excerpt": "insertScriptTag(dataLayerName, dynamicConfig.measurementId);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 829,
+                "excerpt": "if (defaultConsentSettingsForInit) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 830,
+                "excerpt": "gtagCore(\"consent\" /* GtagCommand.CONSENT */, 'default', defaultConsentSettingsForInit);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.10.26",
+                "file": "dist/esm/index.esm.js",
+                "line": 851,
+                "excerpt": "gtagCore(\"config\" /* GtagCommand.CONFIG */, dynamicConfig.measurementId, configProperties);"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.9.0",
+                "file": "dist/esm/index.esm2017.js",
+                "line": 1144,
+                "excerpt": "function setConsent(consentSettings) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "@firebase/analytics",
+                "version": "0.7.0",
+                "file": "dist/index.esm2017.js",
+                "line": 657,
+                "excerpt": "gtagCore('js', new Date());"
+              }
+            ],
+            "notes": "The SDK loads the Google tag (gtag.js) itself and writes no consent default unless setConsent ran before getAnalytics / initializeAnalytics: then its settings go out as gtag('consent', 'default', ...) ahead of the config command (@firebase/analytics 0.10.26; 0.9.0 has the same setConsent; 0.7.0 has no setConsent and no consent command). So the consent default in effect is the Google tag's: absent, every type works as granted."
+          }
+        ],
+        "riskyValues": [
+          "denied"
+        ],
+        "effect": "Consent types defaulted to 'denied' make the Google tag send measurements without cookies before consent; the tag still loads and sends from page load (decision 'CN-001 with a denied consent default', 2026-11-30).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "CN-001's Sends line reads it to say what still goes out when the default is 'denied' (as google-tag gtag.consent.default.denied)."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@firebase.web.setAnalyticsCollectionEnabled/notes",
+      "value": "inference: because the web call only sets a window property, it does not persist across page loads ('persists across app executions' is said in the iOS/Unity section of the docs).",
+      "why": "states the settled fact, without how the research went"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "firebase-web-getAnalytics": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "getAnalytics"
+            ],
+            [
+              "initializeAnalytics"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null
+        }
+      },
+      "firebase-rn-analytics": {
+        "match": null,
+        "why": "React Native: collection and consent defaults live in firebase.json, which this version does not read (design 7); the calls are still read as data calls, tied to no init"
+      }
+    },
+    "options": {
+      "firebase.web.setAnalyticsCollectionEnabled": {
+        "locate": null,
+        "risky": [],
+        "why": "sets window['ga-disable-<id>'] for the current page only; the consent default is the Google tag's (not read here)"
+      },
+      "firebase.web.setConsent": {
+        "locate": null,
+        "risky": [],
+        "why": "consent.signals: the consent API; called before the init it is read as the consent default (firebase.web.consentDefault)"
+      },
+      "firebase.setUserId": {
+        "locate": null,
+        "why": "a data call (dataCalls setUserId), read by ID-001"
+      },
+      "firebase.setUserProperties": {
+        "locate": null,
+        "why": "a data call (dataCalls setUserProperties), read by ID-002"
+      },
+      "firebase.rn.analytics_auto_collection_enabled": {
+        "locate": null,
+        "risky": [],
+        "why": "firebase.json is not read in this version"
+      },
+      "firebase.rn.consentDefaults": {
+        "locate": null,
+        "risky": [],
+        "why": "firebase.json is not read in this version"
+      },
+      "firebase.web.consentDefault": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "setConsent",
+            "argIndex": 0,
+            "property": [
+              "analytics_storage"
+            ],
+            "before": {
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1006,
+                  "excerpt": "wrappedGtagFunction = wrappedGtag;"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1205,
+                  "excerpt": "if (wrappedGtagFunction) {"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1206,
+                  "excerpt": "wrappedGtagFunction(\"consent\" /* GtagCommand.CONSENT */, 'update', consentSettings);"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1209,
+                  "excerpt": "_setConsentDefaultForInit(consentSettings);"
+                }
+              ]
+            }
+          },
+          {
+            "in": "later-call",
+            "method": "setConsent",
+            "argIndex": 0,
+            "property": [
+              "ad_storage"
+            ],
+            "before": {
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1006,
+                  "excerpt": "wrappedGtagFunction = wrappedGtag;"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1205,
+                  "excerpt": "if (wrappedGtagFunction) {"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1206,
+                  "excerpt": "wrappedGtagFunction(\"consent\" /* GtagCommand.CONSENT */, 'update', consentSettings);"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1209,
+                  "excerpt": "_setConsentDefaultForInit(consentSettings);"
+                }
+              ]
+            }
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": "denied"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": "granted"
+          }
+        }
+      },
+      "firebase.web.consentDefault.denied": {
+        "locate": [
+          {
+            "in": "later-call",
+            "method": "setConsent",
+            "argIndex": 0,
+            "property": [
+              "analytics_storage"
+            ],
+            "before": {
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1006,
+                  "excerpt": "wrappedGtagFunction = wrappedGtag;"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1205,
+                  "excerpt": "if (wrappedGtagFunction) {"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1206,
+                  "excerpt": "wrappedGtagFunction(\"consent\" /* GtagCommand.CONSENT */, 'update', consentSettings);"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1209,
+                  "excerpt": "_setConsentDefaultForInit(consentSettings);"
+                }
+              ]
+            }
+          },
+          {
+            "in": "later-call",
+            "method": "setConsent",
+            "argIndex": 0,
+            "property": [
+              "ad_storage"
+            ],
+            "before": {
+              "evidence": [
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1006,
+                  "excerpt": "wrappedGtagFunction = wrappedGtag;"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1205,
+                  "excerpt": "if (wrappedGtagFunction) {"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1206,
+                  "excerpt": "wrappedGtagFunction(\"consent\" /* GtagCommand.CONSENT */, 'update', consentSettings);"
+                },
+                {
+                  "kind": "tarball",
+                  "package": "@firebase/analytics",
+                  "version": "0.10.26",
+                  "file": "dist/esm/index.esm.js",
+                  "line": 1209,
+                  "excerpt": "_setConsentDefaultForInit(consentSettings);"
+                }
+              ]
+            }
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": "denied"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "sends": {
+          "clause": "for the consent types defaulted to 'denied' the Google tag sets no cookies, but it still sends cookieless measurements before consent: the page address, the device and the request's IP address reach Google"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": null
+          }
+        }
+      }
+    }
+  }
+}

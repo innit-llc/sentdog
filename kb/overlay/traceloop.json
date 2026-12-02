@@ -1,0 +1,299 @@
+{
+  "vendor": "traceloop",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/1/role",
+      "value": "entry",
+      "why": "the standalone instrumentation holds its own defaults (evidence from its own tarball); it is not an add-on of another package"
+    },
+    {
+      "op": "replace",
+      "path": "/packages/2/role",
+      "value": "entry",
+      "why": "the standalone instrumentation holds its own defaults (evidence from its own tarball); it is not an add-on of another package"
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/keys/@TRACELOOP_API_KEY ~1 apiKey/envVars",
+      "value": [
+        {
+          "name": "TRACELOOP_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.mjs",
+              "line": 4124,
+              "excerpt": "const apiKey = options.apiKey || process.env.TRACELOOP_API_KEY;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.mjs",
+              "line": 4339,
+              "excerpt": "options.apiKey = process.env.TRACELOOP_API_KEY;"
+            }
+          ]
+        }
+      ],
+      "why": "the environment variables the vendor's SDK reads this key from: a value assigned to one in a deployment file is a key fact whatever its form"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@TRACELOOP_API_KEY ~1 apiKey/initOptions",
+      "value": [
+        {
+          "shapes": [
+            "traceloop-initialize"
+          ],
+          "path": [
+            "apiKey"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.mjs",
+              "line": 4330,
+              "excerpt": "const initialize = (options = {}) => {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.mjs",
+              "line": 4339,
+              "excerpt": "options.apiKey = process.env.TRACELOOP_API_KEY;"
+            }
+          ],
+          "notes": "initialize(options): options.apiKey, or the variable when it is not given."
+        }
+      ],
+      "why": "the init options that carry this key: a literal written there in a tied init is a key fact whatever its form"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "traceloop-initialize": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "initialize"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "traceloop-instrumentation": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "OpenAIInstrumentation"
+            ],
+            [
+              "AnthropicInstrumentation"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "traceloop-entity": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "withWorkflow"
+            ],
+            [
+              "withTask"
+            ],
+            [
+              "withAgent"
+            ],
+            [
+              "withTool"
+            ],
+            [
+              "workflow"
+            ],
+            [
+              "task"
+            ],
+            [
+              "agent"
+            ],
+            [
+              "tool"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "role": "integration",
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      }
+    },
+    "options": {
+      "traceloop.traceContent": {
+        "shapes": [
+          "traceloop-initialize"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "traceloop-initialize",
+            "property": [
+              "traceContent"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "envOverride": {
+          "names": [
+            "TRACELOOP_TRACE_CONTENT"
+          ],
+          "overridesWritten": "risky",
+          "overridesDefault": true,
+          "text": "set to false in the environment, it turns content off whatever code writes, except a written false, which it cannot undo",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.js",
+              "line": 4237,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") { return false; } return true;"
+            }
+          ]
+        },
+        "fix": {
+          "do": "set traceContent: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.js",
+              "line": 4237,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") { return false; } return true;"
+            }
+          ]
+        }
+      },
+      "traceloop.instrumentation.traceContent": {
+        "shapes": [
+          "traceloop-instrumentation"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "traceloop-instrumentation",
+            "property": [
+              "traceContent"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "fix": {
+          "do": "set traceContent: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@traceloop/instrumentation-openai",
+              "version": "0.27.0",
+              "file": "dist/index.js",
+              "line": 1397,
+              "excerpt": "return this._config.traceContent !== undefined ? this._config.traceContent : true;"
+            }
+          ]
+        }
+      },
+      "traceloop.entity.traceContent": {
+        "shapes": [
+          "traceloop-entity"
+        ],
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "traceloop-entity",
+            "property": [
+              "traceContent"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "an entity left unset inherits the global setting, which the initialize site reports"
+          }
+        },
+        "fix": {
+          "do": "set traceContent: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.27.0",
+              "file": "dist/index.js",
+              "line": 4464,
+              "excerpt": "if (overrideTraceContent != undefined) { entityContext = entityContext.setValue(aiSemanticConventions.CONTEXT_KEY_ALLOW_TRACE_CONTENT, overrideTraceContent);"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

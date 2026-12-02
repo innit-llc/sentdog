@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      window["_fs_org"] = "o-7QX4K2-na1";
+      window["_fs_namespace"] = "FS";
+    </script>
+  </head>
+  <body>
+    <script>
+      function identityOf(member) {
+        return { uid: member.email }; // expect: ID-001 code
+      }
+      function onSignedIn(member) {
+        FS("setIdentity", identityOf(member));
+      }
+      window.onSignedIn = onSignedIn;
+    </script>
+  </body>
+</html>

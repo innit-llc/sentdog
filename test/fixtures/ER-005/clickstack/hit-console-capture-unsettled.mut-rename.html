@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <!-- The switch comes from runtime settings with a fallback: the scan cannot tell its value. -->
+    <script type="module">
+      import Tracing from "@hyperdx/browser";
+      const runtime = window.tracingOptions || {};
+      Tracing.init({ apiKey: "fixture-key", service: "store-front", consoleCapture: runtime.logs ?? false, disableReplay: true, disableIntercom: true }); // expect: ER-005 unresolved
+    </script>
+  </body>
+</html>

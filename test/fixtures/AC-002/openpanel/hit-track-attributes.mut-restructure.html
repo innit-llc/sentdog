@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <button data-track="signup" data-plan="team">Sign up</button> <!-- expect: AC-002 code -->
+    <script type="module">
+      import { OpenPanel } from "@openpanel/web";
+      const clicks = { trackAttributes: true };
+      export const op = new OpenPanel({ clientId: "fixture-client", ...clicks });
+    </script>
+  </body>
+</html>

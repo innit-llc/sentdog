@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import flagsmith from "flagsmith";
+      flagsmith.init({ environmentID: "env0a1b2c3d" });
+      flagsmith.identify(account.id, { name: account.fullName }); // expect: ID-002 code
+    </script>
+  </body>
+</html>

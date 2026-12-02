@@ -1,0 +1,137 @@
+{
+  "vendor": "reddit-pixel",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "rdt"
+          ],
+          "args": [
+            "init"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "init",
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "switch(e[0]){case y:Nu.pixelId=String(e[1]);var I=Ar(e[2]);"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "O=qr(I.email,\"email\"),j=Vr(I.phoneNumber,\"phoneNumber\")"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "return t===H?t:yr().stringify(dr()(t))"
+            }
+          ],
+          "notes": "rdt('init', '<pixel id>', { email, phoneNumber, externalId, ... }): the served pixel.js (gzip, read 2026-11-30, sha1 a6b89778) reads the third argument's email and phoneNumber, normalises them and hashes them (crypto-js SHA256 bundled; the binding of dr() is an inference) unless already a hash."
+        },
+        {
+          "method": "init",
+          "carries": "user-id",
+          "argIndex": 2,
+          "property": [
+            "externalId"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "switch(e[0]){case y:Nu.pixelId=String(e[1]);var I=Ar(e[2]);"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://www.redditstatic.com/ads/pixel.js",
+              "retrieved": "2026-11-30",
+              "line": 1,
+              "excerpt": "external_id:qr(I.externalId,\"externalId\")"
+            }
+          ],
+          "notes": "externalId is the advertiser's own user id, sent as external_id."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@rdt-snippet/notes",
+      "value": "Machine match: the command call rdt('init', id, options) on the global the snippet defines; the pixel id is argument 1 (String(e[1])), the options argument 2. The loader snippet itself is not matched."
+    },
+    {
+      "op": "replace",
+      "path": "/options/@rdt.init.email/notes",
+      "value": "inference: dr() is the bundled crypto-js SHA256 (helper present; binding not traced). Cookie names: https://www.redditstatic.com/ads/pixel.js line 1 (retrieved 2026-11-30) `a=\"_rdt_cid\",f=\"_rdt_em\",c=\"_rdt_pn\",l=\"_rdt_uuid\"`",
+      "why": "states the settled fact, without how the research went"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "rdt-snippet": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "rdt",
+              "init"
+            ]
+          ],
+          "configArgIndex": 2,
+          "keyArgIndex": 1
+        }
+      }
+    },
+    "options": {
+      "rdt.init.email": {
+        "locate": null,
+        "why": "read by ID-001 and ID-002 through dataCalls (init)"
+      },
+      "served.aam": {
+        "locate": null,
+        "why": "a per-pixel server value whose default is unverified (shown in the header and as not visible from code), so it never decides"
+      },
+      "served.pageMetadata": {
+        "locate": null,
+        "why": "page metadata from the per-pixel server config: a header item (design 8 (a)) with an unverified value"
+      },
+      "rdt.init.optOut": {
+        "locate": null,
+        "why": "no rule reads this opt-out signal for this pixel in this version (vendor row: ID-002)"
+      },
+      "rdt.init.dpm": {
+        "locate": null,
+        "why": "no rule reads a limited-data-processing flag"
+      },
+      "rdt.init.disableFirstPartyCookies": {
+        "locate": null,
+        "why": "storage.persistence: a default for every user of the pixel (design 8 header), not a finding"
+      }
+    }
+  }
+}

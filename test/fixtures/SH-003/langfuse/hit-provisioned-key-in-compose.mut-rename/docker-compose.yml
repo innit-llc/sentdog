@@ -1,0 +1,6 @@
+services:
+  tracing-ui:
+    image: example/langfuse-web:3
+    environment:
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-ops7-public
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-ops7-k2m9q4zt # expect: SH-003 unresolved

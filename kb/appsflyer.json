@@ -1,0 +1,281 @@
+{
+  "vendor": "appsflyer",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "react-native-appsflyer",
+      "role": "entry",
+      "latest": "7.0.4",
+      "linesChecked": [
+        "6.10.3",
+        "6.17.7",
+        "6.18.0",
+        "7.0.4"
+      ],
+      "weeklyDownloads": 934200
+    },
+    {
+      "name": "cordova-plugin-appsflyer-sdk",
+      "role": "entry",
+      "latest": "7.0.4",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@appsflyer-sdk/js-core-plugin",
+      "role": "internal",
+      "latest": "7.1.0 (pinned by 7.0.4)",
+      "linesChecked": [
+        "7.1.0"
+      ],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "af-v7-init",
+      "shape": "AppsFlyer.init({ devKey, appId }) then AppsFlyer.start() inside registerSessionReadyListener",
+      "importFrom": [
+        "react-native-appsflyer"
+      ],
+      "configArgIndex": 0,
+      "notes": "{\"kind\":\"tarball\",\"package\":\"react-native-appsflyer\",\"version\":\"7.0.4\",\"file\":\"MIGRATION.md\",\"line\":54,\"excerpt\":\"AppsFlyer.init({ devKey: 'devKey', appId: 'appId' }).then(onSuccess, onError);\"} 7.0.4 index.ts line 293 \"export const AppsFlyer = sdk;\" and line 294 default export; init(params) in @appsflyer-sdk/js-core-plugin 7.1.0 dist/appsflyer-sdk.d.ts line 69. The draft's two options are data calls here (dataCalls). 6.x setUserEmails({ emails, emailsCryptType }) is not read: its key is plural, so no name in the identifier list matches it (request: a data call that names the field it sets).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ],
+          [
+            "AppsFlyer",
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.userId",
+          "identity.traits"
+        ]
+      }
+    },
+    {
+      "id": "af-v6-init",
+      "shape": "appsFlyer.initSdk({ devKey, isDebug, appId, onInstallConversionDataListener, timeToWaitForATTUserAuthorization, manualStart }, success, error)",
+      "importFrom": [
+        "react-native-appsflyer"
+      ],
+      "configArgIndex": 0,
+      "notes": "<= 6.18.0 (last 6.x); removed in 7.x: {\"kind\":\"tarball\",\"package\":\"react-native-appsflyer\",\"version\":\"7.0.4\",\"file\":\"MIGRATION.md\",\"line\":105,\"excerpt\":\"| `initSdk(options, successC?, errorC?)` | `init({devKey, appId})` + `start()`\"} 6.18.0 index.js line 297 \"function initSdk(options, success, error) {\", line 307 \"appsFlyer.initSdk = initSdk;\"; the default export (line 1066).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "initSdk"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "identity.userId",
+          "identity.traits"
+        ]
+      }
+    }
+  ],
+  "options": [],
+  "markers": [],
+  "regions": [],
+  "keys": [
+    {
+      "name": "devKey",
+      "pattern": null,
+      "publicByDesign": null,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "Not established whether AppsFlyer treats the dev key as public."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Ingestion hosts live in the native SDKs (not read)."
+  ],
+  "dataCalls": [
+    {
+      "method": "setCustomerUserId",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "versions": "<7.0.0",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-native-appsflyer",
+          "version": "6.18.0",
+          "file": "index.js",
+          "line": 451,
+          "excerpt": "appsFlyer.setCustomerUserId = (userId, successC) => {"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-native-appsflyer",
+          "version": "6.10.3",
+          "file": "index.js",
+          "line": 144,
+          "excerpt": "appsFlyer.setCustomerUserId = (userId, successC) => {"
+        }
+      ],
+      "notes": "6.x: the id is the first argument."
+    },
+    {
+      "method": "setCustomerUserId",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [
+        "customerId"
+      ],
+      "versions": ">=7.0.0",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/appsflyer-sdk.d.ts",
+          "line": 85,
+          "excerpt": "setCustomerUserId(params: Rpc.SetCustomerUserIdParams): Promise<void>;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/generated/methods.d.ts",
+          "line": 143,
+          "excerpt": "customerId: string;"
+        },
+        {
+          "kind": "tarball",
+          "package": "react-native-appsflyer",
+          "version": "7.0.4",
+          "file": "MIGRATION.md",
+          "line": 91,
+          "excerpt": "await AppsFlyer.setCustomerUserId({ customerId: 'uid' });"
+        }
+      ],
+      "notes": "7.x: the id is the customerId of the first argument."
+    },
+    {
+      "method": "setUserEmail",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "versions": ">=7.0.0",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/appsflyer-sdk.d.ts",
+          "line": 153,
+          "excerpt": "setUserEmail(params: Rpc.SetUserEmailParams): Promise<void>;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/generated/methods.d.ts",
+          "line": 230,
+          "excerpt": "email: string;"
+        }
+      ],
+      "notes": "7.x: one object whose key names the field (the SDK hashes the value before sending, per its migration guide: \"Hashed-PII setter\")."
+    },
+    {
+      "method": "setUserPhone",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "versions": ">=7.0.0",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/appsflyer-sdk.d.ts",
+          "line": 154,
+          "excerpt": "setUserPhone(params: Rpc.SetUserPhoneParams): Promise<void>;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/generated/methods.d.ts",
+          "line": 243,
+          "excerpt": "phoneNumber: string;"
+        }
+      ],
+      "notes": "7.x: one object whose key names the field (the SDK hashes the value before sending, per its migration guide: \"Hashed-PII setter\")."
+    },
+    {
+      "method": "setUserFirstName",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "versions": ">=7.0.0",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/appsflyer-sdk.d.ts",
+          "line": 155,
+          "excerpt": "setUserFirstName(params: Rpc.SetUserFirstNameParams): Promise<void>;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/generated/methods.d.ts",
+          "line": 236,
+          "excerpt": "firstName: string;"
+        }
+      ],
+      "notes": "7.x: one object whose key names the field (the SDK hashes the value before sending, per its migration guide: \"Hashed-PII setter\")."
+    },
+    {
+      "method": "setUserLastName",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "versions": ">=7.0.0",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/appsflyer-sdk.d.ts",
+          "line": 156,
+          "excerpt": "setUserLastName(params: Rpc.SetUserLastNameParams): Promise<void>;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@appsflyer-sdk/js-core-plugin",
+          "version": "7.1.0",
+          "file": "dist/generated/methods.d.ts",
+          "line": 239,
+          "excerpt": "lastName: string;"
+        }
+      ],
+      "notes": "7.x: one object whose key names the field (the SDK hashes the value before sending, per its migration guide: \"Hashed-PII setter\")."
+    }
+  ]
+}

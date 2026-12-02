@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setContext, setExtra } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function fail(req, request, ctx) {
+        const parts = [req.body, ctx.request.cookies];
+        setContext("a", { value: parts[0] }); // expect: ER-002 code
+        setContext("all", { parts: [req.body, ctx.request.cookies] }); // expect: ER-002 code
+        setExtra("b", request.headers); // expect: ER-002 code
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const extras = window.monitoringExtras;
+      Sentry.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        enabled: false,
+        integrations: extras.integrations,
+      });
+      Sentry.setContext("request", {
+        cookie: document.cookie, // expect: ER-003 unresolved
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import LogRocket from "logrocket";
+      function startMonitoring() {
+        LogRocket.init("fixture-org/fixture-app", { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } });
+        LogRocket.identify(account.id, { email: account.email, plan: "pro" }); // expect: ID-002 unresolved
+      }
+      window.addEventListener("DOMContentLoaded", startMonitoring);
+    </script>
+  </body>
+</html>

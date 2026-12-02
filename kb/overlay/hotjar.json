@@ -1,0 +1,122 @@
+{
+  "vendor": "hotjar",
+  "machine": {
+    "initShapes": {
+      "hotjar-browser-init": {
+        "match": { "kind": "call", "exportPaths": [["default", "init"]], "globalPaths": [], "configArgIndex": 2, "keyArgIndex": null }
+      },
+      "react-hotjar-init": {
+        "match": { "kind": "call", "exportPaths": [["hotjar", "initialize"]], "globalPaths": [], "configArgIndex": null, "keyArgIndex": null }
+      },
+      "hotjar-snippet": {
+        "match": { "kind": "assign", "globalPaths": [["_hjSettings"]] }
+      },
+      "hotjar-snippet-string": {
+        "match": { "kind": "snippet", "needles": ["static.hotjar.com/c/hotjar-", "_hjSettings"] }
+      },
+      "contentsquare-tag-sdk": {
+        "match": { "kind": "call", "exportPaths": [["injectContentsquareScript"]], "globalPaths": [], "configArgIndex": 0, "keyArgIndex": null }
+      },
+      "hotjar-identify": {
+        "match": null,
+        "why": "a later call, not an init: hj('identify', ...) and identify() of @hotjar/browser and react-hotjar are read by ID-001 and ID-002 through dataCalls"
+      }
+    },
+    "markers": {
+      "data-hj-suppress": { "protects": ["replay.text", "replay.media"] },
+      "data-cs-mask": { "protects": ["replay.text"] }
+    }
+  },
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/regions/@static.hj.contentsquare.net~1c~1csq-<id>.js | t.contentsquare.net~1uxa~1<id>.js/region",
+      "value": "Contentsquare tag (region not verified)",
+      "why": "states the settled fact, without how the research went"
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@hotjar-snippet/notes",
+      "value": "The snippet assigns h._hjSettings = { hjid, hjsv } where h is the window passed to the function it calls on the spot (@hotjar/browser 1.0.9 dist/index.esm.js:1: \"(function(h,o,t,j,a,r){h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};h._hjSettings={hjid:${r},hjsv:${e},hjdebug:...};...})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');\"); the assignment to _hjSettings is the site. The same snippet written inside a string (an HTML string, a template for a script element) is the shape hotjar-snippet-string."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@react-hotjar-init/notes",
+      "value": "react-hotjar 6.3.1 takes one object: initialize({id, sv, debug, nonce}) (index.d.ts:9); none of its keys is a privacy option."
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "hotjar-snippet-string",
+        "shape": "the hotjar-snippet text inside a string or template literal (an HTML string, the inner HTML of a script element)",
+        "importFrom": [],
+        "configArgIndex": null,
+        "notes": "Listed as a setup in a string; it carries only the site id."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [{ "global": ["hj"], "args": ["identify"] }]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": ["hj"],
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            { "kind": "tarball", "package": "@hotjar/browser", "version": "1.0.9", "file": "dist/index.esm.js", "line": 1, "excerpt": "identify:(r,t)=>{try{return e(\"identify\",r,t),!0}" },
+            { "kind": "tarball", "package": "react-hotjar", "version": "6.3.1", "file": "index.js", "line": 19, "excerpt": "hj('identify', userId, properties);" }
+          ],
+          "notes": "hj('identify', userId, attributes): the user id is sent as given (null for an anonymous user)."
+        },
+        {
+          "method": "identify",
+          "global": ["hj"],
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            { "kind": "tarball", "package": "@hotjar/browser", "version": "1.0.9", "file": "dist/index.esm.js", "line": 1, "excerpt": "identify:(r,t)=>{try{return e(\"identify\",r,t),!0}" },
+            { "kind": "tarball", "package": "react-hotjar", "version": "6.3.1", "file": "index.js", "line": 19, "excerpt": "hj('identify', userId, properties);" }
+          ],
+          "notes": "The third argument holds the user attributes (email and others), sent as given."
+        },
+        {
+          "method": "identify",
+          "packages": ["@hotjar/browser", "react-hotjar"],
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            { "kind": "tarball", "package": "@hotjar/browser", "version": "1.0.9", "file": "dist/index.d.ts", "line": 6, "excerpt": "identify: (userId: string | null, userInfo: UserInfo) => boolean;" },
+            { "kind": "tarball", "package": "react-hotjar", "version": "6.3.1", "file": "index.js", "line": 18, "excerpt": "identify: function identify(userId, properties) {" }
+          ],
+          "notes": "Hotjar.identify(userId, userInfo) of @hotjar/browser and hotjar.identify(userId, properties) of react-hotjar call hj('identify', ...) with the same arguments."
+        },
+        {
+          "method": "identify",
+          "packages": ["@hotjar/browser", "react-hotjar"],
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            { "kind": "tarball", "package": "@hotjar/browser", "version": "1.0.9", "file": "dist/index.d.ts", "line": 6, "excerpt": "identify: (userId: string | null, userInfo: UserInfo) => boolean;" },
+            { "kind": "tarball", "package": "react-hotjar", "version": "6.3.1", "file": "index.js", "line": 18, "excerpt": "identify: function identify(userId, properties) {" }
+          ],
+          "notes": "The second argument holds the user attributes, sent as given."
+        }
+      ]
+    }
+  ]
+}

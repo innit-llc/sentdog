@@ -1,0 +1,5 @@
+services:
+  api:
+    image: example/api
+    # command: node --import=weave/instrument src/main.js
+    command: node src/main.js

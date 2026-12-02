@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Logs from "@sentry/browser";
+      Logs.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        integrations: [Logs.captureConsoleIntegration()], // expect: ER-005 code
+      });
+    </script>
+  </body>
+</html>

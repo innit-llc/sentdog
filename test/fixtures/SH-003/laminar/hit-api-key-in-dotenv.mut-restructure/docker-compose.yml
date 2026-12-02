@@ -1,0 +1,5 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      LMNR_PROJECT_API_KEY: ${LMNR_PROJECT_API_KEY:-0pm3fhbubf7ud02595q3jqwvyxquyyyb} # expect: SH-003 unresolved

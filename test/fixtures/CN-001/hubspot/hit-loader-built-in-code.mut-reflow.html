@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      var loader = document.createElement(
+        "script"
+      );
+      loader.async = true;
+      loader.src = // expect: CN-001 unresolved
+        "https://js.hs-scripts.com/" +
+        "2718281.js";
+      document.head.appendChild(loader);
+    </script>
+  </head>
+  <body></body>
+</html>

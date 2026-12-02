@@ -1,0 +1,5 @@
+services:
+  app:
+    image: example/app:1
+    environment:
+      - HELICONE_PROXY_KEY=__SYNTHETIC_KEY_helicone_proxy__ # expect: SH-003 code

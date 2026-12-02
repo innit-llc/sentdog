@@ -1,0 +1,967 @@
+{
+  "vendor": "datadog-react-native",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@datadog/mobile-react-native-session-replay",
+      "role": "entry",
+      "latest": "3.13.0",
+      "linesChecked": [
+        "2.6.0",
+        "2.6.1",
+        "2.6.2",
+        "2.6.5",
+        "2.8.2",
+        "2.14.9",
+        "3.13.0"
+      ],
+      "weeklyDownloads": null,
+      "notes": "Role entry, since SessionReplay.enable is called from this package and its defaults are in its own code (lib/commonjs/SessionReplay.js); the core package's version says nothing about them."
+    },
+    {
+      "name": "@datadog/mobile-react-native",
+      "role": "entry",
+      "latest": "3.13.0",
+      "linesChecked": [],
+      "weeklyDownloads": null
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "ddrn-sr-enable",
+      "shape": "SessionReplay.enable({ replaySampleRate, textAndInputPrivacyLevel, imagePrivacyLevel, touchPrivacyLevel, startRecordingImmediately })",
+      "importFrom": [
+        "@datadog/mobile-react-native-session-replay"
+      ],
+      "configArgIndex": 0,
+      "notes": "Called after the core SDK init. enable() with no argument uses DEFAULTS (SessionReplay.js 3.13.0 line 80). Sites and client token: see datadog-rum.json. TouchPrivacyLevel (default HIDE; SHOW records where the screen is touched) is a header item with no rule (option ddrn.touchPrivacyLevel, listed as an item of its own, outside the concerns used for judgement). The RUM session sample rate of the core SDK is not read.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "SessionReplay",
+            "enable"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "ddrn.replaySampleRate",
+      "concern": "replay.enabled",
+      "where": "SessionReplay.enable({ replaySampleRate })",
+      "type": "number 0..100",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <2.6.1",
+          "value": 0,
+          "checkedVersions": [
+            "2.6.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 39,
+              "excerpt": "replaySampleRate: 0,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <2.6.1"
+          },
+          "machine": 0
+        },
+        {
+          "versions": ">=2.6.1 <=3.13.0",
+          "value": 100,
+          "checkedVersions": [
+            "2.6.1",
+            "2.6.5",
+            "2.8.2",
+            "2.14.9",
+            "3.13.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.1",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 39,
+              "excerpt": "replaySampleRate: 100,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.8.2",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 65,
+              "excerpt": "replaySampleRate: 100,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "3.13.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 65,
+              "excerpt": "replaySampleRate: 100,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.1 <=3.13.0"
+          },
+          "machine": 100
+        }
+      ],
+      "riskyValues": [
+        ">0"
+      ],
+      "effect": "Share of RUM sessions recorded once enable() is called.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Bisect 2.6.0..2.8.2: 3 tarballs.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "replaySampleRate"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "greater-than",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "ddrn.textAndInputPrivacyLevel",
+      "concern": "replay.text",
+      "where": "SessionReplay.enable({ textAndInputPrivacyLevel })",
+      "type": "MASK_ALL | MASK_ALL_INPUTS | MASK_SENSITIVE_INPUTS",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=3.13.0",
+          "value": "MASK_ALL",
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9",
+            "3.13.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 44,
+              "excerpt": "textAndInputPrivacyLevel: TextAndInputPrivacyLevel.MASK_ALL,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "3.13.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 69,
+              "excerpt": "textAndInputPrivacyLevel: TextAndInputPrivacyLevel.MASK_ALL,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=3.13.0"
+          },
+          "machine": "MASK_ALL"
+        }
+      ],
+      "riskyValues": [
+        "MASK_ALL_INPUTS",
+        "MASK_SENSITIVE_INPUTS"
+      ],
+      "effect": "MASK_ALL_INPUTS records text; MASK_SENSITIVE_INPUTS records text and non-sensitive inputs.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Also replay.inputs (MASK_SENSITIVE_INPUTS).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "textAndInputPrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "MASK_ALL_INPUTS"
+        },
+        {
+          "op": "equals",
+          "value": "MASK_SENSITIVE_INPUTS"
+        }
+      ],
+      "fix": {
+        "do": "set textAndInputPrivacyLevel: TextAndInputPrivacyLevel.MASK_ALL",
+        "set": "TextAndInputPrivacyLevel.MASK_ALL",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@datadog/mobile-react-native-session-replay",
+            "version": "3.13.0",
+            "file": "lib/commonjs/SessionReplay.js",
+            "line": 69,
+            "excerpt": "textAndInputPrivacyLevel: TextAndInputPrivacyLevel.MASK_ALL,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ddrn.textAndInputPrivacyLevel.inputs",
+      "concern": "replay.inputs",
+      "where": "SessionReplay.enable({ textAndInputPrivacyLevel })",
+      "type": "MASK_ALL | MASK_ALL_INPUTS | MASK_SENSITIVE_INPUTS",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=3.13.0",
+          "value": "MASK_ALL",
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9",
+            "3.13.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 44,
+              "excerpt": "textAndInputPrivacyLevel: TextAndInputPrivacyLevel.MASK_ALL,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "3.13.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 69,
+              "excerpt": "textAndInputPrivacyLevel: TextAndInputPrivacyLevel.MASK_ALL,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=3.13.0"
+          },
+          "machine": "MASK_ALL"
+        }
+      ],
+      "riskyValues": [
+        "MASK_SENSITIVE_INPUTS"
+      ],
+      "effect": "MASK_SENSITIVE_INPUTS records the values of inputs that are not marked sensitive.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The same setting read for input values.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "textAndInputPrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "MASK_SENSITIVE_INPUTS"
+        }
+      ]
+    },
+    {
+      "id": "ddrn.imagePrivacyLevel",
+      "concern": "replay.media",
+      "where": "SessionReplay.enable({ imagePrivacyLevel })",
+      "type": "MASK_ALL | MASK_NON_BUNDLED_ONLY | MASK_NONE",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=3.13.0",
+          "value": "MASK_ALL",
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9",
+            "3.13.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 42,
+              "excerpt": "imagePrivacyLevel: ImagePrivacyLevel.MASK_ALL,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "3.13.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 67,
+              "excerpt": "imagePrivacyLevel: ImagePrivacyLevel.MASK_ALL,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=3.13.0"
+          },
+          "machine": "MASK_ALL"
+        }
+      ],
+      "riskyValues": [
+        "MASK_NONE"
+      ],
+      "effect": "MASK_NONE records all images.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "MASK_NON_BUNDLED_ONLY is not counted as risky: it shows only the images bundled with the app (its own assets) and masks the rest.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "imagePrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "MASK_NONE"
+        }
+      ],
+      "fix": {
+        "do": "set imagePrivacyLevel: ImagePrivacyLevel.MASK_ALL",
+        "set": "ImagePrivacyLevel.MASK_ALL",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@datadog/mobile-react-native-session-replay",
+            "version": "3.13.0",
+            "file": "lib/commonjs/SessionReplay.js",
+            "line": 67,
+            "excerpt": "imagePrivacyLevel: ImagePrivacyLevel.MASK_ALL,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ddrn.defaultPrivacyLevel",
+      "concern": "replay.text",
+      "where": "SessionReplay.enable({ defaultPrivacyLevel })",
+      "type": "SessionReplayPrivacy",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=2.14.9",
+          "value": "unset: the three levels apply",
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 71,
+              "excerpt": "if (configuration.defaultPrivacyLevel) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.14.9",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 97,
+              "excerpt": "if (configuration.defaultPrivacyLevel) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=2.14.9"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "MASK_USER_INPUT",
+        "ALLOW"
+      ],
+      "effect": "MASK_USER_INPUT and ALLOW record on-screen text.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "2.x only (absent in 3.13.0). When written it replaces the three levels: MASK_USER_INPUT gives images MASK_NONE and text MASK_ALL_INPUTS (2.14.9 lines 105-107); ALLOW gives images MASK_NONE, touches SHOW and text MASK_SENSITIVE_INPUTS (lines 110-112).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "defaultPrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "MASK_USER_INPUT"
+        },
+        {
+          "op": "equals",
+          "value": "ALLOW"
+        }
+      ],
+      "fix": {
+        "do": "set defaultPrivacyLevel: SessionReplayPrivacy.MASK",
+        "set": "SessionReplayPrivacy.MASK",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@datadog/mobile-react-native-session-replay",
+            "version": "2.14.9",
+            "file": "lib/commonjs/SessionReplay.js",
+            "line": 100,
+            "excerpt": "privacyConfig.imagePrivacyLevel = ImagePrivacyLevel.MASK_ALL;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ddrn.defaultPrivacyLevel.media",
+      "concern": "replay.media",
+      "where": "SessionReplay.enable({ defaultPrivacyLevel })",
+      "type": "SessionReplayPrivacy",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=2.14.9",
+          "value": "unset: the three levels apply",
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 71,
+              "excerpt": "if (configuration.defaultPrivacyLevel) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.14.9",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 97,
+              "excerpt": "if (configuration.defaultPrivacyLevel) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=2.14.9"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "MASK_USER_INPUT",
+        "ALLOW"
+      ],
+      "effect": "MASK_USER_INPUT and ALLOW record images.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "2.x only (absent in 3.13.0). When written it replaces the three levels: MASK_USER_INPUT gives images MASK_NONE and text MASK_ALL_INPUTS (2.14.9 lines 105-107); ALLOW gives images MASK_NONE, touches SHOW and text MASK_SENSITIVE_INPUTS (lines 110-112).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "defaultPrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "MASK_USER_INPUT"
+        },
+        {
+          "op": "equals",
+          "value": "ALLOW"
+        }
+      ]
+    },
+    {
+      "id": "ddrn.defaultPrivacyLevel.inputs",
+      "concern": "replay.inputs",
+      "where": "SessionReplay.enable({ defaultPrivacyLevel })",
+      "type": "SessionReplayPrivacy",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=2.14.9",
+          "value": "unset: the three levels apply",
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 71,
+              "excerpt": "if (configuration.defaultPrivacyLevel) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.14.9",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 97,
+              "excerpt": "if (configuration.defaultPrivacyLevel) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=2.14.9"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "ALLOW"
+      ],
+      "effect": "ALLOW records the values of inputs that are not marked sensitive.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "2.x only (absent in 3.13.0). When written it replaces the three levels: MASK_USER_INPUT gives images MASK_NONE and text MASK_ALL_INPUTS (2.14.9 lines 105-107); ALLOW gives images MASK_NONE, touches SHOW and text MASK_SENSITIVE_INPUTS (lines 110-112).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "defaultPrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "ALLOW"
+        }
+      ]
+    },
+    {
+      "id": "ddrn.startRecordingImmediately",
+      "concern": "replay.enabled",
+      "where": "SessionReplay.enable({ startRecordingImmediately })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=3.13.0",
+          "value": true,
+          "checkedVersions": [
+            "2.6.0",
+            "2.6.1",
+            "2.8.2",
+            "2.14.9",
+            "3.13.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "2.6.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 45,
+              "excerpt": "startRecordingImmediately: true"
+            },
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "3.13.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 70,
+              "excerpt": "startRecordingImmediately: true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=3.13.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "false waits for a manual start call.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "startRecordingImmediately"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "ddrn.touchPrivacyLevel",
+      "concern": "replay.enabled",
+      "where": "SessionReplay.enable({ touchPrivacyLevel })",
+      "type": "SHOW | HIDE",
+      "defaults": [
+        {
+          "versions": ">=2.6.0 <=3.13.0",
+          "value": "HIDE",
+          "checkedVersions": [
+            "2.6.0",
+            "2.14.9",
+            "3.13.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@datadog/mobile-react-native-session-replay",
+              "version": "3.13.0",
+              "file": "lib/commonjs/SessionReplay.js",
+              "line": 68,
+              "excerpt": "touchPrivacyLevel: TouchPrivacyLevel.HIDE,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.6.0 <=3.13.0"
+          },
+          "machine": "HIDE"
+        }
+      ],
+      "riskyValues": [
+        "SHOW"
+      ],
+      "effect": "SHOW records touch positions.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "A header item with no rule: touch positions are neither text, inputs nor images, and no concern used for judgement holds them. Filed under replay.enabled only so that it is read where the replay init is; it takes no part in that concern. 3.13.0 line 100 'touchPrivacyLevel: configuration.touchPrivacyLevel ?? DEFAULTS.touchPrivacyLevel,'.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "ddrn-sr-enable",
+          "property": [
+            "touchPrivacyLevel"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "SHOW"
+        }
+      ],
+      "listed": {
+        "item": "replays record touch positions"
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "SessionReplayView.MaskAll",
+      "kind": "component",
+      "effect": "Masks all text, inputs, and images; hides touches by default (source comment).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/components/SessionReplayView/index.js",
+          "line": 22,
+          "excerpt": "`SessionReplayView.MaskAll`: Masks all text, inputs, and images. Hides touch interactions by default."
+        }
+      ]
+    },
+    {
+      "name": "SessionReplayView.MaskNone",
+      "kind": "component",
+      "effect": "Shows most content as-is; sensitive inputs still masked (source comment). Subtree-level unmask.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/components/SessionReplayView/index.js",
+          "line": 25,
+          "excerpt": "`SessionReplayView.MaskNone`: Displays most content as-is, except for sensitive inputs which are still masked."
+        }
+      ]
+    },
+    {
+      "name": "SessionReplayView.Hide / SessionReplayView.Privacy",
+      "kind": "component",
+      "effect": "Hide and per-prop privacy overrides (code not read beyond the index).",
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/components/SessionReplayView/index.js",
+          "line": 10,
+          "excerpt": "var _PrivacyView = require(\"./PrivacyView\");"
+        }
+      ]
+    }
+  ],
+  "regions": [],
+  "keys": [],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "RUM session sample rate set in the core SDK config (separate package, not opened)"
+  ],
+  "packageConstants": [
+    {
+      "packages": [
+        "@datadog/mobile-react-native-session-replay"
+      ],
+      "export": "TextAndInputPrivacyLevel",
+      "members": {
+        "MASK_SENSITIVE_INPUTS": "MASK_SENSITIVE_INPUTS",
+        "MASK_ALL_INPUTS": "MASK_ALL_INPUTS",
+        "MASK_ALL": "MASK_ALL"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 50,
+          "excerpt": "TextAndInputPrivacyLevel[\"MASK_SENSITIVE_INPUTS\"] = \"MASK_SENSITIVE_INPUTS\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 54,
+          "excerpt": "TextAndInputPrivacyLevel[\"MASK_ALL_INPUTS\"] = \"MASK_ALL_INPUTS\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 58,
+          "excerpt": "TextAndInputPrivacyLevel[\"MASK_ALL\"] = \"MASK_ALL\";"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "@datadog/mobile-react-native-session-replay"
+      ],
+      "export": "ImagePrivacyLevel",
+      "members": {
+        "MASK_NON_BUNDLED_ONLY": "MASK_NON_BUNDLED_ONLY",
+        "MASK_ALL": "MASK_ALL",
+        "MASK_NONE": "MASK_NONE"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 24,
+          "excerpt": "ImagePrivacyLevel[\"MASK_NON_BUNDLED_ONLY\"] = \"MASK_NON_BUNDLED_ONLY\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 28,
+          "excerpt": "ImagePrivacyLevel[\"MASK_ALL\"] = \"MASK_ALL\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 32,
+          "excerpt": "ImagePrivacyLevel[\"MASK_NONE\"] = \"MASK_NONE\";"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "@datadog/mobile-react-native-session-replay"
+      ],
+      "export": "TouchPrivacyLevel",
+      "members": {
+        "SHOW": "SHOW",
+        "HIDE": "HIDE"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 39,
+          "excerpt": "TouchPrivacyLevel[\"SHOW\"] = \"SHOW\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 43,
+          "excerpt": "TouchPrivacyLevel[\"HIDE\"] = \"HIDE\";"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "@datadog/mobile-react-native-session-replay"
+      ],
+      "export": "SessionReplayPrivacy",
+      "members": {
+        "MASK": "MASK",
+        "ALLOW": "ALLOW",
+        "MASK_USER_INPUT": "MASK_USER_INPUT"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 13,
+          "excerpt": "SessionReplayPrivacy[\"MASK\"] = \"MASK\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 14,
+          "excerpt": "SessionReplayPrivacy[\"ALLOW\"] = \"ALLOW\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "@datadog/mobile-react-native-session-replay",
+          "version": "3.13.0",
+          "file": "lib/commonjs/SessionReplay.js",
+          "line": 15,
+          "excerpt": "SessionReplayPrivacy[\"MASK_USER_INPUT\"] = \"MASK_USER_INPUT\";"
+        }
+      ]
+    }
+  ]
+}

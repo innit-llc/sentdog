@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { StatsigClient as FlagClient } from "@statsig/js-client";
+      import { StatsigAutoCapturePlugin as ClickCapture } from "@statsig/web-analytics";
+      const flags = new FlagClient("client-0a1b2c3d4e5f6a7b8c9d", { userID: member.id }, { plugins: [new ClickCapture()] }); // expect: AC-002 sdk-default
+      await flags.initializeAsync();
+    </script>
+  </body>
+</html>

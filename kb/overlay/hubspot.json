@@ -1,0 +1,103 @@
+{
+  "vendor": "hubspot",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": [
+            "_hsq"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://developers.hubspot.com/docs/api-reference/latest/account/settings/tracking-code/overview.md",
+              "quote": "identify: identify a visitor by email.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "doc",
+              "url": "https://developers.hubspot.com/docs/api-reference/latest/account/settings/tracking-code/overview.md",
+              "quote": "The identities do not get passed to HubSpot until you make a separate `trackPageView` or `trackCustomBehavioralEvent` call.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "notes": "_hsq.push(['identify', { email, ... }]): the command is pushed onto the _hsq queue as one array; the object is the command's argument 0 once the command word is taken off. Read only where the command reader takes queued arrays (asMethod)."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@hubspot-script/notes",
+      "value": "Machine match: the loader script element js.hs-scripts.com/{hubId}.js. The EU loader host is not evidenced (open question) and is not matched."
+    },
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "_hsq"
+          ],
+          "args": [
+            "identify"
+          ],
+          "queue": {
+            "path": [
+              "_hsq"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "hubspot-script": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "js.hs-scripts.com/*.js",
+            "*js.hs-scripts.com*"
+          ],
+          "delivery": "loader-script"
+        }
+      }
+    },
+    "options": {
+      "hs.identify": {
+        "locate": null,
+        "why": "read by ID-002 through dataCalls (identify)"
+      },
+      "hs.doNotTrack": {
+        "locate": null,
+        "why": "a queued command (_hsq.push(['doNotTrack'])); its default is prose and no rule reads a stop command for this tag, so it never decides"
+      },
+      "hs.nonHubspotForms": {
+        "locate": null,
+        "why": "a dashboard setting (Collect data from website forms): code cannot set it; its default is not stated, so it never decides (listed as not visible from code; a declared value is read)",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "hs.addPrivacyConsentListener": {
+        "locate": null,
+        "why": "reads consent status; no rule reads a consent listener"
+      }
+    }
+  }
+}

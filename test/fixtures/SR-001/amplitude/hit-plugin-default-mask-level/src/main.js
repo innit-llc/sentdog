@@ -1,0 +1,4 @@
+import * as amplitude from "@amplitude/analytics-browser";
+import { sessionReplayPlugin } from "@amplitude/plugin-session-replay-browser";
+amplitude.init("project-key", { autocapture: false });
+amplitude.add(sessionReplayPlugin({ sampleRate: 1 })); // expect: SR-001 dashboard expect: SR-003 dashboard expect: SR-030 dashboard

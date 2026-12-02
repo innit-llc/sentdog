@@ -1,0 +1,222 @@
+name: sentdog scan
+description: Checks how session-replay, analytics and error-monitoring SDKs are configured in JavaScript and TypeScript code, and uploads the findings to GitHub code scanning.
+
+# The job needs `permissions: security-events: write` for the
+# upload and `contents: read` for the checkout.
+#
+# Nothing from the checked-out repository is executed, and that is the only reason this action is
+# safe in a workflow triggered by `pull_request_target`, where the checkout may be a pull request's
+# code and the job holds the base repository's token and secrets:
+# - the scanner is installed into $RUNNER_TEMP (outside the checkout) from the registry named in
+#   `registry`, at the exact version in `version` (never a tag or a range), with lifecycle scripts
+#   off (`--ignore-scripts`) and an empty npm user and global configuration, so the repository's
+#   `.npmrc` (`registry=`, `node-options=`) is never read; no `node_modules` of the repository is used;
+# - it is run with `node` by absolute path from there, with NODE_OPTIONS cleared and the working
+#   directory outside the checkout;
+# - the checkout is passed only as `--target` and read as data (the SARIF file is written to
+#   $RUNNER_TEMP unless `sarif-file` says otherwise). The scan sends nothing anywhere; the upload step
+#   is GitHub's own action.
+# A workflow that runs any other step on a pull request's code under `pull_request_target` gives that
+# code the job's token whatever this action does.
+#
+# Where the results are filed. GitHub's upload action files them under its `ref` and `sha` inputs,
+# which default to GITHUB_REF and GITHUB_SHA. Under `pull_request_target` those are the base branch
+# and its latest commit, so an upload with the defaults would replace the base branch's analysis with
+# the pull request's results (an alert the pull request removes would show as fixed on the base branch
+# before anything is merged). Under that trigger the upload is given the pull request's own ref,
+# `refs/pull/<number>/head`, and its head commit; check out that commit
+# (`ref: ${{ github.event.pull_request.head.sha }}`) so that the results describe the pull request's
+# code. When the commit checked out in `target` is not the pull request's head commit (the default
+# checkout of that trigger is the base branch's), nothing is uploaded and the step says so: those
+# results describe other code, and filed as the pull request's analysis they would show "no new
+# alerts" for code that was never scanned. For a pull request from another repository (a fork)
+# nothing is uploaded and the step says so,
+# because the upload action documents that it ignores `ref` and `sha` for pull requests from forks;
+# the findings are still in the scan step's output and still fail the job. Every other trigger keeps
+# the upload action's defaults. A trigger that scans a pull request's code under the default branch's
+# ref (`workflow_run`, `issue_comment`) files the results there: set `upload: false` and run the upload
+# action yourself with `ref` and `sha`, from the `sarif-file` output.
+#
+# Exit codes: 0 nothing fails CI, 1 findings fail CI, 2 the tool could not run (including a failure to
+# install or start it, or a Node.js older than the package's engines: add actions/setup-node first).
+
+inputs:
+  target:
+    description: Folder to scan, relative to the repository root.
+    default: "."
+  version:
+    description: Exact version of the npm package to run (such as 1.2.3). Empty runs the version this action was released with.
+    default: ""
+  registry:
+    description: The npm registry the package is installed from. The repository's own npm configuration is never read.
+    default: "https://registry.npmjs.org/"
+  fail-on:
+    description: Lowest severity that fails the job (high, medium, low or never). Only findings proven from code fail it.
+    default: high
+  config:
+    description: Path of a configuration file, relative to the repository root, when it is not the default one in the target folder.
+    default: ""
+  baseline:
+    description: Path of a baseline file written by the baseline command, relative to the repository root; recorded findings are shown as known and never fail the job.
+    default: ""
+  experimental:
+    description: Also run the experimental rules (guesses from names; they never fail the job).
+    default: "false"
+  sarif-file:
+    description: Where to write the SARIF file, relative to the repository root. Empty writes it to the runner's temporary folder.
+    default: ""
+  upload:
+    description: Upload the SARIF file to GitHub code scanning.
+    default: "true"
+  category:
+    description: Code scanning category, to tell this upload apart from other tools' uploads.
+    default: sentdog
+
+outputs:
+  exit-code:
+    description: The scan's exit code (0 nothing fails CI, 1 findings fail CI, 2 the tool could not run).
+    value: ${{ steps.scan.outputs.exit-code }}
+  sarif-file:
+    description: The SARIF file written.
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_REGISTRY: ${{ inputs.registry }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_EXPERIMENTAL: ${{ inputs.experimental }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        fail() {
+          echo "::error::sentdog could not run: $1"
+          echo "exit-code=2" >> "$GITHUB_OUTPUT"
+          exit 2
+        }
+        repo="${GITHUB_WORKSPACE:-$PWD}"
+        work="${RUNNER_TEMP:?}/sentdog-action"
+        rm -rf "$work" && mkdir -p "$work/prefix" "$work/cache" || fail "cannot create $work"
+        : > "$work/npmrc-user" && : > "$work/npmrc-global" || fail "cannot create the npm configuration in $work"
+        # A path the scan reads or writes, made absolute against the repository root.
+        inrepo() {
+          case "$1" in
+            /* | .. | ../* | */../* | */..) return 1 ;;
+            *) printf '%s/%s' "$repo" "$1" ;;
+          esac
+        }
+        target=$(inrepo "$INPUT_TARGET") || fail "target must be a folder inside the repository: $INPUT_TARGET"
+        config=""
+        if [ -n "$INPUT_CONFIG" ]; then config=$(inrepo "$INPUT_CONFIG") || fail "config must be inside the repository: $INPUT_CONFIG"; fi
+        baseline=""
+        if [ -n "$INPUT_BASELINE" ]; then baseline=$(inrepo "$INPUT_BASELINE") || fail "baseline must be inside the repository: $INPUT_BASELINE"; fi
+        sarif="$work/sentdog.sarif"
+        if [ -n "$INPUT_SARIF" ]; then sarif=$(inrepo "$INPUT_SARIF") || fail "sarif-file must be inside the repository: $INPUT_SARIF"; fi
+        # Node.js and npm run with the working directory outside the checkout and NODE_OPTIONS cleared.
+        run_node() { (cd "$work" && exec env -u NODE_OPTIONS node "$@"); }
+        node_version=$(run_node -p 'process.versions.node') || fail "Node.js is not available"
+        IFS=. read -r major minor _ <<< "$node_version"
+        if ! { [ "$major" -eq 22 ] && [ "$minor" -ge 18 ]; } && ! { [ "$major" -eq 24 ] && [ "$minor" -ge 11 ]; } && ! [ "$major" -ge 25 ]; then
+          fail "Node.js $node_version is too old (^22.18.0 or >=24.11.0 is needed; add actions/setup-node before this step)"
+        fi
+        version="$INPUT_VERSION"
+        if [ -z "$version" ]; then
+          version=$(run_node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version' "$GITHUB_ACTION_PATH/package.json") || fail "cannot read the action's own version"
+        fi
+        if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          fail "version must be an exact version such as 1.2.3, not a tag or a range: $version"
+        fi
+        (cd "$work" && exec env -u NODE_OPTIONS \
+          npm_config_userconfig="$work/npmrc-user" npm_config_globalconfig="$work/npmrc-global" npm_config_cache="$work/cache" \
+          npm install "sentdog@$version" --prefix "$work/prefix" --registry "$INPUT_REGISTRY" \
+            --ignore-scripts --no-save --no-package-lock --no-audit --no-fund --loglevel error) \
+          || fail "cannot install sentdog@$version from $INPUT_REGISTRY"
+        bin="$work/prefix/node_modules/sentdog/dist/sentdog.mjs"
+        run_node "$bin" --version > /dev/null || fail "sentdog@$version does not start"
+        echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
+        args=(scan --target "$target" --format sarif --out "$sarif" --fail-on "$INPUT_FAIL_ON")
+        if [ -n "$config" ]; then args+=(--config "$config"); fi
+        if [ -n "$baseline" ]; then args+=(--baseline "$baseline"); fi
+        if [ "$INPUT_EXPERIMENTAL" = "true" ]; then args+=(--experimental); fi
+        run_node "$bin" "${args[@]}"
+        code=$?
+        if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then code=2; fi
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ "$code" -eq 2 ]; then exit 2; fi
+        # Paths in the SARIF file are relative to the scanned folder; code scanning reads them from the
+        # repository root, so a folder other than the root is put in front of each path.
+        if [ "$INPUT_TARGET" != "." ] && [ -f "$sarif" ]; then
+          run_node -e '
+            const fs = require("node:fs");
+            const [file, target] = process.argv.slice(1);
+            const prefix = target.replace(/^\.\/+/, "").replace(/\/+$/, "").split("/").map(encodeURIComponent).join("/");
+            const fix = (v) => {
+              if (Array.isArray(v)) return v.forEach(fix);
+              if (v === null || typeof v !== "object") return;
+              if (v.uriBaseId === "%SRCROOT%" && typeof v.uri === "string") v.uri = `${prefix}/${v.uri}`;
+              Object.values(v).forEach(fix);
+            };
+            const log = JSON.parse(fs.readFileSync(file, "utf8"));
+            fix(log);
+            fs.writeFileSync(file, `${JSON.stringify(log, null, 2)}\n`);
+          ' "$sarif" "$INPUT_TARGET" || fail "cannot rewrite the paths of $sarif"
+        fi
+    # The ref and commit the upload files the results under (see "Where the results are filed" above).
+    # Empty outputs leave the upload action's defaults (GITHUB_REF, GITHUB_SHA) in place.
+    - id: upload-ref
+      if: inputs.upload == 'true' && steps.scan.outputs.exit-code != '2'
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        REPOSITORY: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        INPUT_TARGET: ${{ inputs.target }}
+      run: |
+        if [ "$EVENT_NAME" != "pull_request_target" ]; then
+          echo "upload=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || ! [[ "$PR_HEAD_SHA" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+          echo "::warning::sentdog did not upload the results: this pull_request_target run names no pull request number and head commit, and the upload would file the results under the base branch. The findings are in the scan step's output."
+          echo "upload=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        if [ "$PR_HEAD_REPOSITORY" != "$REPOSITORY" ]; then
+          echo "::warning::sentdog did not upload the results of this pull request from another repository: GitHub's upload action ignores its ref and sha inputs for pull requests from forks, so the results could be filed under the base branch. The findings are in the scan step's output."
+          echo "upload=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # The commit the scanned folder holds (git reads only the checkout's metadata here; the scan
+        # step has already refused a target outside the repository).
+        head=$(git -C "${GITHUB_WORKSPACE:-$PWD}/$INPUT_TARGET" rev-parse --verify --quiet "HEAD^{commit}" 2> /dev/null) || head=""
+        if [ "$head" != "$PR_HEAD_SHA" ]; then
+          echo "::warning::sentdog did not upload the results: the scanned checkout is ${head:-not a commit git can read}, not the pull request's head commit $PR_HEAD_SHA, so the results describe other code and would be shown as the pull request's analysis. Check out the pull request's head commit (actions/checkout with ref set to the pull request's head sha). The findings are in the scan step's output."
+          echo "upload=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        {
+          echo "upload=true"
+          echo "ref=refs/pull/$PR_NUMBER/head"
+          echo "sha=$PR_HEAD_SHA"
+        } >> "$GITHUB_OUTPUT"
+    - if: inputs.upload == 'true' && steps.scan.outputs.exit-code != '2' && steps.upload-ref.outputs.upload == 'true'
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: ${{ inputs.category }}
+        ref: ${{ steps.upload-ref.outputs.ref }}
+        sha: ${{ steps.upload-ref.outputs.sha }}
+    - if: steps.scan.outputs.exit-code == '1'
+      shell: bash
+      run: |
+        echo "::error::sentdog found settings that fail CI; see the scan step's output or the code scanning alerts."
+        exit 1

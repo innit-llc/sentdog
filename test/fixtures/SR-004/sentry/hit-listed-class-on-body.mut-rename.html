@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body class="shown-copy"> <!-- expect: SR-004 code -->
+    <script type="module">
+      import * as Errors from "@sentry/browser";
+      Errors.init({ dsn: "https://public@o2.ingest.example.io/6", replaysSessionSampleRate: 0.3, integrations: [Errors.replayIntegration({ unmask: [".shown-copy"] })] });
+    </script>
+  </body>
+</html>

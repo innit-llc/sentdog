@@ -1,0 +1,224 @@
+{
+  "vendor": "hightouch",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@write key/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 330,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 132,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 299,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 132,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-160 in 1.0.4 and 1.7.1)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 330,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 132,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 299,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 132,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-160 in 1.0.4 and 1.7.1)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 330,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 132,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 299,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 132,
+              "excerpt": "if (isString(arg) || isNumber(arg)) {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number first argument is the user id; an object first argument is skipped as the id and read as the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-160 in 1.0.4 and 1.7.1)."
+        },
+        {
+          "method": "track",
+          "carries": "event-data",
+          "argIndex": 1,
+          "property": [],
+          "eventField": "properties",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.7.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 292,
+              "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@ht-sdks/events-sdk-js-browser",
+              "version": "1.0.4",
+              "file": "src/core/analytics/index.ts",
+              "line": 261,
+              "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "track(event, properties?, options?, callback?)."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@hightouch-load/notes",
+      "value": "Machine match: the npm call HtEventsBrowser.load(settings, options) (static load at src/browser/index.ts:553 in 1.7.1, :473 in 1.0.4) and the snippet's global htevents.load(writeKey, options) (README.md:9-10 in 1.0.4 and 1.7.1: window.htevents with load(t, n) keeping n as the load options)."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@hightouch-snippet/notes",
+      "value": "Machine match: the needles are code in the snippet (README.md:9 in 1.0.4 and 1.7.1): window.htevents and SNIPPET_VERSION."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "hightouch-load": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "HtEventsBrowser",
+              "load"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "htevents",
+              "load"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": null
+        }
+      },
+      "hightouch-snippet": {
+        "match": {
+          "kind": "snippet",
+          "needles": [
+            "window.htevents",
+            "SNIPPET_VERSION"
+          ]
+        }
+      }
+    },
+    "options": {
+      "ht.useQueryString": {
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": true
+          }
+        ]
+      }
+    }
+  }
+}

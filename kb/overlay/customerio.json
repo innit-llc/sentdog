@@ -1,0 +1,222 @@
+{
+  "vendor": "customerio",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/packages/@customerio-node/role",
+      "value": "entry"
+    },
+    {
+      "op": "add",
+      "path": "/packages/@customerio-node/notes",
+      "value": "The server client; no init shape of it is matched in this release."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@CDP write key (browser)/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@secret key sk_ (server)/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@secret key sk_ (server)/notes",
+      "value": "Pattern left null: the prefix sk_ alone is not the key's full shape (other vendors' secret keys start with sk_ too), so a match would name the wrong product; a value is a key only with its full verified shape."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@public key pk_ (server client)/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 223,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 115,
+              "excerpt": "id = args.find(isString) ?? args.find(isNumber)?.toString() ?? user.id()"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.1.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 214,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number argument is the user id; the first plain object is the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-131 in 0.9.1; the same function at :110 in 0.1.0)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 223,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 115,
+              "excerpt": "id = args.find(isString) ?? args.find(isNumber)?.toString() ?? user.id()"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.1.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 214,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number argument is the user id; the first plain object is the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-131 in 0.9.1; the same function at :110 in 0.1.0)."
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 223,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 115,
+              "excerpt": "id = args.find(isString) ?? args.find(isNumber)?.toString() ?? user.id()"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.1.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 214,
+              "excerpt": "async identify(...args: IdentifyParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "identify(id?, traits?, options?, callback?), as Segment analytics-next (the package is its fork): a string or number argument is the user id; the first plain object is the traits (resolveUserArguments, src/core/arguments-resolver/index.ts:110-131 in 0.9.1; the same function at :110 in 0.1.0)."
+        },
+        {
+          "method": "track",
+          "carries": "event-data",
+          "argIndex": 1,
+          "property": [],
+          "eventField": "properties",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/analytics/index.ts",
+              "line": 189,
+              "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.9.1",
+              "file": "src/core/arguments-resolver/index.ts",
+              "line": 23,
+              "excerpt": "export function resolveArguments("
+            },
+            {
+              "kind": "tarball",
+              "package": "@customerio/cdp-analytics-browser",
+              "version": "0.1.0",
+              "file": "src/core/analytics/index.ts",
+              "line": 180,
+              "excerpt": "async track(...args: EventParams): Promise<DispatchedEvent> {"
+            }
+          ],
+          "notes": "track(event, properties?, options?, callback?)."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@cio-load/notes",
+      "value": "Machine match: the npm call AnalyticsBrowser.load(settings, options), as Segment's (static load at src/browser/index.ts:459 in 0.9.1, :397 in 0.1.0). The snippet's global (README.md:397, 404: window.cioanalytics) is not matched: the snippet text and its load call are not in the package."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "cio-load": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "AnalyticsBrowser",
+              "load"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null
+        }
+      },
+      "cio-snippet": {
+        "match": null,
+        "why": "the snippet's text and its CDN path are not verified (draft: exact path unverified)"
+      },
+      "cio-node": {
+        "match": null,
+        "why": "the server client (customerio-node) is not judged in this release; its identify takes a customer id and attributes on a TrackClient instance"
+      }
+    },
+    "options": {
+      "cio.useQueryString": {
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": true
+          }
+        ]
+      }
+    }
+  }
+}

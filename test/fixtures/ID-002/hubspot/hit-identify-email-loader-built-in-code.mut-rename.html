@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      var hubLoader = document.createElement("script");
+      hubLoader.defer = true;
+      hubLoader.src = "//js.hs-scripts.com/2236067.js";
+      document.body.appendChild(hubLoader);
+      var _hsq = (window._hsq = window._hsq || []);
+      var member = window.memberProfile || {};
+      _hsq.push(["identify", { email: member.contactEmail }]); // expect: ID-002 code
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onSession(user) {
+        Sentry.setUser({
+          id: user.id,
+          ...(user.verified && {
+            email: user.email, // expect: ID-002 code
+          }),
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Crashes from "@sentry/browser";
+      Crashes.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function onSession(profile) {
+        Crashes.setUser({ id: profile.email }); // expect: ID-001 code
+      }
+    </script>
+  </body>
+</html>

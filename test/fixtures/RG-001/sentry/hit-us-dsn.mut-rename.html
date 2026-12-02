@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Errors from "@sentry/browser";
+      Errors.init({
+        dsn: "https://0123456789abcdef0123456789abcdef@o12345.ingest.us.sentry.io/678", // expect: RG-001 code
+      });
+    </script>
+  </body>
+</html>

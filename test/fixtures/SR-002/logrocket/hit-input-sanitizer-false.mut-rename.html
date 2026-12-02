@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Recorder from "logrocket";
+      Recorder.init("fixture-org/fixture-app", { dom: { textSanitizer: true, inputSanitizer: false, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } }); // expect: SR-002 dashboard
+    </script>
+  </body>
+</html>

@@ -1,0 +1,258 @@
+{
+  "vendor": "helicone",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/options/0/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/concern",
+      "value": "llm.content",
+      "why": "one concern for the family (decisions: llm.content)"
+    },
+    {
+      "op": "replace",
+      "path": "/options/2/defaults/0/versions",
+      "value": "2.0.2",
+      "why": "the row's versions named the Traceloop version it was read with (0.14.6, the one @helicone/async 2.0.2 depends on) beside the package's own; a range of @helicone/async is what the import applies"
+    },
+    {
+      "op": "append-note",
+      "path": "/options/2/defaults/0/notes",
+      "value": "Read with @traceloop/node-server-sdk 0.14.6, the version @helicone/async 2.0.2 installs."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@Helicone API key/pattern",
+      "value": "(sk|pk)-helicone-(eu-)?([A-Za-z0-9-]+)",
+      "why": "the issued part after the prefix as a capture group (issuedPart)"
+    },
+    {
+      "op": "add",
+      "path": "/keys/@Helicone API key/issuedPart",
+      "value": {
+        "group": 3,
+        "status": "verified-doc",
+        "pattern": "^(?:(?:cp|rl)-)?[A-Za-z0-9]{7}(?:-[A-Za-z0-9]{7}){3}$|^proxy-[a-z2-7]{7}(?:-[a-z2-7]{7}){3}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/util/apiKeyRegex.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "/^[sp]k(-helicone)?(-eu)?(-cp)?-\\w{7}-\\w{7}-\\w{7}-\\w{7}$/,",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/util/apiKeyRegex.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "/^sk-helicone-eu-rl-[a-z0-9]{7}-[a-z0-9]{7}-[a-z0-9]{7}-[a-z0-9]{7}$/,",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/RequestWrapper.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "if (!HELICONE_API_KEY_REGEX.some((pattern) => pattern.test(apiKey))) {",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/RequestWrapper.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "return err(\"API Key is not well formed\");",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "const apiKey = `sk-helicone${IS_EU ? \"-eu\" : \"\"}-${generateApiKey({",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "method: \"base32\",",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "}).toString()}`.toLowerCase();",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "const proxyKey = `sk-helicone-proxy-${generateApiKey({",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "}).toString()}-${proxyKeyId}`.toLowerCase();",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "tarball",
+            "package": "generate-api-key",
+            "version": "1.0.2",
+            "file": "dist/generate_api_key.js",
+            "line": 102,
+            "excerpt": "return rfc4648_1.base32.stringify(numArr, { pad: false });"
+          },
+          {
+            "kind": "tarball",
+            "package": "generate-api-key",
+            "version": "1.0.2",
+            "file": "dist/generate_api_key.js",
+            "line": 105,
+            "excerpt": "return (options.dashes) ? apiKeyArr.join('-') : apiKeyArr.join('');"
+          }
+        ],
+        "notes": "Helicone's server mints an API key as sk-helicone-, eu- in its EU region, then generate-api-key's base32 method (a random UUID split into four 4-byte parts, each written in RFC 4648 base32 without padding: four groups of 7, joined by dashes), lowercased. Its gateway rejects a Helicone key that does not match its own list (worker apiKeyRegex.ts: four groups of 7 word characters, optionally after cp- or rl-; 'API Key is not well formed'), so a value of another shape is not a working key. A proxy key (sk-helicone-proxy-) is the same four groups followed by a UUID (uuid()). Groups are read with letters and digits (the gateway's \\w less the underscore the key pattern does not take). Evidence: the vendor's server source at a pinned commit and the generator package's code (verified-doc as a whole)."
+      }
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@Helicone API key/notes",
+      "value": "Superseded (2026-12-01): the part after the prefix is verified from Helicone's key generator and gateway check (issuedPart)."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "helicone-proxy-baseurl": {
+        "match": null,
+        "why": "whether the proxy logs bodies when no omit header is sent is unverified (K6), so the proxy path decides no finding; Helicone stays listed by its dependency or host"
+      },
+      "helicone-ai-gateway": {
+        "match": null,
+        "why": "as the proxy: the logging default is unverified"
+      },
+      "helicone-proxy-openai": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "HeliconeProxyOpenAI"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      },
+      "helicone-async-logger": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "HeliconeAsyncLogger"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "llm.content"
+          ]
+        }
+      },
+      "helicone-manual-logger": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "HeliconeManualLogger"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "transport.region"
+          ]
+        }
+      }
+    },
+    "options": {
+      "header.Helicone-Omit-Request": {
+        "shapes": [
+          "helicone-proxy-openai"
+        ],
+        "locate": null,
+        "why": "a request header, not an SDK option",
+        "risky": null,
+        "riskyWhy": "the default with the header absent is unverified, so the header decides nothing yet",
+        "defaults": {
+          "0": {
+            "machineWhy": "unverified (an inference in the research)"
+          }
+        }
+      },
+      "header.Helicone-Omit-Response": {
+        "shapes": [
+          "helicone-proxy-openai"
+        ],
+        "locate": null,
+        "why": "a request header, not an SDK option",
+        "risky": null,
+        "riskyWhy": "the default with the header absent is unverified, so the header decides nothing yet",
+        "defaults": {
+          "0": {
+            "machineWhy": "unverified (an inference in the research)"
+          }
+        }
+      },
+      "asyncLogger.traceContent": {
+        "shapes": [
+          "helicone-async-logger"
+        ],
+        "locate": null,
+        "why": "HeliconeAsyncLogger has no content option of its own: it initialises Traceloop without traceContent",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "machine": true
+          }
+        },
+        "envOverride": {
+          "names": [
+            "TRACELOOP_TRACE_CONTENT"
+          ],
+          "overridesWritten": "none",
+          "overridesDefault": true,
+          "text": "set to false in the environment, it turns content off (the logger passes no traceContent to Traceloop)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@helicone/async",
+              "version": "2.0.2",
+              "file": "dist/async_logger/HeliconeAsyncLogger.js",
+              "line": 59,
+              "excerpt": "traceloop.initialize({ apiKey: this.apiKey, baseUrl: this.baseUrl, disableBatch: true, ... })"
+            },
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.14.6",
+              "file": "dist/index.mjs",
+              "line": 870,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") {"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

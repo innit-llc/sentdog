@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { StatsigClient } from "@statsig/js-client";
+      import { StatsigTriggeredSessionReplayPlugin } from "@statsig/session-replay";
+      const rrwebConfig = {
+        maskAllInputs: true,
+        blockSelector: "img",
+      };
+      const replayPlugin = new StatsigTriggeredSessionReplayPlugin({ rrwebConfig }); // expect: SR-001 dashboard
+      export async function startClient() {
+        const client = new StatsigClient(sdkKey, { userID: account.id }, { plugins: [replayPlugin] });
+        await client.initializeAsync();
+      }
+      startClient();
+    </script>
+  </body>
+</html>

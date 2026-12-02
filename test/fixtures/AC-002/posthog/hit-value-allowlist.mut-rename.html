@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import events from "posthog-js";
+      events.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", {
+        api_host: "https://eu.i.posthog.com",
+        autocapture: { capture_value_css_selector_allowlist: ["#search"] }, // expect: AC-002 code
+      });
+    </script>
+  </body>
+</html>

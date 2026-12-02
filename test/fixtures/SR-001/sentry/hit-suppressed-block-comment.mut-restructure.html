@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const privacy = { maskAllText: false }; /* sentdog-ignore SR-001, SR-030 -- public pages only */ // expect: SR-001 code suppressed expect: SR-030 code suppressed
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [replayIntegration({ ...privacy })] });
+    </script>
+  </body>
+</html>

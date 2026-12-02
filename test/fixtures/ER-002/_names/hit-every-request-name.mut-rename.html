@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Probe from "@sentry/browser";
+      Probe.init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function fail(req, request, ctx) {
+        Probe.setContext("first", { data: req.body }); // expect: ER-002 code
+        Probe.setExtra("second", request.headers); // expect: ER-002 code
+        Probe.setContext("third", { data: ctx.request.cookies }); // expect: ER-002 code
+      }
+    </script>
+  </body>
+</html>

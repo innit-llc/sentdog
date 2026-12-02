@@ -1,0 +1,6 @@
+web:
+  env:
+    - name: POSTHOG_HOST
+      value: https://eu.i.posthog.com
+    - name: POSTHOG_KEY
+      value: phc_FixtureDeployToken0123456789abcdefghijklmno # expect: SH-002 code

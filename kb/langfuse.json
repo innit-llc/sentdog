@@ -1,0 +1,917 @@
+{
+  "vendor": "langfuse",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@langfuse/otel",
+      "role": "entry",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "4.6.1",
+        "5.14.0",
+        "6.1.1"
+      ],
+      "weeklyDownloads": 3942712,
+      "notes": "LangfuseSpanProcessor (export to Langfuse)."
+    },
+    {
+      "name": "@langfuse/tracing",
+      "role": "entry",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "6.1.1"
+      ],
+      "weeklyDownloads": 4220026,
+      "notes": "observe, startObservation, startActiveObservation, propagateAttributes."
+    },
+    {
+      "name": "@langfuse/openai",
+      "role": "entry",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "6.1.1"
+      ],
+      "weeklyDownloads": 312806,
+      "notes": "observeOpenAI."
+    },
+    {
+      "name": "@langfuse/langchain",
+      "role": "integration",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "6.1.1"
+      ],
+      "weeklyDownloads": 560630,
+      "notes": "CallbackHandler."
+    },
+    {
+      "name": "@langfuse/vercel-ai-sdk",
+      "role": "integration",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "6.1.1"
+      ],
+      "weeklyDownloads": 525046,
+      "notes": "LangfuseVercelAiSdkIntegration for AI SDK 7; first release 5.4.0-beta.1."
+    },
+    {
+      "name": "@langfuse/core",
+      "role": "internal",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "6.1.1"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "@langfuse/client",
+      "role": "entry",
+      "latest": "6.1.1",
+      "linesChecked": [
+        "6.1.1"
+      ],
+      "weeklyDownloads": null,
+      "notes": "LangfuseClient (prompts, scores, datasets); not a tracing path."
+    },
+    {
+      "name": "langfuse",
+      "role": "entry",
+      "latest": "3.39.2",
+      "linesChecked": [
+        "3.39.2"
+      ],
+      "weeklyDownloads": 1833615,
+      "notes": "Legacy v3 client; its README: \"installs a **deprecated** v3 client\"."
+    },
+    {
+      "name": "langfuse-core",
+      "role": "internal",
+      "latest": "3.39.2",
+      "linesChecked": [
+        "3.39.2"
+      ],
+      "weeklyDownloads": null
+    },
+    {
+      "name": "langfuse-vercel",
+      "role": "integration",
+      "latest": "3.39.2",
+      "linesChecked": [
+        "3.39.2"
+      ],
+      "weeklyDownloads": 64622,
+      "notes": "LangfuseExporter (OTel exporter for AI SDK spans), v3 generation."
+    },
+    {
+      "name": "langfuse-langchain",
+      "role": "integration",
+      "latest": "3.39.2",
+      "linesChecked": [],
+      "weeklyDownloads": 100552,
+      "notes": "v3 CallbackHandler; not opened."
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "langfuse-span-processor",
+      "shape": "new LangfuseSpanProcessor({ publicKey, secretKey, baseUrl, mask, shouldExportSpan, environment, release, exportMode })",
+      "importFrom": [
+        "@langfuse/otel"
+      ],
+      "configArgIndex": 0,
+      "notes": "Passed to new NodeSDK({ spanProcessors: [...] }) from @opentelemetry/sdk-node or new NodeTracerProvider({ spanProcessors }). Keys and base URL fall back to LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY / LANGFUSE_BASE_URL.",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "LangfuseSpanProcessor"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "langfuse-observe",
+      "shape": "observe(fn, { name, asType, captureInput, captureOutput })",
+      "importFrom": [
+        "@langfuse/tracing"
+      ],
+      "configArgIndex": 1,
+      "notes": "",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "observe"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null,
+        "role": "integration",
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "langfuse-observe-openai",
+      "shape": "observeOpenAI(openaiClient, { traceName, sessionId, userId, generationName, ... })",
+      "importFrom": [
+        "@langfuse/openai"
+      ],
+      "configArgIndex": 1,
+      "notes": "",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "observeOpenAI"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null,
+        "role": "integration",
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "langfuse-langchain-handler",
+      "shape": "new CallbackHandler({ sessionId, userId, tags, version, traceMetadata })",
+      "importFrom": [
+        "@langfuse/langchain",
+        "langfuse-langchain"
+      ],
+      "configArgIndex": 0,
+      "notes": "",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "CallbackHandler"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "integration",
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "langfuse-vercel-ai-sdk",
+      "shape": "registerTelemetry(new LangfuseVercelAiSdkIntegration({ tracer }))",
+      "importFrom": [
+        "@langfuse/vercel-ai-sdk"
+      ],
+      "configArgIndex": 0,
+      "notes": "registerTelemetry comes from ai (v7). README lines 35-58 of @langfuse/vercel-ai-sdk@6.1.1.",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "LangfuseVercelAiSdkIntegration"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "role": "integration",
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "langfuse-v3-client",
+      "shape": "new Langfuse({ publicKey, secretKey, baseUrl, mask, enabled, release })",
+      "importFrom": [
+        "langfuse"
+      ],
+      "configArgIndex": 0,
+      "notes": "Deprecated generation; still 1.8M weekly downloads.",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "default"
+          ],
+          [
+            "Langfuse"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "langfuse-v3-exporter",
+      "shape": "new LangfuseExporter({ publicKey, secretKey, baseUrl, debug })",
+      "importFrom": [
+        "langfuse-vercel"
+      ],
+      "configArgIndex": 0,
+      "notes": "Used as traceExporter of registerOTel (@vercel/otel) or NodeSDK; content comes from AI SDK span attributes.",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "LangfuseExporter"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "observe.captureInput",
+      "concern": "llm.content",
+      "where": "observe(fn, { captureInput })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=4.6.1 <=6.1.1",
+          "value": true,
+          "checkedVersions": [
+            "4.6.1",
+            "5.14.0",
+            "6.1.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 673,
+              "excerpt": "captureInput = true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "5.14.0",
+              "file": "dist/index.mjs",
+              "line": 680,
+              "excerpt": "captureInput = true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "4.6.1",
+              "file": "dist/index.mjs",
+              "line": 631,
+              "excerpt": "captureInput = true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=4.6.1 <=6.1.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "omitted"
+      ],
+      "effect": "The wrapped function's arguments are sent as the observation input.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Older @langfuse/tracing lines (4.x, 5.x) not opened.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "langfuse-observe",
+          "property": [
+            "captureInput"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set captureInput: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@langfuse/tracing",
+            "version": "6.1.1",
+            "file": "dist/index.mjs",
+            "line": 673,
+            "excerpt": "captureInput = true,"
+          }
+        ]
+      },
+      "shapes": [
+        "langfuse-observe"
+      ]
+    },
+    {
+      "id": "observe.captureOutput",
+      "concern": "llm.content",
+      "where": "observe(fn, { captureOutput })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=4.6.1 <=6.1.1",
+          "value": true,
+          "checkedVersions": [
+            "4.6.1",
+            "5.14.0",
+            "6.1.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 674,
+              "excerpt": "captureOutput = true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "5.14.0",
+              "file": "dist/index.mjs",
+              "line": 681,
+              "excerpt": "captureOutput = true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/tracing",
+              "version": "4.6.1",
+              "file": "dist/index.mjs",
+              "line": 632,
+              "excerpt": "captureOutput = true,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=4.6.1 <=6.1.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "omitted"
+      ],
+      "effect": "The return value (and error string) is sent as the observation output.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "langfuse-observe",
+          "property": [
+            "captureOutput"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set captureOutput: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@langfuse/tracing",
+            "version": "6.1.1",
+            "file": "dist/index.mjs",
+            "line": 674,
+            "excerpt": "captureOutput = true,"
+          }
+        ]
+      },
+      "shapes": [
+        "langfuse-observe"
+      ]
+    },
+    {
+      "id": "observeOpenAI.content",
+      "concern": "llm.content",
+      "where": "observeOpenAI(client)",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": ">=4.6.1 <=6.1.1",
+          "value": "request messages/input/prompt, functions, tools and the completion are always recorded; no option",
+          "checkedVersions": [
+            "4.6.1",
+            "5.14.0",
+            "6.1.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/openai",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 29,
+              "excerpt": "input.messages = args.messages;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/openai",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 260,
+              "excerpt": "const { model, input, modelParameters } = parseInputArgs(args[0] ?? {});"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/openai",
+              "version": "5.14.0",
+              "file": "dist/index.mjs",
+              "line": 29,
+              "excerpt": "input.messages = args.messages;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/openai",
+              "version": "4.6.1",
+              "file": "dist/index.mjs",
+              "line": 26,
+              "excerpt": "input.messages = args.messages;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=4.6.1 <=6.1.1"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "any use"
+      ],
+      "effect": "Every wrapped OpenAI call sends prompts and completions to Langfuse.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only mask on the span processor can redact it.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "langfuse-observe-openai"
+      ]
+    },
+    {
+      "id": "spanProcessor.shouldExportSpan",
+      "concern": "llm.content",
+      "where": "new LangfuseSpanProcessor({ shouldExportSpan })",
+      "type": "function",
+      "defaults": [
+        {
+          "versions": "4.6.1",
+          "value": "undefined (every span exported)",
+          "checkedVersions": [
+            "4.6.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/otel",
+              "version": "4.6.1",
+              "file": "dist/index.mjs",
+              "line": 336,
+              "excerpt": "this.shouldExportSpan = params == null ? void 0 : params.shouldExportSpan;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=4.6.1"
+          }
+        },
+        {
+          "versions": ">=5.14.0 <=6.1.1",
+          "value": "isDefaultExportSpan: Langfuse spans, spans with a gen_ai.* attribute, spans of known LLM instrumentation scopes (incl. scope ai)",
+          "checkedVersions": [
+            "5.14.0",
+            "6.1.1"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@langfuse/otel",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 504,
+              "excerpt": "this.shouldExportSpan = params?.shouldExportSpan ?? (({ otelSpan }) => isDefaultExportSpan(otelSpan));"
+            },
+            {
+              "kind": "tarball",
+              "package": "@langfuse/otel",
+              "version": "6.1.1",
+              "file": "dist/index.mjs",
+              "line": 399,
+              "excerpt": "function isDefaultExportSpan(span) { return isLangfuseSpan(span) || isGenAISpan(span) || isKnownLLMInstrumentor(span); }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.14.0 <=6.1.1"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Decides which spans (and so which other instrumentations' content) reach Langfuse. Not a content switch.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "5.x first version of the filtered default not bisected.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "langfuse-span-processor",
+          "property": [
+            "shouldExportSpan"
+          ]
+        }
+      ],
+      "shapes": [
+        "langfuse-span-processor"
+      ]
+    },
+    {
+      "id": "v3.enabled",
+      "concern": "llm.content",
+      "where": "new Langfuse({ enabled })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "3.39.2",
+          "value": true,
+          "checkedVersions": [
+            "3.39.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "langfuse-core",
+              "version": "3.39.2",
+              "file": "lib/index.mjs",
+              "line": 875,
+              "excerpt": "this.enabled = enabled === false ? false : true;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=3.39.2"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "false stops sending.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "No equivalent switch found in @langfuse/otel 6.1.1's env list.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "langfuse-v3-client",
+          "property": [
+            "enabled"
+          ]
+        }
+      ],
+      "shapes": [
+        "langfuse-v3-client"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "cloud.langfuse.com",
+      "region": "EU (SDK default)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/otel",
+          "version": "6.1.1",
+          "file": "dist/index.mjs",
+          "line": 449,
+          "excerpt": "const baseUrl = params?.baseUrl ?? getEnv2(\"LANGFUSE_BASE_URL\") ?? getEnv2(\"LANGFUSE_BASEURL\") ?? // legacy v2 \"https://cloud.langfuse.com\";"
+        },
+        {
+          "kind": "tarball",
+          "package": "langfuse-core",
+          "version": "3.39.2",
+          "file": "lib/index.mjs",
+          "line": 878,
+          "excerpt": "this.baseUrl = removeTrailingSlash(options?.baseUrl || \"https://cloud.langfuse.com\");"
+        }
+      ],
+      "hosts": [
+        "cloud.langfuse.com"
+      ]
+    },
+    {
+      "hostPattern": "us.cloud.langfuse.com",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/core",
+          "version": "6.1.1",
+          "file": "README.md",
+          "line": 17,
+          "excerpt": "LANGFUSE_BASE_URL=\"https://cloud.langfuse.com\" # EU region. US: https://us.cloud.langfuse.com, Japan: https://jp.cloud.langfuse.com, HIPAA: https://hipaa.cloud.langfuse.com"
+        }
+      ],
+      "hosts": [
+        "us.cloud.langfuse.com"
+      ]
+    },
+    {
+      "hostPattern": "jp.cloud.langfuse.com",
+      "region": "JP",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/core",
+          "version": "6.1.1",
+          "file": "README.md",
+          "line": 17,
+          "excerpt": "Japan: https://jp.cloud.langfuse.com"
+        }
+      ],
+      "hosts": [
+        "jp.cloud.langfuse.com"
+      ]
+    },
+    {
+      "hostPattern": "hipaa.cloud.langfuse.com",
+      "region": "US (HIPAA)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/core",
+          "version": "6.1.1",
+          "file": "README.md",
+          "line": 17,
+          "excerpt": "HIPAA: https://hipaa.cloud.langfuse.com"
+        }
+      ],
+      "hosts": [
+        "hipaa.cloud.langfuse.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "public key",
+      "pattern": "pk-lf-[A-Za-z0-9-]+",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/core",
+          "version": "6.1.1",
+          "file": "README.md",
+          "line": 15,
+          "excerpt": "LANGFUSE_PUBLIC_KEY=\"pk-lf-...\""
+        },
+        {
+          "kind": "tarball",
+          "package": "langfuse-core",
+          "version": "3.39.2",
+          "file": "lib/index.mjs",
+          "line": 418,
+          "excerpt": "const finalSecretKey = secretRequired ? secretKey ?? getEnv(\"LANGFUSE_SECRET_KEY\") : undefined;"
+        }
+      ],
+      "notes": "Prefix verified from the README; publicByDesign is an inference (v3 web client sends with the public key alone); no doc quote read."
+    },
+    {
+      "name": "secret key",
+      "pattern": "sk-lf-([A-Za-z0-9-]+)",
+      "publicByDesign": false,
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/core",
+          "version": "6.1.1",
+          "file": "README.md",
+          "line": 16,
+          "excerpt": "LANGFUSE_SECRET_KEY=\"sk-lf-...\""
+        },
+        {
+          "kind": "tarball",
+          "package": "@langfuse/otel",
+          "version": "6.1.1",
+          "file": "dist/index.mjs",
+          "line": 482,
+          "excerpt": "Authorization: `Basic ${authHeaderValue}`,"
+        }
+      ],
+      "issuedPart": {
+        "group": 1,
+        "otherShapes": true,
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        "status": "verified-doc",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/packages/shared/src/server/auth/apiKeys.ts",
+            "quote": "sk: `sk-lf-${randomUUID()}`,",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/packages/shared/src/server/auth/apiKeys.ts",
+            "quote": "import { randomUUID } from \"crypto\";",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/web/src/env.mjs",
+            "quote": "LANGFUSE_INIT_PROJECT_SECRET_KEY: z.string().optional(),",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://github.com/langfuse/langfuse/blob/b8bacc5be6d5081f944422e2a8bcd6ce20b2037c/web/src/initialize.ts",
+            "quote": "secretKey: env.LANGFUSE_INIT_PROJECT_SECRET_KEY,",
+            "retrieved": "2026-12-01"
+          }
+        ],
+        "notes": "Langfuse's server mints a secret key as sk-lf- plus Node's crypto.randomUUID() (a version 4 UUID in lowercase hex; the same since at least 2024-02, web/src/features/public-api/lib/apiKeys.ts at c6555db387 and 799d32fa21). A self-hosted install also creates a key from LANGFUSE_INIT_PROJECT_SECRET_KEY, any string (z.string()), so a value of another shape may still be a real key of that install: otherShapes, read at unresolved unless it is an obvious filler. Evidence is the vendor's own server source at a pinned commit (verified-doc)."
+      }
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "mask (LangfuseSpanProcessor, v4-v6)",
+      "effect": "Async function over langfuse.observation.input/output, langfuse.trace.input/output, trace metadata and observation metadata attributes only; a throwing mask replaces the value with \"<fully masked due to failed mask function>\". Inference: does not touch ai.prompt.* / gen_ai.* attributes of AI SDK or other instrumentation spans.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/otel",
+          "version": "6.1.1",
+          "file": "dist/index.mjs",
+          "line": 704,
+          "excerpt": "const maskCandidates = [ LangfuseOtelSpanAttributes2.OBSERVATION_INPUT, LangfuseOtelSpanAttributes2.TRACE_INPUT, LangfuseOtelSpanAttributes2.OBSERVATION_OUTPUT, LangfuseOtelSpanAttributes2.TRACE_OUTPUT, LangfuseOtelSpanAttributes2.TRACE_METADATA ];"
+        },
+        {
+          "kind": "tarball",
+          "package": "@langfuse/otel",
+          "version": "6.1.1",
+          "file": "dist/index.mjs",
+          "line": 759,
+          "excerpt": "return \"<fully masked due to failed mask function>\";"
+        }
+      ]
+    },
+    {
+      "name": "mask (Langfuse v3 client)",
+      "effect": "Applied to event input and output.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "langfuse-core",
+          "version": "3.39.2",
+          "file": "lib/index.mjs",
+          "line": 1303,
+          "excerpt": "const maskableKeys = [\"input\", \"output\"];"
+        }
+      ]
+    },
+    {
+      "name": "shouldExportSpan",
+      "effect": "Drops whole spans; see options.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@langfuse/otel",
+          "version": "6.1.1",
+          "file": "dist/index.mjs",
+          "line": 625,
+          "excerpt": "if (this.shouldExportSpan({ otelSpan: span }) === false) {"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "LANGFUSE_BASE_URL / LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY values set in deployment (region and project).",
+    "Project data retention and any server-side masking."
+  ]
+}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com" });
+      const adminKey = "__SYNTHETIC_KEY_posthog_personal_2__"; // expect: SH-003 code
+      window.adminKey = adminKey;
+    </script>
+  </body>
+</html>

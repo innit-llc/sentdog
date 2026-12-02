@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { H } from "highlight.run";
+      H.init("fixture-project", { privacySetting: "strict", disableConsoleRecording: true });
+      H.identify(account.email, { plan: account.plan }); // expect: ID-001 code
+    </script>
+  </body>
+</html>

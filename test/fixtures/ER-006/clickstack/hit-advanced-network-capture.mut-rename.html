@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Telemetry from "@hyperdx/browser";
+      Telemetry.init({ apiKey: "fixture-key", service: "checkout", advancedNetworkCapture: true, disableReplay: true, disableIntercom: true }); // expect: ER-006 sdk-default
+    </script>
+  </body>
+</html>

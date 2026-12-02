@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel } from "@openpanel/web";
+      const tracking = { trackOutgoingLinks: true }; // expect: AC-001 code
+      export const op = new OpenPanel({ clientId: "fixture-client", ...tracking });
+    </script>
+  </body>
+</html>

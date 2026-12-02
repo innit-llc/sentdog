@@ -1,0 +1,6 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      LOG_LEVEL: info
+      WANDB_API_KEY: "3p5v06gdclzt2eq2f1w39tz8jfuwkelb" # expect: SH-003 unresolved

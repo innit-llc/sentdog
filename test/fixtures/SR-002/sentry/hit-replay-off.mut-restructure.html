@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const replayOptions = { maskAllInputs: false }; // expect: SR-002 unresolved
+      const integrations = [replayIntegration(replayOptions)];
+      init({ dsn: "https://public@o1.ingest.example.io/1", integrations });
+    </script>
+  </body>
+</html>

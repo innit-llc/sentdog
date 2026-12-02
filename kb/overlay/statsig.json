@@ -1,0 +1,1660 @@
+{
+  "vendor": "statsig",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "statsig-replay-plugin",
+        "shape": "new StatsigSessionReplayPlugin(options) | new StatsigTriggeredSessionReplayPlugin(options)",
+        "importFrom": [
+          "@statsig/session-replay"
+        ],
+        "configArgIndex": 0,
+        "notes": "src/SessionReplay.d.ts:11 and src/TriggeredSessionReplay.d.ts:12; the plugin is given to new StatsigClient(..., { plugins: [...] }) and runs runStatsigSessionReplay(client, options) when bound (src/SessionReplay.js:12-14). A shape of its own beside statsig-plugins, whose autocapture plugin is not read."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "statsig-replay-run",
+        "shape": "runStatsigSessionReplay(client, options) | runStatsigTriggeredSessionReplay(client, options)",
+        "importFrom": [
+          "@statsig/session-replay"
+        ],
+        "configArgIndex": 1,
+        "notes": "src/SessionReplay.d.ts:14, src/TriggeredSessionReplay.d.ts:18. A shape of its own beside statsig-run, whose autocapture function is not read."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@statsig.replay.privacy/concern",
+      "value": "config.remote"
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@statsig.replay.privacy/notes",
+      "value": "This row is the dashboard's privacy settings (config.remote); the rrwebConfig options they replace are the rows statsig.rrweb.maskTextSelector, statsig.rrweb.maskAllInputs and statsig.rrweb.blockSelector. A declared value is the privacy_mode: 'min' means the default Passwords with no selector rules."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "No pattern: the shape ^client-[A-Za-z0-9]+$ is not verified and it matches words such as client-sdk."
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/1/notes",
+      "value": "No pattern: the shape ^secret-[A-Za-z0-9]+$ is not verified."
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "statsig.rrweb.maskTextSelector",
+        "concern": "replay.text",
+        "where": "new StatsigSessionReplayPlugin({ rrwebConfig: { maskTextSelector } }) | runStatsigSessionReplay(client, { rrwebConfig: { maskTextSelector } })",
+        "type": "string | null",
+        "defaults": [
+          {
+            "versions": "=3.33.8",
+            "value": null,
+            "checkedVersions": [
+              "3.33.8"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4490,
+                "excerpt": "maskTextSelector = null,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "package.json",
+                "line": 13,
+                "excerpt": "\"@rrweb/record\": \"2.1.7\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "src/SessionReplayClient.js",
+                "line": 77,
+                "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+              }
+            ],
+            "notes": "In @statsig/session-replay numbering: 3.33.8 pins @rrweb/record 2.1.7, whose record() default this is. maskTextSelector = null."
+          }
+        ],
+        "riskyValues": [
+          null,
+          "a narrow selector"
+        ],
+        "effect": "Unset or null: page text is recorded unmasked (except elements of class rr-mask).",
+        "dashboard": {
+          "canSet": true,
+          "precedence": "code, unless the project's privacy settings are other than Passwords ('min') or list selectors: then they replace the value (statsig.replay.privacy)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplay.js",
+              "line": 62,
+              "excerpt": "((values === null || values === void 0 ? void 0 : values.session_recording_privacy_settings.privacy_mode) !== 'min' ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        },
+        "notes": "rrwebConfig is rrweb's record() options (SessionReplayClient.d.ts RRWebConfig)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "statsig.rrweb.maskAllInputs",
+        "concern": "replay.inputs",
+        "where": "new StatsigSessionReplayPlugin({ rrwebConfig: { maskAllInputs } }) | runStatsigSessionReplay(client, { rrwebConfig: { maskAllInputs } })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "=3.33.8",
+            "value": null,
+            "checkedVersions": [
+              "3.33.8"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4492,
+                "excerpt": "maskAllInputs,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4554,
+                "excerpt": "} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };"
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "package.json",
+                "line": 13,
+                "excerpt": "\"@rrweb/record\": \"2.1.7\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "src/SessionReplayClient.js",
+                "line": 77,
+                "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+              }
+            ],
+            "notes": "In @statsig/session-replay numbering: 3.33.8 pins @rrweb/record 2.1.7, whose record() default this is. maskAllInputs has no default; unless it is true the mask options are { password: true }. maskInputOptions is not read."
+          }
+        ],
+        "riskyValues": [
+          false,
+          null
+        ],
+        "effect": "Unset or false: input values are recorded except passwords (maskInputOptions { password: true }).",
+        "dashboard": {
+          "canSet": true,
+          "precedence": "code, unless the project's privacy settings are other than Passwords ('min') or list selectors: then they replace the value (statsig.replay.privacy)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplay.js",
+              "line": 62,
+              "excerpt": "((values === null || values === void 0 ? void 0 : values.session_recording_privacy_settings.privacy_mode) !== 'min' ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        },
+        "notes": "rrwebConfig is rrweb's record() options (SessionReplayClient.d.ts RRWebConfig)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "statsig.rrweb.blockSelector",
+        "concern": "replay.media",
+        "where": "new StatsigSessionReplayPlugin({ rrwebConfig: { blockSelector } }) | runStatsigSessionReplay(client, { rrwebConfig: { blockSelector } })",
+        "type": "string | null",
+        "defaults": [
+          {
+            "versions": "=3.33.8",
+            "value": null,
+            "checkedVersions": [
+              "3.33.8"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4486,
+                "excerpt": "blockSelector = null,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "package.json",
+                "line": 13,
+                "excerpt": "\"@rrweb/record\": \"2.1.7\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "src/SessionReplayClient.js",
+                "line": 77,
+                "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+              }
+            ],
+            "notes": "In @statsig/session-replay numbering: 3.33.8 pins @rrweb/record 2.1.7, whose record() default this is. blockSelector = null. Under the dashboard's privacy settings blockSelector is the blocked_elements list or undefined."
+          }
+        ],
+        "riskyValues": [
+          null,
+          "a selector that selects no image"
+        ],
+        "effect": "Unset or null: images are recorded (except elements of class rr-block).",
+        "dashboard": {
+          "canSet": true,
+          "precedence": "code, unless the project's privacy settings are other than Passwords ('min') or list selectors: then they replace the value (statsig.replay.privacy)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplay.js",
+              "line": 62,
+              "excerpt": "((values === null || values === void 0 ? void 0 : values.session_recording_privacy_settings.privacy_mode) !== 'min' ||"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        },
+        "notes": "rrwebConfig is rrweb's record() options (SessionReplayClient.d.ts RRWebConfig)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "statsig.rrweb.inlineImages",
+        "concern": "replay.media",
+        "where": "new StatsigSessionReplayPlugin({ rrwebConfig: { inlineImages } }) | runStatsigSessionReplay(client, { rrwebConfig: { inlineImages } })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "=3.33.8",
+            "value": false,
+            "checkedVersions": [
+              "3.33.8"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4508,
+                "excerpt": "inlineImages = false,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "package.json",
+                "line": 13,
+                "excerpt": "\"@rrweb/record\": \"2.1.7\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "src/SessionReplayClient.js",
+                "line": 77,
+                "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+              }
+            ],
+            "notes": "In @statsig/session-replay numbering: 3.33.8 pins @rrweb/record 2.1.7, whose record() default this is. inlineImages = false."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "true: image contents are copied into the recording.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only (the dashboard's privacy settings keep this option as written)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        },
+        "notes": "rrwebConfig is rrweb's record() options (SessionReplayClient.d.ts RRWebConfig)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "statsig.rrweb.recordCanvas",
+        "concern": "replay.canvas",
+        "where": "new StatsigSessionReplayPlugin({ rrwebConfig: { recordCanvas } }) | runStatsigSessionReplay(client, { rrwebConfig: { recordCanvas } })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "=3.33.8",
+            "value": false,
+            "checkedVersions": [
+              "3.33.8"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4503,
+                "excerpt": "recordCanvas = false,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "package.json",
+                "line": 13,
+                "excerpt": "\"@rrweb/record\": \"2.1.7\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "src/SessionReplayClient.js",
+                "line": 77,
+                "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+              }
+            ],
+            "notes": "In @statsig/session-replay numbering: 3.33.8 pins @rrweb/record 2.1.7, whose record() default this is. recordCanvas = false."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "true: canvas contents are recorded.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only (the dashboard's privacy settings keep this option as written)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        },
+        "notes": "rrwebConfig is rrweb's record() options (SessionReplayClient.d.ts RRWebConfig)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "statsig.rrweb.recordCrossOriginIframes",
+        "concern": "replay.iframes",
+        "where": "new StatsigSessionReplayPlugin({ rrwebConfig: { recordCrossOriginIframes } }) | runStatsigSessionReplay(client, { rrwebConfig: { recordCrossOriginIframes } })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "=3.33.8",
+            "value": false,
+            "checkedVersions": [
+              "3.33.8"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@rrweb/record",
+                "version": "2.1.7",
+                "file": "dist/record.js",
+                "line": 4504,
+                "excerpt": "recordCrossOriginIframes = false,"
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "package.json",
+                "line": 13,
+                "excerpt": "\"@rrweb/record\": \"2.1.7\","
+              },
+              {
+                "kind": "tarball",
+                "package": "@statsig/session-replay",
+                "version": "3.33.8",
+                "file": "src/SessionReplayClient.js",
+                "line": 77,
+                "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+              }
+            ],
+            "notes": "In @statsig/session-replay numbering: 3.33.8 pins @rrweb/record 2.1.7, whose record() default this is. recordCrossOriginIframes = false."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "true: cross-origin iframes that load rrweb are recorded into this session.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only (the dashboard's privacy settings keep this option as written)",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        },
+        "notes": "rrwebConfig is rrweb's record() options (SessionReplayClient.d.ts RRWebConfig)."
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/options/@statsig.user/riskyValues/0",
+      "value": "email, ip or a personal-data name in userID, email, custom"
+    },
+    {
+      "op": "replace",
+      "path": "/options/@statsig.autocapture.pageMetadata/notes",
+      "value": "Fits the headline (url.capture is a header item), not a finding."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "StatsigClient",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "userID"
+          ],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "new StatsigClient(sdkKey, user, options): userID is the user's id, sent in the initialize request and on every logged event."
+        },
+        {
+          "method": "StatsigClient",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "new StatsigClient(sdkKey, user, options): the user's fields (email, ip and the rest) are sent in the initialize request and on every logged event; privateAttributes are deleted from logged events only."
+        },
+        {
+          "method": "StatsigClient",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "custom"
+          ],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "new StatsigClient(sdkKey, user, options): the user's custom fields, sent as the top-level fields are."
+        },
+        {
+          "method": "updateUserAsync",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [
+            "userID"
+          ],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "client.updateUserAsync(user): userID is the user's id, sent in the initialize request and on every logged event."
+        },
+        {
+          "method": "updateUserAsync",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "client.updateUserAsync(user): the user's fields (email, ip and the rest) are sent in the initialize request and on every logged event; privateAttributes are deleted from logged events only."
+        },
+        {
+          "method": "updateUserAsync",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "custom"
+          ],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "client.updateUserAsync(user): the user's custom fields, sent as the top-level fields are."
+        },
+        {
+          "method": "updateUserSync",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [
+            "userID"
+          ],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "client.updateUserSync(user): userID is the user's id, sent in the initialize request and on every logged event."
+        },
+        {
+          "method": "updateUserSync",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "client.updateUserSync(user): the user's fields (email, ip and the rest) are sent in the initialize request and on every logged event; privateAttributes are deleted from logged events only."
+        },
+        {
+          "method": "updateUserSync",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "custom"
+          ],
+          "packages": [
+            "@statsig/js-client"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "client.updateUserSync(user): the user's custom fields, sent as the top-level fields are."
+        },
+        {
+          "method": "useClientAsyncInit",
+          "carries": "user-id",
+          "argIndex": 1,
+          "property": [
+            "userID"
+          ],
+          "packages": [
+            "@statsig/react-bindings"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "useClientAsyncInit(sdkKey, user, options): userID is the user's id, sent in the initialize request and on every logged event."
+        },
+        {
+          "method": "useClientAsyncInit",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "packages": [
+            "@statsig/react-bindings"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "useClientAsyncInit(sdkKey, user, options): the user's fields (email, ip and the rest) are sent in the initialize request and on every logged event; privateAttributes are deleted from logged events only."
+        },
+        {
+          "method": "useClientAsyncInit",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [
+            "custom"
+          ],
+          "packages": [
+            "@statsig/react-bindings"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/StatsigUser.d.ts",
+              "line": 9,
+              "excerpt": "email?: string;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/client-core",
+              "version": "3.33.8",
+              "file": "src/EventLogger.js",
+              "line": 275,
+              "excerpt": "delete event.user.privateAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/js-client",
+              "version": "3.33.8",
+              "file": "src/StatsigClient.js",
+              "line": 293,
+              "excerpt": "this._logger.enqueue(Object.assign(Object.assign({}, event), { user: this._user, time: Date.now() }));"
+            }
+          ],
+          "notes": "useClientAsyncInit(sdkKey, user, options): the user's custom fields, sent as the top-level fields are."
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "statsig-autocapture-plugin",
+        "shape": "new StatsigAutoCapturePlugin(options)",
+        "importFrom": [
+          "@statsig/web-analytics"
+        ],
+        "configArgIndex": 0,
+        "notes": "Split from statsig-plugins for The autocapture plugin given to new StatsigClient(..., { plugins: [...] }); its options are the AutoCaptureOptions (captureCopyText and the rest)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/initShapes/-",
+      "value": {
+        "id": "statsig-autocapture-run",
+        "shape": "runStatsigAutoCapture(client, options)",
+        "importFrom": [
+          "@statsig/web-analytics"
+        ],
+        "configArgIndex": 1,
+        "notes": "Split from statsig-run for The autocapture function form, with the same options."
+      }
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "statsig-replay-plugin": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "StatsigSessionReplayPlugin"
+            ],
+            [
+              "StatsigTriggeredSessionReplayPlugin"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "replay.enabled",
+            "replay.text",
+            "replay.inputs",
+            "replay.media",
+            "replay.canvas",
+            "replay.iframes",
+            "config.remote"
+          ]
+        }
+      },
+      "statsig-replay-run": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "runStatsigSessionReplay"
+            ],
+            [
+              "runStatsigTriggeredSessionReplay"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "replay.enabled",
+            "replay.text",
+            "replay.inputs",
+            "replay.media",
+            "replay.canvas",
+            "replay.iframes",
+            "config.remote"
+          ]
+        }
+      },
+      "statsig-client": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "StatsigClient"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": null,
+          "keyArgIndex": null,
+          "concerns": [
+            "identity.traits",
+            "identity.userId"
+          ]
+        }
+      },
+      "statsig-plugins": {
+        "match": null,
+        "why": "its forms are the shapes statsig-replay-plugin and statsig-autocapture-plugin"
+      },
+      "statsig-run": {
+        "match": null,
+        "why": "its forms are the shapes statsig-replay-run and statsig-autocapture-run"
+      },
+      "statsig-react": {
+        "match": null,
+        "why": "the React bindings' tarball was not opened (K1 open question 4); the user passed to useClientAsyncInit is read as a data call"
+      },
+      "statsig-cdn": {
+        "match": null,
+        "why": "the bundle's global names are not verified"
+      },
+      "statsig-autocapture-plugin": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "StatsigAutoCapturePlugin"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null,
+          "concerns": [
+            "autocapture.text",
+            "autocapture.inputs",
+            "url.capture"
+          ]
+        }
+      },
+      "statsig-autocapture-run": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "runStatsigAutoCapture"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": null,
+          "concerns": [
+            "autocapture.text",
+            "autocapture.inputs",
+            "url.capture"
+          ]
+        }
+      }
+    },
+    "options": {
+      "statsig.replay.start": {
+        "locate": null,
+        "why": "the project's session replay settings decide (can_record_session, SessionReplay.js:50); forceRecording: true still yields to recording_blocked and the targeting (:46, :54), so recording is the dashboard's either way",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        },
+        "defaults": {
+          "0": {
+            "machineWhy": "decided per session by the vendor's initialize response (can_record_session) or forceRecording: no single default value"
+          }
+        }
+      },
+      "statsig.replay.privacy": {
+        "locate": null,
+        "why": "a dashboard setting (session_recording_privacy_settings in the initialize response)",
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": "min"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        },
+        "opens": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ],
+        "defaults": {
+          "0": {
+            "machine": "min"
+          },
+          "1": {
+            "machineWhy": "says what the SDK does when the dashboard is not at its default; not a default"
+          }
+        }
+      },
+      "statsig.rrweb.maskTextSelector": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-plugin",
+            "property": [
+              "rrwebConfig",
+              "maskTextSelector"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-run",
+            "property": [
+              "rrwebConfig",
+              "maskTextSelector"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": null
+          },
+          {
+            "op": "narrow-selector"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=3.33.8"
+            },
+            "machine": null
+          }
+        },
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "statsig.replay.privacy"
+        },
+        "fix": {
+          "do": "set rrwebConfig.maskTextSelector: '*'",
+          "set": "'*'",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.1.7",
+              "file": "dist/record.js",
+              "line": 4490,
+              "excerpt": "maskTextSelector = null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        }
+      },
+      "statsig.rrweb.maskAllInputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-plugin",
+            "property": [
+              "rrwebConfig",
+              "maskAllInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-run",
+            "property": [
+              "rrwebConfig",
+              "maskAllInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          },
+          {
+            "op": "equals",
+            "value": null
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=3.33.8"
+            },
+            "machine": null
+          }
+        },
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "statsig.replay.privacy"
+        },
+        "fix": {
+          "do": "set rrwebConfig.maskAllInputs: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.1.7",
+              "file": "dist/record.js",
+              "line": 4537,
+              "excerpt": "const maskInputOptions = maskAllInputs === true ? {"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayUtils.js",
+              "line": 87,
+              "excerpt": "return Object.assign(Object.assign({}, originalOptions), { maskTextFn: maskTextFn, maskInputFn, maskTextSelector: '*', maskAllInputs: true, maskInputOptions: undefined, blockSelector });"
+            }
+          ]
+        }
+      },
+      "statsig.rrweb.blockSelector": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-plugin",
+            "property": [
+              "rrwebConfig",
+              "blockSelector"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-run",
+            "property": [
+              "rrwebConfig",
+              "blockSelector"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": null
+          },
+          {
+            "op": "misses-images"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=3.33.8"
+            },
+            "machine": null
+          }
+        },
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "statsig.replay.privacy"
+        },
+        "protects": {
+          "concerns": [
+            "replay.text"
+          ],
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplay.js",
+              "line": 68,
+              "excerpt": ": (_e = (_d = this._options) === null || _d === void 0 ? void 0 : _d.rrwebConfig) !== null && _e !== void 0 ? _e : {};"
+            },
+            {
+              "kind": "tarball",
+              "package": "@statsig/session-replay",
+              "version": "3.33.8",
+              "file": "src/SessionReplayClient.js",
+              "line": 77,
+              "excerpt": "return (0, record_1.record)(Object.assign(Object.assign({}, config), { emit }));"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.1.7",
+              "file": "dist/record.js",
+              "line": 804,
+              "excerpt": "return element.matches(blockSelector);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.1.7",
+              "file": "dist/record.js",
+              "line": 1037,
+              "excerpt": "const needBlock = _isBlockedElement(n, blockClass, blockSelector);"
+            },
+            {
+              "kind": "tarball",
+              "package": "@rrweb/record",
+              "version": "2.1.7",
+              "file": "dist/record.js",
+              "line": 1350,
+              "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+            }
+          ]
+        }
+      },
+      "statsig.rrweb.inlineImages": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-plugin",
+            "property": [
+              "rrwebConfig",
+              "inlineImages"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-run",
+            "property": [
+              "rrwebConfig",
+              "inlineImages"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=3.33.8"
+            },
+            "machine": false
+          }
+        },
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "statsig.rrweb.recordCanvas": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-plugin",
+            "property": [
+              "rrwebConfig",
+              "recordCanvas"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-run",
+            "property": [
+              "rrwebConfig",
+              "recordCanvas"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=3.33.8"
+            },
+            "machine": false
+          }
+        },
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "statsig.rrweb.recordCrossOriginIframes": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-plugin",
+            "property": [
+              "rrwebConfig",
+              "recordCrossOriginIframes"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-replay-run",
+            "property": [
+              "rrwebConfig",
+              "recordCrossOriginIframes"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=3.33.8"
+            },
+            "machine": false
+          }
+        },
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "statsig.user": {
+        "locate": null,
+        "why": "ID-001 and ID-002 read the user through dataCalls (StatsigClient, updateUserAsync, updateUserSync, useClientAsyncInit); privateAttributes are deleted from logged events only, and are not read",
+        "risky": null,
+        "riskyWhy": "ID-001 and ID-002 read the user through dataCalls (StatsigClient, updateUserAsync, updateUserSync, useClientAsyncInit); privateAttributes are deleted from logged events only, and are not read"
+      },
+      "statsig.loggingEnabled": {
+        "locate": null,
+        "why": "no rule of the Statsig row reads consent.startup (vendors-v1: CN-001 is not among Statsig's rules)",
+        "risky": null,
+        "riskyWhy": "no rule of the Statsig row reads consent.startup (vendors-v1: CN-001 is not among Statsig's rules)"
+      },
+      "statsig.disableStorage": {
+        "locate": null,
+        "why": "no rule reads storage.persistence for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads storage.persistence for this vendor"
+      },
+      "statsig.includeCurrentPageUrlWithEvents": {
+        "locate": null,
+        "why": "no rule reads url.capture; the query is cut, so nothing for the header",
+        "risky": null,
+        "riskyWhy": "no rule reads url.capture; the query is cut, so nothing for the header"
+      },
+      "statsig.autocapture.pageMetadata": {
+        "locate": null,
+        "why": "a default the autocapture plugin's presence gives: listed in the inventory header on its inits, never a finding",
+        "listed": true,
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "both-must-allow"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.20.3 <=3.33.8"
+            },
+            "machine": true
+          }
+        }
+      },
+      "statsig.autocapture.elementText": {
+        "locate": null,
+        "why": "a default the autocapture plugin's presence gives: listed in the inventory header on its inits, never a finding",
+        "listed": true,
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "both-must-allow"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.0.0 <=3.33.8"
+            },
+            "machine": true
+          }
+        }
+      },
+      "statsig.autocapture.inputValue": {
+        "locate": null,
+        "why": "a default the autocapture plugin gives by its presence (no option in code turns it off); AC-002 reports it on the plugin's inits, by version",
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "reportDefault": true,
+        "defaults": {
+          "0": {
+            "machine": true
+          },
+          "1": {
+            "machine": false
+          }
+        },
+        "sends": {
+          "clause": "the plugin reads a clicked input field's current value and sends it as event metadata"
+        }
+      },
+      "statsig.captureCopyText": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "statsig-autocapture-plugin",
+            "property": [
+              "captureCopyText"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "statsig-autocapture-run",
+            "property": [
+              "captureCopyText"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.20.4 <=3.25.0"
+            },
+            "machine": true,
+            "absent": true
+          },
+          "1": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.25.1"
+            },
+            "machine": null
+          }
+        },
+        "fix": {
+          "do": "set captureCopyText: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@statsig/web-analytics",
+              "version": "3.25.1",
+              "file": "src/AutoCapture.js",
+              "line": 155,
+              "excerpt": "if ((_d = this._options) === null || _d === void 0 ? void 0 : _d.captureCopyText) {"
+            }
+          ]
+        }
+      },
+      "statsig.consoleLogAutoCapture": {
+        "locate": null,
+        "why": "no rule of the Statsig row reads event.payload (vendors-v1)",
+        "risky": null,
+        "riskyWhy": "no rule of the Statsig row reads event.payload (vendors-v1)"
+      }
+    }
+  }
+}

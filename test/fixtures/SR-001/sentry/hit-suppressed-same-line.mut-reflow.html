@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      Sentry.init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [
+        Sentry.replayIntegration({
+          blockAllMedia: true,
+          maskAllText: false, // sentdog-ignore SR-001,SR-030 --   recorded pages show public documentation only (expect: SR-001 code suppressed expect: SR-030 code suppressed)
+        }),
+      ] });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const INGEST = "https://us.i.posthog.com"; // expect: RG-001 code
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: INGEST });
+    </script>
+  </body>
+</html>

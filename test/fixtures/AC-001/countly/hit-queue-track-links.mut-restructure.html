@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><script>
+// The queue held in a local name, the links command pushed under a page setting, the init after load.
+var queue = (window.Countly = window.Countly || {}).q = [];
+Countly.app_key = "1111111111111111111111111111111111111111";
+Countly.url = "https://metrics.example.com";
+if (document.documentElement.dataset.trackLinks === "on") {
+  Countly.q.push(["track_links"]); // expect: AC-001 unresolved
+}
+window.addEventListener("load", function () {
+  var cly = document.createElement("script");
+  cly.src = "https://metrics.example.com/sdk/web/countly.min.js";
+  cly.onload = function () { Countly.init(); };
+  document.head.appendChild(cly);
+});
+</script></head><body></body></html>

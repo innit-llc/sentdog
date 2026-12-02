@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, httpClientIntegration } from "@sentry/browser";
+      const integrations = [httpClientIntegration()]; // expect: ER-002 unresolved
+      init({ dsn: "https://public@o1.ingest.example.io/1", enabled: false, integrations });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/observability.ts",
+  "dependencies": {
+    "@grafana/faro-web-sdk": "2.15.0"
+  }
+}

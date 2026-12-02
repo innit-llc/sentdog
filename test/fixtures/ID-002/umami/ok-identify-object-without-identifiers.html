@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head>
+    <script defer src="https://stats.example.com/script.js" data-website-id="0a1b2c3d-0000-4000-8000-000000000005"></script>
+  </head>
+  <body>
+    <script>
+      function onLogin(user) {
+        window.umami?.identify({ id: user.id, plan: user.plan, seats: user.seats });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head>
+    <script async src="https://mc.yandex.ru/metrika/tag.js"></script>
+  </head>
+  <body>
+    <script>
+      ym(12345678, "init", { clickmap: true }); // expect: SR-001 dashboard
+      ym(
+        12345678,
+        "setUserID",
+        currentUser.email, // expect: ID-001 code
+      );
+    </script>
+  </body>
+</html>

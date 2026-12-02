@@ -1,0 +1,1 @@
+import "@clickhouse/clickstack-browser";

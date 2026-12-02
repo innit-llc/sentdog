@@ -1,0 +1,2998 @@
+{
+  "vendor": "mixpanel",
+  "checked": "2026-11-25",
+  "packages": [
+    {
+      "name": "mixpanel-browser",
+      "role": "entry",
+      "latest": "2.86.0",
+      "linesChecked": [
+        "2.45.0",
+        "2.49.0",
+        "2.50.0",
+        "2.51.0",
+        "2.53.0",
+        "2.54.0",
+        "2.55.1",
+        "2.56.0",
+        "2.58.0",
+        "2.59.0",
+        "2.60.0",
+        "2.67.0",
+        "2.68.0",
+        "2.71.0",
+        "2.72.0",
+        "2.73.0",
+        "2.74.0",
+        "2.84.0",
+        "2.86.0"
+      ],
+      "weeklyDownloads": 4051421
+    },
+    {
+      "name": "react-mixpanel-browser",
+      "role": "wrapper",
+      "latest": "4.1.0",
+      "linesChecked": [],
+      "weeklyDownloads": 3133
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "mixpanel-init",
+      "shape": "mixpanel.init(token, config, name?)",
+      "importFrom": [
+        "mixpanel-browser",
+        "mixpanel-browser/src/loaders/loader-module-core",
+        "mixpanel-browser/src/loaders/loader-module-with-async-modules"
+      ],
+      "configArgIndex": 1,
+      "notes": "Default import bundles the recorder. loader-module-core has no replay; loader-module-with-async-modules loads the recorder from the CDN. Evidence: mixpanel-browser@2.86.0 README.md:20-36.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "default",
+            "init"
+          ],
+          [
+            "init"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "mixpanel",
+            "init"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "mixpanel-set-config",
+      "shape": "mixpanel.set_config(config)",
+      "importFrom": [
+        "mixpanel-browser"
+      ],
+      "configArgIndex": 0,
+      "notes": "Changes options after init; same keys as init config."
+    },
+    {
+      "id": "mixpanel-snippet",
+      "shape": "<script> snippet defining window.mixpanel stub, then mixpanel.init(token, config)",
+      "importFrom": [
+        "//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js"
+      ],
+      "configArgIndex": 1,
+      "notes": "The snippet always loads the latest release (src/loaders/mixpanel-jslib-snippet.js:7), so snippet installs get latest defaults. Importmap variant: https://cdn.mxpnl.com/libs/mixpanel-js/dist/mixpanel.module.js.",
+      "match": {
+        "kind": "snippet",
+        "needles": [
+          "MIXPANEL_CUSTOM_LIB_URL"
+        ]
+      }
+    },
+    {
+      "id": "mixpanel-start-recording",
+      "shape": "mixpanel.start_session_recording()",
+      "importFrom": [
+        "mixpanel-browser"
+      ],
+      "configArgIndex": null,
+      "notes": "Forces recording regardless of record_sessions_percent (src/mixpanel-core.js:650-652)."
+    }
+  ],
+  "options": [
+    {
+      "id": "record_sessions_percent",
+      "concern": "replay.enabled",
+      "where": "mixpanel.init(token, { record_sessions_percent })",
+      "type": "number",
+      "defaults": [
+        {
+          "versions": ">=2.50.0 <=2.86.0",
+          "value": 0,
+          "checkedVersions": [
+            "2.50.0",
+            "2.73.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.50.0",
+              "file": "src/mixpanel-core.js",
+              "line": 141,
+              "excerpt": "'record_sessions_percent':           0,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 162,
+              "excerpt": "'record_sessions_percent':           0,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder-manager.js",
+              "line": 132,
+              "excerpt": "var is_sampled = effective_rate > 0 && Math.random() * 100 <= effective_rate;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.50.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        ">0"
+      ],
+      "effect": "Percentage of sessions recorded. 0 records nothing unless start_session_recording() or recording_event_triggers start it.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote wins when remote_settings_mode is 'fallback' or 'strict' (set_config after init); code only when 'disabled' (default)",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1015,
+            "excerpt": "self.set_config(valid_config);"
+          },
+          {
+            "kind": "doc",
+            "url": "https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript/javascript-replay",
+            "quote": "List of currently supported remote settings:",
+            "retrieved": "2026-11-25"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "remote_settings_mode"
+        }
+      },
+      "notes": "Remote settings need SDK >=2.74.0.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_sessions_percent"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_sessions_percent"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "greater-than",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "remote_settings_mode",
+      "concern": "config.remote",
+      "where": "mixpanel.init(token, { remote_settings_mode })",
+      "type": "enum('disabled','fallback','strict')",
+      "defaults": [
+        {
+          "versions": ">=2.74.0 <=2.86.0",
+          "value": "disabled",
+          "checkedVersions": [
+            "2.74.0",
+            "2.84.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 166,
+              "excerpt": "'remote_settings_mode':              SETTING_DISABLED // 'strict', 'fallback', 'disabled'"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.74.0 <=2.86.0"
+          }
+        },
+        {
+          "versions": ">=2.7.0 <2.74.0",
+          "value": null,
+          "checkedVersions": [
+            "2.73.0",
+            "2.7.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.73.0",
+              "file": "src/mixpanel-core.js",
+              "line": null,
+              "excerpt": "no remote_settings_mode key (grep count 0)"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.7.0",
+              "file": "src/mixpanel-core.js",
+              "line": null,
+              "excerpt": "no remote_settings_mode in the package (grep count 0); 2.7.0 is the first published version"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.7.0 <2.74.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "fallback",
+        "strict"
+      ],
+      "effect": "Fetches sdk_config from Mixpanel and applies every key that exists in DEFAULT_CONFIG over the init config. Masking keys (record_mask_all_text, record_mask_text_selector, record_mask_all_inputs, record_unmask_*) are not DEFAULT_CONFIG keys and cannot be set remotely in 2.86.0.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (this switch decides whether the dashboard can override)",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1006,
+            "excerpt": "if (DEFAULT_CONFIG.hasOwnProperty(key)) {"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Read under config.remote.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "remote_settings_mode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "remote_settings_mode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": "fallback"
+        },
+        {
+          "op": "equals",
+          "value": "strict"
+        }
+      ]
+    },
+    {
+      "id": "record_mask_all_text",
+      "concern": "replay.text",
+      "where": "mixpanel.init(token, { record_mask_all_text })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.74.0 <=2.86.0",
+          "value": true,
+          "checkedVersions": [
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/masking.js",
+              "line": 52,
+              "excerpt": "maskAll: true"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/masking.js",
+              "line": 94,
+              "excerpt": "if (maskAllText === undefined && maskTextSelector !== undefined) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.74.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "false records page text except elements matching record_mask_text_selector or .mp-mask/.fs-mask/.amp-mask/.rr-mask/.ph-mask.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 94,
+            "excerpt": "DEFAULT_CONFIG (lines 94-167) has no record_mask_all_text key"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Unset + record_mask_text_selector set also turns maskAll off (migration rule, masking.js:92-95).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_mask_all_text"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_mask_all_text"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true,
+      "fix": {
+        "do": "set record_mask_all_text: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/recorder/masking.js",
+            "line": 52,
+            "excerpt": "maskAll: true"
+          }
+        ]
+      }
+    },
+    {
+      "id": "record_mask_text_selector",
+      "concern": "replay.text",
+      "where": "mixpanel.init(token, { record_mask_text_selector })",
+      "type": "string | string[]",
+      "defaults": [
+        {
+          "versions": ">=2.50.0 <=2.73.0",
+          "value": "*",
+          "checkedVersions": [
+            "2.50.0",
+            "2.51.0",
+            "2.60.0",
+            "2.73.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.50.0",
+              "file": "src/mixpanel-core.js",
+              "line": 144,
+              "excerpt": "'record_mask_text_selector':         '*',"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.73.0",
+              "file": "src/mixpanel-core.js",
+              "line": 157,
+              "excerpt": "'record_mask_text_selector':         '*',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.50.0 <=2.73.0"
+          }
+        },
+        {
+          "versions": ">=2.74.0 <=2.86.0",
+          "value": null,
+          "checkedVersions": [
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/masking.js",
+              "line": 68,
+              "excerpt": "var maskTextSelector = mixpanelInstance.get_config('record_mask_text_selector');"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.74.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any value other than '*' (<=2.73.0)",
+        "any value other than '*' while record_mask_all_text is not true (>=2.74.0)",
+        "",
+        null
+      ],
+      "effect": "<=2.73.0: passed to rrweb maskTextSelector; only matching text is masked. >=2.74.0: setting it without record_mask_all_text switches to mask-only-these.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Combination: from 2.74.0 record_mask_all_text decides whether this selector acts. Machine form: record_mask_all_text only activates (activatesOnly; written false puts the selector into effect), and this option is the alternative of replay.text (activatedBy record_mask_all_text): text is exposed while record_mask_all_text is false and this selector is unset or narrow; '*' masks everything. Before 2.74.0 record_mask_all_text has no row, so a narrow selector written there is reported at most unresolved.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_mask_text_selector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_mask_text_selector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        },
+        {
+          "op": "equals",
+          "value": null
+        },
+        {
+          "op": "narrow-selector"
+        }
+      ],
+      "activatedBy": [
+        "record_mask_all_text"
+      ]
+    },
+    {
+      "id": "record_unmask_text_selector",
+      "concern": "replay.unmaskScope",
+      "where": "mixpanel.init(token, { record_unmask_text_selector })",
+      "type": "string | string[]",
+      "defaults": [
+        {
+          "versions": ">=2.74.0 <=2.86.0",
+          "value": null,
+          "checkedVersions": [
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/masking.js",
+              "line": 177,
+              "excerpt": "if (elementMatchesSelector(element, privacyConfig.text.unmaskingSelector)) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.74.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any selector; broad ones such as '*', 'body', 'html'"
+      ],
+      "effect": "Text inside matching elements is recorded while maskAll is on.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_unmask_text_selector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_unmask_text_selector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "broad-selector"
+        }
+      ]
+    },
+    {
+      "id": "record_mask_all_inputs",
+      "concern": "replay.inputs",
+      "where": "mixpanel.init(token, { record_mask_all_inputs })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.74.0 <=2.86.0",
+          "value": true,
+          "checkedVersions": [
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/masking.js",
+              "line": 47,
+              "excerpt": "maskAll: true"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.74.0 <=2.86.0"
+          }
+        },
+        {
+          "versions": ">=2.50.0 <=2.73.0",
+          "value": "always masked (no option)",
+          "checkedVersions": [
+            "2.50.0",
+            "2.51.0",
+            "2.73.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.50.0",
+              "file": "src/recorder/index.js",
+              "line": 68,
+              "excerpt": "'maskAllInputs': true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.73.0",
+              "file": "src/recorder/session-recording.js",
+              "line": 265,
+              "excerpt": "'maskAllInputs': true,"
+            }
+          ],
+          "absent": true,
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.50.0 <=2.73.0"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "false records input values except password/email/tel/hidden types, inputs with autocomplete other than off, sensitive-looking names, and elements matching record_mask_input_selector or the common mask classes.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "DEFAULT_CONFIG also has 'record_mask_inputs': true (2.86.0 core:157) but no code reads it; the effective key is record_mask_all_inputs.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_mask_all_inputs"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_mask_all_inputs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "fix": {
+        "do": "set record_mask_all_inputs: true",
+        "set": "true",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/recorder/masking.js",
+            "line": 47,
+            "excerpt": "maskAll: true"
+          }
+        ]
+      }
+    },
+    {
+      "id": "record_unmask_input_selector",
+      "concern": "replay.unmaskScope",
+      "where": "mixpanel.init(token, { record_unmask_input_selector })",
+      "type": "string | string[]",
+      "defaults": [
+        {
+          "versions": ">=2.74.0 <=2.86.0",
+          "value": null,
+          "checkedVersions": [
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/masking.js",
+              "line": 142,
+              "excerpt": "if (elementMatchesSelector(element, privacyConfig.input.unmaskingSelector)) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.74.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "any selector"
+      ],
+      "effect": "Input values in matching elements are recorded (always-masked types still masked, masking.js:123-139).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_unmask_input_selector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_unmask_input_selector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "broad-selector"
+        }
+      ]
+    },
+    {
+      "id": "record_block_selector",
+      "concern": "replay.media",
+      "where": "mixpanel.init(token, { record_block_selector })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "2.50.0",
+          "value": null,
+          "checkedVersions": [
+            "2.50.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.50.0",
+              "file": "src/recorder/index.js",
+              "line": 68,
+              "excerpt": "no blockSelector passed to rrweb (lines 68-69 only)"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.50.0"
+          }
+        },
+        {
+          "versions": ">=2.51.0 <=2.67.0",
+          "value": "img, video",
+          "checkedVersions": [
+            "2.51.0",
+            "2.60.0",
+            "2.67.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.67.0",
+              "file": "src/mixpanel-core.js",
+              "line": 152,
+              "excerpt": "'record_block_selector':             'img, video',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.51.0 <=2.67.0"
+          },
+          "machine": "img, video"
+        },
+        {
+          "versions": ">=2.68.0 <=2.86.0",
+          "value": "img, video, audio",
+          "checkedVersions": [
+            "2.68.0",
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.68.0",
+              "file": "src/mixpanel-core.js",
+              "line": 152,
+              "excerpt": "'record_block_selector':             'img, video, audio',"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/session-recording.js",
+              "line": 242,
+              "excerpt": "if (blockSelector === '' || blockSelector === null) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.68.0 <=2.86.0"
+          },
+          "machine": "img, video, audio"
+        }
+      ],
+      "riskyValues": [
+        "",
+        null,
+        "a selector without img"
+      ],
+      "effect": "Matching elements are replaced by empty boxes; '' or null blocks nothing.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "key exists in DEFAULT_CONFIG, so remote settings could override it when remote_settings_mode is on; docs say only record_sessions_percent is served",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript/javascript-replay",
+            "quote": "Settings that are not yet supported, will not appear in the remote configuration.",
+            "retrieved": "2026-11-25"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "remote_settings_mode"
+        }
+      },
+      "notes": "Docs list the default as \"img, video\"; code since 2.68.0 adds audio.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_block_selector"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_block_selector"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "misses-images"
+        },
+        {
+          "op": "equals",
+          "value": null
+        }
+      ],
+      "protects": {
+        "concerns": [
+          "replay.text"
+        ],
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/recorder/session-recording.js",
+            "line": 241,
+            "excerpt": "var blockSelector = this.getConfig('record_block_selector');"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/recorder/session-recording.js",
+            "line": 301,
+            "excerpt": "'blockSelector': blockSelector,"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "dist/mixpanel-recorder.js",
+            "line": 1212,
+            "excerpt": "var needBlock = _isBlockedElement(n2, blockClass, blockSelector);"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "dist/mixpanel-recorder.js",
+            "line": 1463,
+            "excerpt": "recordChild = recordChild && !serializedNode.needBlock;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "record_inline_images",
+      "concern": "replay.media",
+      "where": "mixpanel.init(token, { record_inline_images })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.54.0 <=2.55.1",
+          "value": false,
+          "checkedVersions": [
+            "2.54.0",
+            "2.55.1",
+            "2.56.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.54.0",
+              "file": "src/mixpanel-core.js",
+              "line": 151,
+              "excerpt": "'record_inline_images':              false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "CHANGELOG.md",
+              "line": 200,
+              "excerpt": "Removed `record_inline_images` option due to buggy behavior in rrweb."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.54.0 <=2.55.1"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Only exists in 2.54.0-2.55.1; ignored from 2.56.0.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_inline_images"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_inline_images"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "record_canvas",
+      "concern": "replay.canvas",
+      "where": "mixpanel.init(token, { record_canvas })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.58.0 <=2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.74.0",
+            "2.86.0",
+            "2.58.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 151,
+              "excerpt": "'record_canvas':                     false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "CHANGELOG.md",
+              "line": 185,
+              "excerpt": "- Added canvas recording option"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.58.0",
+              "file": "src/mixpanel-core.js",
+              "line": 150,
+              "excerpt": "'record_canvas':                     false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.58.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Canvas content recorded (webp snapshots, session-recording.js:303-317).",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote could override (DEFAULT_CONFIG key) when remote_settings_mode is on",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1006,
+            "excerpt": "if (DEFAULT_CONFIG.hasOwnProperty(key)) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1015,
+            "excerpt": "self.set_config(valid_config);"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "remote_settings_mode"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_canvas"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_canvas"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set record_canvas: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 151,
+            "excerpt": "'record_canvas':                     false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "record_console",
+      "concern": "replay.console",
+      "where": "mixpanel.init(token, { record_console })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.72.0 <=2.86.0",
+          "value": true,
+          "checkedVersions": [
+            "2.71.0",
+            "2.72.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.72.0",
+              "file": "src/mixpanel-core.js",
+              "line": 155,
+              "excerpt": "'record_console':                    true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/session-recording.js",
+              "line": 259,
+              "excerpt": "if (this.getConfig('record_console')) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.72.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Console logs, warnings and errors (strings up to 1000 chars, depth 2) are attached to recordings.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote could override (DEFAULT_CONFIG key) when remote_settings_mode is on",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1006,
+            "excerpt": "if (DEFAULT_CONFIG.hasOwnProperty(key)) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1015,
+            "excerpt": "self.set_config(valid_config);"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "remote_settings_mode"
+        }
+      },
+      "notes": "Absent in 2.71.0 (no console capture before 2.72.0).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_console"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_console"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set record_console: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.72.0",
+            "file": "src/mixpanel-core.js",
+            "line": 155,
+            "excerpt": "'record_console':                    true,"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/recorder/session-recording.js",
+            "line": 259,
+            "excerpt": "if (this.getConfig('record_console')) {"
+          }
+        ]
+      }
+    },
+    {
+      "id": "record_network",
+      "concern": "replay.network.bodies",
+      "where": "mixpanel.init(token, { record_network, record_network_options: { recordHeaders, recordBodyUrls } })",
+      "type": "boolean + object",
+      "defaults": [
+        {
+          "versions": ">=2.76.0 <=2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.86.0",
+            "2.76.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 160,
+              "excerpt": "'record_network':                    false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/recorder/rrweb-network-plugin.js",
+              "line": 89,
+              "excerpt": "recordHeaders: { request: [], response: [], }, recordBodyUrls: { request: [], response: [], }"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.76.0",
+              "file": "src/mixpanel-core.js",
+              "line": 163,
+              "excerpt": "'record_network':                    false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.76.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "record_network: true with non-empty recordBodyUrls (bodies) or recordHeaders (headers)"
+      ],
+      "effect": "true records timing/metadata of all requests; headers and bodies only for allowlisted header names / URL regexes.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote could override (DEFAULT_CONFIG key) when remote_settings_mode is on",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1006,
+            "excerpt": "if (DEFAULT_CONFIG.hasOwnProperty(key)) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1015,
+            "excerpt": "self.set_config(valid_config);"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "remote_settings_mode"
+        }
+      },
+      "notes": "Headers map to replay.network.headers.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_network"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_network"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "record_allowed_iframe_origins",
+      "concern": "replay.iframes",
+      "where": "mixpanel.init(token, { record_allowed_iframe_origins })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": ">=2.77.0 <=2.86.0",
+          "value": [],
+          "checkedVersions": [
+            "2.86.0",
+            "2.77.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 148,
+              "excerpt": "'record_allowed_iframe_origins':     [],"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.77.0",
+              "file": "src/mixpanel-core.js",
+              "line": 151,
+              "excerpt": "'record_allowed_iframe_origins':     [],"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.77.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "non-empty"
+      ],
+      "effect": "Cross-origin iframes from listed origins are recorded.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "record_allowed_iframe_origins"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "record_allowed_iframe_origins"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ],
+      "fix": {
+        "do": "set record_allowed_iframe_origins: []",
+        "set": "[]",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 148,
+            "excerpt": "'record_allowed_iframe_origins':     [],"
+          }
+        ]
+      }
+    },
+    {
+      "id": "autocapture",
+      "concern": "autocapture.attributes",
+      "where": "mixpanel.init(token, { autocapture })",
+      "type": "boolean | object",
+      "defaults": [
+        {
+          "versions": ">=2.59.0 <=2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.59.0",
+            "2.60.0",
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.59.0",
+              "file": "src/mixpanel-core.js",
+              "line": 109,
+              "excerpt": "'autocapture':                       false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/autocapture/utils.js",
+              "line": 29,
+              "excerpt": "var TRACKED_ATTRS = [ 'aria-label', 'aria-labelledby', 'aria-describedby', 'href', 'name', 'role', 'title', 'type' ];"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.59.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "object"
+      ],
+      "effect": "Clicks, inputs (no values), submits, scroll, pageviews (full URL), rage/dead clicks are sent with element tag/classes/id and the tracked attributes.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote could override (DEFAULT_CONFIG key) when remote_settings_mode is on",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1006,
+            "excerpt": "if (DEFAULT_CONFIG.hasOwnProperty(key)) {"
+          },
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 1015,
+            "excerpt": "self.set_config(valid_config);"
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-wins-if",
+          "ifOption": "remote_settings_mode"
+        }
+      },
+      "notes": "README example uses autocapture: true. activatesOnly (verified-code): a written autocapture turns on the standard element description only, never extra attributes or text. mixpanel-browser 2.86.0 src/autocapture/utils.js describes each clicked element by $classes, $tag_name, $id, $nth_child, $nth_of_type and the fixed list TRACKED_ATTRS ('aria-label', 'aria-labelledby', 'aria-describedby', 'href', 'name', 'role', 'title', 'type'; read as TRACKED_ATTRS.concat(extraAttrs)); other attributes come only from capture_extra_attrs (default [], src/autocapture/index.js:46) and text only from capture_text_content (default false, :47); 2.59.0 has the same TRACKED_ATTRS and no capture_extra_attrs. So the switch exposes nothing in autocapture.attributes by itself; it activates capture_extra_attrs and capture_text_content.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "autocapture"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "autocapture"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "not-equals",
+          "value": false
+        }
+      ],
+      "activatesOnly": true
+    },
+    {
+      "id": "autocapture.capture_text_content",
+      "concern": "autocapture.text",
+      "where": "mixpanel.init(token, { autocapture: { capture_text_content } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.59.0 <=2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.59.0",
+            "2.60.0",
+            "2.67.0",
+            "2.71.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/autocapture/index.js",
+              "line": 47,
+              "excerpt": "CONFIG_DEFAULTS[CONFIG_CAPTURE_TEXT_CONTENT] = false;"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/autocapture/utils.js",
+              "line": 262,
+              "excerpt": "props['$el_text'] = elementText;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.59.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Element text sent as $el_text; tokens that look like card numbers or SSNs are dropped (getSafeText).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "autocapture",
+            "capture_text_content"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "autocapture",
+            "capture_text_content"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "activatedBy": [
+        "autocapture"
+      ],
+      "fix": {
+        "do": "set capture_text_content: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/autocapture/index.js",
+            "line": 47,
+            "excerpt": "CONFIG_DEFAULTS[CONFIG_CAPTURE_TEXT_CONTENT] = false;"
+          }
+        ]
+      }
+    },
+    {
+      "id": "autocapture.capture_extra_attrs",
+      "concern": "autocapture.attributes",
+      "where": "mixpanel.init(token, { autocapture: { capture_extra_attrs } })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": ">=2.60.0 <=2.86.0",
+          "value": [],
+          "checkedVersions": [
+            "2.60.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/autocapture/index.js",
+              "line": 46,
+              "excerpt": "CONFIG_DEFAULTS[CONFIG_CAPTURE_EXTRA_ATTRS] = [];"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.60.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        "non-empty, e.g. value, placeholder, data-*"
+      ],
+      "effect": "Listed attributes are sent as $el_attr__<name>.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Concern autocapture.attributes (AC-002 names this option): the listed attributes, such as value, are added to the event. Acts only while autocapture is on (activatedBy).",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "autocapture",
+            "capture_extra_attrs"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "autocapture",
+            "capture_extra_attrs"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "non-empty"
+        }
+      ],
+      "activatedBy": [
+        "autocapture"
+      ],
+      "fix": {
+        "do": "set capture_extra_attrs: []",
+        "set": "[]",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/autocapture/index.js",
+            "line": 46,
+            "excerpt": "CONFIG_DEFAULTS[CONFIG_CAPTURE_EXTRA_ATTRS] = [];"
+          }
+        ]
+      }
+    },
+    {
+      "id": "autocapture.input",
+      "concern": "autocapture.inputs",
+      "where": "mixpanel.init(token, { autocapture: { input } })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.59.0 <=2.86.0",
+          "value": true,
+          "checkedVersions": [
+            "2.59.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/autocapture/index.js",
+              "line": 52,
+              "excerpt": "CONFIG_DEFAULTS[CONFIG_TRACK_INPUT] = true;"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript.md",
+              "quote": "It will not capture input content.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.59.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Input change events without values (no .value read in src/autocapture).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "autocapture",
+            "input"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "autocapture",
+            "input"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "track_pageview",
+      "concern": "url.capture",
+      "where": "mixpanel.init(token, { track_pageview }) or autocapture.pageview",
+      "type": "boolean | enum('full-url','url-with-path-and-query-string','url-with-path')",
+      "defaults": [
+        {
+          "versions": ">=2.49.0 <=2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.49.0",
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 116,
+              "excerpt": "'track_pageview':                    false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/autocapture/index.js",
+              "line": 53,
+              "excerpt": "CONFIG_DEFAULTS[CONFIG_TRACK_PAGEVIEW] = PAGEVIEW_OPTION_FULL_URL;"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/utils.js",
+              "line": 942,
+              "excerpt": "return url.replace(/\\?[^#]*/g, function(query) {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.49.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true,
+        "full-url",
+        "url-with-path-and-query-string",
+        "url-with-path"
+      ],
+      "effect": "Pageview events with $current_url (full href incl. query and fragment; only mp_preview_token redacted) and current_url_search. The value only decides when a pageview fires.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "remote could override (DEFAULT_CONFIG key) when remote_settings_mode is on",
+        "evidence": []
+      },
+      "notes": "Every event also carries $current_url regardless of this option (utils.js:1672).",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        },
+        {
+          "op": "equals",
+          "value": "full-url"
+        },
+        {
+          "op": "equals",
+          "value": "url-with-path-and-query-string"
+        },
+        {
+          "op": "equals",
+          "value": "url-with-path"
+        }
+      ]
+    },
+    {
+      "id": "ip",
+      "concern": "pii.ip",
+      "where": "mixpanel.init(token, { ip })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.45.0 <=2.86.0",
+          "value": true,
+          "checkedVersions": [
+            "2.45.0",
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 837,
+              "excerpt": "data['ip'] = this.get_config('ip')?1:0;"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.mixpanel.com/docs/tracking-best-practices/geolocation.md",
+              "quote": "the IP address value is discarded from the payload prior to ingestion into your project.",
+              "retrieved": "2026-11-25"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.45.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Mixpanel geolocates events from the request IP.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "ip"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "ip"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "opt_out_tracking_by_default",
+      "concern": "consent.startup",
+      "where": "mixpanel.init(token, { opt_out_tracking_by_default })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 134,
+              "excerpt": "'opt_out_tracking_by_default':       false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        false
+      ],
+      "effect": "Tracking starts at init unless opt-out by default or consent_mode require_consent is set.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only 2.86.0 read for this key.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "opt_out_tracking_by_default"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "opt_out_tracking_by_default"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "consent_mode",
+      "concern": "consent.startup",
+      "where": "mixpanel.init(token, { consent_mode })",
+      "type": "null | 'require_consent'",
+      "defaults": [
+        {
+          "versions": ">=2.85.0 <=2.86.0",
+          "value": null,
+          "checkedVersions": [
+            "2.84.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 138,
+              "excerpt": "'consent_mode':                      null,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/consent-modes.js",
+              "line": 43,
+              "excerpt": "'require_consent':     {'none': STATE_BLOCKED, 'opted_in': STATE_FULL, ..."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.85.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        null
+      ],
+      "effect": "'require_consent' stores and sends nothing until opt_in_tracking().",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Absent in 2.84.0.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "consent_mode"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "consent_mode"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "ignore_dnt",
+      "concern": "consent.signals",
+      "where": "mixpanel.init(token, { ignore_dnt })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=2.45.0 <=2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.45.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 141,
+              "excerpt": "'ignore_dnt':                        false,"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/opt-out-flag.js",
+              "line": 87,
+              "excerpt": "This browser has \"Do Not Track\" enabled. This will prevent the Mixpanel SDK from sending any data."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.45.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "true ignores the browser DNT setting. Default honours DNT. No Global Privacy Control handling found.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "ignore_dnt"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "ignore_dnt"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "fix": {
+        "do": "set ignore_dnt: false",
+        "set": "false",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "mixpanel-browser",
+            "version": "2.86.0",
+            "file": "src/mixpanel-core.js",
+            "line": 141,
+            "excerpt": "'ignore_dnt':                        false,"
+          }
+        ]
+      }
+    },
+    {
+      "id": "persistence",
+      "concern": "storage.persistence",
+      "where": "mixpanel.init(token, { persistence, disable_persistence, cookie_domain, cross_subdomain_cookie })",
+      "type": "enum('cookie','localStorage') + booleans",
+      "defaults": [
+        {
+          "versions": ">=2.45.0 <=2.86.0",
+          "value": "cookie",
+          "checkedVersions": [
+            "2.45.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 109,
+              "excerpt": "'persistence':                       'cookie',"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 130,
+              "excerpt": "'disable_persistence':               false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.45.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Super properties and ids stored in a first-party cookie (cross-subdomain true, 365 days).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "persistence"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "persistence"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "api_host",
+      "concern": "transport.region",
+      "where": "mixpanel.init(token, { api_host, api_hosts })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": ">=2.45.0 <=2.86.0",
+          "value": "https://api-js.mixpanel.com",
+          "checkedVersions": [
+            "2.45.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 95,
+              "excerpt": "'api_host':                          'https://api-js.mixpanel.com',"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.45.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Ingestion host; EU/India projects set their regional host; any other host is a proxy (transport.proxy).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "api_host"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "api_host"
+          ]
+        }
+      ],
+      "risky": []
+    },
+    {
+      "id": "debug",
+      "concern": "event.payload",
+      "where": "mixpanel.init(token, { debug })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "2.86.0",
+          "value": false,
+          "checkedVersions": [
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 126,
+              "excerpt": "'debug':                             false,"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "inference: verbose console logging including request payloads (core:1201-1203 logs 'MIXPANEL REQUEST:'); gating by debug not traced.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Only 2.86.0 read for this key. Effect unverified; the vendor install guide sets debug: true.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-init",
+          "property": [
+            "debug"
+          ]
+        },
+        {
+          "in": "init-config",
+          "shapeId": "mixpanel-snippet",
+          "property": [
+            "debug"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "start_session_recording",
+      "concern": "replay.enabled",
+      "where": "mixpanel.start_session_recording()",
+      "type": "call",
+      "defaults": [
+        {
+          "versions": ">=2.50.0 <=2.86.0",
+          "value": "n/a",
+          "checkedVersions": [
+            "2.50.0",
+            "2.74.0",
+            "2.86.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 650,
+              "excerpt": "MixpanelLib.prototype.start_session_recording = function () {"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.86.0",
+              "file": "src/mixpanel-core.js",
+              "line": 651,
+              "excerpt": "return this._check_and_start_session_recording(true);"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.74.0",
+              "file": "src/mixpanel-core.js",
+              "line": 518,
+              "excerpt": "MixpanelLib.prototype.start_session_recording = function () {"
+            },
+            {
+              "kind": "tarball",
+              "package": "mixpanel-browser",
+              "version": "2.50.0",
+              "file": "src/mixpanel-core.js",
+              "line": 364,
+              "excerpt": "MixpanelLib.prototype.start_session_recording = addOptOutCheckMixpanelLib(function () {"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=2.50.0 <=2.86.0"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Starts recording whatever record_sessions_percent says (forces recording, src/mixpanel-core.js:650-652 in 2.86.0).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "The start call as an option of replay.enabled, as PostHog's startSessionRecording is.",
+      "locate": [
+        {
+          "in": "later-call",
+          "method": "start_session_recording",
+          "argIndex": null,
+          "property": []
+        }
+      ],
+      "risky": [
+        {
+          "op": "present"
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "name": "mp-mask, fs-mask, amp-mask, rr-mask, ph-mask",
+      "kind": "class",
+      "effect": "Replay: text (and inputs) inside is masked when text/input masking is switched off; no extra effect while maskAll is on (>=2.74.0). 2.51.0-2.73.0: record_mask_text_class regex with these names.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/recorder/masking.js",
+          "line": 18,
+          "excerpt": "var COMMON_MASK_CLASSES_SELECTOR = '.mp-mask, .fs-mask, .amp-mask, .rr-mask, .ph-mask';"
+        }
+      ]
+    },
+    {
+      "name": "mp-block, fs-exclude, amp-block, rr-block, ph-no-capture",
+      "kind": "class",
+      "effect": "Replay: element replaced by an empty box (record_block_class default, >=2.51.0).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 149,
+          "excerpt": "'record_block_class': new RegExp('^(mp-block|fs-exclude|amp-block|rr-block|ph-no-capture)$'),"
+        }
+      ]
+    },
+    {
+      "name": "data-rr-is-password",
+      "kind": "attribute",
+      "effect": "Replay: input always masked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/recorder/masking.js",
+          "line": 19,
+          "excerpt": "var RRWEB_PASSWORD_ATTRIBUTE = 'data-rr-is-password';"
+        }
+      ]
+    },
+    {
+      "name": "mp-no-track",
+      "kind": "class",
+      "effect": "Autocapture: element not tracked; replay: input masked (sensitive).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/autocapture/utils.js",
+          "line": 27,
+          "excerpt": "var OPT_OUT_CLASSES = ['mp-no-track'];"
+        }
+      ]
+    },
+    {
+      "name": "mp-sensitive",
+      "kind": "class",
+      "effect": "Autocapture: no attributes/text for the element; replay: input masked.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/autocapture/utils.js",
+          "line": 28,
+          "excerpt": "var SENSITIVE_DATA_CLASSES = OPT_OUT_CLASSES.concat(['mp-sensitive']);"
+        }
+      ]
+    },
+    {
+      "name": "mp-include",
+      "kind": "class",
+      "effect": "Autocapture: opt-in class.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/autocapture/utils.js",
+          "line": 26,
+          "excerpt": "var OPT_IN_CLASSES = ['mp-include'];"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "hostPattern": "api-js.mixpanel.com",
+      "region": "US",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 95,
+          "excerpt": "'api_host': 'https://api-js.mixpanel.com',"
+        }
+      ],
+      "hosts": [
+        "api-js.mixpanel.com"
+      ]
+    },
+    {
+      "hostPattern": "api-eu.mixpanel.com",
+      "region": "EU",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/overview/install-mixpanel",
+          "quote": "US projects use the SDK's default host and need no change. For an EU or India project, set `api_host`:",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "hosts": [
+        "api-eu.mixpanel.com"
+      ]
+    },
+    {
+      "hostPattern": "api-in.mixpanel.com",
+      "region": "IN",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/overview/install-mixpanel",
+          "quote": "Events sent to the wrong region aren't ingested.",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "hosts": [
+        "api-in.mixpanel.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "project token",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/reference/project-token.md",
+          "quote": "A project's token is not a secret value.",
+          "retrieved": "2026-11-25"
+        },
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/reference/project-token.md",
+          "quote": "In front-end implementation, such as our javascript library, this token will be available to anyone visiting your page.",
+          "retrieved": "2026-11-25"
+        },
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/reference/profile-set",
+          "quote": "A JSON update object, with a $token, $distinct_id, and $set",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "payloadFields": [
+        "properties.token",
+        "$token"
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "hooks.before_send_events / before_send_people / before_send_groups",
+      "effect": "Transform or drop payloads before sending (>=2.40.0).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1196,
+          "excerpt": "truncated_data = this._run_hook('before_send_' + options.type, truncated_data);"
+        }
+      ]
+    },
+    {
+      "name": "hooks.before_track / before_identify / before_register / before_register_once / before_unregister / on_track",
+      "effect": "Modify or drop events and identity calls (>=2.73.0; on_track >=2.84.0).",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1267,
+          "excerpt": "ret = this._run_hook('before_track', event_name, properties);"
+        }
+      ]
+    },
+    {
+      "name": "property_blacklist",
+      "effect": "Removes listed property names from tracked events.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1328,
+          "excerpt": "var property_blacklist = this.get_config('property_blacklist');"
+        }
+      ]
+    },
+    {
+      "name": "autocapture.block_selectors / block_url_regexes / block_attrs / block_element_callback / allow_selectors / allow_url_regexes / allow_element_callback",
+      "effect": "Limit which elements, pages and attributes autocapture sends.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/autocapture/index.js",
+          "line": 19,
+          "excerpt": "var CONFIG_ALLOW_ELEMENT_CALLBACK = 'allow_element_callback';"
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Remote sdk_config values when remote_settings_mode is 'fallback' or 'strict' (any DEFAULT_CONFIG key, applied over code).",
+    "SDK version for snippet installs (mixpanel-2-latest.min.js always serves the latest).",
+    "Project data residency (US/EU/IN) if api_host is left at the default; events to the wrong region are not ingested."
+  ],
+  "ingestionHosts": [
+    {
+      "host": "api.mixpanel.com",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/reference/track-event",
+          "quote": "EU servers if you are enrolled in EU Data Residency",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "notes": "Server https://{region}.mixpanel.com, region default api."
+    },
+    {
+      "host": "api-eu.mixpanel.com",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/reference/track-event",
+          "quote": "EU servers if you are enrolled in EU Data Residency",
+          "retrieved": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "host": "api-in.mixpanel.com",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/reference/track-event",
+          "quote": "India servers",
+          "retrieved": "2026-11-25"
+        }
+      ],
+      "notes": "api-js.mixpanel.com, the browser SDK's default api_host, keeps the status of its regions[] row and is not listed here (not re-opened)."
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1859,
+          "excerpt": "MixpanelLib.prototype.identify = function("
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.74.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1695,
+          "excerpt": "MixpanelLib.prototype.identify = function("
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.50.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1443,
+          "excerpt": "MixpanelLib.prototype.identify = function("
+        }
+      ],
+      "notes": "identify(new_distinct_id, ...callbacks): the first argument is the user id."
+    },
+    {
+      "method": "people.set",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-people.js",
+          "line": 51,
+          "excerpt": "MixpanelPeople.prototype.set = function(prop, to, callback) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.74.0",
+          "file": "src/mixpanel-people.js",
+          "line": 46,
+          "excerpt": "MixpanelPeople.prototype.set = addOptOutCheckMixpanelPeople(function(prop, to, callback) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.50.0",
+          "file": "src/mixpanel-people.js",
+          "line": 46,
+          "excerpt": "MixpanelPeople.prototype.set = addOptOutCheckMixpanelPeople(function(prop, to, callback) {"
+        }
+      ],
+      "notes": "people.set(prop, to?, callback?): an object first argument is the profile properties; the (name, value) form is not read here."
+    },
+    {
+      "method": "people.set_once",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-people.js",
+          "line": 98,
+          "excerpt": "MixpanelPeople.prototype.set_once = function(prop, to, callback) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.74.0",
+          "file": "src/mixpanel-people.js",
+          "line": 86,
+          "excerpt": "MixpanelPeople.prototype.set_once = addOptOutCheckMixpanelPeople(function(prop, to, callback) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.50.0",
+          "file": "src/mixpanel-people.js",
+          "line": 86,
+          "excerpt": "MixpanelPeople.prototype.set_once = addOptOutCheckMixpanelPeople(function(prop, to, callback) {"
+        }
+      ],
+      "notes": "As people.set, kept only when the profile property is not yet set."
+    },
+    {
+      "method": "track",
+      "carries": "event-data",
+      "argIndex": 1,
+      "property": [],
+      "eventField": "properties",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1254,
+          "excerpt": "MixpanelLib.prototype.track = function(event_name, properties, options, callback) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.74.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1146,
+          "excerpt": "MixpanelLib.prototype.track = addOptOutCheckMixpanelLib(function(event_name, properties, options, callback) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.50.0",
+          "file": "src/mixpanel-core.js",
+          "line": 924,
+          "excerpt": "MixpanelLib.prototype.track = addOptOutCheckMixpanelLib(function(event_name, properties, options, callback) {"
+        }
+      ],
+      "notes": "track(event_name, properties?, options?, callback?)."
+    },
+    {
+      "method": "register",
+      "carries": "event-data",
+      "argIndex": 0,
+      "property": [],
+      "eventField": "properties",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1731,
+          "excerpt": "MixpanelLib.prototype.register = function(props, days_or_options) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.74.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1572,
+          "excerpt": "MixpanelLib.prototype.register = function(props, days_or_options) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.50.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1345,
+          "excerpt": "MixpanelLib.prototype.register = function(props, days_or_options) {"
+        }
+      ],
+      "notes": "register(props): super properties, added to the properties of every later event."
+    },
+    {
+      "method": "register_once",
+      "carries": "event-data",
+      "argIndex": 0,
+      "property": [],
+      "eventField": "properties",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.86.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1776,
+          "excerpt": "MixpanelLib.prototype.register_once = function(props, default_value, days_or_options) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.74.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1616,
+          "excerpt": "MixpanelLib.prototype.register_once = function(props, default_value, days_or_options) {"
+        },
+        {
+          "kind": "tarball",
+          "package": "mixpanel-browser",
+          "version": "2.50.0",
+          "file": "src/mixpanel-core.js",
+          "line": 1381,
+          "excerpt": "MixpanelLib.prototype.register_once = function(props, default_value, days_or_options) {"
+        }
+      ],
+      "notes": "As register, kept only when the super property is not yet set."
+    }
+  ],
+  "reservedFields": [
+    {
+      "name": "$email",
+      "holds": "email",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/data-structure/user-profiles",
+          "quote": "We recommend using the $name (or $first_name, $last_name), $email, and $phone",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Reserved profile properties the vendor recommends for a user's name, email or phone."
+    },
+    {
+      "name": "$first_name",
+      "holds": "name",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/data-structure/user-profiles",
+          "quote": "We recommend using the $name (or $first_name, $last_name), $email, and $phone",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Reserved profile properties the vendor recommends for a user's name, email or phone."
+    },
+    {
+      "name": "$last_name",
+      "holds": "name",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/data-structure/user-profiles",
+          "quote": "We recommend using the $name (or $first_name, $last_name), $email, and $phone",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Reserved profile properties the vendor recommends for a user's name, email or phone."
+    },
+    {
+      "name": "$name",
+      "holds": "name",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/data-structure/user-profiles",
+          "quote": "We recommend using the $name (or $first_name, $last_name), $email, and $phone",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Reserved profile properties the vendor recommends for a user's name, email or phone."
+    },
+    {
+      "name": "$phone",
+      "holds": "phone",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.mixpanel.com/docs/data-structure/user-profiles",
+          "quote": "We recommend using the $name (or $first_name, $last_name), $email, and $phone",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "notes": "Reserved profile properties the vendor recommends for a user's name, email or phone."
+    }
+  ]
+}

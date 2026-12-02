@@ -1,0 +1,552 @@
+{
+  "vendor": "braze",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@braze/web-sdk",
+      "role": "entry",
+      "latest": "7.1.0",
+      "linesChecked": [
+        "5.9.1",
+        "6.13.0",
+        "7.1.0"
+      ],
+      "weeklyDownloads": 856020
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "braze-initialize",
+      "shape": "braze.initialize(API_KEY, { baseUrl, ... })",
+      "importFrom": [
+        "@braze/web-sdk",
+        "https://js.appboycdn.com/web-sdk/"
+      ],
+      "configArgIndex": 1,
+      "notes": "index.d.ts:2335-2338 initialize(apiKey: string, options: InitializationOptions): boolean. index.d.ts:27 'loading Braze via Braze's CDN (js.appboycdn.com)'. Option sets 5.9.1 / 6.13.0 / 7.1.0 differ only by conversationalChatZIndex and cookieExpiryInDays (6.x) and enableWebTargetingBannerRetryLoop (7.x).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "initialize"
+          ]
+        ],
+        "globalPaths": [
+          [
+            "braze",
+            "initialize"
+          ]
+        ],
+        "configArgIndex": 1,
+        "keyArgIndex": 0
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "braze.devicePropertyAllowlist",
+      "concern": "pii.defaults",
+      "where": "initialize(key, { devicePropertyAllowlist: [...] })",
+      "type": "string[]",
+      "defaults": [
+        {
+          "versions": ">=5.9.1 <=7.1.0",
+          "value": "absent: all DeviceProperties (BROWSER, BROWSER_VERSION, OS, RESOLUTION, LANGUAGE, TIME_ZONE, USER_AGENT)",
+          "checkedVersions": [
+            "5.9.1",
+            "6.13.0",
+            "7.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 3687,
+              "excerpt": "By default, the Braze SDK automatically detects and collects all device properties in `DeviceProperties`."
+            },
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 36,
+              "excerpt": "Enum to represent the allowlistable set of device properties. By default, all properties are collected."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.9.1 <=7.1.0"
+          },
+          "machine": null
+        }
+      ],
+      "riskyValues": [
+        "absent"
+      ],
+      "effect": "Device properties sent to Braze; [] disables all.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "Evidence is the shipped type-definition comment, not runtime code. Country from IP geolocation is server-side (doc, see pii notes). Read as a header item (listed): with no list written the SDK collects every device property (machine default null, no list); a written list is the code's choice and is not listed. No rule reports it.",
+      "locate": [
+        {
+          "in": "init-config",
+          "shapeId": "braze-initialize",
+          "property": [
+            "devicePropertyAllowlist"
+          ]
+        }
+      ],
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ],
+      "listed": true
+    },
+    {
+      "id": "braze.noCookies",
+      "concern": "storage.persistence",
+      "where": "initialize(key, { noCookies })",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": ">=5.9.1 <=7.1.0",
+          "value": "absent: cookies store user ids and session ids",
+          "checkedVersions": [
+            "5.9.1",
+            "6.13.0",
+            "7.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 3753,
+              "excerpt": "By default, the Braze SDK will store small amounts of data (user ids, session ids), in cookies."
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.9.1 <=7.1.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "true uses localStorage only.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    },
+    {
+      "id": "braze.changeUser",
+      "concern": "identity.userId",
+      "where": "braze.changeUser(userId, signature?)",
+      "type": "call shape",
+      "defaults": [],
+      "riskyValues": [],
+      "effect": "Sets the external user id.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "index.d.ts:2276.",
+      "risky": []
+    },
+    {
+      "id": "braze.user.setters",
+      "concern": "identity.traits",
+      "where": "braze.getUser().setEmail / setFirstName / setLastName / setPhoneNumber / setDateOfBirth / setGender / setHomeCity / setCountry / setLastKnownLocation / setCustomUserAttribute",
+      "type": "call shape",
+      "defaults": [],
+      "riskyValues": [],
+      "effect": "Profile attributes sent to Braze.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "index.d.ts:1341 setEmail, 1362 setFirstName, 1422 setLastName, 1433 setPhoneNumber, 1407 setLastKnownLocation, 1303 setCustomUserAttribute.",
+      "risky": []
+    },
+    {
+      "id": "braze.disableSDK",
+      "concern": "consent.startup",
+      "where": "braze.disableSDK() / braze.enableSDK()",
+      "type": "call",
+      "defaults": [],
+      "riskyValues": [],
+      "effect": "Stops the SDK; state persists across page loads.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "index.d.ts:2709 enableSDK, 2750 disableSDK, 2947 wipeData. Persistence not verified in code.",
+      "risky": []
+    },
+    {
+      "id": "braze.baseUrl",
+      "concern": "transport.region",
+      "where": "initialize(key, { baseUrl: 'sdk.iad-03.braze.com' })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": ">=5.9.1 <=7.1.0",
+          "value": "required, no default",
+          "checkedVersions": [
+            "5.9.1",
+            "6.13.0",
+            "7.1.0"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@braze/web-sdk",
+              "version": "7.1.0",
+              "file": "index.d.ts",
+              "line": 3672,
+              "excerpt": "baseUrl: string;"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": ">=5.9.1 <=7.1.0"
+          }
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Cluster endpoint decides the region.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "sdk.iad-0[1-8].braze.com, sdk.us-10.braze.com",
+      "region": "US",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.braze.com/docs/api/basics/",
+          "quote": "US-01: sdk.iad-01.braze.com ... US-10: sdk.us-10.braze.com",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "sdk.fra-01.braze.eu, sdk.fra-02.braze.eu",
+      "region": "EU",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.braze.com/docs/api/basics/",
+          "quote": "EU-01: sdk.fra-01.braze.eu; EU-02: sdk.fra-02.braze.eu",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "sdk.au-01.braze.com / sdk.id-01.braze.com / sdk.jp-01.braze.com / sdk.kr-01.braze.com",
+      "region": "AU / ID / JP / KR",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.braze.com/docs/api/basics/",
+          "quote": "AU-01: sdk.au-01.braze.com; ID-01: sdk.id-01.braze.com; JP-01: sdk.jp-01.braze.com; KR-01: sdk.kr-01.braze.com",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "SDK API key (app identifier)",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://www.braze.com/docs/api/basics/",
+          "quote": "SDK API keys are \"Designed to be public\" ... \"visible in web browser JavaScript.\"",
+          "retrieved": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "devicePropertyAllowlist: []",
+      "effect": "Stops automatic device properties.",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 3687,
+          "excerpt": "To disable all properties being sent to Braze servers, provide an empty array."
+        }
+      ]
+    }
+  ],
+  "notVisibleFromCode": [
+    "Country from IP geolocation is computed server-side (\"Country identified by IP address geolocation.\", sdk_data_collection doc).",
+    "Optional data collection blocked in the dashboard (\"by blocking optional SDK data collection\").",
+    "Cluster of the workspace unless baseUrl is a literal."
+  ],
+  "dataCalls": [
+    {
+      "method": "changeUser",
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 2276,
+          "excerpt": "export function changeUser(userId: string, signature?: string): void;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1864,
+          "excerpt": "export function changeUser(userId: string, signature?: string): void;"
+        }
+      ],
+      "notes": "changeUser(userId, signature?): the first argument is the external user id."
+    },
+    {
+      "method": "getUser.setEmail",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "fields": {
+        "sets": "email"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 2321,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 1341,
+          "excerpt": "setEmail(email: string | null): boolean;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1916,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1342,
+          "excerpt": "setEmail(email: string | null): boolean;"
+        }
+      ],
+      "notes": "getUser() returns the current User; User#setEmail(value) sets the profile's email."
+    },
+    {
+      "method": "getUser.setFirstName",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "fields": {
+        "sets": "firstName"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 2321,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 1362,
+          "excerpt": "setFirstName(firstName: string | null): boolean;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1916,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1363,
+          "excerpt": "setFirstName(firstName: string | null): boolean;"
+        }
+      ],
+      "notes": "getUser() returns the current User; User#setFirstName(value) sets the profile's firstName."
+    },
+    {
+      "method": "getUser.setLastName",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "fields": {
+        "sets": "lastName"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 2321,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 1422,
+          "excerpt": "setLastName(lastName: string | null): boolean;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1916,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1423,
+          "excerpt": "setLastName(lastName: string | null): boolean;"
+        }
+      ],
+      "notes": "getUser() returns the current User; User#setLastName(value) sets the profile's lastName."
+    },
+    {
+      "method": "getUser.setPhoneNumber",
+      "carries": "user-traits",
+      "argIndex": 0,
+      "property": [],
+      "fields": {
+        "sets": "phone"
+      },
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 2321,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "7.1.0",
+          "file": "index.d.ts",
+          "line": 1433,
+          "excerpt": "setPhoneNumber(phoneNumber: string | null): boolean;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1916,
+          "excerpt": "export function getUser(): User | undefined;"
+        },
+        {
+          "kind": "tarball",
+          "package": "@braze/web-sdk",
+          "version": "5.9.1",
+          "file": "index.d.ts",
+          "line": 1434,
+          "excerpt": "setPhoneNumber(phoneNumber: string | null): boolean;"
+        }
+      ],
+      "notes": "getUser() returns the current User; User#setPhoneNumber(value) sets the profile's phone."
+    }
+  ]
+}

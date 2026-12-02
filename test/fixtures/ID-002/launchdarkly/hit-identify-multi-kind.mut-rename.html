@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { withLDProvider, useLDClient as useFlagClient } from "launchdarkly-react-client-sdk";
+      function Dashboard({ member, company }) {
+        const flags = useFlagClient();
+        flags.identify({
+          kind: "multi",
+          company: { key: company.slug, name: company.displayName },
+          user: { key: member.uid, email: member.email }, // expect: ID-002 code
+        });
+        return null;
+      }
+      export default withLDProvider({ clientSideID: "fixture-client-id", context: { kind: "user", key: "guest", anonymous: true } })(Dashboard);
+    </script>
+  </body>
+</html>

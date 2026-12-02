@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      var tag = document.createElement("script");
+      tag.async = true;
+      tag.src =
+        "//js.hs-scripts.com/3141592.js";
+      document.head.appendChild(tag);
+      var _hsq = (window._hsq = window._hsq || []);
+      var account = window.accountInfo || {};
+      _hsq.push([
+        "identify",
+        { email: account.email }, // expect: ID-002 code
+      ]);
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { SplitFactory as makeFlags } from "@splitsoftware/splitio-browserjs";
+      const flags = makeFlags({ core: { authorizationKey: "fixture-browser-key", key: guest.id }, userConsent: "GRANTED" }); // expect: CN-001 code
+    </script>
+  </body>
+</html>

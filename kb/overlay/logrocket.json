@@ -1,0 +1,449 @@
+{
+  "vendor": "logrocket",
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "lr.network.headers",
+        "concern": "replay.network.headers",
+        "where": "LogRocket.init(appID, { network: { isEnabled } })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": ">=3.0.1 <=12.4.0 (npm network module)",
+            "value": "isEnabled true; request and response headers recorded as sent (requestSanitizer and responseSanitizer default to identity)",
+            "checkedVersions": [
+              "12.4.0"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "logrocket",
+                "version": "12.4.0",
+                "file": "dist/build.umd.js",
+                "line": 1187,
+                "excerpt": "headers: (0,_logrocket_utils_src_mapValues__WEBPACK_IMPORTED_MODULE_5__[\"default\"])(sanitized.headers, headerValue => {"
+              },
+              {
+                "kind": "tarball",
+                "package": "logrocket",
+                "version": "12.4.0",
+                "file": "dist/build.umd.js",
+                "line": 1255,
+                "excerpt": "requestSanitizer = f => f"
+              },
+              {
+                "kind": "tarball",
+                "package": "logrocket",
+                "version": "12.4.0",
+                "file": "dist/build.umd.js",
+                "line": 1344,
+                "excerpt": "responseSanitizer = f => f"
+              },
+              {
+                "kind": "tarball",
+                "package": "logrocket",
+                "version": "12.4.0",
+                "file": "dist/build.umd.js",
+                "line": 3651,
+                "excerpt": "isDisabled: (opts === null || opts === void 0 || (_opts$network = opts.network) === null || _opts$network === void 0 ? void 0 : _opts$network.isEnabled) === false"
+              }
+            ],
+            "notes": "Only 12.4.0 was read for the header copy; the network module is the one lr.network describes."
+          }
+        ],
+        "riskyValues": [
+          true
+        ],
+        "effect": "Fetch and XHR request and response headers are attached to the session (a request sanitizer can drop or change them).",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only (no dashboard control found)",
+          "evidence": []
+        },
+        "notes": "The headers part of lr.network, a row of its own so that SR-006 reads the headers."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/markers/-",
+      "value": {
+        "name": "lr-hide",
+        "kind": "class",
+        "effect": "No effect: the recorder checks only the class _lr-hide (with the underscore); an element with lr-hide is recorded as usual.",
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "cdn",
+            "url": "https://cdn.logr-in.com/logger-1.min.js",
+            "retrieved": "2026-11-25",
+            "line": 8,
+            "excerpt": "e.classList.contains(\"_lr-hide\")"
+          }
+        ],
+        "notes": "No 'lr-hide' without underscore exists in the code; the class the recorder checks is _lr-hide.",
+        "noEffectOn": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/types.d.ts",
+              "line": 216,
+              "excerpt": "identify(uid: string, traits?: IUserTraits): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 3698,
+              "excerpt": "identify(id, opts) {"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/types.d.ts",
+              "line": 216,
+              "excerpt": "identify(uid: string, traits?: IUserTraits): void;"
+            },
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 3698,
+              "excerpt": "identify(id, opts) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/options/@lr.network.headers/defaults/0/checkedVersions/-",
+      "value": "3.0.1"
+    },
+    {
+      "op": "add",
+      "path": "/options/@lr.network.headers/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "logrocket",
+        "version": "3.0.1",
+        "file": "setup.js",
+        "line": 1426,
+        "excerpt": "headers: (0, _mapValues.default)(sanitized.headers, function (headerValue) {"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@lr.network.headers/defaults/0/evidence/-",
+      "value": {
+        "kind": "tarball",
+        "package": "logrocket",
+        "version": "3.0.1",
+        "file": "setup.js",
+        "line": 1391,
+        "excerpt": "requestSanitizer = _ref$requestSanitizer === void 0 ? function (f) {"
+      }
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "lr-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "default",
+              "init"
+            ],
+            [
+              "init"
+            ]
+          ],
+          "globalPaths": [
+            [
+              "LogRocket",
+              "init"
+            ]
+          ],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      },
+      "lr-script": {
+        "match": {
+          "kind": "script-src",
+          "urlPatterns": [
+            "https://cdn.logr-in.com/LogRocket.min.js"
+          ]
+        }
+      },
+      "lr-identify": {
+        "match": null,
+        "why": "a data call on the instance (dataCalls identify), not an init"
+      },
+      "lr-react": {
+        "match": null,
+        "why": "adds component names to click events; sets no option the rules read"
+      }
+    },
+    "options": {
+      "lr.dom.textSanitizer": {
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          },
+          {
+            "op": "equals",
+            "value": null
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        },
+        "fix": {
+          "do": "set dom.textSanitizer: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.logrocket.com/reference/dom",
+              "quote": "textSanitizer - Boolean optional (default - false ) With this set to true , LogRocket will automatically obfuscate all text nodes from all session recordings.",
+              "retrieved": "2026-11-25"
+            }
+          ]
+        }
+      },
+      "lr.dom.inputSanitizer": {
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          },
+          {
+            "op": "equals",
+            "value": null
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "lr.dom.imageSanitizer": {
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          },
+          {
+            "op": "equals",
+            "value": null
+          }
+        ],
+        "defaults": {
+          "0": {
+            "machine": false
+          }
+        }
+      },
+      "lr.dom.privateAttributes": {
+        "locate": null,
+        "why": "a set of selector and attribute lists; no single value decides attributes (no risky value)",
+        "defaults": {
+          "0": {
+            "machineWhy": "prose: what the recorder drops on tainted nodes"
+          }
+        }
+      },
+      "lr.dom.isEnabled": {
+        "rule": {
+          "kind": "both-must-allow"
+        }
+      },
+      "lr.network": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "lr-init",
+            "property": [
+              "network",
+              "isEnabled"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.0.1 <=12.4.0"
+            },
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set network.isEnabled: false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 3651,
+              "excerpt": "isDisabled: (opts === null || opts === void 0 || (_opts$network = opts.network) === null || _opts$network === void 0 ? void 0 : _opts$network.isEnabled) === false"
+            }
+          ]
+        }
+      },
+      "lr.network.headers": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "lr-init",
+            "property": [
+              "network",
+              "isEnabled"
+            ]
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=3.0.1 <=12.4.0"
+            },
+            "machine": true
+          }
+        },
+        "fix": {
+          "do": "set network.isEnabled: false, which also stops recording headers",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 3651,
+              "excerpt": "isDisabled: (opts === null || opts === void 0 || (_opts$network = opts.network) === null || _opts$network === void 0 ? void 0 : _opts$network.isEnabled) === false"
+            }
+          ]
+        }
+      },
+      "lr.console.isEnabled": {
+        "fix": {
+          "do": "set console.isEnabled: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "logrocket",
+              "version": "12.4.0",
+              "file": "dist/build.umd.js",
+              "line": 57,
+              "excerpt": "if (typeof isEnabled === 'object' && isEnabled[method] === false || isEnabled === false) {"
+            }
+          ]
+        }
+      },
+      "lr.mergeIframes": {
+        "fix": {
+          "do": "set mergeIframes: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://cdn.logr-in.com/logger-1.min.js",
+              "retrieved": "2026-11-25",
+              "line": 8,
+              "excerpt": "mergeIframes:x=!1,parentDomain:A,childDomains:R"
+            }
+          ]
+        }
+      },
+      "lr.browser.urlSanitizer": {
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=12.4.0"
+            },
+            "machineWhy": "unverified prose (full URL inferred)"
+          }
+        }
+      },
+      "lr.serverURL": {
+        "defaults": {
+          "0": {
+            "machine": "https://r.logr-in.com/i"
+          }
+        }
+      }
+    },
+    "markers": {
+      "data-private": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      },
+      "_lr-hide": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, captureException } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function report(error, request) {
+        const hint = { extra: { headers: request.headers } };
+        captureException(error, hint); // expect: ER-002 code
+      }
+    </script>
+  </body>
+</html>

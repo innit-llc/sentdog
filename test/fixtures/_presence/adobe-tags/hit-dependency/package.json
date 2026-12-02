@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "private": true,
+  "dependencies": {
+    "@adobe/reactor-turbine": "1.0.0"
+  }
+}

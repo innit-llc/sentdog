@@ -1,0 +1,266 @@
+{
+  "vendor": "weave",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "weave",
+      "role": "entry",
+      "latest": "0.16.11",
+      "linesChecked": [
+        "0.16.11"
+      ],
+      "weeklyDownloads": 214438
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "weave-init",
+      "shape": "await weave.init('<entity>/<project>', settings?)",
+      "importFrom": [
+        "weave"
+      ],
+      "configArgIndex": 1,
+      "notes": "Usually `import * as weave from 'weave'`. Credentials from WANDB_API_KEY or ~/.netrc; host from WANDB_BASE_URL (default api.wandb.ai). Settings (0.16.11 dist/settings.d.ts) hold printCallLink, attributes, useOTelV2, useCallsComplete, genai.spanProcessor; none of them concerns content. README: 'call weave.init() in code that uses a supported agent SDK, and Weave autopatches the framework'.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "init"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "weave-op",
+      "shape": "weave.op(fn, { name, parameterNames, callDisplayName, summarize, opKind, attributes })",
+      "importFrom": [
+        "weave"
+      ],
+      "configArgIndex": 1,
+      "notes": "Each call records the parameters and the result (0.16.11 dist/op.js:113 client.createCall(call, opRefForCall, params, ...); :154 client.finishCall(call, result, ...)). OpOptions has no option to leave inputs or outputs out (dist/opType.d.ts:35-55).",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "op"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 1,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "weave-wrapOpenAI",
+      "shape": "weave.wrapOpenAI(new OpenAI())",
+      "importFrom": [
+        "weave"
+      ],
+      "configArgIndex": null,
+      "notes": "0.16.11 dist/integrations/openai.js:498.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [
+          [
+            "wrapOpenAI"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": null,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "weave-instrument",
+      "shape": "node --import=weave/instrument main.mjs",
+      "importFrom": [
+        "weave"
+      ],
+      "configArgIndex": null,
+      "notes": "ESM auto-patching preload (README lines 100-105); visible in package.json scripts or Dockerfiles, not in source imports.",
+      "match": {
+        "kind": "preload",
+        "modules": [
+          "weave/instrument"
+        ],
+        "flags": [
+          "import"
+        ],
+        "since": "0.9.0"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "weave.op.content",
+      "concern": "llm.content",
+      "where": "weave.op(...), weave.wrapOpenAI(...), autopatched agent SDKs after weave.init",
+      "type": "presence",
+      "defaults": [
+        {
+          "versions": "0.16.11",
+          "value": "inputs and outputs sent; no option",
+          "checkedVersions": [
+            "0.16.11"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "weave",
+              "version": "0.16.11",
+              "file": "dist/op.js",
+              "line": 113,
+              "excerpt": "const startCallPromise = client.createCall(call, opRefForCall, params, options?.parameterNames, thisArg, currentCall, parentCall, st"
+            },
+            {
+              "kind": "tarball",
+              "package": "weave",
+              "version": "0.16.11",
+              "file": "dist/opType.d.ts",
+              "line": 35,
+              "excerpt": "export interface OpOptions<T extends (...args: any[]) => any> { name?: string; streamReducer?: ...; summarize?: ...; parameterNames?: ...; opKind?: string; ... }"
+            }
+          ],
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=0.16.11"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "present"
+      ],
+      "effect": "Arguments and return values of every op (prompts and completions for LLM calls) are sent to the Weave trace server.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "unverified",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "No redact / PII option was found in the JS package (grep for redact|pii|sanitiz in dist matched only integrations/typesafe.js). The Python SDK's input post-processing was not checked and is not evidence for JS.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "weave-op",
+        "weave-wrapOpenAI",
+        "weave-instrument"
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "trace.wandb.ai (trace server); api.wandb.ai (default W&B host)",
+      "region": "W&B cloud (region not stated)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "weave",
+          "version": "0.16.11",
+          "file": "dist/urls.js",
+          "line": 14,
+          "excerpt": "exports.defaultHost = 'api.wandb.ai';"
+        },
+        {
+          "kind": "tarball",
+          "package": "weave",
+          "version": "0.16.11",
+          "file": "dist/urls.js",
+          "line": 63,
+          "excerpt": "? `https://trace.wandb.ai` : `${baseUrl}/traces`;"
+        }
+      ],
+      "hosts": []
+    },
+    {
+      "hostPattern": "WANDB_BASE_URL / WF_TRACE_SERVER_URL (dedicated or self-managed W&B)",
+      "region": "per deployment",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "weave",
+          "version": "0.16.11",
+          "file": "dist/urls.js",
+          "line": 60,
+          "excerpt": "let traceBaseUrl = process.env.WF_TRACE_SERVER_URL;"
+        }
+      ],
+      "hosts": []
+    }
+  ],
+  "keys": [
+    {
+      "name": "WANDB_API_KEY",
+      "pattern": null,
+      "publicByDesign": false,
+      "status": "unverified",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "weave",
+          "version": "0.16.11",
+          "file": "dist/wandb/settings.js",
+          "line": 79,
+          "excerpt": "const envApiKey = process.env.WANDB_API_KEY;"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "WANDB_API_KEY",
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "weave",
+              "version": "0.16.11",
+              "file": "dist/wandb/settings.js",
+              "line": 79,
+              "excerpt": "const envApiKey = process.env.WANDB_API_KEY;"
+            },
+            {
+              "kind": "tarball",
+              "package": "weave",
+              "version": "0.16.11",
+              "file": "dist/vendor/weave-server-sdk/client.js",
+              "line": 114,
+              "excerpt": "password = (0, env_1.readEnv)('WANDB_API_KEY')"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scrubbingHooks": [
+    {
+      "name": "summarize (op option)",
+      "effect": "Adds a summary of the result; does not remove input or output (inference from the type).",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "notVisibleFromCode": [
+    "WANDB_API_KEY / ~/.netrc, WANDB_BASE_URL and WF_TRACE_SERVER_URL on the deployed machine."
+  ]
+}

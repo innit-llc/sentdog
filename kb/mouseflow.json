@@ -1,0 +1,238 @@
+{
+  "vendor": "mouseflow",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "react-mouseflow",
+      "role": "wrapper",
+      "latest": "1.0.4",
+      "linesChecked": [
+        "1.0.4"
+      ],
+      "weeklyDownloads": 520
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "mouseflow-snippet",
+      "shape": "window._mfq = window._mfq || []; script src //cdn.mouseflow.com/projects/<websiteId>.js",
+      "importFrom": [],
+      "configArgIndex": 0,
+      "notes": "react-mouseflow src/react-mouseflow.js lines 2, 6. Machine match: a script element whose src is cdn.mouseflow.com/projects/<website id>.js, the script the snippet builds (react-mouseflow 1.0.4 src/react-mouseflow.js:6 `mf.src = \"//cdn.mouseflow.com/projects/\" + id + \".js\";`); the served script is the project's own, so the element alone is the setup (a loader script).",
+      "match": {
+        "kind": "script-src",
+        "urlPatterns": [
+          "*cdn.mouseflow.com/projects/*.js"
+        ],
+        "delivery": "loader-script"
+      }
+    },
+    {
+      "id": "mouseflow-identify",
+      "shape": "_mfq.push([\"identify\", userInfo]) / _mfq.push([\"setVariable\", key, value]) / _mfq.push([\"tag\", tag])",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Doc: \"the identify feature is only available on select plans.\" react-mouseflow 1.0.4 identify() actually calls tag (index.js line 18-19)."
+    },
+    {
+      "id": "mouseflow-control",
+      "shape": "_mfq.push([\"config\", \"autoStart\", false]); mouseflow.start(); mouseflow.stop(); mouseflow.stopSession()",
+      "importFrom": [],
+      "configArgIndex": 2,
+      "notes": "Start/stop calls for consent gating."
+    }
+  ],
+  "options": [
+    {
+      "id": "mouseflow.honorDoNotTrack",
+      "concern": "consent.signals",
+      "where": "_mfq.push([\"config\", \"honorDoNotTrack\", true])",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "vendor script (doc 2026-11-30)",
+          "value": false,
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://js-api-docs.mouseflow.com/",
+              "quote": "_mfq.push(['config', 'honorDoNotTrack', true]); Default: false",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        false,
+        "undefined"
+      ],
+      "effect": "DNT ignored by default.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "mouseflow.inputs",
+      "concern": "replay.inputs",
+      "where": "Website Settings > Exclude & Whitelist (dashboard)",
+      "type": "dashboard",
+      "defaults": [
+        {
+          "versions": "vendor script (doc 2026-11-30)",
+          "value": "keystrokes in personal-data fields masked for most accounts",
+          "checkedVersions": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://intercom.help/mouseflow/en/articles/4263740-excluding-masking-and-whitelisting-content-via-website-settings",
+              "quote": "Keystrokes in input fields containing personal data are masked by default for most Mouseflow accounts.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [],
+      "effect": "Exclude, mask and whitelist are CSS selectors set in the dashboard.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard",
+        "evidence": []
+      },
+      "notes": "",
+      "risky": []
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "cdn.mouseflow.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "react-mouseflow",
+          "version": "1.0.4",
+          "file": "src/react-mouseflow.js",
+          "line": 6,
+          "excerpt": "mf.src = \"//cdn.mouseflow.com/projects/\" + id + \".js\";"
+        }
+      ],
+      "hosts": [
+        "cdn.mouseflow.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Website ID",
+      "pattern": null,
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: in the page snippet. the website id is a path segment of the loader URL; no documented shape to match (public by design: it is in the page)."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Exclude/mask/whitelist selectors (dashboard)",
+    "Cookie mf_user, 90 days (doc)"
+  ],
+  "commands": [
+    {
+      "global": [
+        "_mfq"
+      ],
+      "args": [
+        "identify"
+      ],
+      "queue": {
+        "path": [
+          "_mfq"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    },
+    {
+      "global": [
+        "_mfq"
+      ],
+      "args": [
+        "setVariable"
+      ],
+      "queue": {
+        "path": [
+          "_mfq"
+        ],
+        "elements": "array"
+      },
+      "asMethod": true
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "identify",
+      "global": [
+        "_mfq"
+      ],
+      "carries": "user-id",
+      "argIndex": 0,
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://js-api-docs.mouseflow.com/",
+          "quote": "Using the identify feature, you can connect user-specific characteristics to a session",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://js-api-docs.mouseflow.com/",
+          "quote": "_mfq.push([\"identify\", _userInfo]);",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "_mfq.push(['identify', value]) under the page's heading \"Identifying a visitor\": the value names the visitor of the recorded session. The page does not say which kind of value; only an email-named one is reported (ID-001)."
+    },
+    {
+      "method": "setVariable",
+      "global": [
+        "_mfq"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "nameArgIndex": 0,
+      "fields": {
+        "sets": true
+      },
+      "property": [],
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://js-api-docs.mouseflow.com/",
+          "quote": "Variables in Mouseflow are key/value pairs used to categorize specific data about a visitor's session.",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "kind": "doc",
+          "url": "https://js-api-docs.mouseflow.com/",
+          "quote": "_mfq.push([\"setVariable\", _key, _value]);",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "notes": "_mfq.push(['setVariable', key, value]): the key names the field of the recording the value is stored in (\"added to the top-level of a recording\")."
+    }
+  ]
+}

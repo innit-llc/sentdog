@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Rollbar from "rollbar";
+      const rollbar = new Rollbar({ accessToken: "post_client_item_token", scrubTelemetryInputs: true });
+      export default rollbar;
+    </script>
+  </body>
+</html>

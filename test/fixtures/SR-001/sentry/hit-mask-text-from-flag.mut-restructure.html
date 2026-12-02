@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const flags = JSON.parse(document.body.dataset.flags || "{}");
+      const privacy = { maskAllText: flags.maskText }; // expect: SR-001 unresolved expect: SR-030 unresolved
+      const recorder = replayIntegration(privacy);
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [recorder] });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import flagsmith from "flagsmith";
+      const traits = { email: account.email }; // expect: ID-002 code
+      const settings = { environmentID: "env0a1b2c3d", identity: account.id, traits };
+      flagsmith.init(settings);
+    </script>
+  </body>
+</html>

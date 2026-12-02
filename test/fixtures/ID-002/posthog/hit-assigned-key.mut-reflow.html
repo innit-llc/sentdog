@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init("phc_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg", { api_host: "https://eu.i.posthog.com" });
+      export function signIn(account) { const traits = { plan: account.plan }; traits.email = account.email; posthog.identify(account.id, traits); } // expect: ID-002 unresolved
+    </script>
+  </body>
+</html>

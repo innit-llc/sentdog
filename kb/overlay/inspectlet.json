@@ -1,0 +1,174 @@
+{
+  "vendor": "inspectlet",
+  "machine": {
+    "initShapes": {
+      "insp-snippet": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "__insp",
+              "wid"
+            ]
+          ],
+          "configArgIndex": null,
+          "keyArgIndex": 0
+        }
+      },
+      "insp-identify": {
+        "match": null,
+        "why": "later commands, not an init: __insp.push(['identify', ...]) and __insp.push(['tagSession', {...}]) are read by ID-001 and ID-002 through dataCalls"
+      }
+    }
+  },
+  "corrections": [
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "__insp"
+          ],
+          "args": [
+            "wid"
+          ],
+          "queue": {
+            "path": [
+              "__insp"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true
+        },
+        {
+          "global": [
+            "__insp"
+          ],
+          "args": [
+            "identify"
+          ],
+          "queue": {
+            "path": [
+              "__insp"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true
+        },
+        {
+          "global": [
+            "__insp"
+          ],
+          "args": [
+            "tagSession"
+          ],
+          "queue": {
+            "path": [
+              "__insp"
+            ],
+            "elements": "array"
+          },
+          "asMethod": true
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "global": [
+            "__insp"
+          ],
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.inspectlet.com/docs/identifying-users",
+              "quote": "__insp.push(['identify', \"john@example.com\"]);",
+              "retrieved": "2026-12-01"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.inspectlet.com/docs/identifying-users",
+              "quote": "The above code will associate the current session with _john@example.com_ in the dashboard.",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "__insp.push(['identify', value]): the value is the identity the session is shown under."
+        },
+        {
+          "method": "tagSession",
+          "global": [
+            "__insp"
+          ],
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-doc",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.inspectlet.com/docs/session-tags",
+              "quote": "__insp.push(['tagSession', {email: \"john@example.com\"}]);",
+              "retrieved": "2026-12-01"
+            },
+            {
+              "kind": "doc",
+              "url": "https://docs.inspectlet.com/docs/session-tags",
+              "quote": "Tags let you attach any custom metadata you have about a user or what's happening on your site to the session recording.",
+              "retrieved": "2026-12-01"
+            }
+          ],
+          "notes": "__insp.push(['tagSession', {...}]): each key/value pair becomes a tag of the session (the page's example \"Tagging the full user identity\"); a string argument is a tag with no key."
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@insp-snippet/importFrom",
+      "value": []
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@insp-snippet/configArgIndex",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@insp-snippet/notes",
+      "value": "Machine match: the snippet's push of the website id onto window.__insp (docs.inspectlet.com/docs/installing-inspectlet, read 2026-12-01: \"__insp.push(['wid', 12345678]);\"), read as the command wid; the id is argument 0. The loader URL is built in code from the protocol (\"insp.src = ('https:' == document.location.protocol ? 'https' : 'http') + '://cdn.inspectlet.com/inspectlet.js';\"). inspectlet-es's insp([...]) takes the command array as its argument, which the command reader does not read."
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@insp-identify/importFrom",
+      "value": []
+    },
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "the website id is an integer written in the snippet; no documented shape to match (public by design: it is in the page)."
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@insp-identify/shape",
+      "value": "__insp.push(['identify', value])"
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@insp-identify/notes",
+      "value": "The wrapper inspectlet-es's insp(['identify', value]) takes the command array as its one argument, which the command reader does not read; it is left out of the shape so that the word insp (inside inspect, inspector) does not make the scan read every such file for a form no reader takes."
+    }
+  ]
+}

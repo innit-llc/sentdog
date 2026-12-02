@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Rollbar from "rollbar/replay";
+      const rollbar = new Rollbar({
+        accessToken: "post_client_item_token",
+        replay: { enabled: true, maskTextSelector: "*", maskAllInputs: false, blockSelector: "img, video" }, // expect: SR-002 code expect: AC-002 sdk-default
+      });
+      export default rollbar;
+    </script>
+  </body>
+</html>

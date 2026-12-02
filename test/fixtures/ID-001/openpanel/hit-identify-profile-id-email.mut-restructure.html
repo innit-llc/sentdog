@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel } from "@openpanel/web";
+      const op = new OpenPanel({ clientId: "fixture-client" });
+      export function signedIn(member) {
+        const profile = { profileId: member.email }; // expect: ID-001 code
+        op.identify(profile);
+      }
+    </script>
+  </body>
+</html>

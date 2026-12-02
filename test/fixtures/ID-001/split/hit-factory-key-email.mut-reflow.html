@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { SplitFactory } from "@splitsoftware/splitio";
+      const factory = SplitFactory({
+        core: {
+          authorizationKey: "fixture-browser-key",
+          key: account.email, // expect: ID-001 code
+        },
+        sync: { impressionsMode: "OPTIMIZED" },
+      });
+    </script>
+  </body>
+</html>

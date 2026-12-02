@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { withLDProvider as withFlags, useLDClient as useFlags } from "launchdarkly-react-client-sdk";
+      function Profile({ member }) {
+        const flags = useFlags();
+        flags.identify({ kind: "user", key: member.id, email: member.email }); // expect: ID-002 code
+        return null;
+      }
+      export default withFlags({ clientSideID: "fixture-client-id", context: { kind: "user", key: "anonymous", anonymous: true } })(Profile);
+    </script>
+  </body>
+</html>

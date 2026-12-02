@@ -1,0 +1,6 @@
+services:
+  worker:
+    image: node:22
+    environment:
+      TRACELOOP_API_KEY: ${TRACELOOP_API_KEY}
+      OTHER_TRACELOOP_API_KEY: ""

@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, setContext } from "@sentry/browser";
+      const listed = (extras) => extras.integrations;
+      const options = { dsn: "https://public@o1.ingest.example.io/1", enabled: false, integrations: listed(window.monitoringExtras) };
+      init(options);
+      setContext("request", { cookie: document.cookie }); // expect: ER-003 unresolved
+    </script>
+  </body>
+</html>

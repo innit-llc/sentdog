@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Faults from "@sentry/browser";
+      Faults.init({ dsn: "https://public@o1.ingest.example.io/1", enabled: false });
+      Faults.setExtra("cookie", document.cookie); // expect: ER-003 unresolved
+    </script>
+  </body>
+</html>

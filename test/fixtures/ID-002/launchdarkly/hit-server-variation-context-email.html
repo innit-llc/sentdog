@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init } from "@launchdarkly/node-server-sdk";
+      const ld = init("sdk-your-server-key");
+      const on = await ld.variation("new-nav", { kind: "user", key: account.id, email: account.email }, false); // expect: ID-002 unresolved
+    </script>
+  </body>
+</html>

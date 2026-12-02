@@ -1,0 +1,10 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "dependencies": {
+    "@amplitude/analytics-browser": "2.48.1",
+    "@amplitude/plugin-session-replay-browser": "1.36.5"
+  }
+}

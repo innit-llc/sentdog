@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Sentry from "@sentry/browser";
+      const flags = JSON.parse(document.body.dataset.flags || "{}");
+      Sentry.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        replaysSessionSampleRate: 0.2,
+        integrations: [Sentry.replayIntegration({ maskAllText: flags.maskText })], // expect: SR-001 unresolved expect: SR-030 unresolved
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,520 @@
+{
+  "vendor": "helicone",
+  "checked": "2026-11-30",
+  "packages": [
+    {
+      "name": "@helicone/helicone",
+      "role": "wrapper",
+      "latest": "3.1.2",
+      "linesChecked": [
+        "3.1.2"
+      ],
+      "weeklyDownloads": 223,
+      "notes": "HeliconeProxyOpenAI, HeliconeAsyncLogger, HeliconeManualLogger, HeliconeFeedback."
+    },
+    {
+      "name": "@helicone/async",
+      "role": "entry",
+      "latest": "2.0.2",
+      "linesChecked": [
+        "2.0.2"
+      ],
+      "weeklyDownloads": 128,
+      "notes": "HeliconeAsyncLogger on @traceloop/node-server-sdk ^0.14.6 (0.14.6 opened)."
+    },
+    {
+      "name": "@helicone/helpers",
+      "role": "entry",
+      "latest": "1.8.3",
+      "linesChecked": [
+        "1.8.3"
+      ],
+      "weeklyDownloads": 22662,
+      "notes": "HeliconeManualLogger (posts to api.worker.helicone.ai/custom/v1/log)."
+    },
+    {
+      "name": "@helicone/ai-sdk-provider",
+      "role": "integration",
+      "latest": "1.0.12",
+      "linesChecked": [
+        "1.0.12"
+      ],
+      "weeklyDownloads": null,
+      "notes": "AI SDK provider for ai-gateway.helicone.ai."
+    }
+  ],
+  "initShapes": [
+    {
+      "id": "helicone-proxy-baseurl",
+      "shape": "new OpenAI({ baseURL: \"https://oai.helicone.ai/v1\", defaultHeaders: { \"Helicone-Auth\": `Bearer ${key}` } })",
+      "importFrom": [
+        "openai"
+      ],
+      "configArgIndex": 0,
+      "notes": "No Helicone package: detection is the baseURL host (oai.helicone.ai, anthropic.helicone.ai and other provider subdomains, gateway.helicone.ai, ai-gateway.helicone.ai) on any LLM client, or Helicone-* headers. Provider subdomains other than oai/ai-gateway/gateway were not checked."
+    },
+    {
+      "id": "helicone-ai-gateway",
+      "shape": "new OpenAI({ baseURL: \"https://ai-gateway.helicone.ai\", apiKey: process.env.HELICONE_API_KEY })",
+      "importFrom": [
+        "openai"
+      ],
+      "configArgIndex": 0,
+      "notes": "docs.helicone.ai/getting-started/quick-start."
+    },
+    {
+      "id": "helicone-proxy-openai",
+      "shape": "new HeliconeProxyOpenAI({ apiKey, heliconeMeta: { apiKey, baseUrl, ... } })",
+      "importFrom": [
+        "@helicone/helicone"
+      ],
+      "configArgIndex": 0,
+      "notes": "Default baseUrl https://oai.helicone.ai/v1 (dist/proxy_logger/HeliconeProxyOpenAI.js:40).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "HeliconeProxyOpenAI"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    },
+    {
+      "id": "helicone-async-logger",
+      "shape": "new HeliconeAsyncLogger({ apiKey, baseUrl, providers: { openAI, anthropic, cohere, bedrock, google_aiplatform, together, langchain }, headers }).init()",
+      "importFrom": [
+        "@helicone/async",
+        "@helicone/helicone"
+      ],
+      "configArgIndex": 0,
+      "notes": "",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "HeliconeAsyncLogger"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "llm.content"
+        ]
+      }
+    },
+    {
+      "id": "helicone-manual-logger",
+      "shape": "new HeliconeManualLogger({ apiKey, loggingEndpoint })",
+      "importFrom": [
+        "@helicone/helpers",
+        "@helicone/helicone"
+      ],
+      "configArgIndex": 0,
+      "notes": "Logs what the app passes to logRequest/logBuilder (app-chosen content).",
+      "match": {
+        "kind": "new",
+        "exportPaths": [
+          [
+            "HeliconeManualLogger"
+          ]
+        ],
+        "globalPaths": [],
+        "configArgIndex": 0,
+        "keyArgIndex": null,
+        "concerns": [
+          "transport.region"
+        ]
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "header.Helicone-Omit-Request",
+      "concern": "llm.content",
+      "where": "request header Helicone-Omit-Request (defaultHeaders or per request)",
+      "type": "string \"true\"",
+      "defaults": [
+        {
+          "versions": "service",
+          "value": "absent → request body logged (inference)",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.helicone.ai/features/advanced-usage/omit-logs",
+              "quote": "To omit logging requests, set `Helicone-Omit-Request` to `true`.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        "\"false\""
+      ],
+      "effect": "Without it, the prompt sent through the proxy is stored in Helicone's logs (inference: logging is the product's purpose; no page read states the default).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "unverified",
+        "evidence": []
+      },
+      "notes": "No Helicone package in the tarballs sets this header (grep of all four).",
+      "shapes": [
+        "helicone-proxy-openai"
+      ]
+    },
+    {
+      "id": "header.Helicone-Omit-Response",
+      "concern": "llm.content",
+      "where": "request header Helicone-Omit-Response",
+      "type": "string \"true\"",
+      "defaults": [
+        {
+          "versions": "service",
+          "value": "absent → response body logged (inference)",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://docs.helicone.ai/features/advanced-usage/omit-logs",
+              "quote": "To omit logging responses, set `Helicone-Omit-Response` to `true`.",
+              "retrieved": "2026-11-30"
+            }
+          ]
+        }
+      ],
+      "riskyValues": [
+        "absent",
+        "\"false\""
+      ],
+      "effect": "Without it, completions are stored in Helicone's logs (inference).",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "unverified",
+        "evidence": []
+      },
+      "notes": "",
+      "shapes": [
+        "helicone-proxy-openai"
+      ]
+    },
+    {
+      "id": "asyncLogger.traceContent",
+      "concern": "llm.content",
+      "where": "HeliconeAsyncLogger (inherits Traceloop traceContent / env TRACELOOP_TRACE_CONTENT)",
+      "type": "boolean | env",
+      "defaults": [
+        {
+          "versions": "2.0.2",
+          "value": "content sent (HeliconeAsyncLogger does not pass traceContent; Traceloop sends unless traceContent === false or TRACELOOP_TRACE_CONTENT=false)",
+          "checkedVersions": [
+            "2.0.2"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@helicone/async",
+              "version": "2.0.2",
+              "file": "dist/async_logger/HeliconeAsyncLogger.js",
+              "line": 59,
+              "excerpt": "traceloop.initialize({ apiKey: this.apiKey, baseUrl: this.baseUrl, disableBatch: true, ... })"
+            },
+            {
+              "kind": "tarball",
+              "package": "@traceloop/node-server-sdk",
+              "version": "0.14.6",
+              "file": "dist/index.mjs",
+              "line": 870,
+              "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") {"
+            }
+          ],
+          "notes": "Read with @traceloop/node-server-sdk 0.14.6, the version @helicone/async 2.0.2 installs.",
+          "appliesTo": {
+            "kind": "semver",
+            "range": "=2.0.2"
+          },
+          "machine": true
+        }
+      ],
+      "riskyValues": [
+        "omitted"
+      ],
+      "effect": "Prompts and completions of the instrumented providers go to Helicone as span attributes.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only (env TRACELOOP_TRACE_CONTENT also read)",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "HeliconeAsyncLogger exposes no traceContent option of its own (2.0.2). See traceloop.json for Traceloop itself.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "shapes": [
+        "helicone-async-logger"
+      ],
+      "envOverride": {
+        "names": [
+          "TRACELOOP_TRACE_CONTENT"
+        ],
+        "overridesWritten": "none",
+        "overridesDefault": true,
+        "text": "set to false in the environment, it turns content off (the logger passes no traceContent to Traceloop)",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@helicone/async",
+            "version": "2.0.2",
+            "file": "dist/async_logger/HeliconeAsyncLogger.js",
+            "line": 59,
+            "excerpt": "traceloop.initialize({ apiKey: this.apiKey, baseUrl: this.baseUrl, disableBatch: true, ... })"
+          },
+          {
+            "kind": "tarball",
+            "package": "@traceloop/node-server-sdk",
+            "version": "0.14.6",
+            "file": "dist/index.mjs",
+            "line": 870,
+            "excerpt": "if (_configuration.traceContent === false || (process.env.TRACELOOP_TRACE_CONTENT || \"true\").toLowerCase() === \"false\") {"
+          }
+        ]
+      }
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "oai.helicone.ai",
+      "region": "US (OpenAI proxy)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@helicone/helicone",
+          "version": "3.1.2",
+          "file": "dist/proxy_logger/HeliconeProxyOpenAI.js",
+          "line": 40,
+          "excerpt": "baseUrl: providedHeliconeMeta.baseUrl || \"https://oai.helicone.ai/v1\","
+        }
+      ],
+      "hosts": [
+        "oai.helicone.ai"
+      ]
+    },
+    {
+      "hostPattern": "ai-gateway.helicone.ai",
+      "region": "unverified (gateway)",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.helicone.ai/getting-started/quick-start",
+          "quote": "baseURL: \"https://ai-gateway.helicone.ai\",",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "ai-gateway.helicone.ai"
+      ]
+    },
+    {
+      "hostPattern": "gateway.helicone.ai",
+      "region": "unverified (generic gateway)",
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.helicone.ai/helicone-headers/helicone-auth.md",
+          "quote": "https://gateway.helicone.ai/[HELICONE_API_KEY]/v1/",
+          "retrieved": "2026-11-30"
+        }
+      ],
+      "hosts": [
+        "gateway.helicone.ai"
+      ]
+    },
+    {
+      "hostPattern": "api.helicone.ai",
+      "region": "US (async / trace log)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@helicone/async",
+          "version": "2.0.2",
+          "file": "dist/async_logger/HeliconeAsyncLogger.js",
+          "line": 46,
+          "excerpt": ": \"https://api.helicone.ai/v1/trace/log\");"
+        }
+      ],
+      "hosts": [
+        "api.helicone.ai"
+      ]
+    },
+    {
+      "hostPattern": "eu.api.helicone.ai",
+      "region": "EU (async / trace log)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@helicone/async",
+          "version": "2.0.2",
+          "file": "dist/async_logger/HeliconeAsyncLogger.js",
+          "line": 44,
+          "excerpt": "(opts.apiKey.startsWith(\"sk-helicone-eu-\") ? \"https://eu.api.helicone.ai/v1/trace/log\""
+        }
+      ],
+      "hosts": [
+        "eu.api.helicone.ai"
+      ]
+    },
+    {
+      "hostPattern": "api.worker.helicone.ai",
+      "region": "US (manual logger)",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "tarball",
+          "package": "@helicone/helpers",
+          "version": "1.8.3",
+          "file": "dist",
+          "line": null,
+          "excerpt": "api.worker.helicone.ai/custom/v1/log (grep count 2)"
+        }
+      ],
+      "hosts": [
+        "api.worker.helicone.ai"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Helicone API key",
+      "pattern": "(sk|pk)-helicone-(eu-)?([A-Za-z0-9-]+)",
+      "publicByDesign": false,
+      "status": "verified-doc",
+      "evidence": [
+        {
+          "kind": "doc",
+          "url": "https://docs.helicone.ai/helicone-headers/helicone-auth.md",
+          "quote": "Key's with read permissions will start with `sk-` and keys with write permissions will start with `pk-`.",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "doc",
+          "url": "https://docs.helicone.ai/helicone-headers/helicone-auth.md",
+          "quote": "For our EU customers, keys are generated with the prefix `eu-`",
+          "retrieved": "2026-11-30"
+        },
+        {
+          "kind": "tarball",
+          "package": "@helicone/async",
+          "version": "2.0.2",
+          "file": "dist/async_logger/HeliconeAsyncLogger.js",
+          "line": 44,
+          "excerpt": "opts.apiKey.startsWith(\"sk-helicone-eu-\")"
+        }
+      ],
+      "notes": "publicByDesign false is an inference: no doc quote says either kind may be exposed; write-only pk- keys may appear in URL paths (\"You are now allowed to use a write only key within the URL path\"). The full pattern after the prefix is unverified. Superseded (2026-12-01): the part after the prefix is verified from Helicone's key generator and gateway check (issuedPart).",
+      "issuedPart": {
+        "group": 3,
+        "status": "verified-doc",
+        "pattern": "^(?:(?:cp|rl)-)?[A-Za-z0-9]{7}(?:-[A-Za-z0-9]{7}){3}$|^proxy-[a-z2-7]{7}(?:-[a-z2-7]{7}){3}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/util/apiKeyRegex.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "/^[sp]k(-helicone)?(-eu)?(-cp)?-\\w{7}-\\w{7}-\\w{7}-\\w{7}$/,",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/util/apiKeyRegex.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "/^sk-helicone-eu-rl-[a-z0-9]{7}-[a-z0-9]{7}-[a-z0-9]{7}-[a-z0-9]{7}$/,",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/RequestWrapper.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "if (!HELICONE_API_KEY_REGEX.some((pattern) => pattern.test(apiKey))) {",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/worker/src/lib/RequestWrapper.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "return err(\"API Key is not well formed\");",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "const apiKey = `sk-helicone${IS_EU ? \"-eu\" : \"\"}-${generateApiKey({",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "method: \"base32\",",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "}).toString()}`.toLowerCase();",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "const proxyKey = `sk-helicone-proxy-${generateApiKey({",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "doc",
+            "url": "https://api.github.com/repositories/595832198/contents/valhalla/jawn/src/managers/apiKeys/KeyManager.ts?ref=9254d10e5f11af76912f050e6198f274abc2f005",
+            "quote": "}).toString()}-${proxyKeyId}`.toLowerCase();",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "kind": "tarball",
+            "package": "generate-api-key",
+            "version": "1.0.2",
+            "file": "dist/generate_api_key.js",
+            "line": 102,
+            "excerpt": "return rfc4648_1.base32.stringify(numArr, { pad: false });"
+          },
+          {
+            "kind": "tarball",
+            "package": "generate-api-key",
+            "version": "1.0.2",
+            "file": "dist/generate_api_key.js",
+            "line": 105,
+            "excerpt": "return (options.dashes) ? apiKeyArr.join('-') : apiKeyArr.join('');"
+          }
+        ],
+        "notes": "Helicone's server mints an API key as sk-helicone-, eu- in its EU region, then generate-api-key's base32 method (a random UUID split into four 4-byte parts, each written in RFC 4648 base32 without padding: four groups of 7, joined by dashes), lowercased. Its gateway rejects a Helicone key that does not match its own list (worker apiKeyRegex.ts: four groups of 7 word characters, optionally after cp- or rl-; 'API Key is not well formed'), so a value of another shape is not a working key. A proxy key (sk-helicone-proxy-) is the same four groups followed by a UUID (uuid()). Groups are read with letters and digits (the gateway's \\w less the underscore the key pattern does not take). Evidence: the vendor's server source at a pinned commit and the generator package's code (verified-doc as a whole)."
+      }
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "HELICONE_API_KEY value and therefore the region (eu- prefix) when the key comes from the environment.",
+    "Any project-level setting about body storage (not checked)."
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "vendor": "linkedin-insight",
+  "checked": "2026-11-30",
+  "packages": [],
+  "initShapes": [
+    {
+      "id": "li-snippet",
+      "shape": "_linkedin_partner_id = \"<partnerId>\"; window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || []; window._linkedin_data_partner_ids.push(_linkedin_partner_id); (loader insight.min.js)",
+      "importFrom": [],
+      "configArgIndex": null,
+      "notes": "The script reads _linkedin_data_partner_ids: {\"kind\":\"cdn\",\"url\":\"https://snap.licdn.com/li.lms-analytics/insight.min.js\",\"retrieved\":\"2026-11-30\",\"line\":3,\"excerpt\":\"_linkedin_data_partner_ids)for(var i=0,u=n._linkedin_data_partner_ids\"} Machine match: the snippet's push of the partner id onto window._linkedin_data_partner_ids, which the served script reads; the partner id is argument 0. The loader insight.min.js written as a script element on its own is left to presence.",
+      "match": {
+        "kind": "call",
+        "exportPaths": [],
+        "globalPaths": [
+          [
+            "_linkedin_data_partner_ids",
+            "push"
+          ]
+        ],
+        "configArgIndex": null,
+        "keyArgIndex": 0
+      }
+    },
+    {
+      "id": "li-lintrk",
+      "shape": "window.lintrk('track', { conversion_id }) / window.lintrk('setUserData', { email })",
+      "importFrom": [],
+      "configArgIndex": 1,
+      "notes": "Commands are lower-cased before dispatch."
+    }
+  ],
+  "options": [
+    {
+      "id": "dashboard.websiteActions",
+      "concern": "autocapture.text",
+      "where": "Campaign Manager: Website Actions",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "unverified",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "doc",
+              "url": "https://www.linkedin.com/help/lms/answer/a489169",
+              "quote": "Website Actions automatically collects and tags all the actions potential buyers perform on your website.",
+              "retrieved": "2026-11-30"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "URLS:{SEND_EVENT:\"/wa/\",LINKEDIN_DOMAIN:\"linkedin.com\"},EVENT_TYPE:{PAGE_VISIT:\"PAGE_VISIT\",CLICK:\"CLICK\"}"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "elementValue:Ht(n),elementType:n.getAttribute(\"type\"),tagName:n.tagName,backgroundImageSrc:Wt(e),imageSrc:n.getAttribute(\"src\"),imageAlt:n.getAttribute(\"alt\"),innerText:n.innerText,elementTitle:n.getAttribute(\"title\")"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "Click events carry the clicked element innerText, title, alt, src and background image; elementValue only for submit/button/reset inputs.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard; no code switch found",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "elementValue guard: https://snap.licdn.com/li.lms-analytics/insight.min.js line 3 (retrieved 2026-11-30) `e=[\"submit\",\"button\",\"reset\"]`. Default on/off and the gating condition were not traced.",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "lintrk.setUserData.email",
+      "concern": "identity.traits",
+      "where": "window.lintrk('setUserData', { email })",
+      "type": "string",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "SHA-256 hashed in the browser, stored in localStorage li_hem",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "case\"setuserdata\":"
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "On=[\"email\"],Nn=\"li_hem\""
+            },
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "window.crypto.subtle.digest(\"SHA-256\",e)"
+            },
+            {
+              "kind": "doc",
+              "url": "https://www.linkedin.com/help/lms/answer/a489169",
+              "quote": "Those email addresses are hashed on the website before being sent to LinkedIn, to protect members' privacy.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "email with a value"
+      ],
+      "effect": "Hashed email is kept in localStorage and sent with later events.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "unverified: the help page ties sending to enabling enhanced matching",
+        "evidence": [
+          {
+            "kind": "doc",
+            "url": "https://www.linkedin.com/help/lms/answer/a489169",
+            "quote": "If you enable enhanced matching, you can also send email addresses associated with the respective visits.",
+            "retrieved": "2026-11-30"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "window._wait_for_lintrk",
+      "concern": "consent.startup",
+      "where": "window._wait_for_lintrk = true before the loader",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "served script retrieved 2026-11-30 (unversioned URL)",
+          "value": "unset (automatic track call at load)",
+          "checkedVersions": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "window._wait_for_lintrk||window._already_called_lintrk?xo(e,t,o):(window.lintrk(\"track\",{commandCallback:function(){return xo(e,t,o)}})"
+            }
+          ],
+          "appliesTo": {
+            "kind": "delivered-script",
+            "checked": "2026-11-30"
+          }
+        }
+      ],
+      "riskyValues": [
+        "unset"
+      ],
+      "effect": "inference: when unset the script issues lintrk('track') itself at load; when true it waits for an explicit call.",
+      "dashboard": {
+        "canSet": false,
+        "precedence": "code only",
+        "evidence": [],
+        "rule": {
+          "kind": "code-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "unset"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.firstPartyCookies",
+      "concern": "storage.persistence",
+      "where": "Insight Tag settings: enhanced conversion tracking (first-party cookie)",
+      "type": "boolean",
+      "defaults": [
+        {
+          "versions": "n/a",
+          "value": "unverified",
+          "checkedVersions": [],
+          "status": "unverified",
+          "evidence": [
+            {
+              "kind": "cdn",
+              "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+              "retrieved": "2026-11-30",
+              "line": 3,
+              "excerpt": "X=\"li_fat_id\",nn=\"li_giant\""
+            },
+            {
+              "kind": "doc",
+              "url": "https://www.linkedin.com/help/lms/answer/a489169",
+              "quote": "We recommend enabling first-party cookies for your Insight Tag to more accurately measure conversions.",
+              "retrieved": "2026-11-30"
+            }
+          ],
+          "appliesTo": {
+            "kind": "dashboard"
+          }
+        }
+      ],
+      "riskyValues": [
+        true
+      ],
+      "effect": "li_fat_id first-party cookie from the click id.",
+      "dashboard": {
+        "canSet": true,
+        "precedence": "dashboard",
+        "evidence": [],
+        "rule": {
+          "kind": "dashboard-only"
+        }
+      },
+      "notes": "",
+      "risky": [
+        {
+          "op": "equals",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "markers": [],
+  "regions": [
+    {
+      "hostPattern": "px.ads.linkedin.com",
+      "region": "unknown",
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "i=\"https://px.ads.linkedin.com/collect?\".concat(e)"
+        }
+      ],
+      "hosts": [
+        "px.ads.linkedin.com"
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "Partner ID",
+      "pattern": "^[0-9]+$",
+      "publicByDesign": true,
+      "status": "unverified",
+      "evidence": [],
+      "notes": "inference: every documented snippet places this id in page HTML; no vendor sentence calling it public was found. Numeric pattern is an inference."
+    }
+  ],
+  "scrubbingHooks": [],
+  "notVisibleFromCode": [
+    "Website Actions on/off and which actions are tagged",
+    "Enhanced matching switch",
+    "First-party cookie switch",
+    "Retention: \"Remaining pseudonymized data is deleted within 180 days.\" (a489169)"
+  ],
+  "commands": [
+    {
+      "global": [
+        "lintrk"
+      ],
+      "args": [
+        "setUserData"
+      ]
+    },
+    {
+      "global": [
+        "lintrk"
+      ],
+      "args": [
+        "setuserdata"
+      ]
+    }
+  ],
+  "dataCalls": [
+    {
+      "method": "setUserData",
+      "global": [
+        "lintrk"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "case\"setuserdata\":"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "On=[\"email\"],Nn=\"li_hem\""
+        },
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "window.crypto.subtle.digest(\"SHA-256\",e)"
+        }
+      ],
+      "notes": "lintrk('setUserData', { email }): the served insight.min.js (read only, 2026-11-30) lower-cases the command, reads the email key, hashes it with SHA-256 in the browser and keeps it in localStorage li_hem; it is sent with later events."
+    },
+    {
+      "method": "setuserdata",
+      "global": [
+        "lintrk"
+      ],
+      "carries": "user-traits",
+      "argIndex": 1,
+      "property": [],
+      "status": "verified-code",
+      "evidence": [
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "case\"setuserdata\":"
+        },
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "On=[\"email\"],Nn=\"li_hem\""
+        },
+        {
+          "kind": "cdn",
+          "url": "https://snap.licdn.com/li.lms-analytics/insight.min.js",
+          "retrieved": "2026-11-30",
+          "line": 3,
+          "excerpt": "window.crypto.subtle.digest(\"SHA-256\",e)"
+        }
+      ],
+      "notes": "The same command written in the lower case the script dispatches on (case\"setuserdata\")."
+    }
+  ]
+}

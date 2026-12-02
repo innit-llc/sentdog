@@ -1,0 +1,634 @@
+{
+  "vendor": "highlight",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/@Highlight projectId/pattern",
+      "value": null
+    },
+    {
+      "op": "add",
+      "path": "/options/@hl.privacySetting/defaults/-",
+      "value": {
+        "versions": "=1.2.7",
+        "value": "default",
+        "checkedVersions": [
+          "1.2.7"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@launchdarkly/session-replay",
+            "version": "1.2.7",
+            "file": "dist/index.js",
+            "line": 15236,
+            "excerpt": "this.privacySetting = (n = t.privacySetting) != null ? n : \"default\""
+          }
+        ],
+        "notes": "@launchdarkly/session-replay's own row (its version numbers are not highlight.run's). The same constructor as highlight.run's."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/@hl.enableCanvasRecording/defaults/-",
+      "value": {
+        "versions": "=1.2.7",
+        "value": false,
+        "checkedVersions": [
+          "1.2.7"
+        ],
+        "status": "verified-code",
+        "evidence": [
+          {
+            "kind": "tarball",
+            "package": "@launchdarkly/session-replay",
+            "version": "1.2.7",
+            "file": "dist/index.js",
+            "line": 15236,
+            "excerpt": "this.enableCanvasRecording = (r = t.enableCanvasRecording) != null ? r : !1, this.inlineImages = (i = t.inlineImages) != null ? i : this._isOnLocalHost, this.inlineVideos = (a = t.inlineVideos) != nul"
+          }
+        ],
+        "notes": "@launchdarkly/session-replay's own row (its version numbers are not highlight.run's). Read from the same constructor line as privacySetting."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "hl.privacySetting.inputs",
+        "concern": "replay.inputs",
+        "where": "H.init(projectId, { privacySetting }) | new SessionReplay({ privacySetting })",
+        "type": "'strict' | 'default' | 'none'",
+        "defaults": [
+          {
+            "versions": ">=8.0.0 <=10.8.7",
+            "value": "default",
+            "checkedVersions": [
+              "8.0.0",
+              "8.13.0",
+              "9.28.0",
+              "10.8.7"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "cdn",
+                "url": "https://static.highlight.io/v8.0.0/index.js",
+                "retrieved": "2026-11-25",
+                "line": 112,
+                "excerpt": "this.privacySetting=null!=(t=e.privacySetting)?t:\"default\""
+              },
+              {
+                "kind": "tarball",
+                "package": "highlight.run",
+                "version": "10.8.7",
+                "file": "dist/index.js",
+                "line": 311,
+                "excerpt": "this.privacySetting = (t = e.privacySetting) != null ? t : \"default\""
+              },
+              {
+                "kind": "tarball",
+                "package": "highlight.run",
+                "version": "9.28.0",
+                "file": "dist/index.js",
+                "line": 387,
+                "excerpt": "privacySetting = (o = e.privacySetting) != null ? o : \"default\""
+              }
+            ]
+          },
+          {
+            "versions": "=1.2.7",
+            "value": "default",
+            "checkedVersions": [
+              "1.2.7"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@launchdarkly/session-replay",
+                "version": "1.2.7",
+                "file": "dist/index.js",
+                "line": 15236,
+                "excerpt": "this.privacySetting = (n = t.privacySetting) != null ? n : \"default\""
+              }
+            ],
+            "notes": "@launchdarkly/session-replay's own row (its version numbers are not highlight.run's)."
+          }
+        ],
+        "riskyValues": [
+          "none"
+        ],
+        "effect": "Under strict and default every input value is masked; only under none does maskAllInputs (default false) decide, and password fields stay masked.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only",
+          "evidence": []
+        },
+        "notes": "privacySetting as it acts on replay.inputs (dist/record-CsEFHiOv.js:9621-9625); a row of its own beside hl.privacySetting so that replay.inputs reads it."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/options/-",
+      "value": {
+        "id": "hl.manualStart",
+        "concern": "replay.enabled",
+        "where": "H.init(projectId, { manualStart }) | new SessionReplay({ manualStart })",
+        "type": "boolean",
+        "defaults": [
+          {
+            "versions": "=10.8.7",
+            "value": false,
+            "checkedVersions": [
+              "10.8.7"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "highlight.run",
+                "version": "10.8.7",
+                "file": "dist/index.js",
+                "line": 1257,
+                "excerpt": "return B = new I(p), e != null && e.manualStart || B.startListening(), g = g != null ? g : new Yt(p, B), e != null && e.manualStart || g.initialize(), !((s = (t = e == null ? void 0 : e.integrations) == null ? void 0 : t.mixpanel) != null &"
+              }
+            ]
+          },
+          {
+            "versions": "=1.2.7",
+            "value": false,
+            "checkedVersions": [
+              "1.2.7"
+            ],
+            "status": "verified-code",
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "@launchdarkly/session-replay",
+                "version": "1.2.7",
+                "file": "dist/index.js",
+                "line": 15821,
+                "excerpt": "const s = n != null && n.manualStart ? void 0 : this.record.start();"
+              },
+              {
+                "kind": "tarball",
+                "package": "@launchdarkly/session-replay",
+                "version": "1.2.7",
+                "file": "dist/index.js",
+                "line": 15823,
+                "excerpt": "ready: !(n != null && n.manualStart),"
+              }
+            ],
+            "notes": "@launchdarkly/session-replay's own row."
+          }
+        ],
+        "riskyValues": [
+          false
+        ],
+        "effect": "Unset or false: recording starts at init (the plugin's registration). true: nothing records until start() is called.",
+        "dashboard": {
+          "canSet": false,
+          "precedence": "code only (the session's sampling comes from the server; not read)",
+          "evidence": []
+        },
+        "notes": "The option that replay.enabled reads. A start() call after manualStart: true is not read (the concerns stay capped)."
+      }
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "identify",
+          "carries": "user-id",
+          "argIndex": 0,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 331,
+              "excerpt": "identify(e, t = {}, s) {"
+            }
+          ]
+        },
+        {
+          "method": "identify",
+          "carries": "user-traits",
+          "argIndex": 1,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 331,
+              "excerpt": "identify(e, t = {}, s) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/keys/@LaunchDarkly client-side ID/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/@LaunchDarkly client-side ID/notes",
+      "value": "Pattern set to null (the draft had the docs' prose `alphanumeric, no dashes` in the pattern field, which compiled as a pattern matching that text only). The docs give no shape beyond letters and digits without dashes (the quote above), which no text can be told apart by; the vendor's own row (launchdarkly) has no pattern for the client-side ID either."
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "hl-init": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [
+            [
+              "H",
+              "init"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 1,
+          "keyArgIndex": 0
+        }
+      },
+      "hl-identify": {
+        "match": null,
+        "why": "a data call on H (dataCalls identify), not an init"
+      },
+      "ld-session-replay": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "default"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "ld-observability": {
+        "match": null,
+        "why": "network, console and error capture without a replay recorder; its options are not read yet"
+      }
+    },
+    "options": {
+      "hl.disableConsoleRecording": {
+        "fix": {
+          "do": "set disableConsoleRecording: true",
+          "set": "true",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 95,
+              "excerpt": "this.disableConsoleRecording = !!e.disableConsoleRecording"
+            }
+          ]
+        },
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "disableConsoleRecording"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=10.8.7"
+            },
+            "machine": false
+          }
+        }
+      },
+      "hl.enableCanvasRecording": {
+        "fix": {
+          "do": "set enableCanvasRecording: false",
+          "set": "false",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "highlight.run",
+              "version": "10.8.7",
+              "file": "dist/index.js",
+              "line": 311,
+              "excerpt": "this.enableCanvasRecording = (s = e.enableCanvasRecording) != null ? s : !1"
+            }
+          ]
+        },
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "enableCanvasRecording"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "ld-session-replay",
+            "property": [
+              "enableCanvasRecording"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=7.6.0 <=10.8.7"
+            },
+            "machine": false
+          },
+          "1": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.2.7"
+            },
+            "machine": false
+          }
+        }
+      },
+      "hl.privacySetting": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "privacySetting"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "ld-session-replay",
+            "property": [
+              "privacySetting"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": "none"
+          },
+          {
+            "op": "equals",
+            "value": "default"
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=7.6.0"
+            },
+            "machineWhy": "before 8.0.0 the option is enableStrictPrivacy, not privacySetting; the range is the checked version only, so that it never takes in @launchdarkly/session-replay version numbers"
+          },
+          "1": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=8.0.0 <=10.8.7"
+            },
+            "machine": "default"
+          },
+          "2": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.2.7"
+            },
+            "machine": "default"
+          }
+        }
+      },
+      "hl.privacySetting.inputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "privacySetting"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "ld-session-replay",
+            "property": [
+              "privacySetting"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": "none"
+          }
+        ],
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=8.0.0 <=10.8.7"
+            },
+            "machine": "default"
+          },
+          "1": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.2.7"
+            },
+            "machine": "default"
+          }
+        }
+      },
+      "hl.maskAllInputs": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "maskAllInputs"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "ld-session-replay",
+            "property": [
+              "maskAllInputs"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "activatedBy": [
+          "hl.privacySetting.inputs"
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=10.8.7"
+            },
+            "machine": false
+          }
+        }
+      },
+      "hl.manualStart": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "manualStart"
+            ]
+          },
+          {
+            "in": "init-config",
+            "shapeId": "ld-session-replay",
+            "property": [
+              "manualStart"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "unset"
+          },
+          {
+            "op": "equals",
+            "value": false
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=10.8.7"
+            },
+            "machine": false
+          },
+          "1": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=1.2.7"
+            },
+            "machine": false
+          }
+        }
+      },
+      "hl.networkRecording.recordHeadersAndBody": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "networkRecording",
+              "recordHeadersAndBody"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=10.8.7"
+            },
+            "machine": false
+          }
+        }
+      },
+      "hl.inlineImages": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "hl-init",
+            "property": [
+              "inlineImages"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": "=10.8.7"
+            },
+            "machine": false
+          }
+        }
+      }
+    },
+    "markers": {
+      "highlight-block": {
+        "protects": [
+          "replay.text",
+          "replay.inputs",
+          "replay.media"
+        ]
+      },
+      "highlight-mask": {
+        "protects": [
+          "replay.text"
+        ]
+      },
+      "highlight-ignore": {
+        "protects": [
+          "replay.inputs"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "vendor": "growthbook",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/0/notes",
+      "value": "Pattern set to null (the draft had ^sdk-[A-Za-z0-9]+$). No key rule reads this vendor's keys yet; the client key's publicness was not quoted (K1)."
+    },
+    {
+      "op": "replace",
+      "path": "/keys/1/pattern",
+      "value": null
+    },
+    {
+      "op": "append-note",
+      "path": "/keys/1/notes",
+      "value": "Pattern set to null (the draft had base64 string passed as decryptionKey). No key rule reads this vendor's keys yet; the client key's publicness was not quoted (K1)."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/1/notes",
+      "value": "The data calls of the attributes wait for this plugin (dataCalls activatedBy); its enable option defaults to true (2.2.0 dist/esm/plugins/growthbook-tracking.mjs:110)."
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "GrowthBook",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [
+            "attributes"
+          ],
+          "packages": [
+            "@growthbook/growthbook",
+            "@growthbook/growthbook-react"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "2.2.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 69,
+              "excerpt": "const endpoint = `${ingestorHost || \"https://us-east-1.gb-ingest.com\"}/track?client_key=${clientKey}`;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "2.2.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 59,
+              "excerpt": "context_json: nested"
+            },
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "1.8.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 69,
+              "excerpt": "const endpoint = `${ingestorHost || \"https://us-east-1.gb-ingest.com\"}/track?client_key=${clientKey}`;"
+            }
+          ],
+          "notes": "new GrowthBook({ attributes }): the attributes leave the browser for GrowthBook only through growthbookTrackingPlugin, which puts every attribute in the events it sends to the ingest host; without it they stay in the browser (remoteEval sends them to the app's own server, never to GrowthBook Cloud).",
+          "activatedBy": [
+            "gb.growthbookTrackingPlugin"
+          ]
+        },
+        {
+          "method": "setAttributes",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@growthbook/growthbook",
+            "@growthbook/growthbook-react"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "2.2.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 69,
+              "excerpt": "const endpoint = `${ingestorHost || \"https://us-east-1.gb-ingest.com\"}/track?client_key=${clientKey}`;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "2.2.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 59,
+              "excerpt": "context_json: nested"
+            },
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "1.8.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 69,
+              "excerpt": "const endpoint = `${ingestorHost || \"https://us-east-1.gb-ingest.com\"}/track?client_key=${clientKey}`;"
+            }
+          ],
+          "notes": "gb.setAttributes(attributes) (README 2.2.0): the attributes leave the browser for GrowthBook only through growthbookTrackingPlugin, which puts every attribute in the events it sends to the ingest host; without it they stay in the browser (remoteEval sends them to the app's own server, never to GrowthBook Cloud).",
+          "activatedBy": [
+            "gb.growthbookTrackingPlugin"
+          ]
+        },
+        {
+          "method": "updateAttributes",
+          "carries": "user-traits",
+          "argIndex": 0,
+          "property": [],
+          "packages": [
+            "@growthbook/growthbook",
+            "@growthbook/growthbook-react"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "2.2.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 69,
+              "excerpt": "const endpoint = `${ingestorHost || \"https://us-east-1.gb-ingest.com\"}/track?client_key=${clientKey}`;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "2.2.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 59,
+              "excerpt": "context_json: nested"
+            },
+            {
+              "kind": "tarball",
+              "package": "@growthbook/growthbook",
+              "version": "1.8.0",
+              "file": "dist/esm/plugins/growthbook-tracking.mjs",
+              "line": 69,
+              "excerpt": "const endpoint = `${ingestorHost || \"https://us-east-1.gb-ingest.com\"}/track?client_key=${clientKey}`;"
+            }
+          ],
+          "notes": "gb.updateAttributes(attributes) (README 2.2.0): the attributes leave the browser for GrowthBook only through growthbookTrackingPlugin, which puts every attribute in the events it sends to the ingest host; without it they stay in the browser (remoteEval sends them to the app's own server, never to GrowthBook Cloud).",
+          "activatedBy": [
+            "gb.growthbookTrackingPlugin"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/options/1/riskyValues/0",
+      "value": "plugin present with personal-data names in attributes",
+      "why": "public wording: a pointer into the private records reworded as the fact"
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "gb-new": {
+        "match": {
+          "kind": "new",
+          "exportPaths": [
+            [
+              "GrowthBook"
+            ]
+          ],
+          "globalPaths": [],
+          "configArgIndex": 0,
+          "keyArgIndex": null
+        }
+      },
+      "gb-plugins": {
+        "match": null,
+        "why": "the plugins are built inside new GrowthBook({ plugins }) and read as that init's integrations"
+      },
+      "gb-client": {
+        "match": null,
+        "why": "the server client evaluates locally; no data call of it is read"
+      },
+      "gb-auto-script": {
+        "match": null,
+        "why": "the script's data-tracking attribute decides whether attributes leave the browser and is not read; window.growthbook_config is not a data call"
+      }
+    },
+    "options": {
+      "gb.remoteEval": {
+        "locate": null,
+        "why": "remoteEval sends the attributes to the app's own GrowthBook proxy or server (the SDK refuses it against GrowthBook Cloud), not to the vendor: no rule reads it",
+        "risky": null,
+        "riskyWhy": "remoteEval sends the attributes to the app's own GrowthBook proxy or server (the SDK refuses it against GrowthBook Cloud), not to the vendor: no rule reads it"
+      },
+      "gb.growthbookTrackingPlugin": {
+        "locate": [
+          {
+            "in": "integration",
+            "exportName": "growthbookTrackingPlugin",
+            "property": [
+              "enable"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "not-equals",
+            "value": false
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "activatesOnly": true,
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "semver",
+              "range": ">=1.8.0 <3.0.0"
+            },
+            "machine": true
+          }
+        }
+      },
+      "gb.autoAttributes": {
+        "locate": null,
+        "why": "no rule reads url.capture for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads url.capture for this vendor"
+      },
+      "gb.apiHost": {
+        "locate": null,
+        "why": "no rule reads transport.region for this vendor",
+        "risky": null,
+        "riskyWhy": "no rule reads transport.region for this vendor"
+      }
+    }
+  }
+}

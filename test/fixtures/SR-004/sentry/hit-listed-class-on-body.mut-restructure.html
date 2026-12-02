@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body data-open-text> <!-- expect: SR-004 code -->
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const unmasked = ["[data-open-text]"];
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.1, integrations: [replayIntegration({ unmask: unmasked })] });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,353 @@
+{
+  "vendor": "yandex-metrica",
+  "corrections": [
+    {
+      "op": "replace",
+      "path": "/keys/0/pattern",
+      "value": null
+    },
+    {
+      "op": "replace",
+      "path": "/initShapes/@ym-setUserID/importFrom",
+      "value": [
+        "https://mc.yandex.ru/metrika/tag.js",
+        "@artginzburg/next-ym"
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/commands",
+      "value": [
+        {
+          "global": [
+            "ym"
+          ],
+          "args": [
+            "init"
+          ],
+          "at": 1
+        },
+        {
+          "global": [
+            "ym"
+          ],
+          "args": [
+            "setUserID"
+          ],
+          "at": 1
+        },
+        {
+          "global": [
+            "ym"
+          ],
+          "args": [
+            "userParams"
+          ],
+          "at": 1
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/dataCalls",
+      "value": [
+        {
+          "method": "setUserID",
+          "carries": "user-id",
+          "argIndex": 2,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@artginzburg/next-ym",
+              "version": "1.3.7",
+              "file": "dist/hooks/useMetrica.js",
+              "line": 22,
+              "excerpt": "ym(tagID, 'setUserID', userID);"
+            }
+          ],
+          "notes": "ym(counterId, 'setUserID', id): the id is stored with the visitor's sessions; every argument keeps its written index, so the id is argument 2."
+        },
+        {
+          "method": "userParams",
+          "carries": "user-traits",
+          "argIndex": 2,
+          "property": [],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@artginzburg/next-ym",
+              "version": "1.3.7",
+              "file": "dist/hooks/useMetrica.js",
+              "line": 25,
+              "excerpt": "ym(tagID, 'userParams', parameters);"
+            }
+          ],
+          "notes": "ym(counterId, 'userParams', {...}): the visitor's parameters, argument 2."
+        }
+      ]
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@ym-snippet/notes",
+      "value": "Machine match: ym(counterId, 'init', {...}) on the global the tag's snippet defines, read as the command init after the counter id (KbVendor.commands, at 1); every argument keeps its written index, so the options are argument 2."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@ym-react-initializer/notes",
+      "value": "Not matched in this version: the component passes its options to the tag it loads (version 1 loads watch.js, whose defaults were not read); the package stays a presence form."
+    },
+    {
+      "op": "append-note",
+      "path": "/initShapes/@ym-next-provider/notes",
+      "value": "Not matched in this version: the provider's initParameters are not read; the package stays a presence form."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@ym.webvisor/notes",
+      "value": "Who decides when the code and the tag's Session Replay setting disagree is not stated on the pages read, so the setting is read as the dashboard's (a written value never decides): the replay findings of every init are at most dashboard."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@ym.childIframe/notes",
+      "value": "Not located: it records iframes that have no tag of their own, which the pages read do not say are cross-origin (SR-009 reads cross-origin iframes)."
+    },
+    {
+      "op": "add",
+      "path": "/globalApi",
+      "value": [
+        {
+          "global": [
+            "ym"
+          ],
+          "commandAt": 1,
+          "commands": [
+            "addFileExtension",
+            "extLink",
+            "file",
+            "firstPartyParams",
+            "getClientID",
+            "hit",
+            "init",
+            "notBounce",
+            "params",
+            "reachGoal",
+            "setUserID",
+            "userParams"
+          ],
+          "status": "verified-code",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "@artginzburg/next-ym",
+              "version": "1.3.7",
+              "file": "dist/lib/types/events.d.ts",
+              "line": 38,
+              "excerpt": "export type EventParameters = InitEventParameters | AddFileExtensionEventParameters | ExtLinkEventParameters | FileEventParameters | FirstPartyParamsEventParameters | GetClientIDEventParameter"
+            },
+            {
+              "kind": "tarball",
+              "package": "@artginzburg/next-ym",
+              "version": "1.3.7",
+              "file": "dist/lib/types/events.d.ts",
+              "line": 22,
+              "excerpt": "eventName: 'reachGoal',"
+            },
+            {
+              "kind": "tarball",
+              "package": "@artginzburg/next-ym",
+              "version": "1.3.7",
+              "file": "dist/hooks/useTrackRouteChange.js",
+              "line": 10,
+              "excerpt": "ym(tagID, 'hit', url.toString());"
+            }
+          ],
+          "notes": "The tag's commands as the wrapper types them (one EventParameters member each), every one called as ym(counterId, '<command>', ...)."
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "initShapes": {
+      "ym-snippet": {
+        "match": {
+          "kind": "call",
+          "exportPaths": [],
+          "globalPaths": [
+            [
+              "ym",
+              "init"
+            ]
+          ],
+          "configArgIndex": 2,
+          "keyArgIndex": 0
+        }
+      },
+      "ym-react-initializer": {
+        "match": null,
+        "why": "the component's options go to a tag whose version it chooses (watch.js by default), whose defaults were not read"
+      },
+      "ym-next-provider": {
+        "match": null,
+        "why": "the provider's initParameters prop is not read in this version"
+      },
+      "ym-setUserID": {
+        "match": null,
+        "why": "identity commands, read as data calls (setUserID, userParams), not a setup"
+      }
+    },
+    "options": {
+      "ym.webvisor": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "ym-snippet",
+            "property": [
+              "webvisor"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": false
+          }
+        }
+      },
+      "ym.recordText": {
+        "locate": null,
+        "risky": [
+          {
+            "op": "equals",
+            "value": "recorded"
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "activatedBy": [
+          "ym.webvisor"
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": "recorded"
+          }
+        }
+      },
+      "ym.recordFields": {
+        "locate": null,
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "dashboard-only"
+        },
+        "activatedBy": [
+          "ym.webvisor"
+        ],
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "dashboard"
+            },
+            "machine": null
+          }
+        }
+      },
+      "ym.childIframe": {
+        "locate": null,
+        "risky": [],
+        "why": "records iframes with no tag of their own; the pages read do not say they are cross-origin, which SR-009 reads"
+      },
+      "ym.sendTitle": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "ym-snippet",
+            "property": [
+              "sendTitle"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": true
+          }
+        }
+      },
+      "ym.trackHash": {
+        "locate": [
+          {
+            "in": "init-config",
+            "shapeId": "ym-snippet",
+            "property": [
+              "trackHash"
+            ]
+          }
+        ],
+        "risky": [
+          {
+            "op": "equals",
+            "value": true
+          }
+        ],
+        "rule": {
+          "kind": "code-only"
+        },
+        "defaults": {
+          "0": {
+            "appliesTo": {
+              "kind": "delivered-script",
+              "checked": "2026-11-30"
+            },
+            "machine": false
+          }
+        }
+      }
+    },
+    "markers": {
+      "ym-hide-content": {
+        "protects": [
+          "replay.text",
+          "replay.media"
+        ]
+      },
+      "ym-disable-keys": {
+        "protects": [
+          "replay.inputs"
+        ]
+      }
+    }
+  }
+}

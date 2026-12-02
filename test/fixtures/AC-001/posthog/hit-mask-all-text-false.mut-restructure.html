@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      const textSettings = { mask_all_text: false }; // expect: AC-001 dashboard
+      const options = { api_host: "https://eu.i.posthog.com", ...textSettings };
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", options);
+    </script>
+  </body>
+</html>

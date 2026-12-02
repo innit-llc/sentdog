@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const kept = ["X-Request-Id", "Set-Cookie"]; // expect: SR-006 code
+      const recorder = replayIntegration({ networkDetailAllowUrls: ["/api/orders"], networkCaptureBodies: false, networkResponseHeaders: kept });
+      init({ dsn: "https://public@o1.ingest.example.io/1", replaysSessionSampleRate: 0.2, integrations: [recorder] });
+    </script>
+  </body>
+</html>

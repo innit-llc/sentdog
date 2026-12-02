@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel } from "@openpanel/web";
+      export const op = new OpenPanel({ // expect: SR-003 sdk-default
+        clientId: "fixture-client",
+        sessionReplay: { enabled: true },
+      });
+    </script>
+  </body>
+</html>

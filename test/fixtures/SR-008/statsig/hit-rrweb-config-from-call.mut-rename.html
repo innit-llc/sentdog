@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { StatsigClient } from "@statsig/js-client";
+      import { StatsigSessionReplayPlugin } from "@statsig/session-replay";
+      const statsig = new StatsigClient(clientKey, { userID: member.id }, { plugins: [new StatsigSessionReplayPlugin({ rrwebConfig: recorderSettingsFor(member) })] }); // expect: SR-003 unresolved expect: SR-008 unresolved expect: SR-009 unresolved
+      await statsig.initializeAsync();
+    </script>
+  </body>
+</html>

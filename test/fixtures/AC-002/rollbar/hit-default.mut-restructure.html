@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import Rollbar from "rollbar";
+      const trackerSettings = { accessToken: "post_client_item_token", captureUncaught: true };
+      export default Rollbar.init(trackerSettings); // expect: AC-002 sdk-default
+    </script>
+  </body>
+</html>

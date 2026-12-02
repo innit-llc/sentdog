@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as braze from "@braze/web-sdk";
+      braze.initialize("fixture-api-key", { baseUrl: "sdk.fra-01.braze.eu" });
+      braze.getUser().setFirstName(account.given); // expect: ID-002 code
+    </script>
+  </body>
+</html>

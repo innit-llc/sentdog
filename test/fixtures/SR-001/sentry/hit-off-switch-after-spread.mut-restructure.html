@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const options = { ...window.monitoringDefaults, enabled: false };
+      const recorder = replayIntegration({
+        maskAllText: false, // expect: SR-001 unresolved expect: SR-030 unresolved
+      });
+      init({ dsn: "https://public@o1.ingest.example.io/1", ...options, replaysSessionSampleRate: 1, integrations: [recorder] });
+    </script>
+  </body>
+</html>

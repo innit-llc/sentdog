@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init } from "@sentry/browser";
+      const DSN = "https://0123456789abcdef0123456789abcdef@o12345.ingest.us.sentry.io/678"; // expect: RG-001 code
+      init({ dsn: DSN });
+    </script>
+  </body>
+</html>

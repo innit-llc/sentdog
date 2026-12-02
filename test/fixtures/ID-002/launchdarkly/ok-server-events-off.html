@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init } from "@launchdarkly/node-server-sdk";
+      const ld = init("sdk-your-server-key", { sendEvents: false });
+      const on = await ld.boolVariation("new-nav", { kind: "user", key: account.id, name: account.fullName }, false);
+    </script>
+  </body>
+</html>

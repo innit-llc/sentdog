@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import * as Errors from "@sentry/browser";
+      Errors.init({
+        dsn: "https://public@o1.ingest.example.io/1",
+        dataCollection: { userInfo: true }, // expect: ER-001 code
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayIntegration } from "@sentry/browser";
+      const trial = { recordCrossOriginIframes: true }; // expect: SR-009 unresolved
+      const options = { dsn: "https://public@o1.ingest.example.io/1", enabled: false, replaysSessionSampleRate: 0.2 };
+      init({ ...options, integrations: [replayIntegration({ _experiments: trial })] });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "assistant",
+  "private": true,
+  "dependencies": {
+    "openai": "4.70.0"
+  }
+}

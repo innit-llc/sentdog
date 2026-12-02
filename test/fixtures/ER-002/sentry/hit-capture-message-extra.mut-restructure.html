@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, captureMessage } from "@sentry/browser";
+      init({ dsn: "https://public@o1.ingest.example.io/1" });
+      export function note(request) {
+        const hint = { extra: { body: request.body } };
+        captureMessage("checkout failed", hint); // expect: ER-002 code
+      }
+    </script>
+  </body>
+</html>

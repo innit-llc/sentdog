@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import SessionReplay from "@launchdarkly/session-replay";
+      const recordingOptions = {
+      };
+      export function startRecording() {
+        const replay = new SessionReplay(recordingOptions); // expect: SR-001 sdk-default
+        return replay;
+      }
+      startRecording();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <!-- The loader built in a function given its document by .call, the element set up with Object.assign. -->
+    <script>
+      !function () {
+        var doc = this.document;
+        doc.head.appendChild(
+          Object.assign(doc.createElement("script"), {
+            async: true,
+            src: "//js.hs-scripts.com/3141592.js", // expect: CN-001 unresolved
+          }),
+        );
+      }.call(window);
+    </script>
+  </head>
+  <body></body>
+</html>

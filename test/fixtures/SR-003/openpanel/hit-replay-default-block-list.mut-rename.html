@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { OpenPanel as Tracker } from "@openpanel/web";
+      export const tracker = new Tracker({ clientId: "fixture-other", sessionReplay: { enabled: true } }); // expect: SR-003 sdk-default
+    </script>
+  </body>
+</html>

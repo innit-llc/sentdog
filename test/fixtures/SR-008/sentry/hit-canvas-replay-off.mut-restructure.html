@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import { init, replayCanvasIntegration, replayIntegration } from "@sentry/browser";
+      const canvas = replayCanvasIntegration(); // expect: SR-008 unresolved
+      init({ dsn: "https://public@o1.ingest.example.io/1", integrations: [replayIntegration(), canvas] });
+    </script>
+  </body>
+</html>

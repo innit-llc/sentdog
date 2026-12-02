@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <script>
+      (function (w, d, t) {
+        var el = d.createElement(t);
+        el.src = "https://cdn.lr-ingest.com/LogRocket.min.js";
+        el.async = true;
+        el.onload = function () {
+          window.LogRocket.init("fixture-org/fixture-app", { dom: { textSanitizer: true, inputSanitizer: true, imageSanitizer: true }, network: { isEnabled: false }, console: { isEnabled: false } });
+        };
+        d.head.appendChild(el);
+      })(window, document, "script");
+      window.LogRocket.identify(account.id, { email: account.email, plan: "pro" }); // expect: ID-002 code
+    </script>
+  </head>
+  <body></body>
+</html>

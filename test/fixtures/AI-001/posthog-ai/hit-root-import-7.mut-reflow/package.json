@@ -1,0 +1,12 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.ts",
+  "dependencies": {
+    "@posthog/ai": "7.21.0",
+    "posthog-node": "5.74.0",
+    "openai": "4.104.0",
+    "@anthropic-ai/sdk": "0.52.0"
+  }
+}

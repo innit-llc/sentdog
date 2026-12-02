@@ -1,0 +1,9 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@statsig/js-client": "3.33.8",
+    "@statsig/session-replay": "3.33.8"
+  }
+}
