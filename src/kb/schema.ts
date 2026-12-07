@@ -528,7 +528,42 @@ function checkVendor(c: Checker, top: Obj): void {
     c.str(o["effect"], `${p}/effect`);
     const dash = c.obj(o["dashboard"], `${p}/dashboard`);
     if (dash) {
-      c.keys(dash, `${p}/dashboard`, ["canSet", "precedence", "evidence", "rule"]);
+      c.keys(dash, `${p}/dashboard`, ["canSet", "precedence", "evidence", "rule", "combine"]);
+      if ("combine" in dash) {
+        const m = c.obj(dash["combine"], `${p}/dashboard/combine`);
+        if (m) {
+          c.keys(m, `${p}/dashboard/combine`, ["kind", "field", "absent", "since", "off", "valid", "passThrough", "evidence"]);
+          if ("passThrough" in m) {
+            const t = c.obj(m["passThrough"], `${p}/dashboard/combine/passThrough`);
+            if (m["kind"] !== "code-wins-per-field") c.add(`${p}/dashboard/combine/passThrough`, "only for a code-wins-per-field row");
+            if (t) {
+              c.keys(t, `${p}/dashboard/combine/passThrough`, ["group", "built", "acts", "evidence"]);
+              if (typeof t["group"] !== "string" || !/^[A-Za-z_]+(?:\.[A-Za-z_]+)*$/.test(t["group"]) || typeof m["field"] !== "string" || !m["field"].startsWith(`${t["group"]}.`)) {
+                c.add(`${p}/dashboard/combine/passThrough/group`, "must be a dot-separated path the row's field is under");
+              }
+              if (!("built" in t) || !("acts" in t)) c.add(`${p}/dashboard/combine/passThrough`, "must give built and acts");
+              const tev = c.arr(t["evidence"], `${p}/dashboard/combine/passThrough/evidence`) ?? [];
+              if (tev.length === 0) c.add(`${p}/dashboard/combine/passThrough/evidence`, "must cite the source it was read at");
+              tev.forEach((e, j) => c.evidence(e, `${p}/dashboard/combine/passThrough/evidence/${j}`));
+            }
+          }
+          if ("off" in m && m["kind"] !== "code-wins-per-field") c.add(`${p}/dashboard/combine/off`, "only for a code-wins-per-field row");
+          if ("valid" in m) {
+            const v = m["valid"];
+            if (m["kind"] !== "code-wins-per-field") c.add(`${p}/dashboard/combine/valid`, "only for a code-wins-per-field row");
+            if (!Array.isArray(v) || v.length !== 2 || !v.every((n) => typeof n === "number" && Number.isFinite(n)) || (v[0] as number) > (v[1] as number)) {
+              c.add(`${p}/dashboard/combine/valid`, "must be [min, max], two numbers, min not above max");
+            }
+          }
+          if (!["code-wins-per-field", "or", "remote-toggle"].includes(m["kind"] as string)) c.add(`${p}/dashboard/combine/kind`, "must be code-wins-per-field, or or remote-toggle");
+          if (typeof m["field"] !== "string" || !/^[A-Za-z_]+(?:\.[A-Za-z_]+)*$/.test(m["field"])) c.add(`${p}/dashboard/combine/field`, "must be a dot-separated path");
+          if (typeof m["since"] !== "string" || !/^\d+\.\d+\.\d+$/.test(m["since"])) c.add(`${p}/dashboard/combine/since`, "must be a version");
+          if (dash["canSet"] !== true) c.add(`${p}/dashboard/combine`, "only where the dashboard can set the option");
+          const ev = c.arr(m["evidence"], `${p}/dashboard/combine/evidence`) ?? [];
+          if (ev.length === 0) c.add(`${p}/dashboard/combine/evidence`, "must cite the source it was read at");
+          ev.forEach((e, j) => c.evidence(e, `${p}/dashboard/combine/evidence/${j}`));
+        }
+      }
       if (typeof dash["canSet"] !== "boolean") c.add(`${p}/dashboard/canSet`, "must be a boolean");
       c.str(dash["precedence"], `${p}/dashboard/precedence`);
       (c.arr(dash["evidence"], `${p}/dashboard/evidence`) ?? []).forEach((e, j) => c.evidence(e, `${p}/dashboard/evidence/${j}`));

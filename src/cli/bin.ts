@@ -4,7 +4,7 @@
 // again as a worker thread; every other command runs here.
 
 import { writeFileSync } from "node:fs";
-import { main, type CliIo } from "./main.ts";
+import { main, mainWithRemote, type CliIo } from "./main.ts";
 import { isScanWorker, runInWorker, runWorker, targetCommand } from "./worker.ts";
 
 if (isScanWorker()) {
@@ -36,6 +36,6 @@ if (isScanWorker()) {
       setExitCode: (code) => {
         process.exitCode = code;
       },
-    }, () => main(argv, io));
+    }, () => mainWithRemote(argv, io));
   }
 }

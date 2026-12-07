@@ -33,6 +33,18 @@ export interface PathRead {
    * entries that may replace each (the mirror of a key written after a spread). Absent when none.
    */
   shadowed?: ReadonlyMap<ResolvedValue, readonly ResolvedValue[]>;
+  /**
+   * Values written at the path that the SDK takes `?? the project's` (null, undefined, a rate it
+   * discards): not among the leaves, so the option reads as unset there; kept to say where they are
+   * written. Absent when none.
+   */
+  fellThrough?: readonly ResolvedValue[];
+  /**
+   * Values written `undefined` (or `void 0`) at the path: read as unset (not leaves), as an option left
+   * out is; kept for a row whose SDK passes a written key on as written (KbCombine.passThrough), where
+   * the two differ. Absent when none.
+   */
+  writtenUndefined?: readonly ResolvedValue[];
 }
 
 const EMPTY_READ: PathRead = { leaves: [], blockers: [], partlyUnset: true };
@@ -43,6 +55,7 @@ export function mergeReads(reads: readonly PathRead[]): PathRead {
   for (const r of reads) for (const [leaf, by] of r.shadowed ?? []) shadowed.set(leaf, by);
   const keyed = reads.flatMap((r) => r.keyed ?? []);
   const entries = new Set(reads.flatMap((r) => [...(r.entries ?? [])]));
+  const writtenUndefined = reads.flatMap((r) => r.writtenUndefined ?? []);
   return {
     leaves: reads.flatMap((r) => r.leaves),
     blockers: reads.flatMap((r) => r.blockers),
@@ -50,6 +63,7 @@ export function mergeReads(reads: readonly PathRead[]): PathRead {
     ...(shadowed.size > 0 ? { shadowed } : {}),
     ...(keyed.length > 0 ? { keyed } : {}),
     ...(entries.size > 0 ? { entries } : {}),
+    ...(writtenUndefined.length > 0 ? { writtenUndefined } : {}),
   };
 }
 
@@ -89,7 +103,7 @@ function readObject(value: Extract<ResolvedValue, { kind: "object" }>, path: rea
   const shadowed = new Map<ResolvedValue, readonly ResolvedValue[]>(read.shadowed ?? []);
   for (const leaf of read.leaves) shadowed.set(leaf, [...(shadowed.get(leaf) ?? []), ...blocking]);
   const entries = new Set([...(read.entries ?? []), ...blocking]);
-  return { leaves: read.leaves, blockers: [...read.blockers, ...blocking], partlyUnset: read.partlyUnset, shadowed, entries, ...(read.keyed !== undefined ? { keyed: read.keyed } : {}) };
+  return { leaves: read.leaves, blockers: [...read.blockers, ...blocking], partlyUnset: read.partlyUnset, shadowed, entries, ...(read.keyed !== undefined ? { keyed: read.keyed } : {}), ...(read.writtenUndefined !== undefined ? { writtenUndefined: read.writtenUndefined } : {}) };
 }
 
 /** A read of the value written at a key the path names: every blocker in it is met under that key. */
@@ -111,7 +125,7 @@ function overlay(a: ResolvedValue | null, path: readonly string[], base: PathRea
 export function readPath(value: ResolvedValue | null, path: readonly string[]): PathRead {
   if (value === null) return EMPTY_READ;
   if (value.kind === "one-of") return mergeReads(value.options.map((o) => readPath(o, path)));
-  if (value.kind === "undefined") return EMPTY_READ;
+  if (value.kind === "undefined") return path.length === 0 ? { ...EMPTY_READ, writtenUndefined: [value] } : EMPTY_READ;
   if (path.length === 0) {
     if (value.kind === "literal" && value.value === null) return { leaves: [value], blockers: [], partlyUnset: false };
     return { leaves: [value], blockers: [], partlyUnset: false };

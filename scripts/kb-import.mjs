@@ -497,6 +497,11 @@ export function importVendor(file, bytes, overlay) {
         count("risky", "derived");
       } else log.notDerived.push({ vendor, pointer: `${p}/risky`, reason: `risky values ${JSON.stringify(o.riskyValues).slice(0, 100)} need a predicate` });
     }
+    // dashboard.combine: how code and a fetched project setting combine, read at the SDK's source
+    if ("combine" in w) {
+      o.dashboard.combine = w.combine;
+      count("combine", "written");
+    }
     // dashboard.rule
     if ("rule" in w) {
       o.dashboard.rule = w.rule;

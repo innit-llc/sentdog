@@ -3,7 +3,7 @@
 // no verified default leaves the setting undecided.
 
 import { describe, expect, it, vi } from "vitest";
-import { canFailCi, weakest } from "../../src/effective/certainty.ts";
+import { asStrongAsCode, canFailCi, weakest } from "../../src/effective/certainty.ts";
 import { computeEffective, computeEnablement } from "../../src/effective/effective.ts";
 import { CERTAINTY_ORDER, type KbDefaultLookup } from "../../src/types.ts";
 import { config, kbDefault, kbOf, lookupKey, option, site, vendor } from "../effective/fakes.ts";
@@ -29,8 +29,14 @@ describe("certainty arithmetic", () => {
     for (const c of CERTAINTY_ORDER) expect(weakest("code", c)).toBe(c);
   });
 
-  it("only code and sdk-default can fail CI", () => {
-    expect(CERTAINTY_ORDER.filter(canFailCi)).toEqual(["code", "sdk-default"]);
+  it("only code, remote and sdk-default can fail CI; remote ranks just below code", () => {
+    // "remote": a project setting fetched with --resolve-remote, shown with the time it was fetched. It
+    // is read as a declared dashboard value is, which counts as strong as code.
+    expect(CERTAINTY_ORDER.filter(canFailCi)).toEqual(["code", "remote", "sdk-default"]);
+    expect(weakest("remote", "code")).toBe("remote");
+    expect(weakest("remote", "sdk-default")).toBe("sdk-default");
+    expect(weakest("remote", "dashboard")).toBe("dashboard");
+    expect(CERTAINTY_ORDER.filter(asStrongAsCode)).toEqual(["code", "remote"]);
   });
 });
 

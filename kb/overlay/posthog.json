@@ -1113,6 +1113,31 @@
       "value": "A selector written in code replaces the project's (code wins per field: posthog-js@1.454.4 lib/src/extensions/replay/external/lazy-loaded-session-recorder.js:708, the dashboard evidence above), and only matching elements are blocked (the effect above): a code selector that selects no image leaves every image recorded."
     },
     {
+      "op": "add",
+      "path": "/options/@replay.maskTextSelector/riskyValues/-",
+      "value": ""
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@replay.maskTextSelector/notes",
+      "value": "An empty selector masks nothing: \"\" is not null or undefined, so it wins over the project's value (posthog-js@1.457.1 lib/src/extensions/replay/external/lazy-loaded-session-recorder.js:639) and reaches the recorder as \"\" (:2626, `?? undefined`), where rrweb masks text only `if(n)` for the selector n (dist/recorder.js:1, needMaskingText)."
+    },
+    {
+      "op": "add",
+      "path": "/options/@replay.blockSelector/riskyValues/-",
+      "value": ""
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@replay.blockSelector/notes",
+      "value": "An empty selector blocks nothing: \"\" is not null or undefined, so it wins over the project's value (posthog-js@1.457.1 lib/src/extensions/replay/external/lazy-loaded-session-recorder.js:640) and reaches the recorder as \"\" (:2627, `?? undefined`), where rrweb blocks an element only `if(n)` for the selector n (dist/recorder.js:1, isBlocked)."
+    },
+    {
+      "op": "append-note",
+      "path": "/options/@replay.maskAllInputs/notes",
+      "value": "maskAllInputs: null or undefined written in code, with no masking value in the project's settings and no other masking option written in code: posthog-js copies the written value into the recorder's options (posthog-js@1.457.1 lib/src/extensions/replay/external/lazy-loaded-session-recorder.js:2546-2571) and builds no masking object to replace it (:628-651, :2624), so rrweb gets null or undefined and masks only password inputs (dist/recorder.js:1): inputs are recorded. 1.230.3 lib/src/extensions/replay/sessionrecording.js:799-811, :322-336, :828-829 the same."
+    },
+    {
       "op": "append-note",
       "path": "/initShapes/@posthog-init/notes",
       "value": "The named export posthog is the same instance as the default export (posthog-js@1.454.4 lib/src/entrypoints/module.no-external.es.js:40-41: exports.posthog = (0, posthog_core_1.init_as_module)(); exports.default = exports.posthog;), so posthog.init on the named export is this call."
@@ -2314,6 +2339,165 @@
               "excerpt": "maskAllInputs: true,"
             }
           ]
+        },
+        "combine": {
+          "kind": "code-wins-per-field",
+          "field": "sessionRecording.masking.maskAllInputs",
+          "absent": "sdk-default",
+          "since": "1.230.3",
+          "passThrough": {
+            "group": "sessionRecording.masking",
+            "built": true,
+            "acts": false,
+            "evidence": [
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+                "line": 2523,
+                "excerpt": "maskAllInputs: true,"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+                "line": 2550,
+                "excerpt": "if (key in sessionRecordingOptions) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+                "line": 2571,
+                "excerpt": "sessionRecordingOptions[key] = value;"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+                "line": 642,
+                "excerpt": "return !(0, core_1.isUndefined)(maskAllInputs) ||"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+                "line": 2624,
+                "excerpt": "if (this._masking) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+                "line": 2625,
+                "excerpt": "sessionRecordingOptions.maskAllInputs = (_b = this._masking.maskAllInputs) !== null && _b !== void 0 ? _b : true;"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.457.1",
+                "file": "dist/recorder.js",
+                "line": 1,
+                "excerpt": "const Q=!0===b?{color:!0,date:!0…:void 0!==g?g:{password:!0}"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "lib/src/extensions/replay/sessionrecording.js",
+                "line": 790,
+                "excerpt": "maskAllInputs: true,"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "lib/src/extensions/replay/sessionrecording.js",
+                "line": 803,
+                "excerpt": "if (key in sessionRecordingOptions) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "lib/src/extensions/replay/sessionrecording.js",
+                "line": 811,
+                "excerpt": "sessionRecordingOptions[key] = value;"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "lib/src/extensions/replay/sessionrecording.js",
+                "line": 332,
+                "excerpt": "return !isUndefined(maskAllInputs) || !isUndefined(maskTextSelector)"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "lib/src/extensions/replay/sessionrecording.js",
+                "line": 828,
+                "excerpt": "if (this.masking) {"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "lib/src/extensions/replay/sessionrecording.js",
+                "line": 829,
+                "excerpt": "sessionRecordingOptions.maskAllInputs = (_b = this.masking.maskAllInputs) !== null && _b !== void 0 ? _b : true;"
+              },
+              {
+                "kind": "tarball",
+                "package": "posthog-js",
+                "version": "1.230.3",
+                "file": "dist/recorder.js",
+                "line": 1,
+                "excerpt": "_=!0===h?{color:!0,date:!0…:void 0!==p?p:{password:!0}"
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 638,
+              "excerpt": "var maskAllInputs = (_f = masking_client_side ...maskAllInputs) !== null && _f !== void 0 ? _f : masking_server_side ...maskAllInputs;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 312,
+              "excerpt": "masking: sessionRecordingConfigResponse === null || sessionRecordingConfigResponse === void 0 ? void 0 : sessionRecordingConfigResponse.masking"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 647,
+              "excerpt": "maskAllInputs: maskAllInputs !== null && maskAllInputs !== void 0 ? maskAllInputs : true,"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.230.3",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 334,
+              "excerpt": "maskAllInputs: maskAllInputs !== null && maskAllInputs !== void 0 ? maskAllInputs : true,"
+            }
+          ]
         }
       },
       "replay.maskTextSelector": {
@@ -2324,6 +2508,10 @@
           {
             "op": "equals",
             "value": null
+          },
+          {
+            "op": "equals",
+            "value": ""
           },
           {
             "op": "narrow-selector"
@@ -2343,6 +2531,38 @@
               "retrieved": "2026-11-25"
             }
           ]
+        },
+        "combine": {
+          "kind": "code-wins-per-field",
+          "field": "sessionRecording.masking.maskTextSelector",
+          "absent": "sdk-default",
+          "since": "1.227.0",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 639,
+              "excerpt": "var maskTextSelector = (_g = masking_client_side ...maskTextSelector) !== null && _g !== void 0 ? _g : masking_server_side ...maskTextSelector;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 312,
+              "excerpt": "masking: sessionRecordingConfigResponse === null || sessionRecordingConfigResponse === void 0 ? void 0 : sessionRecordingConfigResponse.masking"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.227.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 325,
+              "excerpt": "var masking_server_side = this.instance.get_property(SESSION_RECORDING_MASKING);"
+            }
+          ]
         }
       },
       "replay.blockSelector": {
@@ -2350,6 +2570,10 @@
           {
             "op": "equals",
             "value": null
+          },
+          {
+            "op": "equals",
+            "value": ""
           },
           {
             "op": "misses-images"
@@ -2407,6 +2631,38 @@
               "excerpt": "B=B&&!P.needBlock,delete P.needBlock"
             }
           ]
+        },
+        "combine": {
+          "kind": "code-wins-per-field",
+          "field": "sessionRecording.masking.blockSelector",
+          "absent": "sdk-default",
+          "since": "1.231.0",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 640,
+              "excerpt": "var blockSelector = (_h = masking_client_side ...blockSelector) !== null && _h !== void 0 ? _h : masking_server_side ...blockSelector;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 312,
+              "excerpt": "masking: sessionRecordingConfigResponse === null || sessionRecordingConfigResponse === void 0 ? void 0 : sessionRecordingConfigResponse.masking"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.231.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 333,
+              "excerpt": "var blockSelector = (_f = masking_client_side ...blockSelector) !== null && _f !== void 0 ? _f : masking_server_side ...blockSelector;"
+            }
+          ]
         }
       },
       "replay.maskAllElementAttributes": {
@@ -2441,6 +2697,30 @@
               "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
               "line": 709,
               "excerpt": "var maskAllElementAttributes = (_j = masking_client_side ...) !== null && _j !== void 0 ? _j : masking_server_side ...maskAllElementAttributes;"
+            }
+          ]
+        },
+        "combine": {
+          "kind": "code-wins-per-field",
+          "field": "sessionRecording.masking.maskAllElementAttributes",
+          "absent": "sdk-default",
+          "since": "1.413.0",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 641,
+              "excerpt": "var maskAllElementAttributes = (_j = masking_client_side ...maskAllElementAttributes) !== null && _j !== void 0 ? _j : masking_server_side ...maskAllElementAttributes;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 312,
+              "excerpt": "masking: sessionRecordingConfigResponse === null || sessionRecordingConfigResponse === void 0 ? void 0 : sessionRecordingConfigResponse.masking"
             }
           ]
         }
@@ -2505,6 +2785,46 @@
               "excerpt": "var canRecordHeaders = instanceConfig.session_recording.recordHeaders === false ? false : remoteNetworkOptions.recordHeaders;"
             }
           ]
+        },
+        "combine": {
+          "kind": "or",
+          "field": "sessionRecording.networkPayloadCapture.recordHeaders",
+          "absent": false,
+          "since": "1.115.1",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 754,
+              "excerpt": "var headersEnabled = networkPayloadCapture_client_side.recordHeaders !== false &&"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 755,
+              "excerpt": "(networkPayloadCapture_client_side.recordHeaders || (networkPayloadCapture_server_side ...recordHeaders));"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.115.1",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 404,
+              "excerpt": "loadScript(this.instance.requestRouter.endpointFor('assets', \"/static/recorder-v2.js?v=\".concat(Config.LIB_VERSION)), function (err) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.115.1",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 612,
+              "excerpt": "plugins.push(assignableWindow.getRecordNetworkPlugin(buildNetworkRequestOptions(this.instance.config, this.networkPayloadCapture)));"
+            }
+          ]
         }
       },
       "replay.recordBody": {
@@ -2535,6 +2855,46 @@
               "file": "lib/src/extensions/replay/external/config.js",
               "line": 277,
               "excerpt": "var canRecordBody = instanceConfig.session_recording.recordBody === false ? false : remoteNetworkOptions.recordBody;"
+            }
+          ]
+        },
+        "combine": {
+          "kind": "or",
+          "field": "sessionRecording.networkPayloadCapture.recordBody",
+          "absent": false,
+          "since": "1.115.1",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 756,
+              "excerpt": "var bodyEnabled = networkPayloadCapture_client_side.recordBody !== false &&"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 757,
+              "excerpt": "(networkPayloadCapture_client_side.recordBody || (networkPayloadCapture_server_side ...recordBody));"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.115.1",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 404,
+              "excerpt": "loadScript(this.instance.requestRouter.endpointFor('assets', \"/static/recorder-v2.js?v=\".concat(Config.LIB_VERSION)), function (err) {"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.115.1",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 612,
+              "excerpt": "plugins.push(assignableWindow.getRecordNetworkPlugin(buildNetworkRequestOptions(this.instance.config, this.networkPayloadCapture)));"
             }
           ]
         }
@@ -2592,11 +2952,106 @@
           "0": {
             "machine": null
           }
+        },
+        "combine": {
+          "kind": "code-wins-per-field",
+          "field": "sessionRecording.consoleLogRecordingEnabled",
+          "absent": false,
+          "since": "1.100.0",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 735,
+              "excerpt": "var enabled_server_side = !!((_a = this._remoteConfig) ...consoleLogRecordingEnabled);"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 737,
+              "excerpt": "return enabled_client_side !== null && enabled_client_side !== void 0 ? enabled_client_side : enabled_server_side;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 168,
+              "excerpt": "return enabled_client_side !== null && enabled_client_side !== void 0 ? enabled_client_side : enabled_server_side;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 284,
+              "excerpt": "_a[CONSOLE_LOG_RECORDING_ENABLED_SERVER_SIDE] = (_b = response.sessionRecording) ...consoleLogRecordingEnabled,"
+            }
+          ]
         }
       },
       "disable_session_recording": {
         "rule": {
           "kind": "both-must-allow"
+        },
+        "combine": {
+          "kind": "remote-toggle",
+          "field": "sessionRecording",
+          "since": "1.100.0",
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 150,
+              "excerpt": "var enabled_server_side = !!((_a = this._instance.get_property(constants_1.SESSION_RECORDING_REMOTE_CONFIG)) ...enabled);"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 153,
+              "excerpt": "return globals_1.window && enabled_server_side && enabled_client_side && !isDisabled;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 306,
+              "excerpt": "cache_timestamp: Date.now(), enabled: !!sessionRecordingConfigResponse }, sessionRecordingConfigResponse)"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/posthog-core.js",
+              "line": 4016,
+              "excerpt": "this.set_config({ disable_session_recording: false });"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 283,
+              "excerpt": "_a[SESSION_RECORDING_ENABLED_SERVER_SIDE] = !!response['sessionRecording'],"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.100.0",
+              "file": "lib/src/extensions/replay/sessionrecording.js",
+              "line": 159,
+              "excerpt": "return window && enabled_server_side && enabled_client_side;"
+            }
+          ]
         }
       },
       "startSessionRecording": {
@@ -2630,6 +3085,120 @@
           "0": {
             "machine": null
           }
+        },
+        "combine": {
+          "kind": "code-wins-per-field",
+          "field": "sessionRecording.sampleRate",
+          "absent": 1,
+          "since": "1.357.0",
+          "off": 0,
+          "valid": [0, 1],
+          "evidence": [
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.300.0",
+              "file": "lib/src/extensions/sampling.js",
+              "line": 52,
+              "excerpt": "return simpleHash(prop) % 100 < (0, core_1.clampToRange)(percent * 100, 0, 100, logger_1.logger);"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.300.0",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 358,
+              "excerpt": "var rate = (_a = this._remoteConfig) === null || _a === void 0 ? void 0 : _a.sampleRate;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.300.0",
+              "file": "lib/src/extensions/replay/external/lazy-loaded-session-recorder.js",
+              "line": 1133,
+              "excerpt": "var shouldSample = makeDecision ? (0, sampling_1.sampleOnProperty)(sessionId, currentSampleRate) : storedIsSampled;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 298,
+              "excerpt": "var localSampleRate = _this._validateSampleRate((_b = _this._config.session_recording) ...sampleRate, 'session_recording.sampleRate');"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 300,
+              "excerpt": "var parsedSampleRate = localSampleRate !== null && localSampleRate !== void 0 ? localSampleRate : remoteSampleRate;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.357.0",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 164,
+              "excerpt": "var localSampleRate = _this._validateSampleRate((_b = _this._instance.config.session_recording) ...sampleRate, 'session_recording.sampleRate');"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.357.0",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 166,
+              "excerpt": "var parsedSampleRate = localSampleRate !== null && localSampleRate !== void 0 ? localSampleRate : remoteSampleRate;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.357.0",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 145,
+              "excerpt": "if ((0, core_1.isNullish)(rate)) {…return null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.357.0",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 148,
+              "excerpt": "var parsed = (0, core_1.isNumber)(rate) ? rate : parseFloat(rate);…if (!(0, core_1.isValidSampleRate)(parsed)) {…return null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.357.0",
+              "file": "dist/module.js",
+              "line": 1,
+              "excerpt": "var e,r=L(t)?t:parseFloat(t);return\"number\"==typeof(e=r)&&Number.isFinite(e)&&e>=0&&e<=1?r:"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 279,
+              "excerpt": "if ((0, core_1.isNullish)(rate)) {…return null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "posthog-js",
+              "version": "1.457.1",
+              "file": "lib/src/extensions/replay/session-recording.js",
+              "line": 282,
+              "excerpt": "var parsed = (0, core_1.isNumber)(rate) ? rate : parseFloat(rate);…if (!(0, core_1.isValidSampleRate)(parsed)) {…return null;"
+            },
+            {
+              "kind": "tarball",
+              "package": "@posthog/core",
+              "version": "1.70.0",
+              "file": "dist/utils/number-utils.js",
+              "line": 74,
+              "excerpt": "return 'number' == typeof value && Number.isFinite(value) && value >= 0 && value <= 1;"
+            }
+          ]
         }
       },
       "replay.captureJsonLd": {

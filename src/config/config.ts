@@ -186,7 +186,7 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
   };
   const config = defaultConfig();
   const top = objectEntries(root, "the configuration", err);
-  only(top, ["include", "exclude", "entries", "declared", "rules", "experimental"], "the configuration", err);
+  only(top, ["include", "exclude", "entries", "declared", "rules", "experimental", "resolveRemote"], "the configuration", err);
   const declared: {
     distribution: Declared<"saas" | "self-hosted" | "both"> | null;
     consentRequired: Declared<boolean> | null;
@@ -198,6 +198,7 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
   let include: string[] = [];
   let exclude: string[] = [];
   let experimental = false;
+  let resolveRemote: Declared<boolean> | null = null;
   let entries: Declared<RelPath>[] | null = null;
   for (const { key, value } of top) {
     if (key === "include") include = stringList(value, '"include"', err);
@@ -209,6 +210,9 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
     else if (key === "experimental") {
       if (value.kind !== "boolean") err(value.line, '"experimental" must be true or false');
       experimental = (value as { value: boolean }).value;
+    } else if (key === "resolveRemote") {
+      if (value.kind !== "boolean") err(value.line, '"resolveRemote" must be true or false');
+      resolveRemote = { value: (value as { value: boolean }).value, line: value.line };
     } else if (key === "rules") {
       for (const r of objectEntries(value, '"rules"', err)) {
         if (!RULE_ID.test(r.key)) err(r.line, `"${r.key}" is not a rule id (expected e.g. SR-001)`);
@@ -245,7 +249,7 @@ function fromJson(root: JsonNode, displayPath: string): ToolConfig {
       }
     }
   }
-  return { ...config, file: displayPath, include, exclude, declared, rules, experimental, ...(entries === null ? {} : { entries }) };
+  return { ...config, file: displayPath, include, exclude, declared, rules, experimental, ...(entries === null ? {} : { entries }), ...(resolveRemote === null ? {} : { resolveRemote }) };
 }
 
 /** An entry as written, made target-relative and POSIX (`./` and `a/../` folded); one that leaves the target is an error. */

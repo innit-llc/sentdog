@@ -53,6 +53,7 @@ import { classifyFile } from "../walk/walk.ts";
 import { compareLocations } from "../facts/ast.ts";
 import { spreadAlternatives } from "../resolve/resolve.ts";
 import { isRuntimeHeld } from "../reach/reach.ts";
+import { recordingOffWhy } from "../rules/core.ts";
 
 /**
  * Concerns whose defaults apply to nearly everyone: listed in the header, never reported as findings
@@ -364,9 +365,20 @@ function recordingOnlySwitches(kb: KnowledgeBase, vendor: VendorId): Set<string>
   return new Set(gates.filter((g) => g.scope !== "sdk").map(text).filter((t) => !sdk.has(t)));
 }
 
+/** Recording off in the project settings, as fetched with --resolve-remote, when that is what a gate rests on. */
+export function remoteRecordingOff(list: readonly ProvenanceEntry[]): Extract<ProvenanceEntry, { kind: "remote" }> | undefined {
+  return list.find((p): p is Extract<ProvenanceEntry, { kind: "remote" }> => p.kind === "remote" && p.recordingOff === true);
+}
+
 /** The inference a gate adds to a finding: what appears off, where, and that it is not proven. */
 export function gateInference(gate: FindingGate): string {
+  const off = gate.state === "recording-appears-off" ? remoteRecordingOff(gate.evidence) : undefined;
+  if (off !== undefined) return `Recording off in the project${recordingOffWhy(off)} (fetched ${off.fetchedAt}); the project settings can turn it on with no change to the code`;
   const where = gateEvidenceText(gate.evidence);
+  // Recording off as the configuration declares the project's settings (declared.dashboard).
+  if (gate.state === "recording-appears-off" && gate.evidence.length > 0 && gate.evidence.every((p) => p.kind === "declared")) {
+    return `Recording off in the project as declared (${where}); the project settings can turn it on with no change to the code`;
+  }
   const at = where === "" ? "" : ` (${where})`;
   return gate.state === "sdk-appears-off"
     ? `The SDK appears to be switched off in code${at}; not proven: code the scan cannot tie (another file, an opt-in call) can turn it on`

@@ -107,9 +107,10 @@ describe("README.md", () => {
     expect(first).toMatch(/session-replay, analytics and\s+error-monitoring SDKs/);
   });
 
+  // Scans one hit fixture per folder (several hundred scans): under a full parallel run it can pass 60 s.
   it("names the products judged in this version, as the fixtures do", () => {
     expect(namesAfter(README, "Judged in this version:")).toEqual(judgedNames());
-  });
+  }, 300_000);
 
   it("names exactly the knowledge base's judged vendors (a file with a machine-matched setup)", () => {
     expect(namesAfter(README, "Judged in this version:")).toEqual(kbJudgedNames());

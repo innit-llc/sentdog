@@ -8,12 +8,16 @@ owns its own files, and every type two components share is in `src/types.ts`, an
 ## Invariants (every group, every change)
 
 1. **Deterministic.** Same input, same bytes: no time in JSON/SARIF/Markdown or piped output (the elapsed time is
-   shown only when stdout is a terminal); every array sorted by a stated key before it leaves its producer; nothing
+   shown only when stdout is a terminal), except, only when `--resolve-remote` (or `"resolveRemote": true`) is on, the
+   time each PostHog project setting was fetched and the URL it came from (the key masked); every array sorted by a stated key before it leaves its producer; nothing
    depends on readdir order or on where the target sits on disk. Paths in output are POSIX and target-relative; the
    absolute target path never appears in any output.
-2. **No network.** The bundle imports only `node:fs`, `node:path`, `node:util`, `node:url`, `node:crypto`, `node:os`,
-   `node:v8` and `node:worker_threads`. The knowledge base is bundled JSON; nothing is fetched (`kb:verify` is a dev
-   script, never in the bundle).
+2. **No network unless turned on.** The bundle imports only `node:fs`, `node:path`, `node:util`, `node:url`,
+   `node:crypto`, `node:os`, `node:v8` and `node:worker_threads`. The knowledge base is bundled JSON (`kb:verify` is a
+   dev script, never in the bundle). The one network call is the global `fetch` in `src/remote/fetch.ts`, the only
+   module that names it, called only when `--resolve-remote` or `"resolveRemote": true` is on: one GET per (host,
+   PostHog public project key) to `<assets host>/array/<key>/config`, nothing else sent. Off, nothing is fetched and
+   every output is what it was without the feature (`test/remote/resolve-remote.test.ts`, `test/safety/offline`).
 3. **No execution.** No `child_process`, `vm`, `require()`, `import()`, `eval` or `new Function` in the bundle, and one
    worker thread: the bundle itself, for the scan (below). Target files are read as text, never imported or installed.
 4. **Reads stay inside the target.** Every read goes through `TargetFs` (`src/io/target-fs.ts`), which resolves real

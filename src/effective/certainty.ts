@@ -11,7 +11,16 @@ export function weakest(first: Certainty, ...rest: readonly Certainty[]): Certai
   return result;
 }
 
-/** Whether a finding of this certainty can stop CI. */
+/**
+ * Whether a finding of this certainty can stop CI. "remote" (a project setting fetched with
+ * --resolve-remote) can: it is the project's value at the time it was fetched, and it is shown with
+ * that time.
+ */
 export function canFailCi(certainty: Certainty): boolean {
-  return certainty === "code" || certainty === "sdk-default";
+  return certainty === "code" || certainty === "sdk-default" || certainty === "remote";
+}
+
+/** A declared project value counts as strong as code, and a fetched one ("remote") as a declared one. */
+export function asStrongAsCode(certainty: Certainty): boolean {
+  return certainty === "code" || certainty === "remote";
 }

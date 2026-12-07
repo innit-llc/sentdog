@@ -3,6 +3,97 @@
 Each release lists the products it judges, the products it only shows as present, and what it cannot see. Versions
 follow semantic versioning; before 1.0.0 a minor version may change the JSON and SARIF output.
 
+## 0.2.0 (2026-12-07)
+
+PostHog session-replay findings that depend on the project settings can now be settled, when you turn it on. The same
+34 rules on session replay, autocapture and event data, error monitoring, identity, consent, region, keys and AI
+telemetry; none was added or removed.
+
+### Judged
+
+The rules run on the settings of these SDKs, against the defaults of the SDK version found in the lockfile:
+Sentry, PostHog, Mixpanel, Amplitude, Segment, rrweb, LogRocket, Datadog RUM, OpenReplay, Smartlook, Highlight,
+Statsig, LaunchDarkly, Unleash, DevCycle, Flagsmith, GrowthBook, Optimizely, Split, X Pixel, Pinterest Tag, TikTok Pixel, Meta Pixel, Reddit Pixel, Snap Pixel, Microsoft UET, Google tag, FullStory, Hotjar, Microsoft Clarity, Heap, Lucky Orange, Mouseflow, Inspectlet,
+OpenTelemetry OpenAI instrumentation, Traceloop OpenLLMetry, OpenInference (Arize Phoenix), W&B Weave, Braintrust,
+PromptLayer, Portkey, Langfuse, LangSmith, Helicone, Vercel AI SDK, Sentry AI monitoring, PostHog LLM analytics, Lunary,
+Laminar, Opik, AgentOps, New Relic, Azure Application Insights, Grafana Faro, Bugsnag, Rollbar, Elastic APM RUM, Splunk RUM,
+Customer.io, Jitsu, Hightouch, Treasure Data, RudderStack, Snowplow, Countly, Matomo, OpenPanel, Gleap, Pendo, Braze,
+Mux Data, Firebase Analytics, Sentry React Native, Datadog React Native, AppsFlyer, Instabug, PostHog React Native, ClickStack (HyperDX), Algolia Insights, Adobe Experience Platform Web SDK, Dub, HubSpot, LinkedIn Insight Tag, Intercom, Brevo, Yandex Metrica, Branch, Umami.
+
+### Shown as present only
+
+As in 0.1.1.
+
+### Added
+
+- **PostHog replay settings, fetched when you ask (`--resolve-remote`).** With the flag, `"resolveRemote": true` in
+  `sentdog.config.json` or the Action's `resolve-remote: true`, the scan fetches each PostHog web setup's replay
+  settings with GET requests carrying the public project key, to the settings address its `api_host` leads to; a
+  proxy or unknown host is asked first, then PostHog's US and EU hosts; a request is tried once more only after a
+  timeout, a connection error or a server error (HTTP 5xx). The key is the one the setup writes (the init's key or
+  the provider's `apiKey`, directly or through a `const` in the same file), the environment variable it reads the
+  same way when it is set where the scan runs, or a `--posthog-token <key>` you give for the only setup, when its
+  code holds no other project key (no `phc_` text anywhere the scan reaches for its key, read for certain or not).
+  Nothing else is sent, and without the feature nothing is sent at all. A `sentdog.config.json` inside the scanned
+  folder can turn the feature on.
+- A finding raised by fetched settings says when they were fetched and, when only some sessions are recorded (a
+  sample rate between 0 and 1 the SDK acts on, the code's where it wins over the project's; a linked flag, URL or
+  event triggers, a minimum duration), says that too.
+- What the fetched settings change: a risky setting the project holds and the code leaves unset (inputs recorded
+  under the project's masking level, page text unmasked) is reported as a project setting, with the time it was
+  fetched, and fails CI like one written in code. Recording turned off in the project, or the project's sample rate
+  of 0 where the SDK acts on it, keeps the replay findings listed, to check, marked "recording off in the project
+  (fetched <time>)", on the setup's line too: the project can turn it on again with no code change. Where the code
+  itself turns recording off (`disable_session_recording: true`, or a sample rate of 0 the SDK acts on), the setup's
+  line and the findings still say "appears off in code", whatever the project says. A value written in code still
+  wins where the PostHog SDK lets it. A fetched setting is read as the same value declared in `declared.dashboard`
+  is, at each setup it was fetched for; a later call the scan lists as a setup of its own takes declared values only.
+- Every format says, for each setup, whether its settings were fetched, when, from where (the key masked, such as
+  `phc_ab…yz`) and what they said, or why not. The terminal header says how many were fetched instead of "offline".
+- Without the feature, the last line counts the PostHog replay findings that depend on the project settings in the
+  setups whose key the scan can read, and says that `--resolve-remote` can settle them.
+
+### Changed
+
+- PostHog values in `declared.dashboard` take the same reading as fetched ones: where code the scan cannot read may
+  set the option, a declared value is at most "could not resolve" (it was as certain as code); recording declared
+  off (`disable_session_recording: "true"`), or a declared sample rate of 0 where the SDK acts on it, keeps the
+  replay findings listed, to check, marked as recording off in the project, and the setup's line says "recording off
+  in the project as declared" instead of "appears off in code", unless the code itself turns recording off.
+- A PostHog replay option written in code as `null` or `undefined` (masking of inputs, text, media and attributes,
+  console logs, the sample rate), or a sample rate the SDK ignores (not a number from 0 to 1), is read as not set,
+  as the SDK reads it from the version that combines code and project settings: the project's value, declared or
+  fetched, decides, else the dashboard (`maskTextSelector: null` with a project that masks all text no longer
+  fails CI). `maskAllInputs: null` or `undefined` differs where the project's settings hold no masking value and
+  the code writes no other masking option: the SDK passes the written value on to the recorder, which then records
+  what users type, so it is reported (failing CI when the settings were fetched; depending on the dashboard
+  otherwise).
+- A PostHog text or media selector that is empty (`maskTextSelector: ""`, `blockSelector: ""`), written in code or
+  held by the project, masks or blocks nothing, as in the SDK: it is reported (it was read as masking all text, or
+  left unjudged).
+- A PostHog sample rate written as text is read with parseFloat, as the SDK reads it (`"0x1"` is 0: recording off),
+  and the setup's line no longer shows as the share of sessions a rate the SDK does not take from code (one written
+  for a version before 1.357.0, or one outside 0 to 1).
+
+### Known limits
+
+As in 0.1.1, and:
+
+- Only PostHog's browser SDK (`posthog-js`) is resolved, and only the replay settings the SDK is known to read at
+  the version found (masking, console logs, network headers and bodies, the sampling rate and the on/off switch).
+  Where code the scan cannot read may set an option (a spread or value in the init's options, a later `set_config`
+  with an argument it cannot read, one in the `loaded` callback), a fetched setting is at most "could not resolve";
+  the recording switch is the exception: a value written there that the scan cannot read is read as a condition
+  recording runs under, so a risky project setting still fails CI.
+  Canvas capture and network timing still depend on the dashboard.
+- A key built by an expression, read through a fallback, another file, a `let` or more than one name, or one that
+  cannot be tied to a single setup, is not used; the setup stays
+  "depends on dashboard" and says why. So does a setup whose settings could not be fetched (5 s timeout; one retry
+  after a timeout, a connection error or HTTP 5xx).
+- A fetched setting is true at the time it was fetched; the scan's output then carries that time and is no longer the
+  same from one day to the next.
+- `inventory` and `baseline` do not fetch.
+
 ## 0.1.1 (2026-12-03)
 
 Setups and calls that 0.1.0 did not see. The same 34 rules on session replay, autocapture and event data, error

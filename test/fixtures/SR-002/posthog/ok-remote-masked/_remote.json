@@ -1,0 +1,10 @@
+{
+  "sessionRecording": {
+    "masking": {
+      "maskAllInputs": true,
+      "maskTextSelector": "*",
+      "blockSelector": "img, video",
+      "maskAllElementAttributes": true
+    }
+  }
+}

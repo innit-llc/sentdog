@@ -71,6 +71,8 @@ export function runNode(args: readonly string[], options: RunOptions): RunResult
 
   const env: Record<string, string> = {
     PATH: process.env["PATH"] ?? "",
+    // The run's own temporary folder (test/harness/global-setup.ts), so nothing a child makes is left behind.
+    ...(process.env["TMPDIR"] === undefined ? {} : { TMPDIR: process.env["TMPDIR"] }),
     NO_COLOR: "1",
     AUDIT_LOG: logPath,
     ...options.env,

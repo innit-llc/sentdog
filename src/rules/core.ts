@@ -160,6 +160,22 @@ function where(l: SourceLocation): string {
   return `${l.file}:${l.startLine}`;
 }
 
+/** Why a fetched setting turns recording off: the switch says nothing more; a rate of 0 is named. */
+export function recordingOffWhy(p: Extract<ProvenanceEntry, { kind: "remote" }>): string {
+  if (p.field === "sessionRecording") return "";
+  const n = typeof p.value === "string" ? Number.parseFloat(p.value) : p.value;
+  return `: a sample rate of ${typeof n === "number" ? n : JSON.stringify(p.value)}`;
+}
+
+/** A fetched project setting, as a fact (the time it was fetched is part of it). */
+export function remoteFact(p: Extract<ProvenanceEntry, { kind: "remote" }>): string {
+  if (p.recordingOff === true) return `recording off in the project${recordingOffWhy(p)} (fetched ${p.fetchedAt})`;
+  const limited = p.limits === undefined ? "" : `; the project records only some sessions: ${p.limits.join(", ")}`;
+  if (p.field === "sessionRecording") return `recording on in the project (fetched ${p.fetchedAt})${limited}`;
+  const shown = p.value === undefined ? "not set" : JSON.stringify(p.value);
+  return `${p.field} is ${shown} in the project settings (fetched ${p.fetchedAt})${limited}`;
+}
+
 /**
  * What code says (lines), kept apart from what defaults, the dashboard and unresolved parts add,
  * each of the latter labelled with the certainty it supports (the words shown in brackets).
@@ -189,6 +205,9 @@ export function settingMessage(setting: EffectiveSetting, extraFacts: readonly s
         break;
       case "dashboard":
         if (once(`b${p.optionId}`)) inferences.push({ text: `${p.optionId} can be set in the dashboard`, certainty: "dashboard" });
+        break;
+      case "remote":
+        if (once(`r${p.optionId}${p.field}`)) facts.push(remoteFact(p));
         break;
       case "unresolved":
         if (once(`u${p.text}${p.reason}`)) inferences.push({ text: `${p.text} at ${where(p.location)}: ${p.reason}`, certainty: "unresolved" });

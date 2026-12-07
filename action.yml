@@ -14,8 +14,9 @@ description: Checks how session-replay, analytics and error-monitoring SDKs are 
 # - it is run with `node` by absolute path from there, with NODE_OPTIONS cleared and the working
 #   directory outside the checkout;
 # - the checkout is passed only as `--target` and read as data (the SARIF file is written to
-#   $RUNNER_TEMP unless `sarif-file` says otherwise). The scan sends nothing anywhere; the upload step
-#   is GitHub's own action.
+#   $RUNNER_TEMP unless `sarif-file` says otherwise). The scan sends nothing anywhere unless
+#   `resolve-remote` is true (then only one GET per PostHog public project key, for its replay
+#   settings); the upload step is GitHub's own action.
 # A workflow that runs any other step on a pull request's code under `pull_request_target` gives that
 # code the job's token whatever this action does.
 #
@@ -62,6 +63,9 @@ inputs:
   experimental:
     description: Also run the experimental rules (guesses from names; they never fail the job).
     default: "false"
+  resolve-remote:
+    description: Fetch the PostHog replay settings with the public project key (one GET per key; nothing else is sent). The key is the one the code writes, or the environment variable the code names, set in the workflow's env.
+    default: "false"
   sarif-file:
     description: Where to write the SARIF file, relative to the repository root. Empty writes it to the runner's temporary folder.
     default: ""
@@ -93,6 +97,7 @@ runs:
         INPUT_CONFIG: ${{ inputs.config }}
         INPUT_BASELINE: ${{ inputs.baseline }}
         INPUT_EXPERIMENTAL: ${{ inputs.experimental }}
+        INPUT_RESOLVE_REMOTE: ${{ inputs.resolve-remote }}
         INPUT_SARIF: ${{ inputs.sarif-file }}
       run: |
         set +e
@@ -145,6 +150,7 @@ runs:
         if [ -n "$config" ]; then args+=(--config "$config"); fi
         if [ -n "$baseline" ]; then args+=(--baseline "$baseline"); fi
         if [ "$INPUT_EXPERIMENTAL" = "true" ]; then args+=(--experimental); fi
+        if [ "$INPUT_RESOLVE_REMOTE" = "true" ]; then args+=(--resolve-remote); fi
         run_node "$bin" "${args[@]}"
         code=$?
         if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then code=2; fi

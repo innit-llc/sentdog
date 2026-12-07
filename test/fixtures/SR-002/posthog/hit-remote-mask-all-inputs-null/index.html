@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      posthog.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { // expect: SR-001 remote expect: SR-003 remote expect: SR-030 remote
+        api_host: "https://eu.i.posthog.com",
+        session_recording: { maskAllInputs: null }, // expect: SR-002 remote
+      });
+    </script>
+  </body>
+</html>

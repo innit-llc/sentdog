@@ -27,9 +27,15 @@ export interface SourceLocation {
 export type Severity = "error" | "warning" | "note";
 
 /** Strongest first. A finding's certainty is the weakest of its parts. */
-export type Certainty = "code" | "sdk-default" | "vendor-default" | "dashboard" | "unresolved" | "heuristic";
+export type Certainty = "code" | "sdk-default" | "remote" | "vendor-default" | "dashboard" | "unresolved" | "heuristic";
+/**
+ * "remote": a project setting the scan fetched (`--resolve-remote`), true at the time it was fetched;
+ * it appears only when that feature is on. It is read exactly as a declared dashboard value is, which
+ * counts as strong as code, so it ranks just below "code".
+ */
 export const CERTAINTY_ORDER: readonly Certainty[] = [
   "code",
+  "remote",
   "sdk-default",
   "vendor-default",
   "dashboard",
@@ -1318,6 +1324,52 @@ export interface KbDashboard {
   precedence: string;
   evidence: KbEvidence[];
   rule?: DecidedByRule;
+  /**
+   * Machine field: how the SDK combines this option with the project setting it fetches, read at the
+   * SDK's source. Only an option that has it takes a fetched project setting (`--resolve-remote`);
+   * one without it stays "dashboard" when the settings are fetched.
+   */
+  combine?: KbCombine;
+}
+
+/**
+ * How code and a fetched project setting combine (KbDashboard.combine):
+ * - code-wins-per-field: the value written in code wins; unset, null or undefined in code (or a value
+ *   outside `valid`), the project's field decides (the SDK reads `code ?? project`), and the field
+ *   absent, `absent` does ("sdk-default": the SDK's own default);
+ * - or: either side true turns it on; the project's field decides only where code leaves it unset;
+ * - remote-toggle: the project's `field` is the on/off switch itself (false: off).
+ */
+export interface KbCombine {
+  kind: "code-wins-per-field" | "or" | "remote-toggle";
+  /** Path in the fetched response, dot-separated (e.g. sessionRecording.masking.maskAllInputs). */
+  field: string;
+  /** The value the SDK acts on when the field is absent or null: "sdk-default" or a JSON value. */
+  absent?: unknown;
+  /** The first version of the package that reads the field this way. */
+  since: string;
+  /**
+   * The value at which the SDK records no session (a sample rate of 0): recording off, wherever the
+   * SDK reads the project's settings at all (the remote-toggle row's `since`). Before `since` the SDK
+   * acts on the project's value alone; from `since` the code's own value wins where it is written.
+   */
+  off?: unknown;
+  /**
+   * The values the SDK takes from code (a code-wins-per-field row whose SDK validates them, a sample
+   * rate): a number in [min, max], text read with parseFloat. Any other written value the SDK discards
+   * and takes the project's, as it does a written null or undefined.
+   */
+  valid?: [number, number];
+  /**
+   * A value written null or undefined (it falls through) where the project's field is absent too: the SDK
+   * builds the object it reads the field from only where a field under `group` (another code-wins-per-field
+   * row whose field starts with it) is written in code with a value that does not fall through, or is
+   * present in the project's settings, and then takes `built`; otherwise the written value reaches the
+   * recorder as written, where it acts as `acts` (posthog-js copies every written session_recording option
+   * into the recorder's options; rrweb masks every input only for `true`).
+   */
+  passThrough?: { group: string; built: unknown; acts: unknown; evidence: KbEvidence[] };
+  evidence: KbEvidence[];
 }
 
 export interface KbOption {
@@ -2268,6 +2320,23 @@ export type ProvenanceEntry =
   | { kind: "dashboard"; vendor: VendorId; optionId: string }
   | { kind: "declared"; configFile: RelPath; line: number; key: string }
   /**
+   * A project setting fetched with `--resolve-remote`: the response's `field` held `value` (absent:
+   * the field was not in it) at `fetchedAt`, from `url` (the key masked).
+   */
+  | {
+      kind: "remote";
+      vendor: VendorId;
+      optionId: string;
+      field: string;
+      value?: unknown;
+      fetchedAt: string;
+      url: string;
+      /** How the project limits which sessions record (a sample rate below 1, a linked flag, triggers, a minimum duration); absent when it does not. */
+      limits?: readonly string[];
+      /** The fetched value turns recording off (the switch off, or a sample rate of 0, KbCombine.off). */
+      recordingOff?: true;
+    }
+  /**
    * A part the scan could not settle. `holds`: the option this value may set, and where the key of
    * the option's path it is written under is written (`telemetry: build(p)`): a finding resting on
    * what it may leave unset sits there, as at a written value (ruleLocation).
@@ -2279,6 +2348,7 @@ export interface EffectiveSetting {
   concern: Concern;
   state: SettingState;
   /** The KB rule that applied and who actually decided here. */
+  /** winner "declared": a project value, declared in the configuration or fetched (the provenance says which). */
   decidedBy: { rule: DecidedByKind; winner: "code" | "sdk-default" | "vendor-default" | "dashboard" | "declared" | "none" };
   certainty: Certainty;
   /** Sorted: code, declared, kb-default, delivered-script, dashboard, unresolved; then by location. */
@@ -2385,6 +2455,39 @@ export interface ToolConfig {
    * Present only when the file has the key.
    */
   entries?: readonly Declared<RelPath>[];
+  /** `"resolveRemote"`: the scan GETs the PostHog replay settings (src/remote). Present only when the file has the key. */
+  resolveRemote?: Declared<boolean>;
+  /**
+   * The project settings GET for this scan, by init site id (InitSite.id); set by the CLI after the
+   * requests, never read from the file. Absent when the feature is off: nothing changes then.
+   */
+  remote?: RemoteSettings;
+}
+
+/** What the GET of one setup's project settings gave (src/remote). */
+export type RemoteSiteResult =
+  | {
+      fetched: true;
+      /** ISO 8601, UTC. */
+      fetchedAt: string;
+      /** The URL with the key masked. */
+      url: string;
+      keyFrom: "cli" | "code" | "env";
+      /** The response's `sessionRecording`: false (recording off) or the settings object. */
+      sessionRecording: false | Readonly<Record<string, unknown>>;
+    }
+  | {
+      fetched: false;
+      /** Why not, in the user's words. */
+      reason: string;
+      /** The URLs tried, the key masked; empty when none was. */
+      tried: readonly string[];
+      fetchedAt?: string;
+    };
+
+export interface RemoteSettings {
+  /** InitSite.id -> result, for every PostHog web setup of the scan. */
+  sites: Readonly<Record<string, RemoteSiteResult>>;
 }
 
 export interface Declared<T> {
@@ -2565,6 +2668,27 @@ export interface ScanReport {
    * is unchanged.
    */
   couldNotTell?: readonly UntoldSettings[];
+  /**
+   * The project settings `--resolve-remote` asked for, one per PostHog web setup, sorted by setup.
+   * Present only when the feature is on, so a report without it is unchanged.
+   */
+  remote?: readonly RemoteSetupReport[];
+}
+
+/** One setup's project settings, as fetched or why not (ScanReport.remote). Keys are masked. */
+export interface RemoteSetupReport {
+  vendor: VendorId;
+  /** The setup call, `<file>:<line>`. */
+  setup: string;
+  fetched: boolean;
+  /** ISO 8601, UTC; null when nothing was fetched. */
+  fetchedAt: string | null;
+  /** The URL the settings came from, or null. */
+  url: string | null;
+  /** Where the key came from: the command line, the code, or an environment variable. Null: no key. */
+  keyFrom: "cli" | "code" | "env" | null;
+  /** "recording off in the project", "recording on in the project", or why nothing was fetched. */
+  result: string;
 }
 
 /** One setup call's settings the scan could not tell from code (ScanReport.couldNotTell). */

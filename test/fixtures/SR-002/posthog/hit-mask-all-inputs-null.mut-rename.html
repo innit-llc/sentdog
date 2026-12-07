@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import productAnalytics from "posthog-js";
+      productAnalytics.init("phc_otherKey9876543210zyxwvutsrqponmlkjihgfed", {
+        api_host: "https://us.i.posthog.com",
+        session_recording: { maskAllInputs: null }, // expect: SR-002 dashboard
+      });
+    </script>
+  </body>
+</html>

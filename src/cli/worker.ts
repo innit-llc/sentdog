@@ -19,7 +19,7 @@ import { CONFIG_FILE_NAME, HEAP_LIMIT_ENV, TOOL_NAME } from "../name.ts";
 import { createStyle, shouldUseColor, type Style } from "../report/style.ts";
 import { parseCommand } from "./args.ts";
 import { EXIT_TOOL_FAILURE } from "./exit.ts";
-import { main, toolErrorText } from "./main.ts";
+import { mainWithRemote, toolErrorText } from "./main.ts";
 
 const MB = 1024 * 1024;
 
@@ -132,7 +132,11 @@ export function runWorker(): void {
   const input = workerData as WorkerInput;
   const filesRead = new Int32Array(input.filesRead);
   const outputs: Output[] = [];
-  const code = main(input.argv, {
+  const done = (code: number): void => {
+    const result: WorkerResult = { outputs, code };
+    parentPort?.postMessage(result);
+  };
+  const code = mainWithRemote(input.argv, {
     stdout: (text) => {
       outputs.push({ to: "stdout", text });
     },
@@ -151,8 +155,8 @@ export function runWorker(): void {
       Atomics.add(filesRead, 0, 1);
     },
   });
-  const result: WorkerResult = { outputs, code };
-  parentPort?.postMessage(result);
+  if (typeof code === "number") done(code);
+  else void code.then(done);
 }
 
 /** Writes the worker's outputs in order. A failed --out write ends the command as it does on the main thread (main.ts). */
@@ -179,7 +183,7 @@ function emit(result: WorkerResult, io: ProcessIo, style: Style): number {
  * permission model without --allow-worker, a worker is refused, and the command runs on the main thread
  * (`runHere`) with Node's own heap limit, as it did before the worker.
  */
-export function runInWorker(entry: URL, command: TargetCommand, argv: readonly string[], io: ProcessIo, runHere: () => number): void {
+export function runInWorker(entry: URL, command: TargetCommand, argv: readonly string[], io: ProcessIo, runHere: () => number | Promise<number>): void {
   const style = createStyle(shouldUseColor(io.env, io.stderrIsTTY));
   const limit = scanHeapLimit(getHeapStatistics().heap_size_limit, machineMemoryBytes(os.totalmem(), process.constrainedMemory()), io.env, heapFlagGiven(process.execArgv, io.env["NODE_OPTIONS"]));
   const filesRead = new SharedArrayBuffer(4);
@@ -189,7 +193,9 @@ export function runInWorker(entry: URL, command: TargetCommand, argv: readonly s
     worker = new Worker(entry, { workerData: input, resourceLimits: { maxOldGenerationSizeMb: limit.mb, stackSizeMb: STACK_SIZE_MB } });
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code === "ERR_ACCESS_DENIED") {
-      io.setExitCode(runHere());
+      const code = runHere();
+      if (typeof code === "number") io.setExitCode(code);
+      else void code.then((c) => io.setExitCode(c));
       return;
     }
     io.stderr(toolErrorText(err, style));

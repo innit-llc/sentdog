@@ -25,6 +25,10 @@ export type Command =
       experimental: boolean;
       /** --verbose: the reasoning under each finding and the lists the terminal otherwise counts (display only). */
       verbose: boolean;
+      /** --resolve-remote: GET the PostHog replay settings with the public project key. Present only when given. */
+      resolveRemote?: true;
+      /** --posthog-token <key>, repeatable: project keys to GET the settings with. Present only when given. */
+      posthogTokens?: readonly string[];
     }
   | { name: "baseline"; target: string; out: string; config: string | null }
   | { name: "inventory"; target: string; format: "pretty" | "json"; out: string | null; config: string | null; verbose: boolean }
@@ -35,6 +39,7 @@ export const USAGE = [
   `Usage:`,
   `  ${TOOL_NAME} scan [--target <dir>] [--format pretty|json|sarif|md] [--out <file>]`,
   `       [--fail-on high|medium|low|never] [--config <file>] [--baseline <file>] [--experimental] [--verbose]`,
+  `       [--resolve-remote] [--posthog-token <key>]...`,
   `  ${TOOL_NAME} baseline [--target <dir>] --out <file>`,
   `  ${TOOL_NAME} inventory [--target <dir>] [--format pretty|json] [--out <file>] [--verbose]`,
   `  ${TOOL_NAME} explain <rule>`,
@@ -85,6 +90,8 @@ export function parseCommand(argv: readonly string[]): Command {
         baseline: { type: "string" },
         experimental: { type: "boolean" },
         verbose: { type: "boolean" },
+        "resolve-remote": { type: "boolean" },
+        "posthog-token": { type: "string", multiple: true },
         option: { type: "string" },
         version: { type: "boolean", short: "v" },
         help: { type: "boolean", short: "h" },
@@ -108,8 +115,9 @@ export function parseCommand(argv: readonly string[]): Command {
 
   switch (command) {
     case "scan":
-      only(["target", "format", "out", "fail-on", "config", "baseline", "experimental", "verbose"]);
+      only(["target", "format", "out", "fail-on", "config", "baseline", "experimental", "verbose", "resolve-remote", "posthog-token"]);
       noExtra(pos, 1, "scan");
+      for (const t of v["posthog-token"] ?? []) if (!/^phc_[A-Za-z0-9_-]+$/.test(t)) throw new UsageError("--posthog-token takes a PostHog project key (phc_...)");
       return {
         name: "scan",
         target,
@@ -120,6 +128,8 @@ export function parseCommand(argv: readonly string[]): Command {
         baseline: v.baseline ?? null,
         experimental: v.experimental ?? false,
         verbose: v.verbose ?? false,
+        ...(v["resolve-remote"] === true ? { resolveRemote: true as const } : {}),
+        ...((v["posthog-token"] ?? []).length > 0 ? { posthogTokens: [...new Set(v["posthog-token"])].sort() } : {}),
       };
     case "baseline":
       only(["target", "out", "config"]);

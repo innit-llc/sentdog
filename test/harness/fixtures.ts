@@ -18,6 +18,9 @@
 //              the fixture is scanned with (declared product facts), in the configuration
 //              file's format. The only way a fixture declares one; the CLI's own file name is never
 //              used here, so the tool's name stays in src/name.ts.
+//   _remote.json  optional, at a directory fixture's root: the PostHog project settings response the
+//              fixture is scanned with, as if fetched with --resolve-remote for every setup that has a
+//              key (fixtureRemote: no request is made; the time is fixed).
 //
 // Markers, in a comment on the line they refer to (any comment syntax: //, /* */, {/* */}, <!-- -->, #):
 //   expect: <RULE-ID> <certainty> [suppressed]
@@ -39,7 +42,9 @@ import { cpSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs
 import path from "node:path";
 import { defaultConfig, loadConfig } from "../../src/config/config.ts";
 import { createTargetFs } from "../../src/io/target-fs.ts";
-import { CERTAINTY_ORDER, type Certainty, type ToolConfig } from "../../src/types.ts";
+import { CERTAINTY_ORDER, type Certainty, type RemoteSiteResult, type ToolConfig } from "../../src/types.ts";
+import { runInventory } from "../../src/pipeline.ts";
+import { maskedUrl, planRemote } from "../../src/remote/plan.ts";
 import { materialiseSecretsIn } from "./secret-values.ts";
 import { tempDir } from "./tree.ts";
 
@@ -216,6 +221,26 @@ export const FIXTURE_CONFIG = "_config.json";
 export function fixtureConfig(target: string): ToolConfig {
   const file = path.join(target, FIXTURE_CONFIG);
   return existsSync(file) ? loadConfig(createTargetFs(target), file) : defaultConfig();
+}
+
+/** The fixture's project settings response (`_remote.json`), as if fetched with --resolve-remote. */
+export const FIXTURE_REMOTE = "_remote.json";
+
+/** The configuration with the settings of `_remote.json` given to every PostHog setup with a key, or the configuration as it is when there is none. */
+export function fixtureRemote(target: string, config: ToolConfig): ToolConfig {
+  const file = path.join(target, FIXTURE_REMOTE);
+  if (!existsSync(file)) return config;
+  const body = JSON.parse(readFileSync(file, "utf8")) as { sessionRecording: false | Record<string, unknown> };
+  const run = runInventory({ target, config, experimental: false });
+  const plans = planRemote(run.report.inits, [], {}, (f) => run.fs.readText(f));
+  const sites: Record<string, RemoteSiteResult> = {};
+  for (const p of plans) {
+    sites[p.siteId] =
+      p.key === null
+        ? { fetched: false, reason: p.reason ?? "no key", tried: [] }
+        : { fetched: true, fetchedAt: "2026-01-01T00:00:00Z", url: maskedUrl(p.bases[0] as string, p.key.value), keyFrom: p.key.from, sessionRecording: body.sessionRecording };
+  }
+  return { ...config, remote: { sites } };
 }
 
 /** All markers in a materialised target, with target-relative file paths. */

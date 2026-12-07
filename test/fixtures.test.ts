@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { runInventory, runScan } from "../src/pipeline.ts";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { FIXTURE_CONFIG, KB_GAPS, checkLayout, collectMarkers, fixtureConfig, listFixtureTree, materialise, parseFixtureName, parseMarkers, type HiddenText } from "./harness/fixtures.ts";
+import { FIXTURE_CONFIG, KB_GAPS, checkLayout, collectMarkers, fixtureConfig, fixtureRemote, listFixtureTree, materialise, parseFixtureName, parseMarkers, type HiddenText } from "./harness/fixtures.ts";
 import { FIXTURES_ROOT } from "./harness/paths.ts";
 import { markersLeftIn } from "./harness/secret-values.ts";
 import { orSkipStub } from "./harness/run-bundle.ts";
@@ -107,7 +107,8 @@ describe("fixtures", () => {
       else expect(expectations.length).toBeGreaterThan(0);
       // A fixture declares product facts (consentRequired, requireRegion, distribution, dashboard
       // values) in its _config.json, read in the configuration file's format.
-      const config = fixtureConfig(target);
+      // A fixture's project settings (_remote.json), as if fetched with --resolve-remote.
+      const config = fixtureRemote(target, fixtureConfig(target));
 
       if (f.group === "_init") {
         const run = orSkipStub(ctx, () => runInventory({ target, config, experimental: false }));

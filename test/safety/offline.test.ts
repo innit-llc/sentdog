@@ -1,4 +1,4 @@
-// No network access during a scan, and the same result with the network cut.
+// No network access during a scan unless --resolve-remote is on, and the same result with the network cut.
 //
 // Three layers: (1) the bundle's syntax tree imports no network module and calls no network global;
 // (2) a run under the audit guard records no network attempt; (3) on Linux, a run inside a network
@@ -67,9 +67,11 @@ describe("the bundle cannot reach the network", () => {
     expect(imports.filter((p) => !ALLOWED_IMPORTS.has(p))).toEqual([]);
   });
 
-  it("has no network import or call in its syntax tree", () => {
+  it("has no network import, and one network call: the global fetch of --resolve-remote (src/remote/fetch.ts)", () => {
     const findings = auditBundleSource(readFileSync(BUNDLE_PATH, "utf8"));
-    expect(findings.filter((f) => f.code === "import-not-allowed" || f.code === "network-global" || f.code === "dynamic-import")).toEqual([]);
+    expect(findings.filter((f) => f.code === "import-not-allowed" || f.code === "dynamic-import")).toEqual([]);
+    // The one call is made only when the feature is on; the runs below and test/remote show none when it is off.
+    expect(findings.filter((f) => f.code === "network-global").map((f) => f.detail)).toEqual(["globalThis.fetch"]);
   });
 
   it("the audit guard records a deliberate network attempt (detector self-test)", () => {

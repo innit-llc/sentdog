@@ -18,6 +18,8 @@ export function certaintyLabel(c: Certainty, checked: string | null = null): str
       return "set in code";
     case "sdk-default":
       return "SDK default";
+    case "remote":
+      return "project setting, fetched";
     case "vendor-default":
       return checked === null ? "vendor default" : `vendor default, checked ${checked}`;
     case "dashboard":

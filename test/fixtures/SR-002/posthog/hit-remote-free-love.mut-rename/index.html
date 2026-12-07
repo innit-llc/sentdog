@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import analytics from "posthog-js";
+      analytics.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { api_host: "https://eu.i.posthog.com", session_recording: { maskTextSelector: "*", blockSelector: "img, video", maskAllElementAttributes: true } }); // expect: SR-002 remote
+    </script>
+  </body>
+</html>

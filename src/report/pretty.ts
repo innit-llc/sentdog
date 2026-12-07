@@ -52,7 +52,7 @@ import type {
 } from "../types.ts";
 import { NEVER_COUNTED, countsForCi } from "../cli/exit.ts";
 import { scriptLabel } from "../presence/presence.ts";
-import { DEPLOYMENT_FILE, GITIGNORED_FILE, REPLAY_RANK, fixOptionFor, gateEvidenceText, judgedVendors, listedDefaultEntries, openPart, presentVendors } from "./assemble.ts";
+import { DEPLOYMENT_FILE, GITIGNORED_FILE, REPLAY_RANK, remoteRecordingOff, fixOptionFor, gateEvidenceText, judgedVendors, listedDefaultEntries, openPart, presentVendors } from "./assemble.ts";
 import { suppressionComment, suppressionText } from "./suppress.ts";
 import type { FailOn } from "../cli/args.ts";
 import {
@@ -70,9 +70,11 @@ import {
 import { createStyle, type Style } from "./style.ts";
 import { conditionWording, startConditions } from "../facts/conditions.ts";
 import { isTestLikePath } from "../reach/reach.ts";
+import { recordingOffWhy, remoteFact } from "../rules/core.ts";
+import { RECORDING_OFF } from "../remote/plan.ts";
 import { INTEGRATION_ONLY, testLikeKind, untoldSettings } from "./untold.ts";
 import { CONFIG_FILE_NAME, SUPPRESSION_WORD, TOOL_NAME } from "../name.ts";
-import { locatorVersion, readLocator } from "../effective/effective.ts";
+import { locatorVersion, readLocator, writtenRateAsRead } from "../effective/effective.ts";
 import { locationOf } from "../effective/value.ts";
 import { vendorOf } from "../kb/lookup.ts";
 import type { TerminalNotes } from "./notes.ts";
@@ -91,6 +93,8 @@ export interface PrettyOptions {
   inits?: readonly ResolvedInit[];
   /** Source lines to quote and who imports a file (display only). */
   notes?: TerminalNotes;
+  /** Without --resolve-remote: the PostHog setups (InitSite.id) it could settle (src/remote/plan.ts couldSettle), for the closing hint. */
+  remoteSettleable?: ReadonlySet<string>;
   /** The knowledge base, where no notes give it (the inventory): a "latest" version's date is its vendor's own. */
   kb?: KnowledgeBase;
 }
@@ -119,8 +123,51 @@ function header(report: ScanReport | InventoryReport, ctx: RenderContext, st: St
     `${plural(report.files.listed, "file")}, ${groupDigits(report.files.read)} read as code`,
   ];
   if (ctx.elapsedMs !== null) parts.push(`${(ctx.elapsedMs / 1000).toFixed(1)} s`);
-  parts.push(st.green("offline"));
+  const remote = "remote" in report ? report.remote : undefined;
+  if (remote === undefined) parts.push(st.green("offline"));
+  else parts.push(st.cyan(`PostHog project settings fetched for ${remote.filter((r) => r.fetched).length} of ${plural(remote.length, "setup")}`));
   return parts.join(st.dim(" · "));
+}
+
+/** A finding raised by fetched settings: when they were fetched, and how the project limits recording, if it does. */
+function fetchedNote(f: Finding): string | null {
+  const all = [...(f.effective?.provenance ?? []), ...(f.enablement?.provenance ?? [])].filter((p): p is Extract<ProvenanceEntry, { kind: "remote" }> => p.kind === "remote" && p.recordingOff !== true);
+  const first = all[0];
+  if (first === undefined) return null;
+  const limits = all.find((p) => p.limits !== undefined)?.limits;
+  return `fetched ${first.fetchedAt}${limits === undefined ? "" : `; the project records only some sessions (${limits.join(", ")}), and each one it records carries this`}.`;
+}
+
+/** --resolve-remote: what was fetched for each setup, from where (the key masked), and what it said; or why not. */
+function remoteLines(report: ScanReport, st: Style): string[] {
+  if (report.remote === undefined) return [];
+  if (report.remote.length === 0) return ["", st.bold("Project settings (--resolve-remote)"), "  No PostHog web setup found: nothing was fetched."];
+  return [
+    "",
+    st.bold("Project settings (--resolve-remote)"),
+    ...report.remote.map((r) =>
+      r.fetched
+        ? `  ${vendorName(r.vendor)} set up at ${st.cyan(r.setup)} · fetched ${r.fetchedAt ?? ""} from ${r.url ?? ""} · ${r.result === RECORDING_OFF ? st.green(r.result) : st.yellow(r.result)}`
+        : `  ${vendorName(r.vendor)} set up at ${st.cyan(r.setup)} · not fetched: ${r.result}; its replay findings stay "${certaintyWord("dashboard")}"`,
+    ),
+  ];
+}
+
+/**
+ * Without --resolve-remote: PostHog replay findings that depend on the project settings, where a
+ * setup writes its project key (or names its variable). Reads only what the scan found.
+ */
+function remoteHint(report: ScanReport, inits: readonly ResolvedInit[] | undefined, settleable: ReadonlySet<string>, st: Style): string[] {
+  if (report.remote !== undefined || inits === undefined) return [];
+  const settled = new Set(inits.filter((i) => settleable.has(i.site.id)));
+  const cx: Ctx = { notes: undefined, inits };
+  const n = report.findings.filter((f) => {
+    const init = initOf(f, cx);
+    return init !== null && settled.has(init) && f.concern.startsWith("replay.") && f.certainty === "dashboard" && f.status !== "suppressed";
+  }).length;
+  if (n === 0) return [];
+  const setupWord = settled.size === 1 ? "the setup" : "setups";
+  return [st.dim(`${plural(n, "PostHog replay finding")} of ${setupWord} whose key the scan can read ${n === 1 ? "depends" : "depend"} on the project settings: --resolve-remote fetches those settings with the public project key and can settle ${n === 1 ? "it" : "them"}.`)];
 }
 
 /** An init id is `vendor:file:line:column`; shown as `file:line`. */
@@ -202,7 +249,11 @@ function rateUnit(type: string | undefined): "share" | "percentage" {
   return /percentage|0-100/i.test(type ?? "") ? "percentage" : "share";
 }
 
-/** R-facts: the replay sample rates written in code ("20 % of sessions, 100 % of sessions with an error"). */
+/**
+ * R-facts: the replay sample rates written in code ("20 % of sessions, 100 % of sessions with an error"),
+ * as the SDK reads them (writtenRateAsRead): a rate it takes nothing from (a version that does not read
+ * the code's rate, a value it discards for the project's) is not said as the share of sessions.
+ */
 function sampleRates(init: ResolvedInit, v: KbVendor | null): string | null {
   if (v === null) return null;
   const parts: string[] = [];
@@ -211,7 +262,10 @@ function sampleRates(init: ResolvedInit, v: KbVendor | null): string | null {
     for (const w of written(init, v, o.id)) {
       const onError = /error/i.test(w.property);
       const what = onError ? "of sessions with an error" : unit === "percentage" ? "of tracked sessions" : "of sessions";
-      parts.push(w.value.kind === "literal" && typeof w.value.value === "number" ? `${percent(w.value.value, unit)} ${what}` : `a share ${what} set at run time (${place(locationOf(w.value))})`);
+      const read = writtenRateAsRead(init.key, o, w.value);
+      if (read === null) continue;
+      const n = read ?? (w.value.kind === "literal" && typeof w.value.value === "number" ? w.value.value : null);
+      parts.push(n !== null ? `${percent(n, unit)} ${what}` : `a share ${what} set at run time (${place(locationOf(w.value))})`);
     }
   }
   const unique = [...new Set(parts)];
@@ -259,6 +313,22 @@ function initStarts(i: ResolvedInit, verbose: boolean): string {
 }
 
 /**
+ * Recording off in the project's settings, as a setup line says it: fetched (with the time it was
+ * fetched) or declared (where); null where code, or nothing at all, makes it appear off. Declared
+ * only when every entry it rests on is a declared project value (a rate of 0 written in code is code).
+ */
+function projectOffText(e: ResolvedInit["enablement"], v: KbVendor | null): string | null {
+  if (e.replay !== "impossible") return null;
+  const fetched = remoteRecordingOff(e.provenance);
+  if (fetched !== undefined) return `recording off in the project${recordingOffWhy(fetched)} (fetched ${fetched.fetchedAt})`;
+  const declared = e.provenance.filter((p): p is Extract<ProvenanceEntry, { kind: "declared" }> => p.kind === "declared");
+  if (declared.length === 0 || declared.length !== e.provenance.length) return null;
+  const rate = v?.options.find((o) => o.dashboard.combine?.off !== undefined && declared.some((p) => p.key.endsWith(`.${o.id}`)));
+  const why = rate === undefined ? "" : `: a sample rate of ${JSON.stringify(rate.dashboard.combine?.off)}`;
+  return `recording off in the project${why} as declared (${plainText(gateEvidenceText(e.provenance))})`;
+}
+
+/**
  * An init's replay, in words that are true of what code shows: "appears off in code" only when code
  * writes a switch, a rate or a declared value that turns it off; with no recorder written for the
  * init (no replay integration, no start call: a server SDK, or a client that never adds one) it is
@@ -266,9 +336,11 @@ function initStarts(i: ResolvedInit, verbose: boolean): string {
  */
 function initReplayText(i: ResolvedInit, rates: string | null, v: KbVendor | null): string {
   const e = i.enablement;
+  const inProject = projectOffText(e, v);
+  if (inProject !== null) return `replay: ${inProject}`;
   if (e.replay === "impossible" && e.sdk !== "disabled" && v !== null) {
     const switches = new Set(v.options.filter((o) => o.concern === "replay.enabled").map((o) => o.id));
-    const written = e.provenance.some((p) => (p.kind === "code" && p.absent !== true && switches.has(p.optionId)) || p.kind === "declared");
+    const written = e.provenance.some((p) => (p.kind === "code" && p.absent !== true && switches.has(p.optionId)) || p.kind === "declared" || p.kind === "remote");
     const noRecorder = e.provenance.some((p) => p.kind === "code" && (p.absent === true || p.optionId === "integrations"));
     if (!written && noRecorder) return "replay: no recorder set up in code";
   }
@@ -279,7 +351,7 @@ function initReplayText(i: ResolvedInit, rates: string | null, v: KbVendor | nul
   if (e.replay === "unknown" && e.sdk !== "disabled" && v !== null) {
     const recorderOptions = new Set(v.options.filter((o) => o.concern.startsWith("replay.") && (o.locate ?? []).some((l) => l.in === "integration" || l.in === "later-call")).map((o) => o.id));
     const separate = v.options.some((o) => o.concern.startsWith("replay.") && (o.locate ?? []).some((l) => l.in === "integration"));
-    const recorder = e.provenance.some((p) => (p.kind === "code" && p.absent !== true && recorderOptions.has(p.optionId)) || p.kind === "declared");
+    const recorder = e.provenance.some((p) => (p.kind === "code" && p.absent !== true && recorderOptions.has(p.optionId)) || p.kind === "declared" || p.kind === "remote");
     if (separate && !recorder && e.provenance.some((p) => p.kind === "unresolved")) return "replay: no recorder found in code (code the scan cannot judge may add one)";
   }
   return `replay: ${replayLabel(e.replay)}${rates === null || e.replay === "impossible" ? "" : ` (${rates})`}`;
@@ -620,6 +692,11 @@ function uncertainty(f: Finding, ctx: Ctx): { cond: string; check: string } {
   const vendor = vendorName(f.vendor);
   if (f.gate !== null) {
     const recording = f.gate.state !== "sdk-appears-off";
+    const off = recording ? remoteRecordingOff(f.gate.evidence) : undefined;
+    if (off !== undefined) return { cond: "if recording is turned on in the project", check: `recording off in the project${recordingOffWhy(off)} (fetched ${off.fetchedAt}); the ${vendor} project settings can turn it on with no change to the code.` };
+    if (recording && f.gate.evidence.length > 0 && f.gate.evidence.every((p) => p.kind === "declared")) {
+      return { cond: "if recording is turned on in the project", check: `recording off in the project as declared (${gateEvidenceText(f.gate.evidence)}); the ${vendor} project settings can turn it on with no change to the code.` };
+    }
     const parts = gateParts(f.gate.evidence, recording, ctx);
     const at = parts === "" ? "" : `: ${parts}`;
     return recording
@@ -907,6 +984,10 @@ function findingBlock(b: Block, o: BlockOptions): string[] {
     out.push(`  Also on this line: ${a.f.ruleId} (${SEVERITY_WORDS[a.f.severity]}${where}) ${titleOf(a.f, a.group, rules).replace(/^[^:]+: /, "")}${decides.length === 0 ? "" : `; ${decides.join("; ")}`}; the same Fix covers it.`);
   }
   if (u !== null && o.sharedCheck !== true) out.push(`  ${st.cyan("Unclear because:")} ${u.check}`);
+  // A finding that can fail CI and rests on a fetched setting says when it was fetched, whatever its
+  // label (a fetched setting combined with a verified default is as certain as that default).
+  const fetched = canFailCi(f.certainty) ? fetchedNote(f) : null;
+  if (fetched !== null) out.push(`  ${st.cyan("Project setting:")} ${fetched}`);
   if (f.remediation !== "") out.push(`  ${st.green("Fix:")} ${fixText(f, rules, ctx)}`);
   // The exact comment on a finding that fails CI, and on every finding with --verbose; the others
   // share one line at the end.
@@ -1106,7 +1187,7 @@ export function renderPrettyScan(report: ScanReport, ctx: RenderContext, options
     `exit ${exit}`,
   ].join(st.dim(" · "));
   // No entry point: said on the second line, before the verdict it explains.
-  const lines: string[] = [header(report, ctx, st), ...(report.noEntryPoint === undefined ? [] : [st.yellow(report.noEntryPoint)]), verdict, "", ...vendorLines(report, options.inits, verbose, st, options.notes)];
+  const lines: string[] = [header(report, ctx, st), ...(report.noEntryPoint === undefined ? [] : [st.yellow(report.noEntryPoint)]), verdict, "", ...vendorLines(report, options.inits, verbose, st, options.notes), ...remoteLines(report, st)];
 
   const threshold = failOn === "never" ? "--fail-on never" : `at --fail-on ${SEVERITY_WORDS[failOn]}`;
   const headings: Record<Group, string> = {
@@ -1230,7 +1311,7 @@ export function renderPrettyScan(report: ScanReport, ctx: RenderContext, options
     ...(untoldCount > 0 ? [`${plural(untoldCount, "setting")} the scan could not tell from code`] : []),
     ...(unseen > 0 ? [`${plural(unseen, "setting")} outside the code, in vendor dashboards and servers${verbose ? "" : " (list: --verbose)"}`] : []),
   ].join(st.dim(" · "));
-  lines.push("", verdict, ...(second === "" ? [] : [second]), st.dim(`Details: ${verbose ? "" : "--verbose or "}--format json · rules: ${TOOL_NAME} explain <ID>`));
+  lines.push("", verdict, ...(second === "" ? [] : [second]), st.dim(`Details: ${verbose ? "" : "--verbose or "}--format json · rules: ${TOOL_NAME} explain <ID>`), ...remoteHint(report, options.inits, options.remoteSettleable ?? new Set(), st));
   return `${lines.join("\n")}\n`;
 }
 
@@ -1257,6 +1338,8 @@ function provenanceText(p: ProvenanceEntry): string {
       return `${p.optionId} from the vendor's delivered script, checked ${p.checked}`;
     case "dashboard":
       return `${p.optionId} is set in the dashboard`;
+    case "remote":
+      return remoteFact(p);
     case "unresolved":
       return plainReason(`${p.text} at ${p.location.file}:${p.location.startLine} (${p.reason})`);
   }
@@ -1290,7 +1373,7 @@ function enablementWhy(e: ResolvedInit["enablement"]): string | null {
   return null;
 }
 
-function initSection(init: ResolvedInit, st: Style): string[] {
+function initSection(init: ResolvedInit, st: Style, v: KbVendor | null): string[] {
   const s = init.site;
   // How the SDK is delivered, never the knowledge base's internal id for the kind of init.
   const how = s.package ?? DELIVERY_TEXT[s.delivery];
@@ -1303,8 +1386,10 @@ function initSection(init: ResolvedInit, st: Style): string[] {
   const starts = init.enablement.startsAtLoad === true ? "yes" : init.enablement.startsAtLoad === false ? "no" : init.enablement.sdk === "disabled" ? "not known" : "only under a condition";
   // A vendor with no replay (an ad tag, a server SDK) has no replay setting at its init: no replay part.
   const hasReplay = init.effective.some((e) => e.concern.startsWith("replay.") && e.options.length > 0);
-  out.push(`  SDK: ${sdk}${hasReplay ? ` · replay: ${replayLabel(init.enablement.replay)}` : ""} · starts when its code runs: ${starts} · ${reachText(init)}`);
-  const why = enablementWhy(init.enablement);
+  // Recording off in the project is said so, with where it is declared or when it was fetched: no "why" then.
+  const inProject = hasReplay ? projectOffText(init.enablement, v) : null;
+  out.push(`  SDK: ${sdk}${hasReplay ? ` · replay: ${inProject ?? replayLabel(init.enablement.replay)}` : ""} · starts when its code runs: ${starts} · ${reachText(init)}`);
+  const why = inProject === null ? enablementWhy(init.enablement) : null;
   if (why !== null) out.push(st.dim(`  why: ${why}`));
   for (const c of s.conditions) out.push(st.dim(`  ${conditionWording(c)} (${c.location.file}:${c.location.startLine})`));
   const covered = init.effective.filter((e) => e.options.length > 0);
@@ -1335,7 +1420,7 @@ export function renderPrettyInventory(report: InventoryReport, ctx: RenderContex
   const lines: string[] = [header(report, ctx, st), "", ...vendorLines(report, report.inits, verbose, st, undefined, options.kb)];
   if (report.inits.length > 0) {
     lines.push("", st.bold("What each SDK sends"));
-    for (const init of report.inits) lines.push(...initSection(init, st).map((l) => `  ${l}`));
+    for (const init of report.inits) lines.push(...initSection(init, st, options.kb === undefined ? null : vendorOf(options.kb, init.site.vendor)).map((l) => `  ${l}`));
   }
   const notRead = notReadLines(report.filesNotRead, verbose, st);
   if (notRead.length > 0) lines.push("", ...notRead);

@@ -12,6 +12,9 @@ import { defaultConfig, loadConfig } from "../config/config.ts";
 import { createTargetFs } from "../io/target-fs.ts";
 import { loadKnowledgeBase } from "../kb/load.ts";
 import { runInventory, runScanChecked } from "../pipeline.ts";
+import { couldSettle, planKeys, planRemote, remoteReport, remoteSetups } from "../remote/plan.ts";
+import type { ReadText } from "../remote/key-chain.ts";
+import { resolveRemoteSettings, type RemoteGet } from "../remote/fetch.ts";
 import type { FloorLoss } from "../floor/floor.ts";
 import { applyBaseline, parseBaseline, renderBaseline } from "../report/baseline.ts";
 import { renderJson } from "../report/json.ts";
@@ -21,7 +24,7 @@ import { renderPrettyInventory, renderPrettyScan } from "../report/pretty.ts";
 import { renderSarif } from "../report/sarif.ts";
 import { createStyle, shouldUseColor } from "../report/style.ts";
 import { RULES } from "../rules/index.ts";
-import type { InventoryReport, RelPath, ResolvedInit, Rule, ScanReport, ToolConfig } from "../types.ts";
+import type { InventoryReport, RelPath, RemoteSettings, RemoteSetupReport, ResolvedInit, Rule, ScanReport, ToolConfig } from "../types.ts";
 import type { TerminalNotes } from "../report/notes.ts";
 import { USAGE, parseCommand, type FailOn, type OutputFormat } from "./args.ts";
 import { EXIT_OK, EXIT_TOOL_FAILURE, countsForCi, exitCodeFor } from "./exit.ts";
@@ -40,6 +43,23 @@ export interface CliIo {
   now(): number;
   /** Called once for each source file a scan reads (the scan worker counts them for its out-of-memory message). */
   fileRead?(): void;
+  /** --resolve-remote only: the GET it makes (tests pass their own; absent: the platform's). */
+  remoteGet?: RemoteGet;
+  /** --resolve-remote only: the time a fetched setting is recorded at (tests pass their own). */
+  clock?(): Date;
+}
+
+/** Without --resolve-remote: the PostHog setups it could settle, for the closing hint (reads only the scanned files). */
+function settleableSetups(inits: readonly ResolvedInit[], tokens: readonly string[], readText: ReadText): ReadonlySet<string> {
+  const setups = remoteSetups(inits);
+  return new Set(setups.filter((i) => couldSettle(i, setups.length, tokens, readText)).map((i) => i.site.id));
+}
+
+/** The project settings fetched before a scan (--resolve-remote), and the keys used, which every output hides. */
+interface FetchedRemote {
+  settings: RemoteSettings;
+  keys: readonly string[];
+  report: readonly RemoteSetupReport[];
 }
 
 function resolveTarget(io: CliIo, given: string): string {
@@ -62,6 +82,7 @@ function readConfig(io: CliIo, targetAbs: string, given: string | null): ToolCon
 /** What the terminal report needs besides the report (display only; never in JSON). */
 interface TerminalExtras {
   verbose: boolean;
+  remoteSettleable?: ReadonlySet<string>;
   inits?: readonly ResolvedInit[];
   notes?: TerminalNotes;
 }
@@ -74,7 +95,7 @@ interface ScanExtras extends TerminalExtras {
 }
 
 function renderPretty(report: ScanReport, color: boolean, elapsedMs: number | null, failOn: FailOn, extras: TerminalExtras): string {
-  return renderPrettyScan(report, { color, elapsedMs }, { failOn, rules: RULES, verbose: extras.verbose, ...(extras.inits === undefined ? {} : { inits: extras.inits }), ...(extras.notes === undefined ? {} : { notes: extras.notes }) });
+  return renderPrettyScan(report, { color, elapsedMs }, { failOn, rules: RULES, verbose: extras.verbose, ...(extras.remoteSettleable === undefined ? {} : { remoteSettleable: extras.remoteSettleable }), ...(extras.inits === undefined ? {} : { inits: extras.inits }), ...(extras.notes === undefined ? {} : { notes: extras.notes }) });
 }
 
 function renderScan(report: ScanReport, format: OutputFormat, color: boolean, elapsedMs: number | null, failOn: FailOn, extras: ScanExtras): string {
@@ -121,7 +142,43 @@ function redactingIo(io: CliIo, secrets: readonly string[] | undefined): CliIo {
   return { ...io, stdout: (text) => io.stdout(hide(text)), stderr: (text) => io.stderr(hide(text)), writeFile: (absPath, text) => io.writeFile(absPath, hide(text)) };
 }
 
-export function main(argv: readonly string[], io: CliIo): number {
+/**
+ * The command line, with `--resolve-remote` (or `"resolveRemote": true` in the configuration file):
+ * the scan's setups are read once to find the PostHog project keys, their replay settings are fetched
+ * (src/remote/fetch.ts, the only network the tool uses), and the scan runs with them. Without the
+ * feature this is main() itself and nothing is fetched.
+ */
+export function mainWithRemote(argv: readonly string[], io: CliIo): number | Promise<number> {
+  let target: string;
+  let config: ToolConfig;
+  let tokens: readonly string[];
+  try {
+    const cmd = parseCommand(argv);
+    if (cmd.name !== "scan") return main(argv, io);
+    target = resolveTarget(io, cmd.target);
+    config = readConfig(io, target, cmd.config);
+    if (cmd.resolveRemote !== true && config.resolveRemote?.value !== true) return main(argv, io);
+    tokens = cmd.posthogTokens ?? [];
+  } catch {
+    // main() reports the same error.
+    return main(argv, io);
+  }
+  return (async (): Promise<number> => {
+    let fetched: FetchedRemote;
+    try {
+      const found = runInventory({ target, config, experimental: config.experimental });
+      const plans = planRemote(found.report.inits, tokens, io.env, (f) => found.fs.readText(f));
+      const settings = await resolveRemoteSettings(plans, { ...(io.remoteGet === undefined ? {} : { get: io.remoteGet }), ...(io.clock === undefined ? {} : { now: io.clock }) });
+      fetched = { settings, keys: [...new Set([...planKeys(plans), ...tokens])], report: remoteReport(plans, settings) };
+    } catch (err) {
+      io.stderr(toolErrorText(err, createStyle(shouldUseColor(io.env, io.stderrIsTTY))));
+      return EXIT_TOOL_FAILURE;
+    }
+    return main(argv, io, fetched);
+  })();
+}
+
+export function main(argv: readonly string[], io: CliIo, fetched: FetchedRemote | null = null): number {
   const errStyle = createStyle(shouldUseColor(io.env, io.stderrIsTTY));
   const started = io.now();
   try {
@@ -140,13 +197,15 @@ export function main(argv: readonly string[], io: CliIo): number {
         const config = readConfig(io, target, cmd.config);
         const recorded = cmd.baseline === null ? null : readBaseline(io, cmd.baseline);
         const experimental = cmd.experimental || config.experimental;
-        const run = runScanChecked({ target, config, experimental, ...progress(io) });
+        const run = runScanChecked({ target, config: fetched === null ? config : { ...config, remote: fetched.settings }, experimental, ...progress(io) });
         const { floorLosses, inits, notes } = run;
-        const out = redactingIo(io, run.secrets);
-        const report: ScanReport = recorded === null ? run.report : { ...run.report, findings: applyBaseline(run.report.findings, recorded) };
+        const out = redactingIo(io, fetched === null ? run.secrets : [...(run.secrets ?? []), ...fetched.keys]);
+        const scanned: ScanReport = fetched === null ? run.report : { ...run.report, remote: fetched.report };
+        const report: ScanReport = recorded === null ? scanned : { ...scanned, findings: applyBaseline(scanned.findings, recorded) };
         const files = createTargetFs(target);
         const extras: ScanExtras = {
           verbose: cmd.verbose,
+          ...(fetched === null && inits !== undefined ? { remoteSettleable: settleableSetups(inits, cmd.posthogTokens ?? [], (f) => files.readText(f)) } : {}),
           ...(inits === undefined ? {} : { inits }),
           ...(notes === undefined ? {} : { notes }),
           rules: RULES.filter((r) => experimental || !r.experimental),

@@ -194,6 +194,9 @@ export function renderSarif(report: ScanReport, options: SarifOptions): string {
           // them is unchanged).
           ...(notJudged.length > 0 ? { vendorsNotJudged: notJudged } : {}),
           ...(formsNotJudged.length > 0 ? { vendorFormsNotJudged: formsNotJudged } : {}),
+          // --resolve-remote: what was fetched for each PostHog setup (the key masked), or why not
+          // (only when the feature is on).
+          ...(report.remote === undefined ? {} : { projectSettings: report.remote.map((r) => ({ ...r })) }),
           // Replay settings the scan could not tell from code: neither a result nor cleared (only when
           // there are any).
           ...(report.couldNotTell !== undefined && report.couldNotTell.length > 0

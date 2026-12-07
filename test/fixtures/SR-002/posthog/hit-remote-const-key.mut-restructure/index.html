@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import posthog from "posthog-js";
+      function startAnalytics() {
+        const PROJECT_KEY = "phc_fixtureKey0123456789abcdefghijklmnopqrstuv";
+        posthog.init(PROJECT_KEY, { session_recording: { maskTextSelector: "*", blockSelector: "img, video", maskAllElementAttributes: true } }); // expect: SR-002 remote
+      }
+      startAnalytics();
+    </script>
+  </body>
+</html>

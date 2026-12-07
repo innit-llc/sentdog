@@ -1,0 +1,11 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import ph from "posthog-js";
+      const analyticsKey = "phc_fixtureKey0123456789abcdefghijklmnopqrstuv";
+      ph.init(analyticsKey, { session_recording: { maskTextSelector: "*", blockSelector: "img, video", maskAllElementAttributes: true } }); // expect: SR-002 remote
+    </script>
+  </body>
+</html>

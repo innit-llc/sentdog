@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import productAnalytics from "posthog-js";
+      productAnalytics.init("phc_otherKey9876543210zyxwvutsrqponmlkjihgfed", {
+        api_host: "https://us.i.posthog.com",
+        session_recording: { maskTextSelector: null, blockSelector: "img, video", maskAllElementAttributes: true }, // expect: SR-001 remote
+      });
+    </script>
+  </body>
+</html>

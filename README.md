@@ -6,8 +6,9 @@ error reports, email-named values as user ids, tracking that starts before decla
 
 An SDK sends what its options and its version's defaults say, and many defaults change between versions or are decided
 in the vendor's dashboard. Sentdog reads your code, resolves the SDK version from your lockfile, and checks each setting
-against a knowledge base of verified defaults by version. It sends nothing while it scans, never runs your code, has
-no runtime dependencies, and uses no AI.
+against a knowledge base of verified defaults by version. Sends nothing unless turned on (`--resolve-remote` or
+`resolveRemote` in the config); when on, it only GETs the PostHog replay settings with the public project key. It never
+runs your code, has no runtime dependencies, and uses no AI.
 
 ```sh
 npx sentdog scan                  # the current folder
@@ -20,7 +21,7 @@ Needs Node.js 22.18+ on the 22 line, or 24.11+. Exit code 1 means a finding fail
 
 ```text
 $ npx sentdog scan
-sentdog 0.1.1 · knowledge base checked 2026-12-02 · 5 files, 1 read as code · offline
+sentdog 0.2.0 · knowledge base checked 2026-12-02 · 5 files, 1 read as code · offline
 1 finding fails CI (1 high) · exit 1
 
 Sentry  @sentry/react 10.20.0 (package.json, no lockfile) · set up at src/monitoring.ts:3
@@ -70,7 +71,7 @@ Other products the scan recognises are listed as present, without findings.
 ```yaml
 - uses: actions/setup-node@v7
   with: { node-version: 24 }
-- run: npx sentdog@0.1.1 scan --format sarif --out sentdog.sarif
+- run: npx sentdog@0.2.0 scan --format sarif --out sentdog.sarif
 ```
 
 `--fail-on high|medium|low|never` sets the lowest severity that fails (default `high`). Exit codes: `0` nothing fails
@@ -78,6 +79,16 @@ CI, `1` findings fail CI, `2` the tool could not run. Formats: `pretty` (default
 
 The repository is also a GitHub Action that installs the exact version outside your checkout, runs nothing from it,
 and uploads the results to code scanning (`permissions: security-events: write`); see `action.yml` for its inputs.
+
+PostHog decides much of session replay in its project settings, so those findings say "depends on dashboard".
+`--resolve-remote` (or `{ "resolveRemote": true }` in `sentdog.config.json`, or the Action's `resolve-remote: true`)
+fetches those settings from the address the PostHog SDK uses, with the project key the code writes or the environment
+variable it names, directly or through a `const` in the same file (`--posthog-token <key>` when the code holds no
+project key at all). A proxy or unknown host is asked first, then PostHog's US and EU hosts; a request is tried once
+more only after a timeout, a connection error or HTTP 5xx. A `sentdog.config.json` inside the scanned folder can turn
+this on too, so check that file in code you did not write. Recording off in the project, or the project's sample rate
+of 0 where the SDK acts on it, lowers its findings to "to check"; a risky setting the project holds fails CI like one in
+code, unless code the scan cannot read may change it. The fetch time and URL (key masked) are shown.
 
 To adopt it on an existing codebase, record what is there today and fail only on new findings:
 
@@ -103,7 +114,8 @@ scan finds no entry point at all, it says so first. Name your app's entry files 
 
 ## What it does not do
 
-- It does not watch network traffic or read vendor dashboards; dashboard-dependent findings are marked as such.
+- It does not watch network traffic or read vendor dashboards, except PostHog's web replay settings when
+  `--resolve-remote` is on; dashboard-dependent findings are marked as such.
 - It reads JavaScript and TypeScript (with JSX, Vue, Svelte, Astro, and script tags in HTML and server templates) and
   the deployment files where keys are set. SDKs for other languages are not read.
 - It reports what the code sends. Whether that is acceptable for your product is your decision; Sentdog gives no
@@ -114,6 +126,7 @@ scan finds no entry point at all, it says so first. Name your app's entry files 
 ```text
 sentdog scan [--target <dir>] [--format pretty|json|sarif|md] [--out <file>] [--fail-on <level>]
              [--config <file>] [--baseline <file>] [--experimental] [--verbose]
+             [--resolve-remote] [--posthog-token <key>]...
 sentdog baseline [--target <dir>] --out <file>
 sentdog inventory [--target <dir>]   SDKs, versions, setup locations and effective settings, no rules
 sentdog explain <rule>

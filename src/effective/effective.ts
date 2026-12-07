@@ -8,8 +8,9 @@
 //   never removes a finding; it caps the concerns it bears on at "unresolved" and adds its evidence.
 // - computeEffective gives every concern except own.payload a state (exposed / protected /
 //   dashboard-dependent / unknown) by combining code values (InitSite.config, integrations, later
-//   calls), knowledge-base defaults (kb/lookup.ts) and declared dashboard values
-//   (ToolConfig.declared.dashboard, counted as strong as code) under the option's
+//   calls), knowledge-base defaults (kb/lookup.ts) and the project's values, declared
+//   (ToolConfig.declared.dashboard, counted as strong as code) or fetched (ToolConfig.remote, read
+//   exactly as a declared value, labelled "remote": projectValue) under the option's
 //   DecidedByRule (the eight kinds). Every state carries its provenance.
 // - "unverified" knowledge-base values never decide: defaults come only through
 //   lookupDefault, and a gate whose status is unverified or missing is not applied.
@@ -29,6 +30,7 @@ import type {
   Certainty,
   Concern,
   DecidedByKind,
+  KbCombine,
   KbGateLift,
   KbSdkGate,
   Destination,
@@ -52,7 +54,7 @@ import type {
   SourceLocation,
   ToolConfig,
 } from "../types.ts";
-import { weakest } from "./certainty.ts";
+import { asStrongAsCode, weakest } from "./certainty.ts";
 import {
   globToRegExp,
   hostMatches,
@@ -496,7 +498,36 @@ function readOption(ctx: Ctx, option: KbOption): PathRead {
     secondary.push({ leaves: [], blockers: [{ kind: "unknown", reason: "untied", text, origin: { at: ctx.site.location, via: [] } }], partlyUnset: true });
   }
   const merged = mergeReads([...primary, ...secondary]);
-  return { ...merged, partlyUnset: primary.length === 0 ? true : mergeReads(primary).partlyUnset };
+  return withFallThrough(ctx, option, { ...merged, partlyUnset: primary.length === 0 ? true : mergeReads(primary).partlyUnset });
+}
+
+/**
+ * A value written in code that the SDK of a code-wins-per-field row takes `?? the project's`: null,
+ * undefined, and where the row has `valid`, a value the SDK discards (not a number in the range once
+ * text is read with parseFloat, as posthog-js `_validateSampleRate` reads a sample rate).
+ */
+function fallsThrough(v: ResolvedValue, combine: KbCombine): boolean {
+  if (v.kind === "undefined" || (v.kind === "literal" && v.value === null)) return true;
+  if (combine.valid === undefined || v.kind !== "literal") return false;
+  const n = typeof v.value === "number" ? v.value : Number.parseFloat(String(v.value));
+  return !(Number.isFinite(n) && n >= combine.valid[0] && n <= combine.valid[1]);
+}
+
+/**
+ * A code-wins-per-field row (KbCombine), from the version that combines it this way: a written value
+ * that falls through (fallsThrough) is read as unset, so the project's value (declared or fetched) or
+ * the SDK default decides, as where nothing is written. Where the version is known to be older than the
+ * row's `since`, the SDK reads the code's value alone: read as written.
+ */
+function withFallThrough(ctx: Ctx, option: KbOption, read: PathRead): PathRead {
+  const combine = option.dashboard.combine;
+  if (combine?.kind !== "code-wins-per-field" || knownOlderThan(ctx, combine.since)) return read;
+  const kept = read.leaves.filter((l) => !fallsThrough(l, combine));
+  // A written undefined is never a leaf (readPath): it is named here only for a row whose SDK passes a
+  // written key on as written (passThrough), where it is not the same as leaving the option out.
+  const undef = combine.passThrough === undefined ? [] : (read.writtenUndefined ?? []);
+  if (kept.length === read.leaves.length && undef.length === 0) return read;
+  return { ...read, leaves: kept, partlyUnset: true, fellThrough: [...read.leaves.filter((l) => fallsThrough(l, combine)), ...undef] };
 }
 
 function samePath(a: readonly string[], b: readonly string[]): boolean {
@@ -747,19 +778,361 @@ function defaultPart(ctx: Ctx, option: KbOption): Part {
   return { state: r ? "exposed" : "protected", certainty, winner, provenance };
 }
 
-function dashboardPart(ctx: Ctx, option: KbOption): Part {
-  const declared = ctx.config.declared.dashboard[ctx.site.vendor]?.[option.id];
-  if (declared === undefined) {
-    return { state: "dashboard-dependent", certainty: "dashboard", winner: "dashboard", provenance: [{ kind: "dashboard", vendor: ctx.site.vendor, optionId: option.id }] };
+// ---------------------------------------------------------------------------------------------
+// The project's values: declared in the configuration (ToolConfig.declared.dashboard) or fetched with
+// --resolve-remote (ToolConfig.remote; absent when the feature is off).
+//
+// One path: a fetched setting is translated into the value the project's dashboard holds for an
+// option (fetchedValue), and from there it is read exactly as a declared value is (projectValue):
+// dashboardPart, the rule of the option, the caps for code the scan cannot read, recording off. Only
+// the certainty label ("remote" for "code") and the provenance (the time and the URL, key masked)
+// differ, so whatever caps a declared value caps a fetched one.
+
+/** One value the project's dashboard holds for an option, as declared or as fetched. */
+interface ProjectValue {
+  value: unknown;
+  /** "code" for a declared value (counted as strong as code), "remote" for a fetched one. */
+  certainty: "code" | "remote";
+  provenance: ProvenanceEntry[];
+}
+
+/** Whether this setup's SDK version reads the project's settings as a row from `since` says. */
+function readsFrom(ctx: Ctx, since: string): boolean {
+  return keyReadsFrom(ctx.key, since);
+}
+
+function keyReadsFrom(key: KbLookupKey, since: string): boolean {
+  // A script delivered without a version (a snippet, a CDN's latest) runs the latest SDK.
+  const unversioned = key.delivery === "snippet" || key.delivery === "cdn-latest" || key.delivery === "loader-script" || key.version?.source.kind === "latest";
+  if (unversioned) return true;
+  const version = key.version?.version ?? null;
+  return version !== null && parseVersion(version) !== null && compareVersions(version, since) >= 0;
+}
+
+/** Whether this setup's SDK version is known, and older than `since` (unknown: not known to be older). */
+function knownOlderThan(ctx: Ctx, since: string): boolean {
+  return keyKnownOlderThan(ctx.key, since);
+}
+
+function keyKnownOlderThan(key: KbLookupKey, since: string): boolean {
+  if (keyReadsFrom(key, since)) return false;
+  const version = key.version?.version ?? null;
+  return version !== null && parseVersion(version) !== null;
+}
+
+/**
+ * A sample rate written in code as this setup's SDK reads it, for a code-wins-per-field row the SDK
+ * validates (`valid`): the number it takes (text read with parseFloat, asRate), or null where it takes
+ * nothing from code (a version known older than the row's `since` reads the project's rate alone, and a
+ * value outside `valid` is discarded for the project's, as null and undefined are: fallsThrough).
+ * Undefined: no such row, or a value the scan cannot read (it is said as it is written).
+ */
+export function writtenRateAsRead(key: KbLookupKey, option: KbOption, value: ResolvedValue): number | null | undefined {
+  const combine = option.dashboard.combine;
+  if (combine?.kind !== "code-wins-per-field" || combine.valid === undefined) return undefined;
+  if (keyKnownOlderThan(key, combine.since) || fallsThrough(value, combine)) return null;
+  if (value.kind !== "literal") return undefined;
+  const n = asRate(value.value);
+  return typeof n === "number" ? n : undefined;
+}
+
+/** The vendor's project switch for recording (the remote-toggle row), if it has one. */
+function recordingSwitch(ctx: Ctx): KbOption | undefined {
+  return ctx.vendor?.options.find((o) => o.dashboard.combine?.kind === "remote-toggle");
+}
+
+/** The version from which a row's project value is read: an `off` row wherever the switch is read. */
+function readSince(ctx: Ctx, combine: KbCombine): string {
+  if (combine.off === undefined) return combine.since;
+  return recordingSwitch(ctx)?.dashboard.combine?.since ?? combine.since;
+}
+
+function remoteField(sessionRecording: Readonly<Record<string, unknown>>, field: string): unknown {
+  const path = field.split(".");
+  if (path[0] !== "sessionRecording") return undefined;
+  let v: unknown = sessionRecording;
+  for (const k of path.slice(1)) {
+    if (v === null || typeof v !== "object" || Array.isArray(v)) return undefined;
+    v = (v as Record<string, unknown>)[k];
   }
-  const provenance: ProvenanceEntry[] = [
-    { kind: "declared", configFile: ctx.config.file ?? "", line: declared.line, key: `declared.dashboard.${ctx.site.vendor}.${option.id}` },
-  ];
+  return v;
+}
+
+/**
+ * A rate given as text read as the SDK reads it: posthog-js `_validateSampleRate` takes a number as it is
+ * and text with parseFloat (1.457.1 session-recording.js:282; 1.357.0 :148), and before 1.357.0 reads the
+ * project's rate with parseFloat (1.356.2 session-recording.js:153), so "0x1" is 0 and "0.5 of all" 0.5.
+ * Text parseFloat cannot read (NaN) stays as it is; anything else as it is.
+ */
+function asRate(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const n = Number.parseFloat(value);
+  return Number.isNaN(n) ? value : n;
+}
+
+/**
+ * The values a passThrough row's code writes null or undefined (KbCombine.passThrough): read as unset
+ * (withFallThrough), they leave the option to the project, and where the project has no value for it
+ * either they may reach the recorder as written. Empty: none, or no such row.
+ */
+function passingThrough(ctx: Ctx, option: KbOption): readonly ResolvedValue[] {
+  if (option.dashboard.combine?.passThrough === undefined) return [];
+  return (readOption(ctx, option).fellThrough ?? []).filter((v) => v.kind === "undefined" || (v.kind === "literal" && v.value === null));
+}
+
+/**
+ * Whether the SDK builds the object a passThrough row's group is read from, where the row's own field is
+ * left unset by the code and absent from the project's settings (posthog-js 1.457.1
+ * lazy-loaded-session-recorder.js:628-651: `_masking` is undefined unless some field's `client ?? server`
+ * is other than undefined). "yes": another row under the group, read by this version, is written in code
+ * on every path with a value that does not fall through, or (with the fetched `answer`) is present in the
+ * project's settings; "maybe": one may be (written on some path, or code the scan cannot read); else "no".
+ * A declared value says what the SDK acts on, not whether the project sends the field: not read here.
+ */
+function groupBuilt(ctx: Ctx, option: KbOption, group: string, answer: Readonly<Record<string, unknown>> | null): "yes" | "maybe" | "no" {
+  let maybe = false;
+  for (const o of ctx.vendor?.options ?? []) {
+    const c = o.dashboard.combine;
+    if (o.id === option.id || c?.kind !== "code-wins-per-field" || !c.field.startsWith(`${group}.`) || !readsFrom(ctx, c.since)) continue;
+    if (answer !== null && remoteField(answer, c.field) !== undefined) return "yes";
+    const read = readOption(ctx, o);
+    if (read.leaves.length > 0 && read.blockers.length === 0 && !read.partlyUnset && read.leaves.every(definite)) return "yes";
+    if (read.leaves.length > 0 || read.blockers.length > 0) maybe = true;
+  }
+  return maybe ? "maybe" : "no";
+}
+
+/**
+ * The value the fetched settings give the project's dashboard for this option at this setup, or null:
+ * not fetched, no combine row, a version that does not read the field this way, or nothing the
+ * response says for it (recording off says only the switch). The switch takes the option's own value
+ * that means on or off (by its risky predicates); a field absent or null takes the row's `absent`
+ * value, and "sdk-default" the verified default of this version (none: nothing). A passThrough row's
+ * field absent where the code writes null or undefined takes `built` where the SDK builds the group's
+ * object and `acts` (the written value as the recorder takes it) where it does not (groupBuilt; "maybe":
+ * nothing). Never more than a translation: what the value does is decided where declared values are
+ * (dashboardPart).
+ */
+function fetchedValue(ctx: Ctx, option: KbOption): ProjectValue | null {
+  const combine = option.dashboard.combine;
+  if (combine === undefined) return null;
+  const r = ctx.config.remote?.sites[ctx.site.id];
+  if (r === undefined || !r.fetched || !readsFrom(ctx, readSince(ctx, combine))) return null;
+  const limits = recordingLimits(ctx, r.sessionRecording);
+  const base = { kind: "remote" as const, vendor: ctx.site.vendor, optionId: option.id, field: combine.field, fetchedAt: r.fetchedAt, url: r.url, ...(limits.length === 0 ? {} : { limits }) };
+  const origin = { at: ctx.site.location, via: [] };
+  if (combine.kind === "remote-toggle") {
+    const on = r.sessionRecording !== false;
+    const value = [true, false].find((v) => isRisky(option.risky ?? [], { kind: "literal", value: v, origin }) === on);
+    if (value === undefined) return null;
+    return { value, certainty: "remote", provenance: [{ ...base, value: on, ...(on ? {} : { recordingOff: true as const }) }] };
+  }
+  if (r.sessionRecording === false) return null;
+  const given = remoteField(r.sessionRecording, combine.field);
+  // KbCombine.passThrough: the field absent and the code's null or undefined left for the project.
+  const pass = combine.passThrough;
+  if (given === undefined && pass !== undefined && passingThrough(ctx, option).length > 0) {
+    const built = groupBuilt(ctx, option, pass.group, r.sessionRecording);
+    if (built === "maybe") return null;
+    return { value: built === "yes" ? pass.built : pass.acts, certainty: "remote", provenance: [{ ...base }] };
+  }
+  let value: unknown = given;
+  if (given === undefined || given === null) {
+    if (combine.absent === "sdk-default") {
+      const key = optionKey(ctx, option);
+      const lookup = key === null ? null : lookupDefault(ctx.kb, key, option.id);
+      // Only a default verified for this version (not one capped lower: a newer version, a delivered script).
+      if (lookup === null || lookup.found === "none" || lookup.status === null || lookup.status === "unverified" || lookup.certaintyCap !== "sdk-default") return null;
+      value = lookup.value;
+    } else if (combine.absent === undefined) return null;
+    else value = combine.absent;
+  }
+  // Only a rate is read with parseFloat (the rows the SDK validates as a number, or whose value turns recording off).
+  if (combine.valid !== undefined || combine.off !== undefined) value = asRate(value);
+  const off = combine.off !== undefined && value === combine.off ? { recordingOff: true as const } : {};
+  return { value, certainty: "remote", provenance: [given === undefined ? { ...base, ...off } : { ...base, value: given, ...off }] };
+}
+
+/** The project's value of the option: declared, else fetched; null when neither says. */
+function projectValue(ctx: Ctx, option: KbOption): ProjectValue | null {
+  const declared = ctx.config.declared.dashboard[ctx.site.vendor]?.[option.id];
+  if (declared === undefined) return fetchedValue(ctx, option);
+  return {
+    value: parseDeclared(declared.value),
+    certainty: "code",
+    provenance: [{ kind: "declared", configFile: ctx.config.file ?? "", line: declared.line, key: `declared.dashboard.${ctx.site.vendor}.${option.id}` }],
+  };
+}
+
+/**
+ * Every option's value the fetched settings give this setup, as they would be written in
+ * `declared.dashboard` (the property test of the one path compares the two).
+ */
+export function fetchedDashboardValues(site: InitSite, key: KbLookupKey, kb: KnowledgeBase, config: ToolConfig): Record<string, unknown> {
+  const ctx = context(site, key, kb, { ...config, declared: { ...config.declared, dashboard: {} } }, NO_METHODS, null);
+  const out: Record<string, unknown> = {};
+  for (const o of ctx.vendor?.options ?? []) {
+    const v = fetchedValue(ctx, o);
+    if (v !== null) out[o.id] = v.value;
+  }
+  return out;
+}
+
+/**
+ * The sample rate this setup's SDK acts on, as the rows with `off` give it: the code's own value
+ * where it wins (from the row's `since`, written and read), else the project's. Null: neither says;
+ * "unknown": the code may hold a rate the scan cannot read.
+ */
+function effectiveRate(ctx: Ctx, option: KbOption, combine: KbCombine): { value: unknown; provenance: ProvenanceEntry[] } | "unknown" | null {
+  if (readsFrom(ctx, combine.since)) {
+    const read = readOption(ctx, option);
+    const status = readStatus(read);
+    if (status === "unknown") return "unknown";
+    if (status !== "unset") {
+      const values = read.leaves.map((l) => (l.kind === "literal" ? asRate(l.value) : undefined));
+      const first = values[0];
+      if (first === undefined || values.some((v) => v !== first)) return "unknown";
+      return { value: first, provenance: codeProvenance(option.id, read.leaves) };
+    }
+  }
+  const project = projectValue(ctx, option);
+  return project === null ? null : { value: asRate(project.value), provenance: project.provenance };
+}
+
+/**
+ * Recording off in the project, declared or fetched: the switch says off, or the sample rate the SDK
+ * acts on is the row's `off` value (0). Only where the project says something about recording (a
+ * value for the switch or the rate): code alone decides nothing here. "unknown": the project's rate
+ * is off but the code may hold a rate the scan cannot read. Never raises: decideReplay lowers.
+ */
+function projectRecordingOff(ctx: Ctx): { off: boolean; provenance: ProvenanceEntry[] } | null {
+  const toggle = recordingSwitch(ctx);
+  const switchValue = toggle === undefined ? null : projectValue(ctx, toggle);
+  if (toggle !== undefined && switchValue !== null && isRisky(toggle.risky ?? [], syntheticValue(switchValue.value, ctx.site.location)) === false) {
+    return { off: true, provenance: switchValue.provenance };
+  }
+  for (const option of ctx.vendor?.options ?? []) {
+    const combine = option.dashboard.combine;
+    if (combine?.off === undefined) continue;
+    const own = projectValue(ctx, option);
+    if (switchValue === null && own === null) continue;
+    const rate = effectiveRate(ctx, option, combine);
+    if (rate === "unknown") {
+      if (own !== null && asRate(own.value) === combine.off) return { off: false, provenance: [...own.provenance, { kind: "unresolved", location: ctx.site.location, text: option.id, reason: "the code may set a sample rate the scan cannot read, and it wins over the project's 0" }] };
+      continue;
+    }
+    if (rate !== null && rate.value === combine.off) return { off: true, provenance: rate.provenance };
+  }
+  return null;
+}
+
+/**
+ * Where the project turns recording off, the code's own evidence that it is off, or null. The SDK
+ * keeps recording off when code turns it off, whatever the project says (posthog-js 1.457.1
+ * `session-recording.js:151-153`: recording needs the project's switch and the code's alike; the
+ * code's rate wins from 1.357.0, `:300`), so this is what the decision rests on and how it is said
+ * ("appears off in code"), never "the project can turn it on with no change to the code". Used only
+ * where the project's value already turns recording off: the decision is the same either way
+ * (recording off, the findings capped); only its evidence differs. In order: what the scan decides
+ * with no project value at all (an off switch in the init that nothing lifts, no recorder set up);
+ * the switch written off on every path, in the init or a call tied to it; the code's sample rate of
+ * 0 the SDK acts on. Only where nothing else in code may turn recording on again.
+ */
+function codeRecordingOff(ctx: Ctx): ProvenanceEntry[] | null {
+  const { remote: _fetched, ...config } = ctx.config;
+  const codeOnly = decideReplay({ ...ctx, config: { ...config, declared: { ...config.declared, dashboard: {} } } });
+  if (codeOnly.replay === "impossible") return codeOnly.provenance;
+  const toggle = recordingSwitch(ctx);
+  const since = toggle?.dashboard.combine?.since;
+  if (toggle !== undefined && since !== undefined && readsFrom(ctx, since) && nothingLiftsRecording(ctx, toggle)) {
+    const read = readOption(ctx, toggle);
+    const off = read.leaves.length > 0 && read.blockers.length === 0 && read.leaves.every((l) => l.kind === "literal" && isRisky(toggle.risky ?? [], l) === false);
+    if (off && (!read.partlyUnset || laterCallWritesAll(ctx, toggle))) return codeProvenance(toggle.id, read.leaves);
+  }
+  for (const option of ctx.vendor?.options ?? []) {
+    const combine = option.dashboard.combine;
+    if (combine?.off === undefined || !readsFrom(ctx, combine.since) || !nothingLiftsRecording(ctx, option)) continue;
+    const read = readOption(ctx, option);
+    if (read.leaves.length === 0 || read.blockers.length > 0 || read.partlyUnset) continue;
+    if (read.leaves.every((l) => l.kind === "literal" && asRate(l.value) === combine.off)) return codeProvenance(option.id, read.leaves);
+  }
+  return null;
+}
+
+/**
+ * A call tied to the init writes the option on every path (`set_config({ disable_session_recording:
+ * true })`): it runs after the init each time the init runs, so what it writes holds from then on.
+ */
+function laterCallWritesAll(ctx: Ctx, option: KbOption): boolean {
+  return locatorsOf(option).some((loc) => {
+    if (loc.in !== "later-call") return false;
+    const r = readLocator(ctx.site, ctx.vendor, loc, locatorVersion(optionKey(ctx, option) ?? ctx.key));
+    return r !== null && r.place === "later-call" && r.presence !== true && r.read.leaves.length > 0 && r.read.blockers.length === 0 && !r.read.partlyUnset;
+  });
+}
+
+/**
+ * Nothing in the code may turn recording on again: no call or option that lifts the recording
+ * switch's gates is, or may be, in the code read (posthog-js `startSessionRecording`). A later call
+ * that writes `option` itself is not counted: what it writes is in the option's read.
+ */
+function nothingLiftsRecording(ctx: Ctx, option: KbOption): boolean {
+  const toggle = recordingSwitch(ctx);
+  const own = new Set(locatorsOf(option).flatMap((l) => (l.in === "later-call" ? [l.method] : [])));
+  for (const gate of gatesFor(ctx, "replay")) {
+    if (toggle === undefined || !("option" in gate.target) || gate.target.option !== toggle.id) continue;
+    for (const lift of gate.liftedBy ?? []) if (!("laterCall" in lift && own.has(lift.laterCall)) && liftState(ctx, lift) !== "no") return false;
+  }
+  return true;
+}
+
+/**
+ * How the fetched settings limit which sessions record, named with a finding they raise, never a
+ * change of its certainty (any recorded session carries what the finding says). The sample rate is
+ * the one the SDK acts on (the code's where it wins); 0 is recording off, not a limit.
+ */
+function recordingLimits(ctx: Ctx, sr: false | Readonly<Record<string, unknown>>): string[] {
+  if (sr === false) return [];
+  const out: string[] = [];
+  const rateOption = ctx.vendor?.options.find((o) => o.dashboard.combine?.off !== undefined);
+  const combine = rateOption?.dashboard.combine;
+  let rate: unknown = sr["sampleRate"];
+  if (rateOption !== undefined && combine !== undefined && readsFrom(ctx, combine.since)) {
+    const read = readOption(ctx, rateOption);
+    if (readStatus(read) === "unknown") rate = undefined;
+    else if (readStatus(read) !== "unset") rate = read.leaves.length === 1 && read.leaves[0]?.kind === "literal" ? read.leaves[0].value : undefined;
+  }
+  const n = asRate(rate);
+  if (typeof n === "number" && Number.isFinite(n) && n > 0 && n < 1) out.push(`a sample rate of ${n}`);
+  const flag = sr["linkedFlag"];
+  if ((typeof flag === "string" && flag !== "") || (flag !== null && typeof flag === "object")) out.push("a linked feature flag");
+  const listed = (k: string): boolean => Array.isArray(sr[k]) && (sr[k] as unknown[]).length > 0;
+  if (listed("urlTriggers")) out.push("URL triggers");
+  if (listed("eventTriggers")) out.push("event triggers");
+  if (listed("triggerGroups")) out.push("trigger groups");
+  const min = sr["minimumDurationMilliseconds"];
+  if (typeof min === "number" && min > 0) out.push(`a minimum duration of ${min} ms`);
+  return out;
+}
+
+function dashboardPart(ctx: Ctx, option: KbOption): Part {
+  const project = projectValue(ctx, option);
+  if (project === null) {
+    const provenance: ProvenanceEntry[] = [{ kind: "dashboard", vendor: ctx.site.vendor, optionId: option.id }];
+    // KbCombine.passThrough: the code's null or undefined reaches the recorder as written unless the
+    // project's settings carry a value of the group (or code the scan reads builds it): what it does
+    // (`acts`) stays in effect until the project changes it, at "dashboard" (it never fails CI).
+    const pass = option.dashboard.combine?.passThrough;
+    if (pass !== undefined && passingThrough(ctx, option).length > 0 && groupBuilt(ctx, option, pass.group, null) !== "yes" && isRisky(option.risky ?? [], syntheticValue(pass.acts, ctx.site.location)) === true) {
+      return { state: "exposed", certainty: "dashboard", winner: "dashboard", provenance };
+    }
+    return { state: "dashboard-dependent", certainty: "dashboard", winner: "dashboard", provenance };
+  }
   const preds = option.risky ?? [];
-  const r = preds.length === 0 ? null : isRisky(preds, syntheticValue(parseDeclared(declared.value), ctx.site.location));
-  if (r === null) return { state: "unknown", certainty: "unresolved", winner: "declared", provenance };
-  // A declared value counts as strong as code.
-  return { state: r ? "exposed" : "protected", certainty: "code", winner: "declared", provenance };
+  const r = preds.length === 0 ? null : isRisky(preds, syntheticValue(project.value, ctx.site.location));
+  if (r === null) return { state: "unknown", certainty: "unresolved", winner: "declared", provenance: project.provenance };
+  // A project value, declared or fetched, counts as strong as code.
+  return { state: r ? "exposed" : "protected", certainty: project.certainty, winner: "declared", provenance: project.provenance };
 }
 
 /** Alternatives: exposed if any is (by its strongest evidence), else unknown, else dashboard-dependent, else protected. */
@@ -1017,10 +1390,13 @@ function evalOption(ctx: Ctx, option: KbOption, unreadAsUnset = false): OptionEv
     if (def.state !== "exposed") return null;
     return { state: "exposed", certainty: weakest(def.certainty, "dashboard"), winner: "dashboard", provenance: [...def.provenance, ...dash.provenance] };
   };
-  // Code, else the dashboard.
+  // Code, else the dashboard. A project value (declared or fetched) holds only where the code leaves the
+  // option unset: where code the scan cannot read may set it (an unread spread, a later call with an
+  // unread argument, one in a callback), what the project value gives is at most "unresolved".
   const codeOrDashboard = (): Part => {
     const dash = dashboardPart(ctx, option);
-    const unset = riskyDefaultUnderDashboard(dash) ?? dash;
+    const given = riskyDefaultUnderDashboard(dash) ?? dash;
+    const unset = code !== null && code.state === "unknown" && given.winner === "declared" ? { ...given, certainty: weakest(given.certainty, "unresolved") } : given;
     if (code === null) return unset;
     if (code.state !== "exposed" && partlyUnset) return combine([code, unset]).part;
     if (code.unsettled !== undefined) return unsettled(unset) ?? code;
@@ -1106,6 +1482,9 @@ function evalOption(ctx: Ctx, option: KbOption, unreadAsUnset = false): OptionEv
       part = dashboardPart(ctx, option);
       break;
   }
+  // A value written that the SDK takes `?? the project's` (withFallThrough) decides nothing, and is
+  // named where it is written: a finding on the option sits there.
+  if (read.fellThrough !== undefined) part = withProvenance(part, codeProvenance(option.id, read.fellThrough));
   const { missing, unsettled: _unsettled, ...held } = part;
   const rest = underEnvironment(ctx, option, code, held);
   // KbOption.exposesOnly: a value that is not risky leaves the concern undecided; it never protects it.
@@ -1153,10 +1532,11 @@ function underEnvironment<T extends Part>(ctx: Ctx, option: KbOption, code: Part
 const PROVENANCE_ORDER: Record<ProvenanceEntry["kind"], number> = {
   code: 0,
   declared: 1,
-  "kb-default": 2,
-  "delivered-script": 3,
-  dashboard: 4,
-  unresolved: 5,
+  remote: 2,
+  "kb-default": 3,
+  "delivered-script": 4,
+  dashboard: 5,
+  unresolved: 6,
 };
 
 function pad(n: number): string {
@@ -1334,7 +1714,7 @@ function underActivation(ctx: Ctx, option: KbOption, e: OptionEval): OptionEval 
   if (act.state === "holds") {
     // An option that only activates (KbOption.activatesOnly), written in code, is what puts the
     // activated option into effect.
-    const written = act.certainty === "code" && ids.some((id) => ctx.vendor?.options.find((o) => o.id === id)?.activatesOnly === true);
+    const written = asStrongAsCode(act.certainty) && ids.some((id) => ctx.vendor?.options.find((o) => o.id === id)?.activatesOnly === true);
     // Its value is reported where it is written: while the activated option cannot be told, the
     // concern may be exposed through it, at most "unresolved" (a written allow list with body capture
     // read from an expression).
@@ -2130,6 +2510,17 @@ function decideReplay(ctx: Ctx): ReplayDecision {
   if (isIntegrationSite(ctx)) {
     return unknownReplay(setting, [{ kind: "unresolved", location: ctx.site.location, text: siteShapeName(ctx), reason: "an integration not tied to an init in the scanned code: that init decides whether recording happens" }]);
   }
+  // Recording off in the project, declared or fetched (the switch off, or a sample rate of 0 the SDK
+  // acts on): the dashboard can turn it on with no change to the code, so the findings are lowered,
+  // never hidden (capped at "unresolved", the project's value in their provenance). A rate of 0 the
+  // code may override where the scan cannot read leaves recording "could not tell". Where the code
+  // turns recording off as well, the decision rests on the code's evidence (codeRecordingOff).
+  const off = projectRecordingOff(ctx);
+  if (off !== null && off.off) {
+    const provenance = codeRecordingOff(ctx) ?? off.provenance;
+    return { replay: "impossible", certainty: "unresolved", provenance, setting: capByGate(setting, provenance) };
+  }
+  if (off !== null) return unknownReplay(setting, sortProvenance([...off.provenance, ...setting.provenance]));
   const gates = foldGates(ctx, "replay");
   // Recording appears off: never proven, so the concerns are capped, never made protected.
   if (gates.kind === "holds") return { replay: "impossible", certainty: "unresolved", provenance: gates.provenance, setting: capByGate(setting, gates.provenance) };

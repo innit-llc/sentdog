@@ -1,0 +1,10 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body>
+    <script type="module">
+      import tracker from "posthog-js";
+      tracker.init("phc_fixtureKey0123456789abcdefghijklmnopqrstuv", { session_recording: { maskAllInputs: false, maskTextSelector: "*", blockSelector: "img, video", maskAllElementAttributes: true } }); // expect: SR-002 unresolved
+    </script>
+  </body>
+</html>

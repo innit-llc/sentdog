@@ -1,0 +1,9 @@
+{
+  "sessionRecording": {
+    "masking": {
+      "maskAllInputs": true,
+      "maskTextSelector": "",
+      "blockSelector": ""
+    }
+  }
+}
